@@ -8,6 +8,7 @@
  */
 
 #include "xenia/kernel/xenumerator.h"
+#include "xenia/kernel/util/enum_write_plan.h"
 
 namespace xe {
 namespace kernel {
@@ -100,20 +101,28 @@ uint32_t XStaticUntypedEnumerator::WriteItems(uint8_t* buffer_data,
 uint32_t XAchievementEnumerator::WriteItems(uint8_t* buffer_data,
                                             uint32_t buffer_size,
                                             uint32_t* written_count) {
-  const size_t actual_count =
-      std::min(items_.size() - current_item_, items_per_enumerate());
-  if (!actual_count) {
+  if (items_.size() <= current_item_) {
     return X_ERROR_NO_MORE_FILES;
   }
 
-  const size_t available_count = buffer_size / item_size();
-
-  // Unknown if buffer_size should be respected.
-  assert_false(actual_count > available_count);
+  // The buffer is the title's: write only the items, and their strings after
+  // the array, that fit in it.
+  const size_t string_offset =
+      items_per_enumerate() * sizeof(xam::X_ACHIEVEMENT_DETAILS);
+  const bool uses_strings = !!(flags_ & 7);
+  const auto plan = util::PlanEnumWrite(items_.size() - current_item_,
+                                        items_per_enumerate(), item_size(),
+                                        buffer_size);
+  const size_t actual_count = std::min(
+      plan.count, util::ItemsWithStringsInside(
+                      buffer_size, string_offset,
+                      uses_strings ? xam::X_ACHIEVEMENT_DETAILS::kStringBufferSize
+                                   : 0));
+  if (!plan.ok || !actual_count) {
+    return X_ERROR_INSUFFICIENT_BUFFER;
+  }
 
   auto details = reinterpret_cast<xam::X_ACHIEVEMENT_DETAILS*>(buffer_data);
-  size_t string_offset =
-      items_per_enumerate() * sizeof(xam::X_ACHIEVEMENT_DETAILS);
   auto string_buffer = StringBuffer{
       &buffer_data[string_offset],
       actual_count * xam::X_ACHIEVEMENT_DETAILS::kStringBufferSize};
@@ -143,16 +152,18 @@ uint32_t XAchievementEnumerator::WriteItems(uint8_t* buffer_data,
 uint32_t XTitleEnumerator::WriteItems(uint8_t* buffer_data,
                                       uint32_t buffer_size,
                                       uint32_t* written_count) {
-  const size_t actual_count =
-      std::min(items_.size() - current_item_, items_per_enumerate());
-  if (!actual_count) {
+  if (items_.size() <= current_item_) {
     return X_ERROR_NO_MORE_FILES;
   }
 
-  const size_t available_count = buffer_size / item_size();
-
-  // Unknown if buffer_size should be respected.
-  assert_false(actual_count > available_count);
+  // The buffer is the title's: write only the items that fit in it.
+  const auto plan = util::PlanEnumWrite(items_.size() - current_item_,
+                                        items_per_enumerate(), item_size(),
+                                        buffer_size);
+  if (!plan.ok) {
+    return X_ERROR_INSUFFICIENT_BUFFER;
+  }
+  const size_t actual_count = plan.count;
 
   auto details = reinterpret_cast<XTITLE_PLAYED*>(buffer_data);
 
