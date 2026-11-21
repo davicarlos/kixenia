@@ -64,6 +64,28 @@ uint32_t get_page_count(uint32_t value, uint32_t page_size) {
   return xe::round_up(value, page_size) / page_size;
 }
 
+// Rounds |*value| up to a multiple of |multiple| (0 gives one multiple, as
+// xe::round_up does), or says it doesn't fit in 32 bits. xe::round_up wraps
+// around: round_up(0xFFFFF001, 0x1000) is 0, which the heaps then took as 0
+// pages and so one, and gave back for a title that asked for nearly 4 GiB a
+// success with one page.
+static bool RoundUpChecked(uint32_t* value, uint32_t multiple,
+                           bool zero_is_one_multiple = true) {
+  if (!*value) {
+    if (zero_is_one_multiple) {
+      *value = multiple;
+    }
+    return true;
+  }
+  const uint64_t rounded =
+      (uint64_t(*value) + multiple - 1) / multiple * uint64_t(multiple);
+  if (rounded > UINT32_MAX) {
+    return false;
+  }
+  *value = static_cast<uint32_t>(rounded);
+  return true;
+}
+
 /**
  * Memory map:
  * 0x00000000 - 0x3FFFFFFF (1024mb) - virtual 4k pages
@@ -2066,8 +2088,12 @@ bool BaseHeap::Alloc(uint32_t size, uint32_t alignment,
                      uint32_t allocation_type, uint32_t protect, bool top_down,
                      uint32_t* out_address) {
   *out_address = 0;
-  size = xe::round_up(size, page_size_);
-  alignment = xe::round_up(alignment, page_size_);
+  if (!RoundUpChecked(&size, page_size_) ||
+      !RoundUpChecked(&alignment, page_size_)) {
+    XELOGE("Heap allocation of {:08X} bytes doesn't fit the address space",
+           size);
+    return false;
+  }
 
   // Exclude the top 240MB of the v40000000 heap (64KB guest pages) from
   // general allocation to protect the thread stack region
@@ -2087,8 +2113,12 @@ bool BaseHeap::Alloc(uint32_t size, uint32_t alignment,
 bool BaseHeap::AllocFixed(uint32_t base_address, uint32_t size,
                           uint32_t alignment, uint32_t allocation_type,
                           uint32_t protect) {
-  alignment = xe::round_up(alignment, page_size_);
-  size = xe::align(size, alignment);
+  if (!RoundUpChecked(&alignment, page_size_) ||
+      !RoundUpChecked(&size, alignment, false)) {
+    XELOGE("BaseHeap::AllocFixed of {:08X} bytes doesn't fit the address space",
+           size);
+    return false;
+  }
   uint32_t page_count = get_page_count(size, page_size_);
   uint32_t start_page_number = (base_address - heap_base_) / page_size_;
   uint32_t end_page_number = start_page_number + page_count - 1;
@@ -2342,8 +2372,12 @@ bool BaseHeap::AllocSystemHeap(uint32_t size, uint32_t alignment,
                                uint32_t allocation_type, uint32_t protect,
                                bool top_down, uint32_t* out_address) {
   *out_address = 0;
-  size = xe::round_up(size, page_size_);
-  alignment = xe::round_up(alignment, page_size_);
+  if (!RoundUpChecked(&size, page_size_) ||
+      !RoundUpChecked(&alignment, page_size_)) {
+    XELOGE("Heap allocation of {:08X} bytes doesn't fit the address space",
+           size);
+    return false;
+  }
 
   uint32_t low_address = heap_base_;
   if (heap_type_ == xe::HeapType::kGuestVirtual) {
@@ -2927,8 +2961,12 @@ bool PhysicalHeap::Alloc(uint32_t size, uint32_t alignment,
   top_down = true;
 
   // Adjust alignment size our page size differs from the parent.
-  size = xe::round_up(size, page_size_);
-  alignment = xe::round_up(alignment, page_size_);
+  if (!RoundUpChecked(&size, page_size_) ||
+      !RoundUpChecked(&alignment, page_size_)) {
+    XELOGE("Heap allocation of {:08X} bytes doesn't fit the address space",
+           size);
+    return false;
+  }
 
   auto global_lock = global_critical_region_.Acquire();
 
@@ -2970,8 +3008,12 @@ bool PhysicalHeap::AllocFixed(uint32_t base_address, uint32_t size,
                               uint32_t alignment, uint32_t allocation_type,
                               uint32_t protect) {
   // Adjust alignment size our page size differs from the parent.
-  size = xe::round_up(size, page_size_);
-  alignment = xe::round_up(alignment, page_size_);
+  if (!RoundUpChecked(&size, page_size_) ||
+      !RoundUpChecked(&alignment, page_size_)) {
+    XELOGE("Heap allocation of {:08X} bytes doesn't fit the address space",
+           size);
+    return false;
+  }
 
   auto global_lock = global_critical_region_.Acquire();
 
@@ -3021,8 +3063,12 @@ bool PhysicalHeap::AllocRange(uint32_t low_address, uint32_t high_address,
   *out_address = 0;
 
   // Adjust alignment size our page size differs from the parent.
-  size = xe::round_up(size, page_size_);
-  alignment = xe::round_up(alignment, page_size_);
+  if (!RoundUpChecked(&size, page_size_) ||
+      !RoundUpChecked(&alignment, page_size_)) {
+    XELOGE("Heap allocation of {:08X} bytes doesn't fit the address space",
+           size);
+    return false;
+  }
 
   auto global_lock = global_critical_region_.Acquire();
 

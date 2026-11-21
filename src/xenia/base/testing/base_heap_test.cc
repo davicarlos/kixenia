@@ -211,3 +211,69 @@ TEST_CASE("BaseHeap::Decommit range limits", "[memory]") {
 
 }  // namespace test
 }  // namespace xe
+
+namespace xe {
+namespace test {
+
+TEST_CASE("BaseHeap::Alloc sizes near 4 GiB", "[memory]") {
+  VirtualHeap heap;
+  InitializeSmallHeap(heap);
+
+  SECTION("a size that rounds up past 32 bits is refused, not one page") {
+    // round_up(0xFFFFF001, 0x1000) wrapped to 0, which is one page: a title that
+    // asked for nearly 4 GiB was given success with a single page.
+    uint32_t address = 0xDEADBEEF;
+    REQUIRE_FALSE(heap.Alloc(0xFFFFF001u, kPageSize,
+                             kMemoryAllocationReserve, kMemoryProtectRead,
+                             false, &address));
+    REQUIRE(address == 0);
+    address = 0xDEADBEEF;
+    REQUIRE_FALSE(heap.Alloc(0xFFFFFFFFu, kPageSize,
+                             kMemoryAllocationReserve, kMemoryProtectRead,
+                             true, &address));
+    REQUIRE(address == 0);
+  }
+
+  SECTION("an alignment that rounds up past 32 bits is refused") {
+    uint32_t address = 0;
+    REQUIRE_FALSE(heap.Alloc(kPageSize, 0xFFFFF001u,
+                             kMemoryAllocationReserve, kMemoryProtectRead,
+                             false, &address));
+  }
+
+  SECTION("nothing was reserved by the refused call") {
+    uint32_t address = 0;
+    REQUIRE_FALSE(heap.Alloc(0xFFFFF001u, kPageSize,
+                             kMemoryAllocationReserve, kMemoryProtectRead,
+                             false, &address));
+    // The whole heap is still free.
+    REQUIRE(heap.AllocFixed(kHeapBase, kHeapSize, kPageSize,
+                            kMemoryAllocationReserve, kMemoryProtectRead));
+  }
+
+  SECTION("ordinary sizes still work, and 0 is a page") {
+    uint32_t address = 0;
+    REQUIRE(heap.Alloc(0, kPageSize, kMemoryAllocationReserve,
+                       kMemoryProtectRead, false, &address));
+    REQUIRE(address != 0);
+    uint32_t big = 0;
+    // 14 of the 16 pages, with one taken: it fits wherever that one is.
+    REQUIRE(heap.Alloc(kHeapSize - 2 * kPageSize, kPageSize,
+                       kMemoryAllocationReserve, kMemoryProtectRead, false,
+                       &big));
+    REQUIRE(big != 0);
+  }
+}
+
+TEST_CASE("BaseHeap::AllocFixed sizes near 4 GiB", "[memory]") {
+  VirtualHeap heap;
+  InitializeSmallHeap(heap);
+  REQUIRE_FALSE(heap.AllocFixed(kHeapBase, 0xFFFFF001u, kPageSize,
+                                kMemoryAllocationReserve, kMemoryProtectRead));
+  // The refused call reserved nothing.
+  REQUIRE(heap.AllocFixed(kHeapBase, kPageSize, kPageSize,
+                          kMemoryAllocationReserve, kMemoryProtectRead));
+}
+
+}  // namespace test
+}  // namespace xe
