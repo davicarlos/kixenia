@@ -14,6 +14,7 @@
 #include "xenia/gpu/graphics_system.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/shim_utils.h"
+#include "xenia/kernel/util/video_flags.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_rtl.h"
 #include "xenia/xbox.h"
@@ -103,6 +104,10 @@ static std::pair<uint32_t, uint32_t> CalculateScaledAspectRatio(uint32_t fb_x,
 namespace xe {
 namespace kernel {
 namespace xboxkrnl {
+
+X_STATUS xeExGetXConfigSetting(X_CONFIG_CATEGORY category,
+                               const uint16_t setting_id, void* buffer,
+                               uint16_t buffer_size, uint16_t* required_size);
 
 // https://web.archive.org/web/20150805074003/https://www.tweakoz.com/orkid/
 // http://www.tweakoz.com/orkid/dox/d3/d52/xb360init_8cpp_source.html
@@ -230,17 +235,21 @@ void VdQueryVideoMode_entry(pointer_t<X_VIDEO_MODE> video_mode) {
 DECLARE_XBOXKRNL_EXPORT1(VdQueryVideoMode, kVideo, kStub);
 
 dword_result_t VdQueryVideoFlags_entry() {
+  // Semântica conferida no kernel 1888 (0x80095030).
+  uint32_t cfg_be = 0;
+  uint16_t cfg_size = 0;
+  const bool cfg_ok =
+      xeExGetXConfigSetting(XCONFIG_USER_CATEGORY, XCONFIG_USER_VIDEO_FLAGS,
+                            &cfg_be, sizeof(cfg_be),
+                            &cfg_size) == X_STATUS_SUCCESS;
+
   X_VIDEO_MODE mode;
   VdQueryVideoMode(&mode, false);
 
-  uint32_t flags = 0;
-  flags |= mode.is_widescreen ? 1 : 0;
-  flags |= mode.display_width >= 1280 ? 2 : 0;
-  flags |= mode.display_width >= 1920 ? 4 : 0;
-
-  return flags;
+  return util::ComputeVideoFlags(cfg_ok, xe::byte_swap(cfg_be),
+                                 mode.display_width, mode.is_widescreen != 0);
 }
-DECLARE_XBOXKRNL_EXPORT1(VdQueryVideoFlags, kVideo, kStub);
+DECLARE_XBOXKRNL_EXPORT1(VdQueryVideoFlags, kVideo, kImplemented);
 
 dword_result_t VdSetDisplayMode_entry(dword_t flags) {
   // Often 0x40000000.
