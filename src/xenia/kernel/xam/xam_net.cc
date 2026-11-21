@@ -274,6 +274,40 @@ dword_result_t XNetLogonGetMachineID_entry(lpqword_t machine_id_ptr) {
 }
 DECLARE_XAM_EXPORT1(XNetLogonGetMachineID, kNetworking, kStub);
 
+// NetDll_XnpLogonGetStatus(caller, out20, out_reason): read from xam 17559
+// (thunk 0x817415b0 -> 0x81763d10 -> 0x8174fbc8). It gives the state of the
+// Live logon state machine, not an HRESULT: 0 is not started, 1 is a failure
+// whose reason is in |out_reason|, 3-5 are in progress, and 6 or more is
+// logged on (which makes it copy 0x14 bytes of the session into |out20|; it is
+// zeroed otherwise). Both pointers are optional. There is no logon here, so it
+// is 0 and nothing but zeros is written: never a logged on state, which a title
+// would answer by reading a Live session that isn't there. What |out20| holds
+// when logged on (a machine id?) and the failure reasons are not proved.
+dword_result_t NetDll_XnpLogonGetStatus_entry(dword_t caller, lpvoid_t out20,
+                                              lpdword_t out_reason) {
+  if (out20 && kernel_memory()->IsGuestRangeCommitted(out20.guest_address(),
+                                                      0x14)) {
+    std::memset(out20.as<uint8_t*>(), 0, 0x14);
+  }
+  if (out_reason) {
+    *out_reason = 0;
+  }
+  return 0;
+}
+DECLARE_XAM_EXPORT1(NetDll_XnpLogonGetStatus, kNetworking, kSketchy);
+
+// NetDll_XNetQosGetListenStats(caller, key, out): read from xam 17559 (thunk
+// 0x817412b0). It looks the listener up by its XNKID and, when there is none,
+// gives WSAEINVAL and writes nothing; when there is, copies six counters.
+// Listening for QoS needs a System Link, and what is listened for is not kept
+// by key here, so a key is never found: that is what it gives.
+dword_result_t NetDll_XNetQosGetListenStats_entry(dword_t caller,
+                                                  lpvoid_t key_ptr,
+                                                  lpvoid_t out_ptr) {
+  return uint32_t(X_WSAError::X_WSAEINVAL);
+}
+DECLARE_XAM_EXPORT1(NetDll_XNetQosGetListenStats, kNetworking, kSketchy);
+
 dword_result_t NetDll_XNetGetOpt_entry(dword_t one, dword_t option_id,
                                        lpvoid_t buffer_ptr,
                                        lpdword_t buffer_size) {
