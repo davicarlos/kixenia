@@ -17,6 +17,7 @@
 
 #include "xenia/base/cvar.h"
 #include "xenia/base/profiling.h"
+#include "xenia/hid/deadzone.h"
 #include "xenia/hid/input_driver.h"
 #include "xenia/kernel/util/shim_utils.h"
 
@@ -425,13 +426,11 @@ void InputSystem::AdjustDeadzoneLevels(const uint8_t slot,
     const double deadzone_y_value = std::sin(theta) * deadzone_ly_percentage;
     const double deadzone_x_value = std::cos(theta) * deadzone_lx_percentage;
 
-    if (gamepad->thumb_ly > -deadzone_y_value &&
-        gamepad->thumb_ly < deadzone_y_value) {
+    if (IsInsideDeadzone(gamepad->thumb_ly, deadzone_y_value)) {
       gamepad->thumb_ly = 0;
     }
 
-    if (gamepad->thumb_lx > -deadzone_x_value &&
-        gamepad->thumb_lx < deadzone_x_value) {
+    if (IsInsideDeadzone(gamepad->thumb_lx, deadzone_x_value)) {
       gamepad->thumb_lx = 0;
     }
   }
@@ -452,13 +451,11 @@ void InputSystem::AdjustDeadzoneLevels(const uint8_t slot,
     const double deadzone_y_value = std::sin(theta) * deadzone_ry_percentage;
     const double deadzone_x_value = std::cos(theta) * deadzone_rx_percentage;
 
-    if (gamepad->thumb_ry > -deadzone_y_value &&
-        gamepad->thumb_ry < deadzone_y_value) {
+    if (IsInsideDeadzone(gamepad->thumb_ry, deadzone_y_value)) {
       gamepad->thumb_ry = 0;
     }
 
-    if (gamepad->thumb_rx > -deadzone_x_value &&
-        gamepad->thumb_rx < deadzone_x_value) {
+    if (IsInsideDeadzone(gamepad->thumb_rx, deadzone_x_value)) {
       gamepad->thumb_rx = 0;
     }
   }

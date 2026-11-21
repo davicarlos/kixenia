@@ -12,6 +12,7 @@
 #include "xenia/base/assert.h"
 #include "xenia/cpu/ppc/ppc_context.h"
 #include "xenia/cpu/ppc/ppc_hir_builder.h"
+#include "xenia/cpu/ppc/ppc_mtfsf_mask.h"
 
 #include <stddef.h>
 
@@ -535,12 +536,7 @@ int InstrEmit_mtfsfx(PPCHIRBuilder& f, const InstrData& i) {
     assert_zero(i.XFL.W);
     // Store under control of mask.
     // Expand the mask from 8 bits -> 32 bits.
-    uint32_t mask = 0;
-    for (int j = 0; j < 8; j++) {
-      if (i.XFL.FM & (1 << (j ^ 7))) {
-        mask |= 0xF << (4 * j);
-      }
-    }
+    const uint32_t mask = ExpandMtfsfMask(i.XFL.FM);
 
     Value* v = f.Truncate(f.Cast(f.LoadFPR(i.XFL.RB), INT64_TYPE), INT32_TYPE);
     if (mask != 0xFFFFFFFF) {
