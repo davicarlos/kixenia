@@ -187,7 +187,8 @@ class XdbfFile {
 
  private:
   bool LoadHeader(const XdbfHeader* header);
-  void LoadEntries(const XdbfEntry* table_of_content, const uint8_t* data_ptr);
+  void LoadEntries(const XdbfEntry* table_of_content, const uint8_t* data_ptr,
+                   uint64_t data_start, uint64_t buffer_size);
   void LoadFreeEntries(const XdbfFileLoc* free_entries);
 };
 

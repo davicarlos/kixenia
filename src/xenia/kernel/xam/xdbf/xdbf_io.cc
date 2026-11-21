@@ -9,6 +9,8 @@
 
 #include "xenia/kernel/xam/xdbf/xdbf_io.h"
 
+#include "xenia/base/xdbf_bounds.h"
+
 namespace xe {
 namespace kernel {
 namespace xam {
@@ -24,15 +26,26 @@ XdbfFile::XdbfFile(const std::span<const uint8_t> buffer) {
     return;
   }
 
+  // The counts come from the file: refuse a header whose tables don't fit in
+  // the buffer, instead of reading past it.
+  uint64_t data_start = 0;
+  if (!XdbfTablesFit(buffer.size(), sizeof(XdbfHeader), sizeof(XdbfEntry),
+                     sizeof(XdbfFileLoc), header_.entry_count,
+                     header_.entry_used, header_.free_count, header_.free_used,
+                     &data_start)) {
+    header_ = {};
+    return;
+  }
+
   ptr += sizeof(XdbfHeader);
 
   const XdbfFileLoc* free_ptr = reinterpret_cast<const XdbfFileLoc*>(
-      ptr + (sizeof(XdbfEntry) * header_.entry_count));
+      ptr + (sizeof(XdbfEntry) * uint64_t(header_.entry_count)));
 
-  const uint8_t* data_ptr = reinterpret_cast<const uint8_t*>(free_ptr) +
-                            (sizeof(XdbfFileLoc) * header_.free_count);
+  const uint8_t* data_ptr = buffer.data() + data_start;
 
-  LoadEntries(reinterpret_cast<const XdbfEntry*>(ptr), data_ptr);
+  LoadEntries(reinterpret_cast<const XdbfEntry*>(ptr), data_ptr, data_start,
+              buffer.size());
   LoadFreeEntries(free_ptr);
 }
 
@@ -48,17 +61,26 @@ bool XdbfFile::LoadHeader(const XdbfHeader* header) {
 uint32_t XdbfFile::CalculateEntriesSize() const {
   // XDBF always contains at least 1 free entry that marks EOF. That's why we
   // can use it to get size of data in file.
+  if (free_entries_.empty()) {
+    return 0;
+  }
   return free_entries_.back().offset;
 }
 
 void XdbfFile::LoadEntries(const XdbfEntry* table_of_content,
-                           const uint8_t* data_ptr) {
+                           const uint8_t* data_ptr, uint64_t data_start,
+                           uint64_t buffer_size) {
   if (!table_of_content || !data_ptr) {
     return;
   }
 
-  for (uint32_t i = 0; i < header_.entry_used; i++) {
-    entries_.push_back({table_of_content++, data_ptr});
+  for (uint32_t i = 0; i < header_.entry_used; i++, table_of_content++) {
+    // An entry pointing outside the buffer is skipped, not copied.
+    if (!XdbfRangeFits(data_start, table_of_content->offset,
+                       table_of_content->size, buffer_size)) {
+      continue;
+    }
+    entries_.push_back({table_of_content, data_ptr});
   }
 }
 
@@ -90,9 +112,9 @@ const Entry* const XdbfFile::GetEntry(uint16_t section, uint64_t id) const {
 }
 
 uint32_t XdbfFile::CalculateDataStartOffset() const {
-  const uint32_t entry_size = sizeof(XdbfEntry) * header_.entry_count;
-  const uint32_t free_size = sizeof(XdbfFileLoc) * header_.free_count;
-  return sizeof(XdbfHeader) + entry_size + free_size;
+  const uint64_t entry_size = sizeof(XdbfEntry) * uint64_t(header_.entry_count);
+  const uint64_t free_size = sizeof(XdbfFileLoc) * uint64_t(header_.free_count);
+  return static_cast<uint32_t>(sizeof(XdbfHeader) + entry_size + free_size);
 }
 
 }  // namespace xam
