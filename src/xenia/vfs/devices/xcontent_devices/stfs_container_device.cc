@@ -8,6 +8,7 @@
  */
 
 #include "xenia/vfs/devices/xcontent_devices/stfs_container_device.h"
+#include "xenia/vfs/stfs_bounds.h"
 #include "xenia/vfs/stfs_parent.h"
 #include "xenia/base/logging.h"
 #include "xenia/kernel/xam/content_manager.h"
@@ -67,6 +68,10 @@ StfsContainerDevice::Result StfsContainerDevice::Read() {
   size_t n = 0;
   for (n = 0; n < descriptor.file_table_block_count; n++) {
     const size_t offset = BlockToOffset(table_block_index);
+    if (!StfsRangeInside(offset, sizeof(StfsDirectoryBlock), data_->size())) {
+      XELOGW("STFS file table block {} is not inside the file", n);
+      break;
+    }
     directory = *reinterpret_cast<StfsDirectoryBlock*>(data_->data() + offset);
 
     for (size_t m = 0; m < kEntriesPerDirectoryBlock; m++) {
@@ -100,6 +105,10 @@ StfsContainerDevice::Result StfsContainerDevice::Read() {
     }
 
     const StfsHashEntry* block_hash = GetBlockHash(table_block_index);
+    if (!block_hash) {
+      XELOGW("STFS hash of file table block {} is not inside the file", n);
+      break;
+    }
     table_block_index = block_hash->level0_next_block();
     if (table_block_index == kEndOfChain) {
       break;
@@ -156,9 +165,16 @@ std::unique_ptr<StfsContainerEntry> StfsContainerDevice::ReadEntry(
       size_t block_size =
           std::min(static_cast<size_t>(kBlockSize), remaining_size);
       size_t offset = BlockToOffset(block_index);
+      if (!StfsRangeInside(offset, block_size, data_->size())) {
+        // A block the package names but doesn't have.
+        break;
+      }
       entry->block_list_.push_back({0, offset, block_size});
       remaining_size -= block_size;
       auto block_hash = GetBlockHash(block_index);
+      if (!block_hash) {
+        break;
+      }
       block_index = block_hash->level0_next_block();
     }
 
@@ -251,12 +267,16 @@ const uint8_t StfsContainerDevice::GetAmountOfHashLevelsToCheck(
   return 0;
 }
 
-void StfsContainerDevice::UpdateCachedHashTable(
+bool StfsContainerDevice::UpdateCachedHashTable(
     uint32_t block_index, uint8_t hash_level,
     uint32_t& secondary_table_offset) {
   const size_t hash_offset = BlockToHashBlockOffset(block_index, hash_level);
   // Do nothing. It's already there.
   if (!cached_hash_tables_.count(hash_offset)) {
+    if (!StfsRangeInside(uint64_t(hash_offset) + secondary_table_offset,
+                         sizeof(StfsHashTable), data_->size())) {
+      return false;
+    }
     cached_hash_tables_[hash_offset] = *reinterpret_cast<StfsHashTable*>(
         data_->data() + hash_offset + secondary_table_offset);
   }
@@ -269,14 +289,18 @@ void StfsContainerDevice::UpdateCachedHashTable(
   const StfsHashEntry* record_data =
       &cached_hash_tables_[hash_offset].entries[record];
   secondary_table_offset = record_data->levelN_active_index() ? kBlockSize : 0;
+  return true;
 }
 
-void StfsContainerDevice::UpdateCachedHashTables(
+bool StfsContainerDevice::UpdateCachedHashTables(
     uint32_t block_index, uint8_t highest_hash_level_to_update,
     uint32_t& secondary_table_offset) {
   for (int8_t level = highest_hash_level_to_update; level >= 0; level--) {
-    UpdateCachedHashTable(block_index, level, secondary_table_offset);
+    if (!UpdateCachedHashTable(block_index, level, secondary_table_offset)) {
+      return false;
+    }
   }
+  return true;
 }
 
 const StfsHashEntry* StfsContainerDevice::GetBlockHash(uint32_t block_index) {
@@ -296,12 +320,18 @@ const StfsHashEntry* StfsContainerDevice::GetBlockHash(uint32_t block_index) {
     hash_levels_to_process = 0;
   }
 
-  UpdateCachedHashTables(block_index, hash_levels_to_process,
-                         secondary_table_offset);
+  if (!UpdateCachedHashTables(block_index, hash_levels_to_process,
+                              secondary_table_offset)) {
+    return nullptr;
+  }
 
   const size_t hash_offset = BlockToHashBlockOffset(block_index, 0);
+  const auto table = cached_hash_tables_.find(hash_offset);
+  if (table == cached_hash_tables_.end()) {
+    return nullptr;
+  }
   const uint32_t record = block_index % kBlocksPerHashLevel[0];
-  return &cached_hash_tables_[hash_offset].entries[record];
+  return &table->second.entries[record];
 }
 
 const uint8_t StfsContainerDevice::GetBlocksPerHashTableFromContainerHeader()
