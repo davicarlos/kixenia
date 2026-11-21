@@ -11,6 +11,7 @@
 #define XENIA_GPU_COMMAND_PROCESSOR_H_
 
 #include "xenia/gpu/register_index_plan.h"
+#include "xenia/gpu/shader_load_plan.h"
 #include "xenia/base/cvar.h"
 #include <array>
 #include <atomic>

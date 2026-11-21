@@ -1626,6 +1626,13 @@ bool COMMAND_PROCESSOR::ExecutePacketType3_IM_LOAD(uint32_t packet,
         size_dwords);
   }
 
+  // The address and size are the ring's: the ucode has to be inside the
+  // physical view, or reading it goes past the 512 MiB the host maps.
+  if (!IsPhysicalRangeInView(addr, uint64_t(size_dwords) * 4)) {
+    XELOGE("GPU: PM4 IM_LOAD of {} dwords at {:08X} is not inside memory",
+           size_dwords, addr);
+    return true;
+  }
   trace_writer_.WriteMemoryRead(CpuToGpu(addr), size_dwords * 4);
   auto shader = COMMAND_PROCESSOR::LoadShader(
       shader_type, memory_->TranslatePhysical<uint32_t*>(addr), size_dwords);
@@ -1658,6 +1665,21 @@ bool COMMAND_PROCESSOR::ExecutePacketType3_IM_LOAD_IMMEDIATE(
   assert_true(start == 0);
   assert_true(reader_.read_count() >= size_dwords * 4);
   assert_true(count - 2 >= size_dwords);
+
+  // The size is the ring's: the ucode has to be inside the packet, and the ring
+  // without wrapping. A packet that is not is skipped, by the dwords it says it
+  // has after the two read, so the stream stays in step.
+  if (!IsValidImLoadImmediate(
+          dword0, count, size_dwords,
+          uint64_t(reader_.capacity()) - reader_.read_offset())) {
+    XELOGE("GPU: PM4 IM_LOAD_IMMEDIATE of {} dwords in a packet of {} is not "
+           "valid; skipped",
+           size_dwords, count);
+    if (count > 2) {
+      reader_.AdvanceRead((count - 2) * sizeof(uint32_t));
+    }
+    return true;
+  }
 
   if (COMMAND_PROCESSOR::debug_markers_enabled()) {
     COMMAND_PROCESSOR::InsertDebugMarker(
