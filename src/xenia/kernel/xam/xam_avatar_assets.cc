@@ -20,6 +20,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <mutex>
 #include <optional>
 #include <random>
@@ -35,6 +36,7 @@
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/vfs/devices/host_path_entry.h"
+#include "xenia/vfs/avatar_item_package.h"
 #include "xenia/vfs/devices/xcontent_container_device.h"
 
 DEFINE_path(avatar_asset_package, "",
@@ -425,6 +427,47 @@ bool LoadAssetPack() {
   return true;
 }
 
+// Installed avatar items (content type 0x9000), which is where xam 17559 looks
+// for an asset that isn't the stock pack's or the title's own (0x819821A8
+// describes the package as 0x9000 with the title id in the asset id's last four
+// bytes and no xuid). The package is found by the asset id its header names,
+// not by its file name. What the xam does first (a per profile cache of
+// assets, and which asset ids it applies to) was not read, so this is the
+// installed packages only, and an asset that isn't installed is not found, as
+// before.
+std::optional<std::span<const uint8_t>> FindInstalledAsset(const uint8_t* id) {
+  static std::mutex installed_mutex;
+  static std::map<std::array<uint8_t, 16>, std::vector<uint8_t>> installed;
+  std::array<uint8_t, 16> key;
+  std::memcpy(key.data(), id, 16);
+  std::lock_guard<std::mutex> lock(installed_mutex);
+  if (auto found = installed.find(key); found != installed.end()) {
+    return std::span<const uint8_t>(found->second);
+  }
+  auto* content = kernel_state()->content_manager();
+  if (!content) {
+    return std::nullopt;
+  }
+  const uint32_t title_id = load_be32(id + 12);
+  for (const auto& data : content->ListContent(
+           0, 0, title_id, XContentType::kAvatarItem)) {
+    std::filesystem::path path;
+    if (!content->GetPackageHostPath(0, data, &path)) {
+      continue;
+    }
+    std::vector<uint8_t> strb;
+    if (vfs::ReadAvatarItemStrb(path, id, &strb)) {
+      XELOGI("Avatar: installed asset found for title {:08X} ({} bytes)",
+             title_id, strb.size());
+      return std::span<const uint8_t>(
+          installed.emplace(key, std::move(strb)).first->second);
+    }
+  }
+  XELOGW("Avatar: asset of title {:08X} with source {} is not installed",
+         title_id, id[6] & 0xF);
+  return std::nullopt;
+}
+
 // The STRB file of an asset: stock assets from the pack, titles' own assets
 // from guest memory (their IDs carry the address, see SetCustomAsset).
 std::optional<std::span<const uint8_t>> FindAsset(const uint8_t* id) {
@@ -459,8 +502,7 @@ std::optional<std::span<const uint8_t>> FindAsset(const uint8_t* id) {
     }
     return std::span<const uint8_t>(TranslateVirtual(address), size);
   }
-  // Marketplace and downloaded assets aren't available.
-  return std::nullopt;
+  return FindInstalledAsset(id);
 }
 
 struct Color {

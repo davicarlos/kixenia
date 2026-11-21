@@ -255,6 +255,11 @@ class ContentManager {
   X_RESULT CheckPackageName(const uint64_t xuid,
                             const XCONTENT_AGGREGATE_DATA& data);
   bool ContentExists(const uint64_t xuid, const XCONTENT_AGGREGATE_DATA& data);
+  // The host path of the package |data| names, without mounting it. False when
+  // there is no such package.
+  bool GetPackageHostPath(const uint64_t xuid,
+                          const XCONTENT_AGGREGATE_DATA& data,
+                          std::filesystem::path* out);
   X_RESULT WriteContentHeaderFile(const uint64_t xuid,
                                   XCONTENT_AGGREGATE_DATA data);
   X_RESULT ReadContentHeaderFile(const std::filesystem::path& package_path,

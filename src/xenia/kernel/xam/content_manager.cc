@@ -403,6 +403,17 @@ std::unique_ptr<ContentPackage> ContentManager::ResolvePackage(
   return package;
 }
 
+bool ContentManager::GetPackageHostPath(const uint64_t xuid,
+                                        const XCONTENT_AGGREGATE_DATA& data,
+                                        std::filesystem::path* out) {
+  std::filesystem::path path;
+  if (ResolvePackagePath(xuid, data, path) || !std::filesystem::exists(path)) {
+    return false;
+  }
+  *out = std::move(path);
+  return true;
+}
+
 bool ContentManager::ContentExists(const uint64_t xuid,
                                    const XCONTENT_AGGREGATE_DATA& data) {
   std::filesystem::path path;
