@@ -20,6 +20,15 @@ RingBuffer::RingBuffer(uint8_t* buffer, size_t capacity)
 
 void RingBuffer::AdvanceRead(size_t _count) {
   ring_size_t count = static_cast<ring_size_t>(_count);
+  // A count of a whole ring or more (a packet longer than the buffer it is
+  // read from) went round past the start: the offset was left outside the
+  // buffer. The division is only for that case, as this runs for every packet.
+  if (count >= capacity_) {
+    if (!capacity_) {
+      return;
+    }
+    count %= capacity_;
+  }
   if (read_offset_ + count < capacity_) {
     read_offset_ += count;
   } else {
@@ -31,6 +40,13 @@ void RingBuffer::AdvanceRead(size_t _count) {
 
 void RingBuffer::AdvanceWrite(size_t _count) {
   ring_size_t count = static_cast<ring_size_t>(_count);
+  // See AdvanceRead.
+  if (count >= capacity_) {
+    if (!capacity_) {
+      return;
+    }
+    count %= capacity_;
+  }
 
   if (write_offset_ + count < capacity_) {
     write_offset_ += count;
