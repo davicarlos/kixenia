@@ -15,6 +15,7 @@
 #include "xenia/base/pe_image.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/user_module.h"
+#include "xenia/kernel/util/memory_compare.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_threading.h"
@@ -34,18 +35,10 @@ dword_result_t RtlCompareMemory_entry(lpvoid_t source1, lpvoid_t source2,
   uint8_t* p1 = source1;
   uint8_t* p2 = source2;
 
-  // Note that the return value is the number of bytes that match, so it's best
-  // we just do this ourselves vs. using memcmp.
-  // On Windows we could use the builtin function.
-
-  uint32_t c = 0;
-  for (uint32_t n = 0; n < length; n++, p1++, p2++) {
-    if (*p1 == *p2) {
-      c++;
-    }
-  }
-
-  return c;
+  // The return value is the number of bytes that match from the start, up to
+  // the first one that differs (not the number of equal bytes in the range), so
+  // memcmp, which only says whether they differ, can't be used.
+  return static_cast<uint32_t>(util::CompareMemoryPrefix(p1, p2, length));
 }
 DECLARE_XBOXKRNL_EXPORT1(RtlCompareMemory, kMemory, kImplemented);
 
