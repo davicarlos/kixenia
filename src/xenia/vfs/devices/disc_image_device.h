@@ -73,8 +73,10 @@ class DiscImageDevice : public Device {
   Error Verify(ParseState* state);
   bool VerifyMagic(ParseState* state, size_t offset);
   Error ReadAllEntries(ParseState* state, const uint8_t* root_buffer);
-  bool ReadEntry(ParseState* state, const uint8_t* buffer,
-                 uint32_t entry_ordinal, DiscImageEntry* parent);
+  // |dir_size| is the size of the directory |buffer| is the start of, and
+  // |depth| how far down the recursion is.
+  bool ReadEntry(ParseState* state, const uint8_t* buffer, size_t dir_size,
+                 uint32_t entry_ordinal, DiscImageEntry* parent, int depth);
 };
 
 }  // namespace vfs

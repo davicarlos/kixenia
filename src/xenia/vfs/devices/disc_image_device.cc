@@ -8,6 +8,7 @@
  */
 
 #include "xenia/vfs/devices/disc_image_device.h"
+#include "xenia/vfs/gdfx_walk.h"
 
 #include "xenia/base/literals.h"
 #include "xenia/base/logging.h"
@@ -93,7 +94,7 @@ DiscImageDevice::Error DiscImageDevice::ReadAllEntries(
   root_entry->attributes_ = kFileAttributeDirectory;
   root_entry_ = std::unique_ptr<Entry>(root_entry);
 
-  if (!ReadEntry(state, root_buffer, 0, root_entry)) {
+  if (!ReadEntry(state, root_buffer, state->root_size, 0, root_entry, 0)) {
     return Error::kErrorOutOfMemory;
   }
 
@@ -101,9 +102,15 @@ DiscImageDevice::Error DiscImageDevice::ReadAllEntries(
 }
 
 bool DiscImageDevice::ReadEntry(ParseState* state, const uint8_t* buffer,
-                                uint32_t entry_ordinal,
-                                DiscImageEntry* parent) {
-  const uint8_t* p = buffer + (entry_ordinal * 4);
+                                size_t dir_size, uint32_t entry_ordinal,
+                                DiscImageEntry* parent, int depth) {
+  // The tree is in the image: stop at a depth that only a loop reaches, and
+  // don't read an entry that isn't inside its directory.
+  if (depth > kGdfxMaxWalkDepth ||
+      !GdfxEntryHeaderFits(entry_ordinal, dir_size)) {
+    return false;
+  }
+  const uint8_t* p = buffer + (static_cast<size_t>(entry_ordinal) * 4);
 
   uint16_t node_l = xe::load<uint16_t>(p + 0);
   uint16_t node_r = xe::load<uint16_t>(p + 2);
@@ -115,10 +122,15 @@ bool DiscImageDevice::ReadEntry(ParseState* state, const uint8_t* buffer,
 
   if (node_l == kGdfxPaddingOffset) {
     const uint32_t padded_ordinal = GdfxPaddedEntryOrdinal(entry_ordinal);
-    return !padded_ordinal || ReadEntry(state, buffer, padded_ordinal, parent);
+    return !padded_ordinal || ReadEntry(state, buffer, dir_size, padded_ordinal,
+                                        parent, depth + 1);
   }
 
-  if (node_l && !ReadEntry(state, buffer, node_l, parent)) {
+  if (!GdfxEntryNameFits(entry_ordinal, name_length, dir_size)) {
+    return false;
+  }
+
+  if (node_l && !ReadEntry(state, buffer, dir_size, node_l, parent, depth + 1)) {
     return false;
   }
 
@@ -147,14 +159,16 @@ bool DiscImageDevice::ReadEntry(ParseState* state, const uint8_t* buffer,
     entry->data_size_ = 0;
     if (length) {
       // Not a leaf - read in children.
-      if (state->size < state->game_offset + (sector * kGdfxSectorSize)) {
+      if (!GdfxExtentFits(state->game_offset, static_cast<uint32_t>(sector),
+                          static_cast<uint32_t>(length), state->size,
+                          kGdfxSectorSize)) {
         // Out of bounds read.
         return false;
       }
       // Read child list.
       uint8_t* folder_ptr =
           state->ptr + state->game_offset + (sector * kGdfxSectorSize);
-      if (!ReadEntry(state, folder_ptr, 0, entry.get())) {
+      if (!ReadEntry(state, folder_ptr, length, 0, entry.get(), depth + 1)) {
         return false;
       }
     }
@@ -168,7 +182,8 @@ bool DiscImageDevice::ReadEntry(ParseState* state, const uint8_t* buffer,
   parent->children_.emplace_back(std::move(entry));
 
   // Read next file in the list.
-  if (node_r && !ReadEntry(state, buffer, node_r, parent)) {
+  if (node_r &&
+      !ReadEntry(state, buffer, dir_size, node_r, parent, depth + 1)) {
     return false;
   }
 
