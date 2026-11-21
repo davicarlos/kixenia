@@ -1242,6 +1242,31 @@ dword_result_t XamBackgroundDownloadGetMode_entry() {
 }
 DECLARE_XAM_EXPORT1(XamBackgroundDownloadGetMode, kNone, kImplemented);
 
+// XamBackgroundDownloadItemGetHistoryStatus (0x817105B0, xam 17559): converte o
+// item (2º argumento, um ponteiro) com o auxiliar 0x81714060, que falha para um
+// item nulo; falhando, devolve 1168 (ERROR_NOT_FOUND).
+// XamBackgroundDownloadItemGetStatus (0x81710768): no mesmo caso grava 0 nos três
+// ponteiros de saída (5º, 6º e 7º argumentos, registros r7 a r9) e devolve 0.
+// Itens só nascem de XamBackgroundDownloadItemAdd e GetActiveItem, que não
+// existem aqui, então nenhum item válido chega a estas funções: só o caminho do
+// item nulo foi provado, o do item real não.
+dword_result_t XamBackgroundDownloadItemGetHistoryStatus_entry(
+    dword_t unknown, dword_t item, dword_t out) {
+  return X_ERROR_NOT_FOUND;
+}
+DECLARE_XAM_EXPORT1(XamBackgroundDownloadItemGetHistoryStatus, kNone,
+                    kSketchy);
+
+dword_result_t XamBackgroundDownloadItemGetStatus_entry(
+    dword_t unknown, dword_t item, dword_t arg3, dword_t arg4,
+    lpdword_t out1, lpdword_t out2, lpdword_t out3) {
+  if (out1) *out1 = 0;
+  if (out2) *out2 = 0;
+  if (out3) *out3 = 0;
+  return X_ERROR_SUCCESS;
+}
+DECLARE_XAM_EXPORT1(XamBackgroundDownloadItemGetStatus, kNone, kSketchy);
+
 }  // namespace xam
 }  // namespace kernel
 }  // namespace xe
