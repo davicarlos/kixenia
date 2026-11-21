@@ -881,7 +881,17 @@ bool COMMAND_PROCESSOR::ExecutePacketType3_WAIT_REG_MEM(
         "PM4_WAIT_REG_MEM: %s 0x%08X ref=0x%08X mask=0x%08X",
         is_memory ? "mem" : "reg", poll_reg_addr, ref, mask);
   }
-  assert_true(is_memory || poll_reg_addr < RegisterFile::kRegisterCount);
+  // A register that isn't in the file can't be waited for: skip the wait
+  // rather than read past the file, whose index the ring gave.
+  if (!is_memory &&
+      !IsValidRegisterIndex(poll_reg_addr, RegisterFile::kRegisterCount)) {
+    static std::atomic<bool> logged{false};
+    if (!logged.exchange(true)) {
+      XELOGW("GPU: PM4 WAIT_REG_MEM on register {:X}, which is not there",
+             poll_reg_addr);
+    }
+    return true;
+  }
   const volatile uint32_t& value_ref =
       is_memory ? *reinterpret_cast<uint32_t*>(memory_->TranslatePhysical(
                       poll_reg_addr & ~uint32_t(0x3)))
@@ -1002,10 +1012,18 @@ bool COMMAND_PROCESSOR::ExecutePacketType3_REG_TO_MEM(
         "PM4_REG_TO_MEM: reg[0x%04X] -> 0x%08X", reg_addr, mem_addr & ~0x3);
   }
 
-  uint32_t reg_val;
+  uint32_t reg_val = 0;
 
-  assert_true(reg_addr < RegisterFile::kRegisterCount);
-  reg_val = register_file_->values[reg_addr];
+  // The index is the ring's: a register that isn't there reads as 0.
+  if (IsValidRegisterIndex(reg_addr, RegisterFile::kRegisterCount)) {
+    reg_val = register_file_->values[reg_addr];
+  } else {
+    static std::atomic<bool> logged{false};
+    if (!logged.exchange(true)) {
+      XELOGW("GPU: PM4 REG_TO_MEM of register {:X}, which is not there",
+             reg_addr);
+    }
+  }
 
   auto endianness = static_cast<xenos::Endian>(mem_addr & 0x3);
   mem_addr &= ~0x3;
@@ -1069,9 +1087,17 @@ bool COMMAND_PROCESSOR::ExecutePacketType3_COND_WRITE(
     value = xe::load<uint32_t>(memory_->TranslatePhysical(poll_reg_addr));
     value = GpuSwap(value, endianness);
   } else {
-    // Register.
-    assert_true(poll_reg_addr < RegisterFile::kRegisterCount);
-    value = register_file_->values[poll_reg_addr];
+    // Register: one that isn't in the file reads as 0.
+    if (IsValidRegisterIndex(poll_reg_addr, RegisterFile::kRegisterCount)) {
+      value = register_file_->values[poll_reg_addr];
+    } else {
+      static std::atomic<bool> logged{false};
+      if (!logged.exchange(true)) {
+        XELOGW("GPU: PM4 COND_WRITE on register {:X}, which is not there",
+               poll_reg_addr);
+      }
+      value = 0;
+    }
   }
   bool matched = MatchValueAndRef(value & mask, ref, wait_info);
 
