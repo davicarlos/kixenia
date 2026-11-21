@@ -104,6 +104,9 @@ class alignas(4096) xe_global_mutex {
   void unlock();
   bool try_lock();
   bool is_held_by_current_thread() const;
+  // pthread_self() of the thread holding the lock, 0 if nobody does. Only
+  // meant for diagnostics: it can change as soon as it is read.
+  uint64_t owner() const { return owner_.load(std::memory_order_relaxed); }
 };
 using global_mutex_type = xe_global_mutex;
 
@@ -304,6 +307,12 @@ class global_critical_region {
   // True if the calling host thread currently holds the region. Always false on
   // the std::recursive_mutex fallback, which has no owner query.
   static bool is_held_by_current_thread();
+
+  // The host thread holding the region, as the pthread_self() of that thread,
+  // or 0 when it is free or the platform's mutex doesn't say who holds it
+  // (only the Linux futex one does). For diagnostics, such as telling which
+  // thread a stalled fiber is waiting behind.
+  static uint64_t owner_thread();
 
   // Acquires a lock on the global critical section.
   // Use this when keeping an instance is not possible. Otherwise, prefer

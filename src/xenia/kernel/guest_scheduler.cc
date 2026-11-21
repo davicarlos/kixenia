@@ -13,6 +13,11 @@
 #include <string>
 #include <vector>
 
+#include "xenia/base/platform.h"
+#if XE_PLATFORM_LINUX
+#include <pthread.h>
+#endif
+
 #include "xenia/base/assert.h"
 #include "xenia/base/clock.h"
 #include "xenia/base/logging.h"
@@ -1785,6 +1790,20 @@ void GuestScheduler::ReportNoProgress() {
       "dispatch threads keep switching. Every fiber below is waiting on "
       "something none of them is producing:",
       no_progress_ticks_);
+  // A fiber stuck in the kernel is often behind the global critical region,
+  // held by a host thread that is not a fiber (the camera, audio, ...). Say who
+  // holds it: a name here is the thread to look at.
+#if XE_PLATFORM_LINUX
+  if (const uint64_t owner = xe::global_critical_region::owner_thread()) {
+    char owner_name[32] = {};
+    pthread_getname_np(static_cast<pthread_t>(owner), owner_name,
+                       sizeof(owner_name));
+    XELOGW("  the global critical region is held by host thread '{}' ({:#x})",
+           owner_name[0] ? owner_name : "?", owner);
+  } else {
+    XELOGW("  the global critical region is not held");
+  }
+#endif
   uint64_t now_ms = Clock::QueryHostUptimeMillis();
   std::lock_guard<std::mutex> lock(lock_);
   for (int i = 0; i < kMaxCpus; ++i) {

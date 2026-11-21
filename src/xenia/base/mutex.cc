@@ -322,4 +322,12 @@ bool global_critical_region::is_held_by_current_thread() {
   return mutex().is_held_by_current_thread();
 }
 
+uint64_t global_critical_region::owner_thread() {
+#if XE_PLATFORM_LINUX == 1 && XE_ENABLE_FAST_LINUX_MUTEX == 1
+  return mutex().owner();
+#else
+  return 0;
+#endif
+}
+
 }  // namespace xe
