@@ -15,6 +15,7 @@
 #include "xenia/emulator.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/shim_utils.h"
+#include "xenia/kernel/util/tile_copy.h"
 #include "xenia/kernel/xam/user_profile.h"
 #include "xenia/kernel/xam/user_settings.h"
 #include "xenia/kernel/xam/xam_private.h"
@@ -872,10 +873,16 @@ dword_result_t XamReadTile_entry(dword_t tile_type, dword_t title_id,
       result = X_ERROR_FILE_NOT_FOUND;
     }
 
-    *buffer_size_ptr = static_cast<uint32_t>(tile.size());
+    // The word is the size of the title's buffer going in and the size needed
+    // coming out: read it before it is written, and copy no more than fits.
+    const uint32_t guest_capacity = *buffer_size_ptr;
+    const auto plan = util::PlanTileCopy(tile.size(), guest_capacity);
+    *buffer_size_ptr = plan.size_out;
 
-    if (output_ptr) {
-      memcpy(output_ptr, tile.data(), tile.size());
+    if (output_ptr && plan.fits) {
+      if (plan.copy_bytes) {
+        memcpy(output_ptr, tile.data(), plan.copy_bytes);
+      }
     } else {
       result = X_ERROR_INSUFFICIENT_BUFFER;
     }
