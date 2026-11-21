@@ -121,6 +121,25 @@ um palpite, e está errada. O atendedor do `sc` com `r0 = -1` fica no hypervisor
 `__C_specific_handler` (`(record, frame, contexto, despachante)`, percorre a tabela
 de escopos). Isto prova a convenção do SEH, que faltava.
 
+### `__C_specific_handler` (0x8006FE98), lido do kernel 1888
+
+Argumentos `(registro, frame, contexto, despachante)`. O despachante traz o
+ControlPc em +0 e a entrada da função em +4. O dado do handler está em
+`[Begin - 4]` e é `{count; entradas de 16 bytes {Begin, End, Handler, JumpTarget}}`.
+
+- `ExceptionFlags & 0x66 == 0` (primeira fase): para cada escopo com
+  `Begin <= pc < End` e `JumpTarget != 0`, chama o filtro; resultado negativo
+  devolve 0 (continuar execução), zero segue para o próximo escopo e positivo
+  desenrola até o `JumpTarget`. Sem ninguém, devolve 1 (continuar a busca).
+- Com flags de desenrolar: para cada escopo com `Begin <= pc < End`, se o alvo
+  (campo em +8 do CONTEXT) estiver em `[Begin, End]` (End inclusivo) para e devolve
+  1; se `JumpTarget == 0` roda o finalizador (`ControlPc = End + 4`, argumento 1);
+  se o alvo for o `JumpTarget`, para.
+- Não provado: o auxiliar que invoca o filtro e o significado exato do campo em
+  +8 do CONTEXT.
+
+A lógica pura está em `util/seh_scope_table.h`, com teste `[seh]`.
+
 ## Pendente
 
 1. Abrir `xboxkrnl_1888.exe` e `hv_1888.bin` no Ghidra (idioma
