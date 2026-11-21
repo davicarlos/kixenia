@@ -7,6 +7,8 @@
  ******************************************************************************
  */
 
+#include <atomic>
+
 #include "xenia/apu/audio_system.h"
 #include "xenia/emulator.h"
 #include "xenia/kernel/kernel_state.h"
@@ -101,8 +103,57 @@ dword_result_t XAudioGetVoiceCategoryVolume_entry(dword_t unk,
 DECLARE_XBOXKRNL_EXPORT2(XAudioGetVoiceCategoryVolume, kAudio, kStub,
                          kHighFrequency);
 
-dword_result_t XAudioEnableDucker_entry(dword_t unk) { return X_ERROR_SUCCESS; }
-DECLARE_XBOXKRNL_EXPORT1(XAudioEnableDucker, kAudio, kStub);
+// The ducker lowers the title's volume while the system plays its own sound
+// (a party chat, a guide sound). None of this was read from the real kernel:
+// the argument types are a guess, and no ducking is applied. What is kept is
+// the enabled flag, and the getters give 0 in the 32-bit word they are
+// pointed at, which is neither a level nor a time that was ever set, but is
+// a value a title can read without taking an unset output as garbage.
+static std::atomic<uint32_t> xaudio_ducker_enabled{0};
+
+dword_result_t XAudioEnableDucker_entry(dword_t enable) {
+  xaudio_ducker_enabled = enable ? 1 : 0;
+  return X_ERROR_SUCCESS;
+}
+DECLARE_XBOXKRNL_EXPORT1(XAudioEnableDucker, kAudio, kSketchy);
+
+dword_result_t XAudioIsDuckerEnabled_entry(lpdword_t out_ptr) {
+  if (!out_ptr) {
+    return X_E_INVALIDARG;
+  }
+  *out_ptr = xaudio_ducker_enabled.load();
+  return X_ERROR_SUCCESS;
+}
+DECLARE_XBOXKRNL_EXPORT1(XAudioIsDuckerEnabled, kAudio, kSketchy);
+
+#define XAUDIO_DUCKER_GETTER(Name)                          \
+  dword_result_t Name##_entry(lpdword_t out_ptr) {          \
+    if (!out_ptr) {                                         \
+      return X_E_INVALIDARG;                                \
+    }                                                       \
+    *out_ptr = 0;                                           \
+    return X_ERROR_SUCCESS;                                 \
+  }                                                         \
+  DECLARE_XBOXKRNL_EXPORT1(Name, kAudio, kSketchy);
+
+// The setters take their value as an integer or a float, which isn't known, so
+// they accept it and keep nothing.
+#define XAUDIO_DUCKER_SETTER(Name)                          \
+  dword_result_t Name##_entry(dword_t value) {              \
+    return X_ERROR_SUCCESS;                                 \
+  }                                                         \
+  DECLARE_XBOXKRNL_EXPORT1(Name, kAudio, kSketchy);
+
+XAUDIO_DUCKER_GETTER(XAudioGetDuckerLevel)
+XAUDIO_DUCKER_GETTER(XAudioGetDuckerThreshold)
+XAUDIO_DUCKER_GETTER(XAudioGetDuckerAttackTime)
+XAUDIO_DUCKER_GETTER(XAudioGetDuckerReleaseTime)
+XAUDIO_DUCKER_GETTER(XAudioGetDuckerHoldTime)
+XAUDIO_DUCKER_SETTER(XAudioSetDuckerLevel)
+XAUDIO_DUCKER_SETTER(XAudioSetDuckerThreshold)
+XAUDIO_DUCKER_SETTER(XAudioSetDuckerAttackTime)
+XAUDIO_DUCKER_SETTER(XAudioSetDuckerReleaseTime)
+XAUDIO_DUCKER_SETTER(XAudioSetDuckerHoldTime)
 
 dword_result_t XAudioRegisterRenderDriverClient_entry(lpdword_t callback_ptr,
                                                       lpdword_t driver_ptr) {
