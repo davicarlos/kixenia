@@ -7,6 +7,7 @@
  ******************************************************************************
  */
 
+#include <atomic>
 #include <thread>
 
 #include "xenia/base/clock.h"
@@ -1221,6 +1222,25 @@ DECLARE_XAM_EXPORT1(XamLrcVerifyClientId, kNone, kSketchy);
 // returns 0), so a token is always null here; the non-null case is not handled.
 void XamFreeToken_entry(dword_t token) {}
 DECLARE_XAM_EXPORT1(XamFreeToken, kNone, kSketchy);
+
+// Modo do download em segundo plano. XamBackgroundDownloadSetMode (0x8170FF10,
+// xam 17559) guarda o valor, sem validar, no objeto em 0x81AC5A48 (sob a trava
+// em +0x20) e depois avisa o agendador de downloads; devolve 0.
+// XamBackgroundDownloadGetMode (0x81710000) devolve o valor guardado. O valor
+// inicial do objeto é 0. O agendador não existe aqui, então só o valor é
+// guardado e nenhum download começa.
+static std::atomic<uint32_t> g_background_download_mode{0};
+
+dword_result_t XamBackgroundDownloadSetMode_entry(dword_t mode) {
+  g_background_download_mode.store(mode, std::memory_order_relaxed);
+  return X_ERROR_SUCCESS;
+}
+DECLARE_XAM_EXPORT1(XamBackgroundDownloadSetMode, kNone, kImplemented);
+
+dword_result_t XamBackgroundDownloadGetMode_entry() {
+  return g_background_download_mode.load(std::memory_order_relaxed);
+}
+DECLARE_XAM_EXPORT1(XamBackgroundDownloadGetMode, kNone, kImplemented);
 
 }  // namespace xam
 }  // namespace kernel

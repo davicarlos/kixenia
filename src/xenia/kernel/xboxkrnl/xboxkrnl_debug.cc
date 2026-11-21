@@ -875,7 +875,13 @@ void RtlRaiseException_entry(pointer_t<X_EXCEPTION_RECORD> record,
 
   // RtlRaiseException definitely wasn't a noreturn function, we can return
   // safe-ish
-  XELOGE("Guest attempted to trigger a breakpoint!");
+  // Sem desenrolar: registra o código para medir quais jogos lançam exceções
+  // que o emulador ainda não trata.
+  XELOGE(
+      "Guest raised exception 0x{:08X} (flags 0x{:X}, address 0x{:08X}, {} "
+      "parameters) that is not delivered",
+      uint32_t(record->code), uint32_t(record->exception_flags),
+      uint32_t(record->exception_address), uint32_t(record->number_parameters));
 }
 DECLARE_XBOXKRNL_EXPORT1(RtlRaiseException, kDebug, kStub);
 
