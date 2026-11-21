@@ -158,6 +158,22 @@ Disposição 1 segue, 3 soma `COLLIDED` (0x40), qualquer outra levanta
 Lógica pura em `util/seh_unwind.h`, teste `[seh]`. Ainda não ligada ao
 `RtlUnwind` do emulador; falta o desenrolo virtual (`RtlVirtualUnwind`).
 
+### Busca no `.pdata` e `RtlVirtualUnwind`, kernel 1888
+
+A busca da função (0x8006EBE8) é uma busca binária na tabela `.pdata` de 8 bytes
+`{Begin, word1}`: `pc < Begin` desce, `pc >= Begin + comprimento` sobe, com
+`comprimento = (word1 >> 6) & 0x00FFFFFC` (palavras de 4 bytes nos bits 8..29).
+Lógica pura em `util/pdata_lookup.h`, teste `[seh]`.
+
+`RtlVirtualUnwind` (0x8006F078) não usa registros de desenrolar em tabela:
+ele **interpreta as instruções do prólogo** lendo o código do guest a partir do
+início da função (`lwz r31, 0(ptr)`), classifica cada instrução em uma de 16
+classes por um auxiliar (0x8006EC94 em diante, ainda não lido) e despacha por
+uma tabela de salto em 0x8006F260 para: restaurar GPR/LR/CR de pilha, restaurar
+FPR, ajustar o ponteiro de pilha (`addi`), seguir `__savegprlr_N`/`__restgprlr_N`.
+Também trata o caso de função sem prólogo (retorno direto pelo LR). Isto é o
+que falta ler para ligar o SEH: o classificador de instruções e as 16 ações.
+
 ## Pendente
 
 1. Abrir `xboxkrnl_1888.exe` e `hv_1888.bin` no Ghidra (idioma
