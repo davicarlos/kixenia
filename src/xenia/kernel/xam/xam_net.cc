@@ -23,6 +23,7 @@
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/util/wsa_buffers.h"
+#include "xenia/kernel/util/xnaddr_platform.h"
 #include "xenia/kernel/util/xhttp_args.h"
 #include "xenia/kernel/xam/xam_module.h"
 #include "xenia/kernel/xam/xam_private.h"
@@ -308,6 +309,61 @@ dword_result_t NetDll_XNetQosGetListenStats_entry(dword_t caller,
   return uint32_t(X_WSAError::X_WSAEINVAL);
 }
 DECLARE_XAM_EXPORT1(NetDll_XNetQosGetListenStats, kNetworking, kSketchy);
+
+// NetDll_XNetGetXnAddrPlatform(caller, xnaddr, platform*): read from xam 17559
+// (thunk 0x81741358, the one XNet call with no body of its own). The platform
+// is a byte of the XNADDR: see XNetPlatformFromXnAddr. The xam doesn't look at
+// a null pointer (it would fault); WSAEFAULT here. What the title's XNADDR
+// holds at +0x20 is whatever it has: this reads it and invents nothing.
+dword_result_t NetDll_XNetGetXnAddrPlatform_entry(dword_t caller,
+                                                  lpvoid_t xnaddr_ptr,
+                                                  lpdword_t platform_ptr) {
+  if (!xnaddr_ptr || !platform_ptr ||
+      !kernel_memory()->IsGuestRangeCommitted(xnaddr_ptr.guest_address(),
+                                              uint32_t(util::kXnAddrSize))) {
+    return uint32_t(X_WSAError::X_WSAEFAULT);
+  }
+  uint32_t platform = 0;
+  const uint32_t result = util::XNetPlatformFromXnAddr(
+      xnaddr_ptr.as<const uint8_t*>(), &platform);
+  *platform_ptr = platform;
+  return result;
+}
+DECLARE_XAM_EXPORT1(NetDll_XNetGetXnAddrPlatform, kNetworking, kSketchy);
+
+// The three below fail the way the xam does when what they look up isn't
+// registered, which is always here (the xam answers 0x276D before when XNet
+// isn't started: not modelled, as XNetServerToInAddr doesn't). Nothing is
+// written to the output on failure.
+//
+// NetDll_XNetTsAddrToInAddr(caller, tsaddr, service_id, xnkid, in_addr*): the
+// signature from xam 17559 (body 0x817548A8).
+dword_result_t NetDll_XNetTsAddrToInAddr_entry(dword_t caller,
+                                               lpvoid_t tsaddr_ptr,
+                                               dword_t service_id,
+                                               lpvoid_t xnkid_ptr,
+                                               lpdword_t in_addr_ptr) {
+  return uint32_t(X_WSAError::X_WSAEINVAL);
+}
+DECLARE_XAM_EXPORT1(NetDll_XNetTsAddrToInAddr, kNetworking, kSketchy);
+
+// NetDll_XNetInAddrToServer(caller, in_addr, service_id*): body 0x8174DB50,
+// decoded by hand; the lookup that fails is what is relied on.
+dword_result_t NetDll_XNetInAddrToServer_entry(dword_t caller, dword_t in_addr,
+                                               lpdword_t service_id_ptr) {
+  return uint32_t(X_WSAError::X_WSAEINVAL);
+}
+DECLARE_XAM_EXPORT1(NetDll_XNetInAddrToServer, kNetworking, kSketchy);
+
+// NetDll_XNetDnsReverseRelease(caller, xndns*): body 0x81756930 looks the
+// pointer up among the queries that XNetDnsReverseLookup made, and gives
+// WSAEINVAL for one it doesn't know. There is no reverse lookup here (it is a
+// real DNS query), so none is known, and nothing is freed.
+dword_result_t NetDll_XNetDnsReverseRelease_entry(dword_t caller,
+                                                  lpvoid_t xndns_ptr) {
+  return uint32_t(X_WSAError::X_WSAEINVAL);
+}
+DECLARE_XAM_EXPORT1(NetDll_XNetDnsReverseRelease, kNetworking, kSketchy);
 
 dword_result_t NetDll_XNetGetOpt_entry(dword_t one, dword_t option_id,
                                        lpvoid_t buffer_ptr,
