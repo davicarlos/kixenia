@@ -1839,6 +1839,20 @@ dword_result_t NetDll_XNetUnregisterInAddr_entry(dword_t caller,
 }
 DECLARE_XAM_EXPORT1(NetDll_XNetUnregisterInAddr, kNetworking, kImplemented);
 
+// Maps the address of a Xbox Live server, which the title got from a security
+// gateway, to an IP address. xam 17559 (0x81740FC0, which calls 0x81754770)
+// answers WSAENOTINITIALISED (0x276D) before XNet is started and WSAEINVAL
+// (0x2726) when the address isn't a server it knows; on success it writes the
+// address to the last argument and returns 0. No server is known here, as
+// there is no Xbox Live, so this answers what xam does for an address it
+// doesn't know. The title's other arguments are not used.
+dword_result_t NetDll_XNetServerToInAddr_entry(dword_t caller, dword_t ina,
+                                               dword_t service_id,
+                                               lpdword_t out_ina) {
+  return uint32_t(X_WSAError::X_WSAEINVAL);
+}
+DECLARE_XAM_EXPORT1(NetDll_XNetServerToInAddr, kNetworking, kSketchy);
+
 // URL_COMPONENTSA with 32-bit guest pointers.
 struct X_URL_COMPONENTS {
   xe::be<uint32_t> struct_size;

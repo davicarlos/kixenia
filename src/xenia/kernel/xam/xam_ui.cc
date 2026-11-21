@@ -1621,6 +1621,79 @@ dword_result_t XamShowNuiJoinSessionInProgressUI_entry(dword_t tracking_id,
 }
 DECLARE_XAM_EXPORT1(XamShowNuiJoinSessionInProgressUI, kUI, kImplemented);
 
+// The Xbox Live screens without the Kinect check (friends, players, messages,
+// friend request, game invite, message compose, player review). In xam 17559
+// XamShowFriendsUI (0x816C1CF0), XamShowPlayersUI (0x816C1DD0) and
+// XamShowMessageComposeUI (0x816C2CD8) fill a 0x650 byte request and pass it to
+// one function (0x816C1718) that answers 5 (access denied) unless the user is
+// signed in, and otherwise sends message 0x21002 to the guide app (0xFE). No
+// profile is on Xbox Live here and there is no guide screen for them, so for a
+// signed-in user this answers not logged on, as the Kinect versions above do.
+// The other four share the shape by analogy (their code was not read).
+static X_RESULT CheckLiveScreen(uint32_t user_index) {
+  if (user_index < XUserMaxUserCount &&
+      kernel_state()->xam_state()->IsUserSignedIn(user_index)) {
+    return X_ERROR_NOT_LOGGED_ON;
+  }
+  return X_ERROR_ACCESS_DENIED;
+}
+
+dword_result_t XamShowFriendsUI_entry(dword_t user_index) {
+  return CheckLiveScreen(user_index);
+}
+DECLARE_XAM_EXPORT1(XamShowFriendsUI, kUI, kSketchy);
+
+dword_result_t XamShowPlayersUI_entry(dword_t user_index) {
+  return CheckLiveScreen(user_index);
+}
+DECLARE_XAM_EXPORT1(XamShowPlayersUI, kUI, kSketchy);
+
+dword_result_t XamShowMessagesUI_entry(dword_t user_index) {
+  return CheckLiveScreen(user_index);
+}
+DECLARE_XAM_EXPORT1(XamShowMessagesUI, kUI, kSketchy);
+
+dword_result_t XamShowFriendRequestUI_entry(dword_t user_index, qword_t xuid) {
+  return CheckLiveScreen(user_index);
+}
+DECLARE_XAM_EXPORT1(XamShowFriendRequestUI, kUI, kSketchy);
+
+dword_result_t XamShowPlayerReviewUI_entry(dword_t user_index, qword_t xuid) {
+  return CheckLiveScreen(user_index);
+}
+DECLARE_XAM_EXPORT1(XamShowPlayerReviewUI, kUI, kSketchy);
+
+dword_result_t XamShowGameInviteUI_entry(dword_t user_index, lpqword_t xuids,
+                                         dword_t xuid_count, lpvoid_t text) {
+  if (!xuid_count) {
+    return X_ERROR_INVALID_PARAMETER;
+  }
+  return CheckLiveScreen(user_index);
+}
+DECLARE_XAM_EXPORT1(XamShowGameInviteUI, kUI, kSketchy);
+
+dword_result_t XamShowMessageComposeUI_entry(dword_t user_index,
+                                             lpqword_t xuids,
+                                             dword_t xuid_count,
+                                             lpvoid_t text) {
+  return CheckLiveScreen(user_index);
+}
+DECLARE_XAM_EXPORT1(XamShowMessageComposeUI, kUI, kSketchy);
+
+// Like the Kinect version: a gamer card from Live is not available, so only
+// the signed-in profiles' own cards are shown.
+dword_result_t XamShowGamerCardUIForXUID_entry(dword_t user_index,
+                                               qword_t xuid) {
+  for (uint32_t i = 0; i < XUserMaxUserCount; ++i) {
+    auto user = kernel_state()->xam_state()->GetUserProfile(i);
+    if (xuid && user && user->xuid() == xuid) {
+      return XamShowGamerCardUI_entry(i);
+    }
+  }
+  return X_ERROR_ACCESS_DENIED;
+}
+DECLARE_XAM_EXPORT1(XamShowGamerCardUIForXUID, kUI, kSketchy);
+
 // The games screen, which xam opens with the achievements message (0x21008).
 dword_result_t XamShowNuiGamesUI_entry(dword_t tracking_id, dword_t user_index,
                                        dword_t title_id) {
