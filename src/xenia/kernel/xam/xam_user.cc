@@ -1021,6 +1021,23 @@ dword_result_t XamReadTileToTexture_entry(dword_t tile_type, dword_t title_id,
 }
 DECLARE_XAM_EXPORT1(XamReadTileToTexture, kUserProfiles, kStub);
 
+// xam 17559 (0x81670D58) builds the same request as XamReadTileToTexture
+// (0x81670CB8) but sends message 0xB003B instead of 0xB0032 and puts two more
+// arguments, between the user index and the buffer, in the dwords at 0x28 and
+// 0x2C of its 0x38 byte request. What those two are isn't known (they may be a
+// size or an offset into the tile), so they are ignored and the tile is read as
+// XamReadTileToTexture does. Dynamic lookups, such as Nike Kinect Training's,
+// that couldn't find this export fall back to XamReadTileToTexture anyway.
+dword_result_t XamReadTileToTextureEx_entry(
+    dword_t tile_type, dword_t title_id, qword_t tile_id, dword_t user_index,
+    dword_t unknown_0, dword_t unknown_1, lpvoid_t buffer_ptr, dword_t stride,
+    dword_t tile_height, dword_t overlapped_ptr) {
+  return XamReadTileToTexture_entry(tile_type, title_id, tile_id, user_index,
+                                    buffer_ptr, stride, tile_height,
+                                    overlapped_ptr);
+}
+DECLARE_XAM_EXPORT1(XamReadTileToTextureEx, kUserProfiles, kSketchy);
+
 // Alias XUserAwardGamerPicture
 dword_result_t XamWriteGamerTile_entry(
     dword_t user_index, dword_t title_id, dword_t big_tile_id,

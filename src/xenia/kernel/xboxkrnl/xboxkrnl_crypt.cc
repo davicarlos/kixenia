@@ -8,6 +8,8 @@
 */
 
 #include <algorithm>
+#include <cstring>
+#include <random>
 #include <tuple>
 
 #include "xenia/base/logging.h"
@@ -503,10 +505,28 @@ dword_result_t XeCryptBnDwLePkcs1Verify_entry(lpvoid_t hash, lpvoid_t sig,
 }
 DECLARE_XBOXKRNL_EXPORT1(XeCryptBnDwLePkcs1Verify, kNone, kStub);
 
+// Fills the buffer with random bytes. It used to fill it with 0xFD, so every
+// title got the same "random" values: identical GUIDs, nonces and queue IDs on
+// every run (Nike Kinect Training takes 8 bytes of it as the ID of its upload
+// queue). The bytes come from the host's random source; the console's are
+// hardware, so this is not the same sequence, which no title can depend on.
 void XeCryptRandom_entry(lpvoid_t buf, dword_t buf_size) {
-  std::memset(buf, 0xFD, buf_size);
+  if (!buf || !buf_size) {
+    return;
+  }
+  // std::random_device isn't guaranteed to be safe to share between threads.
+  static thread_local std::random_device random_source;
+  auto* out = buf.as<uint8_t*>();
+  uint32_t remaining = buf_size;
+  while (remaining) {
+    const uint32_t value = random_source();
+    const uint32_t count = std::min<uint32_t>(remaining, sizeof(value));
+    std::memcpy(out, &value, count);
+    out += count;
+    remaining -= count;
+  }
 }
-DECLARE_XBOXKRNL_EXPORT1(XeCryptRandom, kNone, kStub);
+DECLARE_XBOXKRNL_EXPORT1(XeCryptRandom, kNone, kImplemented);
 
 void XeCryptDesKey_entry(pointer_t<XECRYPT_DES_STATE> state_ptr, lpvoid_t key) {
   XeCryptDesKey(state_ptr, key.as<uint8_t*>());
