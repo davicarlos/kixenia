@@ -63,3 +63,39 @@ Para retomar: obter ou criar um pacote 0x9000 de teste (um avatar item de
 marketplace), decodificar `0x816E2210` e o mount, e só então ligar o `FindAsset`
 a `ContentExists`/`OpenContent` com `title_id = id[0xC..0xF]`, `xuid = 0` e
 `file_name = %016X%016X`.
+
+## Achado: itens de avatar reais para testar (Gunstringer)
+
+Os jogos trazem itens de avatar de prêmio. No The Gunstringer (título
+`0x4D5309DF`), a pasta do jogo tem dois conjuntos do mesmo conteúdo:
+
+- `avataritem1m/2m/2f/3m/3f.bin`: cada um é um **STRB cru**, que começa no byte 0
+  (`STRB`, versão 1, GUID `59BDE08B-4909-4EE4-B991-ADA87B7C0B6B`). Lidos de ponta
+  a ponta com `kinect-sdk-re/avatar/strb.py`: blocos 8 (descritor), 3 (modelo), 7
+  (paleta) e, em quatro deles, 4 (forma).
+- `AvatarAwards`: pacote STFS (`PIRS`, content type `0x2`) com 5 arquivos `.acp`
+  nomeados como GUID: `00000030-0002-c142-cf8c-edd94d5309df.acp` e outros. O
+  sufixo `4d5309df` é o title ID e o início é a máscara da parte (`0x30`, `0x40`,
+  `0xa88`) e o índice.
+
+Cada `.acp` **é, por sua vez, um pacote STFS** (`PIRS`) de **content type
+`0x9000`** (avatar item), `title_id = 0x4D5309DF`, com um único arquivo
+`asset_V2.bin`. Esse arquivo é o STRB **direto, sem cabeçalho extra** (começa em
+`0xD000` do `.acp`, o primeiro byte do arquivo). Os tamanhos batem com os
+`avataritem*.bin`: 59776 = 2f, 65248 = 2m, 18752 = 1m, 77072 = 3m, 84860 = 3f.
+
+Isso responde duas das lacunas acima: o pacote 0x9000 é STFS, e o STRB do asset é
+o arquivo `asset_V2.bin` dentro dele, sem cabeçalho. Ainda não provado: como o
+nome `%016X%016X` do arquivo do cache do xam se relaciona ao nome em GUID dos
+`.acp` do jogo (o jogo instala o prêmio no armazenamento de conteúdo, e esse
+passo não foi lido).
+
+Os 5 `.acp` extraídos (leitor STFS mínimo, só leitura) estão em
+`~/Documentos/Projeto/ab-teste/avatar-itens/`, fora do repositório.
+
+## Como achar um STRB em um arquivo qualquer
+
+Bytes `53 54 52 42 01` (`STRB` + versão 1) e, 1 byte de flag depois, o GUID de 16
+bytes acima. Em um pacote STFS, extraia primeiro o arquivo (o STRB começa no byte 0
+dele). O conteúdo dos blocos de modelo (3) e de textura (2) é LZX, em quadros com
+cabeçalho de 12 bytes; o STRB em si não é comprimido.
