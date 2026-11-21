@@ -15,6 +15,7 @@
 #include "xenia/cpu/xex_module.h"
 #include "xenia/emulator.h"
 #include "xenia/kernel/kernel_state.h"
+#include "xenia/kernel/util/context_capture.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 #include "xenia/kernel/xthread.h"
@@ -877,6 +878,36 @@ void RtlRaiseException_entry(pointer_t<X_EXCEPTION_RECORD> record,
   XELOGE("Guest attempted to trigger a breakpoint!");
 }
 DECLARE_XBOXKRNL_EXPORT1(RtlRaiseException, kDebug, kStub);
+
+// RtlCaptureContext(CONTEXT* context): fills the context with the registers of
+// the caller. Its one caller in xam 17559 is the buffer overrun report
+// (0x81a15ee4), which hands it a global buffer in r3, ignores what it gives
+// back, and reads none of the fields after: so the convention is proved, and
+// the layout is the one the user mode code here already reads. Not proved: the
+// flags it sets, what the msr and lr are (the return address is both the iar and
+// the lr here), and the floating point and vector parts, which are left alone.
+void RtlCaptureContext_entry(lpvoid_t context_ptr,
+                             const ppc_context_t& context) {
+  if (!context_ptr ||
+      !kernel_memory()->IsGuestRangeCommitted(
+          context_ptr.guest_address(),
+          uint32_t(util::context_layout::kFilledSize))) {
+    return;
+  }
+  util::CapturedContext captured = {};
+  // CONTEXT_CONTROL | CONTEXT_INTEGER: what is filled.
+  captured.flags = 0x1 | 0x4;
+  captured.iar = static_cast<uint32_t>(context->lr);
+  captured.lr = static_cast<uint32_t>(context->lr);
+  captured.ctr = context->ctr;
+  for (size_t i = 0; i < 32; ++i) {
+    captured.r[i] = context->r[i];
+  }
+  captured.cr = static_cast<uint32_t>(context->cr());
+  captured.xer = context->xer();
+  util::WriteCapturedContext(context_ptr.as<uint8_t*>(), captured);
+}
+DECLARE_XBOXKRNL_EXPORT1(RtlCaptureContext, kDebug, kSketchy);
 
 void KeBugCheckEx_entry(dword_t code, dword_t param1, dword_t param2,
                         dword_t param3, dword_t param4) {
