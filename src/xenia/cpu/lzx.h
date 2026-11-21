@@ -50,7 +50,9 @@ class LzxFrameDecoder {
   lzxd_stream* stream_ = nullptr;
 };
 
+// |dest_size| is the size of |dest|, which the entries of the patch are checked
+// against. Gives 1 when one is not inside it or the patch.
 int lzxdelta_apply_patch(xe::xex2_delta_patch* patch, size_t patch_len,
-                         uint32_t window_size, void* dest);
+                         uint32_t window_size, void* dest, size_t dest_size);
 
 #endif  // XENIA_CPU_LZX_H_

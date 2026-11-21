@@ -283,7 +283,8 @@ int XexModule::ApplyPatch(XexModule* module) {
 
   int result_code = lzxdelta_apply_patch(
       &patch_header->info, headerpatch_size,
-      file_format_header->compression_info.normal.window_size, header_ptr);
+      file_format_header->compression_info.normal.window_size, header_ptr,
+      module->xex_header_mem_.size());
   if (result_code) {
     XELOGE("XEX header patch application failed, error code {}", result_code);
     return result_code;
@@ -408,7 +409,19 @@ int XexModule::ApplyPatch(XexModule* module) {
 
   // If image_source_offset is set, copy [source_offset:source_size] to
   // target_offset
+  const uint64_t patch_image_size =
+      std::max<uint64_t>(original_image_size, new_image_size);
   if (patch_header->delta_image_source_offset) {
+    if (!ImageMoveFits(patch_header->delta_image_source_offset,
+                       patch_header->delta_image_target_offset,
+                       patch_header->delta_image_source_size,
+                       patch_image_size)) {
+      XELOGE("XEX patch image move is outside the image");
+      if (free_input) {
+        free((void*)input_buffer);
+      }
+      return 10;
+    }
     // Same buffer at both ends, so the ranges can overlap - see the note in
     // lzxdelta_apply_patch.
     memmove(base_exe + patch_header->delta_image_target_offset,
@@ -429,6 +442,13 @@ int XexModule::ApplyPatch(XexModule* module) {
   uint8_t digest[0x14];
   // Now loop through each block and apply the delta patches inside
   while (cur_block->block_size) {
+    // The size is the file's: the block has to be inside the patch.
+    if (!CompressedBlockFits(cur_block->block_size, size_t(p - input_buffer),
+                             patch_length)) {
+      XELOGE("XEX patch block is not inside the patch");
+      result_code = 11;
+      break;
+    }
     const auto* next_block = (const xex2_compressed_block_info*)p;
 
     // Compare block hash, if no match we probably used wrong decrypt key
@@ -449,7 +469,8 @@ int XexModule::ApplyPatch(XexModule* module) {
     // Apply delta patch
     result_code = lzxdelta_apply_patch(
         (xex2_delta_patch*)p, block_data_size,
-        file_format_header->compression_info.normal.window_size, base_exe);
+        file_format_header->compression_info.normal.window_size, base_exe,
+        size_t(patch_image_size));
     if (result_code) {
       break;
     }

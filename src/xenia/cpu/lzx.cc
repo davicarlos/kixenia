@@ -8,6 +8,7 @@
  */
 
 #include "xenia/cpu/lzx.h"
+#include "xenia/cpu/xex_image_layout.h"
 
 #include <algorithm>
 #include <climits>
@@ -198,13 +199,26 @@ bool LzxFrameDecoder::Decompress(const void* source, size_t source_size,
 }
 
 int lzxdelta_apply_patch(xe::xex2_delta_patch* patch, size_t patch_len,
-                         uint32_t window_size, void* dest) {
+                         uint32_t window_size, void* dest, size_t dest_size) {
   void* patch_end = (char*)patch + patch_len;
   auto* cur_patch = patch;
 
   while (patch_end > cur_patch) {
     int patch_sz = -4;  // 0 byte patches need us to remove 4 byte from next
                         // patch addr because of patch_data field
+    // The entry is the file's: it has to be inside the patch, and what it
+    // reads and writes inside the destination. Fewer bytes left than an entry
+    // header end the patch.
+    const size_t entry_pos = size_t((char*)cur_patch - (char*)patch);
+    if (entry_pos + xe::cpu::kDeltaPatchEntryHeaderSize > patch_len) {
+      break;
+    }
+    if (!xe::cpu::DeltaPatchEntryFits(
+            entry_pos, patch_len, cur_patch->old_addr, cur_patch->new_addr,
+            cur_patch->uncompressed_len, cur_patch->compressed_len, dest_size,
+            window_size)) {
+      return 1;
+    }
     if (cur_patch->compressed_len == 0 && cur_patch->uncompressed_len == 0 &&
         cur_patch->new_addr == 0 && cur_patch->old_addr == 0) {
       break;

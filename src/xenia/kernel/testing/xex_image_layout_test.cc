@@ -20,6 +20,8 @@ using xe::cpu::BasicCompressionBlockCount;
 using xe::cpu::CompressedBlockFits;
 using xe::cpu::CompressedChunkFits;
 using xe::cpu::CompressedChunkSizeFits;
+using xe::cpu::DeltaPatchEntryFits;
+using xe::cpu::ImageMoveFits;
 using xe::cpu::PageDescriptorsFit;
 
 TEST_CASE("BasicCompressionBlockCount counts the blocks after 8 bytes",
@@ -98,6 +100,51 @@ TEST_CASE("CompressedChunkFits keeps a chunk in its block and the buffer",
   REQUIRE_FALSE(CompressedChunkFits(90, 100, 0xFFFF, 0, 0x100000));
   // The chunks add up to more than the buffer: 2 bytes at its last byte.
   REQUIRE_FALSE(CompressedChunkFits(10, 100, 2, 999, 1000));
+}
+
+TEST_CASE("DeltaPatchEntryFits keeps an entry inside the patch and image",
+          "[xex]") {
+  constexpr uint64_t kDest = 0x10000;
+  constexpr uint32_t kWindow = 0x8000;
+  // A fill with zeros, and a move, inside.
+  REQUIRE(DeltaPatchEntryFits(0, 12, 0, 0xFF00, 0x100, 0, kDest, kWindow));
+  REQUIRE(DeltaPatchEntryFits(0, 12, 0x100, 0x200, 0x100, 1, kDest, kWindow));
+  // A delta with its data: the header is 12 bytes, then compressed_len.
+  REQUIRE(DeltaPatchEntryFits(0, 12 + 20, 0x100, 0x200, 0x100, 20, kDest,
+                              kWindow));
+  // The zeros that end the list.
+  REQUIRE(DeltaPatchEntryFits(0, 12, 0, 0, 0, 0, kDest, kWindow));
+}
+
+TEST_CASE("DeltaPatchEntryFits refuses what the file points outside",
+          "[xex]") {
+  constexpr uint64_t kDest = 0x10000;
+  constexpr uint32_t kWindow = 0x8000;
+  // new_addr 0xFFFF0000 with 0xFFFF bytes zeroed host memory.
+  REQUIRE_FALSE(
+      DeltaPatchEntryFits(0, 12, 0, 0xFFFF0000u, 0xFFFF, 0, kDest, kWindow));
+  // One byte past the image, written and read.
+  REQUIRE_FALSE(DeltaPatchEntryFits(0, 12, 0, 0xFF01, 0x100, 0, kDest, kWindow));
+  REQUIRE_FALSE(DeltaPatchEntryFits(0, 12, 0xFF01, 0, 0x100, 1, kDest, kWindow));
+  // The data of a delta is past the end of the patch.
+  REQUIRE_FALSE(
+      DeltaPatchEntryFits(0, 20, 0, 0, 0x100, 20, kDest, kWindow));
+  // The header is.
+  REQUIRE_FALSE(DeltaPatchEntryFits(4, 12, 0, 0, 0, 0, kDest, kWindow));
+  // More bytes than the window: window_size - length wrapped around.
+  REQUIRE_FALSE(DeltaPatchEntryFits(0, 12 + 20, 0, 0, 0x9000, 20, kDest,
+                                    kWindow));
+  // The sum wraps in 32 bits.
+  REQUIRE_FALSE(
+      DeltaPatchEntryFits(0, 12, 0, 0xFFFFFFF0u, 0x20, 0, kDest, kWindow));
+}
+
+TEST_CASE("ImageMoveFits keeps both ends inside the image", "[xex]") {
+  REQUIRE(ImageMoveFits(0x1000, 0x2000, 0x1000, 0x10000));
+  REQUIRE(ImageMoveFits(0, 0xF000, 0x1000, 0x10000));  // exactly at the end
+  REQUIRE_FALSE(ImageMoveFits(0, 0xF001, 0x1000, 0x10000));
+  REQUIRE_FALSE(ImageMoveFits(0xF001, 0, 0x1000, 0x10000));
+  REQUIRE_FALSE(ImageMoveFits(0xFFFFFFF0u, 0, 0x20, 0x10000));
 }
 
 }  // namespace

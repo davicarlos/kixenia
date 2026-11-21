@@ -85,6 +85,51 @@ inline bool CompressedChunkFits(uint64_t data_pos, uint64_t block_end,
          d_pos + chunk_size <= d_capacity;
 }
 
+// Applying an XEX patch (a title update). The entries of a patch, and the
+// moves of its descriptor, are the file's: an address and length that were
+// written to or read from the image without a look at its size.
+
+// Bytes of a delta patch entry before its data: the old and new addresses and
+// the two lengths.
+constexpr uint32_t kDeltaPatchEntryHeaderSize = 12;
+
+// Whether the delta patch entry at |pos| of a patch of |patch_len| bytes is
+// inside it, and what it reads and writes is inside |dest_size| bytes. A
+// |compressed_len| of 0 fills with zeros at |new_addr|, 1 moves from
+// |old_addr| to |new_addr|, and more is a delta whose data follows the header
+// and whose window is the old bytes (which can't be longer than the window).
+inline bool DeltaPatchEntryFits(uint64_t pos, uint64_t patch_len,
+                                uint32_t old_addr, uint32_t new_addr,
+                                uint32_t uncompressed_len,
+                                uint32_t compressed_len, uint64_t dest_size,
+                                uint32_t window_size) {
+  if (pos + kDeltaPatchEntryHeaderSize > patch_len) {
+    return false;
+  }
+  if (uint64_t(new_addr) + uncompressed_len > dest_size) {
+    return false;
+  }
+  if (compressed_len == 0) {
+    return true;
+  }
+  if (uint64_t(old_addr) + uncompressed_len > dest_size) {
+    return false;
+  }
+  if (compressed_len == 1) {
+    return true;
+  }
+  return pos + kDeltaPatchEntryHeaderSize + compressed_len <= patch_len &&
+         uncompressed_len <= window_size;
+}
+
+// Whether moving |size| bytes from |source_offset| to |target_offset| stays
+// inside an image of |image_size| bytes.
+inline bool ImageMoveFits(uint32_t source_offset, uint32_t target_offset,
+                          uint32_t size, uint64_t image_size) {
+  return uint64_t(source_offset) + size <= image_size &&
+         uint64_t(target_offset) + size <= image_size;
+}
+
 }  // namespace cpu
 }  // namespace xe
 
