@@ -55,8 +55,8 @@ dword_result_t XamAvatarInitialize_entry(
 DECLARE_XAM_EXPORT1(XamAvatarInitialize, kAvatars, kImplemented);
 
 void XamAvatarShutdown_entry() {
-  // Calls XMsgStartIORequestEx(0xf3,0x600002,0,0,0,0).
-  // in 12611 its XamUnloadSysApp(0xf2,1)
+  // In xam 17559 (0x81674940) this is XamUnloadSysApp(0xf2, 1), unloading the
+  // avatar app: it was XMsgStartIORequestEx(0xf3, 0x600002, ...) in older ones.
 }
 DECLARE_XAM_EXPORT1(XamAvatarShutdown, kAvatars, kSketchy);
 
@@ -139,10 +139,35 @@ dword_result_t XamAvatarGetManifestLocalUser_entry(
 }
 DECLARE_XAM_EXPORT1(XamAvatarGetManifestLocalUser, kAvatars, kSketchy);
 
+// XamAvatarGetManifestsByXuid(user, count, xuids, out_manifests, out_results,
+// overlapped), as xam 17559 takes it (0x816749C0; the handler is 0x81982588):
+// up to 16 xuids, a manifest of 0x3E8 bytes each into |out_manifests| and a
+// result for each into |out_results|, 0 or 0x80990001 (no avatar stored for
+// that xuid; the manifest is zeroed then). The names here used to be
+// swapped, and neither output was written. Other users' avatars are not kept
+// here, so every one has no avatar. The xam also fails with 0x80070005 for a
+// caller without a privilege (0x1D) that was not identified.
 dword_result_t XamAvatarGetManifestsByXuid_entry(
-    dword_t user_index, dword_t xuid_count, lpqword_t xuid, dword_t unk,
-    dword_t avatar_info_ptr, pointer_t<XAM_OVERLAPPED> overlapped_ptr) {
-  // set unk4 to 0 or 0x80990001 after
+    dword_t user_index, dword_t xuid_count, lpqword_t xuids,
+    dword_t out_manifests_ptr, dword_t out_results_ptr,
+    pointer_t<XAM_OVERLAPPED> overlapped_ptr) {
+  constexpr uint32_t kMaxXuids = 16;
+  constexpr uint32_t kNoAvatar = 0x80990001;
+  const uint32_t count = std::min<uint32_t>(xuid_count, kMaxXuids);
+  if (count && out_manifests_ptr &&
+      kernel_memory()->IsGuestRangeCommitted(out_manifests_ptr,
+                                             count * sizeof(X_AVATAR_METADATA))) {
+    std::memset(kernel_memory()->TranslateVirtual(out_manifests_ptr), 0,
+                count * sizeof(X_AVATAR_METADATA));
+  }
+  if (count && out_results_ptr &&
+      kernel_memory()->IsGuestRangeCommitted(out_results_ptr, count * 4)) {
+    auto* results = kernel_memory()->TranslateVirtual<xe::be<uint32_t>*>(
+        out_results_ptr);
+    for (uint32_t i = 0; i < count; ++i) {
+      results[i] = kNoAvatar;
+    }
+  }
 
   if (overlapped_ptr) {
     kernel_state()->CompleteOverlappedImmediate(overlapped_ptr,
@@ -152,7 +177,7 @@ dword_result_t XamAvatarGetManifestsByXuid_entry(
 
   return X_STATUS_SUCCESS;
 }
-DECLARE_XAM_EXPORT1(XamAvatarGetManifestsByXuid, kAvatars, kStub)
+DECLARE_XAM_EXPORT1(XamAvatarGetManifestsByXuid, kAvatars, kSketchy)
 
 dword_result_t XamAvatarGetAssetsResultSize_entry(
     dword_t avatar_component_mask, lpdword_t result_buffer_size_ptr,
@@ -280,8 +305,14 @@ dword_result_t XamAvatarGetMetadataRandom_entry(
 }
 DECLARE_XAM_EXPORT1(XamAvatarGetMetadataRandom, kAvatars, kImplemented);
 
+// The xam (handler 0x819825A8) counts the profiles that are not signed in and
+// have an avatar, into |*profile_count|. There are none kept here: 0, which used
+// to be left unwritten, for a title to read whatever was in its variable.
 dword_result_t XamAvatarGetMetadataSignedOutProfileCount_entry(
     lpdword_t profile_count_ptr, pointer_t<XAM_OVERLAPPED> overlapped_ptr) {
+  if (profile_count_ptr) {
+    *profile_count_ptr = 0;
+  }
   if (overlapped_ptr) {
     kernel_state()->CompleteOverlappedImmediate(overlapped_ptr,
                                                 X_ERROR_SUCCESS);
@@ -290,7 +321,8 @@ dword_result_t XamAvatarGetMetadataSignedOutProfileCount_entry(
 
   return X_STATUS_SUCCESS;
 }
-DECLARE_XAM_EXPORT1(XamAvatarGetMetadataSignedOutProfileCount, kAvatars, kStub);
+DECLARE_XAM_EXPORT1(XamAvatarGetMetadataSignedOutProfileCount, kAvatars,
+                    kSketchy);
 
 dword_result_t XamAvatarGetMetadataSignedOutProfile_entry(
     dword_t profile_index, pointer_t<X_AVATAR_METADATA> avatar_metadata_ptr,
