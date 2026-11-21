@@ -14,6 +14,7 @@
 #include "devices/host_path_entry.h"
 #include "xenia/base/literals.h"
 #include "xenia/base/logging.h"
+#include "xenia/base/safe_extract.h"
 #include "xenia/base/string.h"
 #include "xenia/kernel/xfile.h"
 
@@ -413,17 +414,20 @@ X_STATUS VirtualFileSystem::ExtractContentFile(Entry* entry,
                                                std::filesystem::path base_path,
                                                std::atomic<uint64_t>& progress,
                                                bool extract_to_root) {
-  // Allocate a buffer when needed.
-  size_t buffer_size = 0;
-  uint8_t* buffer = nullptr;
-
   XELOGI("Extracting file: {}", entry->path());
 
-  auto dest_name =
-      base_path / xe::to_path(utf8::fix_path_separators(entry->path()));
-
-  if (extract_to_root) {
-    dest_name = base_path / xe::to_path(entry->name());
+  // The path comes from the package and can't be trusted to stay under
+  // base_path: a package can name a file "../../x" or start the path with a
+  // separator, which replaces base_path when joined.
+  std::filesystem::path dest_name;
+  const std::filesystem::path relative_path =
+      extract_to_root ? xe::to_path(entry->name())
+                      : xe::to_path(utf8::fix_path_separators(entry->path()));
+  if (!xe::filesystem::JoinWithinBase(base_path, relative_path, &dest_name)) {
+    // Only the package's path is logged: the log doesn't take host paths.
+    XELOGE("Refusing to extract {}: it would be outside the destination",
+           entry->path());
+    return X_STATUS_INVALID_PARAMETER;
   }
 
   if (entry->attributes() & kFileAttributeDirectory) {
@@ -448,6 +452,8 @@ X_STATUS VirtualFileSystem::ExtractContentFile(Entry* entry,
   }
   constexpr size_t write_buffer_size = 4_MiB;
 
+  X_STATUS extract_result = X_STATUS_SUCCESS;
+
   if (entry->can_map()) {
     auto map = entry->OpenMapped(xe::MappedMemory::Mode::kRead);
 
@@ -456,33 +462,59 @@ X_STATUS VirtualFileSystem::ExtractContentFile(Entry* entry,
 
     while (remaining_size > 0) {
       const auto bytes_to_read = std::min(write_buffer_size, remaining_size);
-      fwrite(map->data() + offset, bytes_to_read, 1, file);
+      if (fwrite(map->data() + offset, bytes_to_read, 1, file) != 1) {
+        extract_result = X_STATUS_UNSUCCESSFUL;
+        break;
+      }
       offset += bytes_to_read;
       remaining_size -= bytes_to_read;
       progress += bytes_to_read;
     }
     map->Close();
   } else {
-    size_t remaining_size = entry->size();
-    size_t offset = 0;
-    buffer = new uint8_t[write_buffer_size];
+    std::vector<uint8_t> buffer(write_buffer_size);
 
-    while (remaining_size > 0) {
-      size_t bytes_read = 0;
-      in_file->ReadSync(std::span<uint8_t>(buffer, write_buffer_size), offset,
-                        &bytes_read);
-      fwrite(buffer, bytes_read, 1, file);
-      offset += bytes_read;
-      remaining_size -= bytes_read;
-      progress += bytes_read;
+    // A read that returns no bytes (a truncated or damaged package) used to be
+    // asked again for ever, writing nothing, as the bytes left never went down;
+    // its result was ignored, and a read of more bytes than were left wrapped
+    // the count around.
+    const auto copy_result = xe::filesystem::CopyInPieces(
+        entry->size(), buffer,
+        [&](uint64_t offset, std::span<uint8_t> into, size_t* bytes_read) {
+          const X_STATUS read_status =
+              in_file->ReadSync(into, static_cast<size_t>(offset), bytes_read);
+          return XSUCCEEDED(read_status) || *bytes_read > 0;
+        },
+        [&](const uint8_t* data, size_t count) {
+          if (fwrite(data, count, 1, file) != 1) {
+            return false;
+          }
+          progress += count;
+          return true;
+        });
+    switch (copy_result) {
+      case xe::filesystem::CopyResult::kDone:
+        break;
+      case xe::filesystem::CopyResult::kShortRead:
+        extract_result = X_STATUS_END_OF_FILE;
+        break;
+      default:
+        extract_result = X_STATUS_UNSUCCESSFUL;
+        break;
     }
   }
 
   fclose(file);
   in_file->Destroy();
 
-  if (buffer) {
-    delete[] buffer;
+  if (extract_result != X_STATUS_SUCCESS) {
+    XELOGE("Failed to extract {}: status {:08X}", entry->path(),
+           extract_result);
+    // A half-written file left behind would be taken for a complete one later,
+    // as launching a title only checks that its extracted file exists.
+    std::error_code remove_error;
+    std::filesystem::remove(dest_name, remove_error);
+    return extract_result;
   }
   return 0;
 }
@@ -494,6 +526,9 @@ X_STATUS VirtualFileSystem::ExtractContentFiles(
   std::queue<vfs::Entry*> queue;
   auto root = device->ResolvePath("/");
   queue.push(root);
+  // The first file that fails is reported once the rest are done: this always
+  // returned success, so an install with files missing was taken as complete.
+  X_STATUS first_error = X_STATUS_SUCCESS;
 
   while (!queue.empty()) {
     // Check for cancellation before processing each file
@@ -507,9 +542,12 @@ X_STATUS VirtualFileSystem::ExtractContentFiles(
       queue.push(entry.get());
     }
 
-    ExtractContentFile(entry, base_path, progress);
+    const X_STATUS file_result = ExtractContentFile(entry, base_path, progress);
+    if (file_result != X_STATUS_SUCCESS && first_error == X_STATUS_SUCCESS) {
+      first_error = file_result;
+    }
   }
-  return X_STATUS_SUCCESS;
+  return first_error;
 }
 
 void VirtualFileSystem::ExtractContentHeader(Device* device,
