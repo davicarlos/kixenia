@@ -575,29 +575,77 @@ dword_result_t XamAvatarEndEnumAssets_entry(
 DECLARE_XAM_EXPORT1(XamAvatarEndEnumAssets, kAvatars, kImplemented);
 
 // Other
+// XamAvatarWearNow(user, id*, overlapped), read in xam 17559 (thunk 0x81674E60;
+// the handler 0x81982890): puts the asset on the user's avatar and writes the
+// manifest back to the profile setting (0x63E80044 of the dashboard, with the
+// xuid in the manifest at +0x380 and five zero bytes after it). The old
+// signature was a guess. In the avatar editor the xam only broadcasts a
+// notification (0x80050018): not done here, and nothing is changed.
 dword_result_t XamAvatarWearNow_entry(
-    qword_t unk1, lpdword_t unk2, pointer_t<XAM_OVERLAPPED> overlapped_ptr) {
-  X_RESULT result = X_ERROR_SUCCESS;
-  if (kernel_state()->title_id() == kAvatarEditorID) {
-    /*
-      - ops
-    XamSendMessageToLoadedApps(0xffffffff8000000e,0xffffffff80050018,lVar5);
-    XNotifyBroadcast(0xffffffff80050018,lVar5);
-    if (overlapped_ptr) {
-      XMsgCompleteIORequest(overlapped_ptr,0,0,0);
+    dword_t user_index, lpvoid_t asset_id,
+    pointer_t<XAM_OVERLAPPED> overlapped_ptr) {
+  X_HRESULT result = X_E_SUCCESS;
+  if (kernel_state()->title_id() != kAvatarEditorID) {
+    result = X_HRESULT(0x80070057);
+    const auto user_profile =
+        user_index < XUserMaxUserCount
+            ? kernel_state()->xam_state()->GetUserProfile(user_index)
+            : nullptr;
+    if (asset_id && user_profile) {
+      const uint32_t avatar_info_id = static_cast<uint32_t>(
+          UserSettingId::XPROFILE_GAMERCARD_AVATAR_INFO_1);
+      // The manifest is read into guest memory, as the settings are.
+      uint32_t address =
+          kernel_memory()->SystemHeapAlloc(avatar::kManifestSize);
+      if (!address) {
+        result = X_HRESULT(0x8007000E);
+      } else {
+        X_USER_PROFILE_SETTING setting_data = {};
+        setting_data.user_index = static_cast<uint32_t>(user_index);
+        setting_data.setting_id = avatar_info_id;
+        setting_data.data.type = X_USER_DATA_TYPE::BINARY;
+        setting_data.data.data.binary.size = kMaxUserDataSize;
+        setting_data.data.data.binary.ptr = 0;
+        kernel_state()->xam_state()->user_tracker()->GetUserSetting(
+            user_profile->xuid(), kDashboardID, avatar_info_id, &setting_data,
+            address);
+        if (!setting_data.data.data.binary.ptr) {
+          // No manifest stored: the error the xam's read gives (0x819824E0).
+          result = X_HRESULT(0x80990001);
+        } else {
+          uint8_t* manifest = kernel_memory()->TranslateVirtual<uint8_t*>(address);
+          bool changed = false;
+          result = avatar::WearPart(manifest, asset_id.as<const uint8_t*>(),
+                                    &changed);
+          if (XSUCCEEDED(result) && changed) {
+            xe::store_and_swap<uint64_t>(manifest + 0x380, user_profile->xuid());
+            std::memset(manifest + 0x388, 0, 5);
+            X_USER_PROFILE_SETTING write = {};
+            write.user_index = static_cast<uint32_t>(user_index);
+            write.setting_id = avatar_info_id;
+            write.data.type = X_USER_DATA_TYPE::BINARY;
+            write.data.data.binary.size = avatar::kManifestSize;
+            write.data.data.binary.ptr = address;
+            const UserSetting setting = UserSetting(&write);
+            kernel_state()->xam_state()->user_tracker()->UpsertSetting(
+                user_profile->xuid(), kDashboardID, &setting);
+          }
+        }
+        kernel_memory()->SystemHeapFree(address);
+      }
     }
-    */
-  } else {
-    // buffer_ptr = concat(unk1, *unk2);
-    //  XMsgStartIORequestEx(0xf3,0x600018,overlapped_ptr,&buffer_ptr,0x14,0);
-    if (overlapped_ptr) {
-      kernel_state()->CompleteOverlappedImmediate(overlapped_ptr, result);
-      return X_ERROR_IO_PENDING;
-    }
+  }
+  // As the xam completes it: the HRESULT, and 0x65B for a failure.
+  if (overlapped_ptr) {
+    kernel_state()->CompleteOverlappedImmediateEx(
+        overlapped_ptr,
+        XSUCCEEDED(result) ? X_ERROR_SUCCESS : X_ERROR_FUNCTION_FAILED, result,
+        0);
+    return X_ERROR_IO_PENDING;
   }
   return result;
 }
-DECLARE_XAM_EXPORT1(XamAvatarWearNow, kAvatars, kStub);
+DECLARE_XAM_EXPORT1(XamAvatarWearNow, kAvatars, kSketchy);
 
 dword_result_t XamAvatarReinstallAwardedAsset_entry(lpstring_t string_out_ptr,
                                                     dword_t string_size,

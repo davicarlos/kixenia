@@ -35,6 +35,7 @@
 #include "xenia/gpu/texture_address.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/avatar_asset_binary.h"
+#include "xenia/kernel/util/avatar_manifest.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/vfs/devices/host_path_entry.h"
 #include "xenia/vfs/avatar_item_package.h"
@@ -1159,6 +1160,32 @@ uint32_t CountManifestParts(const uint8_t* manifest) {
 }
 
 }  // namespace
+
+X_HRESULT WearPart(uint8_t* manifest, const uint8_t* id, bool* changed) {
+  *changed = false;
+  // The asset has to be for the body (id[7] is the body type): 0x8196CA80.
+  if (!(ManifestBodyType(manifest) & id[7] & 0xF)) {
+    return X_E_SUCCESS;
+  }
+  const uint32_t first_word = load_be32(id);
+  if (first_word & 0xFFFFE003) {
+    return X_HRESULT(0x80070057);
+  }
+  uint8_t record[kPartRecordSize] = {};
+  std::memcpy(record, id, 16);
+  xe::store_and_swap<uint16_t>(record + 0x10, uint16_t(first_word & 0xFFFF));
+  // The rule changes the manifest in place: a copy, so a failure leaves it.
+  std::array<uint8_t, kManifestSize> work;
+  std::memcpy(work.data(), manifest, work.size());
+  const uint32_t result =
+      util::avatar_manifest::ApplyPartRecord(work.data(), record);
+  if (result) {
+    return X_HRESULT(result);
+  }
+  std::memcpy(manifest, work.data(), work.size());
+  *changed = true;
+  return X_E_SUCCESS;
+}
 
 X_HRESULT GetAssetBinary(const uint8_t* id, uint32_t flags,
                          uint32_t capacity_address, uint32_t buffer_address) {
@@ -2439,43 +2466,9 @@ X_HRESULT SetCustomAsset(uint32_t buffer_size, uint32_t asset_data_ptr,
       for (uint32_t i = 0; i < 3; ++i) {
         xe::store_and_swap<uint32_t>(record + 0x14 + i * 4, colors[i]);
       }
-      // 0x8196D1B0: keep it as the default of a required category, drop the
-      // parts it covers, add it, and bring back the defaults left uncovered.
-      for (uint32_t k = 0; k < xe::countof(kRequiredCategories); ++k) {
-        if (kRequiredCategories[k] == mask) {
-          std::memcpy(manifest + kManifestDefaultParts + k * 0x20, record,
-                      kPartRecordSize);
-        }
-      }
-      uint32_t count = CountManifestParts(manifest);
-      for (int32_t i = int32_t(count) - 1; i >= 0; --i) {
-        uint8_t* part = manifest + kManifestParts + i * 0x20;
-        if (xe::load_and_swap<uint16_t>(part + 0x10) & mask) {
-          std::memmove(part, part + 0x20, (count - 1 - i) * 0x20);
-          std::memset(manifest + kManifestParts + (count - 1) * 0x20, 0, 0x20);
-          --count;
-        }
-      }
-      auto add = [&](const uint8_t* part) {
-        uint32_t n = CountManifestParts(manifest);
-        if (n < kMaxParts) {
-          std::memcpy(manifest + kManifestParts + n * 0x20, part,
-                      kPartRecordSize);
-        }
-      };
-      add(record);
-      uint16_t covered = 0;
-      count = CountManifestParts(manifest);
-      for (uint32_t i = 0; i < count; ++i) {
-        covered |= xe::load_and_swap<uint16_t>(manifest + kManifestParts +
-                                               i * 0x20 + 0x10);
-      }
-      for (uint32_t k = 0; k < xe::countof(kRequiredCategories); ++k) {
-        const uint8_t* fallback = manifest + kManifestDefaultParts + k * 0x20;
-        if (!(covered & kRequiredCategories[k]) && !IsNullId(fallback)) {
-          add(fallback);
-        }
-      }
+      // 0x8196D1B0, which WearNow uses too. A full manifest is not an error
+      // here (SetCustomAsset's handler was not read to say); WearNow's is.
+      util::avatar_manifest::ApplyPartRecord(manifest, record);
       return X_E_SUCCESS;
     }
     case 2: {

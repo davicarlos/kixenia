@@ -68,6 +68,13 @@ void EndAssetEnumeration();
 // AvatarAssetPack.
 bool RandomManifests(uint8_t* out, uint32_t count, uint32_t body_types);
 
+// WearNow's handler (xam 17559 0x81982890) once it has the manifest: puts the
+// asset |id| on it. 0 and |*changed| false when the asset isn't made for the
+// manifest's body (nothing is done); 0x80070057 for a mask outside 0x1FFC
+// (textures and shapes aren't worn); else 0x8196D1B0's result, and the manifest
+// is changed only when that is 0.
+X_HRESULT WearPart(uint8_t* manifest, const uint8_t* id, bool* changed);
+
 // XamAvatarGetAssetBinary: the STRB of an installed avatar item (see
 // util/avatar_asset_binary.h) into the title's buffer. |capacity_address| is
 // the guest word that holds the buffer's size going in and the asset's coming
