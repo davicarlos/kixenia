@@ -301,9 +301,13 @@ void GpdInfo::ResizeEntryTable() {
         xe::round_up(header_.entry_count + 1, base_entry_count, true);
   }
 
+  // Same as the entry table above: when every free-space slot is used, the
+  // table grows. This assigned free_used, the number of slots in use, instead
+  // of free_count, so the table never grew and the used count was replaced by
+  // a rounded-up number of slots.
   if (header_.free_used >= header_.free_count) {
-    header_.free_used =
-        xe::round_up(header_.free_used + 1, base_entry_count, true);
+    header_.free_count =
+        xe::round_up(header_.free_count + 1, base_entry_count, true);
   }
 }
 

@@ -62,20 +62,29 @@ uint8_t* XStaticUntypedEnumerator::AppendItem() {
 uint32_t XStaticUntypedEnumerator::WriteItems(uint8_t* buffer_data,
                                               uint32_t buffer_size,
                                               uint32_t* written_count) {
-  const size_t actual_count =
+  size_t actual_count =
       std::min(item_count_ - current_item_, items_per_enumerate());
   if (!actual_count) {
     return X_ERROR_NO_MORE_FILES;
   }
 
+  // The assertions below are compiled out in release builds, where a buffer
+  // smaller than the items would be written past its end in guest memory.
+  // Fewer items than asked for are written when the buffer is short (the rest
+  // come on the next call), and none at all is an error.
   assert_false(buffer_size < item_size());
 
   const size_t available_count = buffer_size / item_size();
-  const size_t size = actual_count * item_size();
-  const size_t offset = current_item_ * item_size();
+  if (!available_count) {
+    return X_ERROR_INSUFFICIENT_BUFFER;
+  }
 
   // Some enumerators expect buffer_size to be respected for now assert.
   assert_false(actual_count > available_count);
+  actual_count = std::min(actual_count, available_count);
+
+  const size_t size = actual_count * item_size();
+  const size_t offset = current_item_ * item_size();
 
   std::memcpy(buffer_data, buffer_.data() + offset, size);
 

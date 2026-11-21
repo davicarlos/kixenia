@@ -280,6 +280,15 @@ void XmaContextNew::Release() {
   set_is_allocated(false);
   auto context_ptr = memory()->TranslateVirtual(guest_ptr());
   std::memset(context_ptr, 0, sizeof(XMA_CONTEXT_DATA));  // Zero it.
+
+  // The state the decoder keeps on the host isn't in the guest's context data,
+  // so zeroing that left it behind: a context released in the middle of a
+  // frame and taken by another stream started it with the rest of the old
+  // frame (up to 8 blocks of the previous sound) and its loop limit. Only
+  // Clear() reset it, and XMAInitializeContext doesn't call that.
+  current_frame_remaining_subframes_ = 0;
+  loop_frame_output_limit_ = 0;
+  loop_start_skip_pending_ = false;
 }
 
 int XmaContextNew::GetSampleRate(int id) {

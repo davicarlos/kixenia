@@ -174,6 +174,10 @@ std::vector<uint8_t> UserProfile::LoadGpd(const uint32_t title_id) {
         "User {} (XUID: {:016X}) cannot read profile GPD! Status: {:08X} read: "
         "{}/{} bytes",
         name(), xuid(), result, read_size, entry->size());
+    // The file stays open otherwise, and WriteGpd can't then replace it
+    // (deleting a file that is open is refused), so the GPD would no longer
+    // be saved for the rest of the session.
+    file->Destroy();
     return {};
   }
 
@@ -204,9 +208,18 @@ bool UserProfile::WriteGpd(const uint32_t title_id) {
   }
 
   size_t written_bytes = 0;
-  file->WriteSync(std::span<uint8_t>(data.data(), data.size()), 0,
-                  &written_bytes);
+  const X_STATUS write_result = file->WriteSync(
+      std::span<uint8_t>(data.data(), data.size()), 0, &written_bytes);
   file->Destroy();
+  if (write_result != X_STATUS_SUCCESS || written_bytes != data.size()) {
+    // The file was already replaced when it was opened, so this GPD (the
+    // achievements and gamerscore of the title) is now short or empty on disk.
+    XELOGE(
+        "User {} (XUID: {:016X}) failed to write profile GPD {:08X}! Status: "
+        "{:08X} wrote: {}/{} bytes",
+        name(), xuid(), title_id, write_result, written_bytes, data.size());
+    return false;
+  }
   return true;
 }
 
