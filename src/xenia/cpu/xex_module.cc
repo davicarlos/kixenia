@@ -8,6 +8,7 @@
  */
 
 #include "xenia/cpu/xex_module.h"
+#include "xenia/cpu/xex_import_walk.h"
 
 #include <algorithm>
 #include <array>
@@ -1087,44 +1088,43 @@ bool XexModule::LoadContinue() {
   GetOptHeader(XEX_HEADER_IMPORT_LIBRARIES, &opt_import_libraries);
 
   if (opt_import_libraries) {
-    // FIXME: Don't know if 32 is the actual limit, but haven't seen more than
-    // 2.
-    const char* string_table[32];
-    std::memset(string_table, 0, sizeof(string_table));
-
-    // Parse the string table
-    for (size_t i = 0, o = 0; i < opt_import_libraries->string_table.size &&
-                              o < opt_import_libraries->string_table.count;
-         ++o) {
-      assert_true(o < xe::countof(string_table));
-      const char* str = &opt_import_libraries->string_table.data[i];
-
-      string_table[o] = str;
-      i += std::strlen(str) + 1;
-
-      // Padding
-      if ((i % 4) != 0) {
-        i += 4 - (i % 4);
-      }
+    // The header is the file's: the names, and the size of each library, are
+    // checked against it before they are used.
+    const uint8_t* library_data =
+        reinterpret_cast<const uint8_t*>(opt_import_libraries);
+    const size_t import_header_size = opt_import_libraries->size;
+    ImportStringTable string_table;
+    if (!ParseImportStringTable(library_data, import_header_size,
+                                &string_table)) {
+      XELOGE("XEX import libraries: the string table is not valid");
+      return false;
     }
 
     const auto* execution_info = opt_execution_info();
     const uint32_t title_id =
         execution_info ? static_cast<uint32_t>(execution_info->title_id) : 0;
 
-    auto library_data = reinterpret_cast<uint8_t*>(opt_import_libraries);
-    uint32_t library_offset = opt_import_libraries->string_table.size + 12;
-    while (library_offset < opt_import_libraries->size) {
-      auto library =
-          reinterpret_cast<xex2_import_library*>(library_data + library_offset);
-      if (!library->size) {
+    uint32_t library_offset = string_table.libraries_offset;
+    while (true) {
+      ImportLibraryRef library_ref;
+      const auto status = ReadImportLibrary(library_data, import_header_size,
+                                            library_offset, &library_ref);
+      if (status == ImportLibraryStatus::kEnd) {
         break;
       }
-      size_t library_name_index = library->name_index & 0xFF;
-      assert_true(library_name_index <
-                  opt_import_libraries->string_table.count);
-      assert_not_null(string_table[library_name_index]);
-      auto library_name = std::string(string_table[library_name_index]);
+      if (status == ImportLibraryStatus::kMalformed) {
+        XELOGE("XEX import libraries: a library is not inside the header");
+        return false;
+      }
+      auto library = reinterpret_cast<const xex2_import_library*>(
+          library_data + library_offset);
+      const size_t library_name_index = library_ref.name_index & 0xFF;
+      if (library_name_index >= string_table.count ||
+          string_table.names[library_name_index].empty()) {
+        XELOGE("XEX import libraries: a library names a string that is not there");
+        return false;
+      }
+      auto library_name = std::string(string_table.names[library_name_index]);
 
       if (!kernel_state_->IsModuleLoaded(library_name)) {
         kernel::object_ref<kernel::UserModule> module;
@@ -1155,7 +1155,7 @@ bool XexModule::LoadContinue() {
       }
 
       SetupLibraryImports(library_name, library);
-      library_offset += library->size;
+      library_offset += library_ref.size;
     }
   }
 
