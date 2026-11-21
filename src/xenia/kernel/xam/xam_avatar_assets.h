@@ -68,6 +68,12 @@ void EndAssetEnumeration();
 // AvatarAssetPack.
 bool RandomManifests(uint8_t* out, uint32_t count, uint32_t body_types);
 
+// Appends a part record for the asset |id| to a manifest, so GetAssets looks
+// the asset up: the record is the id, the component mask (the low 16 bits of
+// the id's first word) and no colors. False when the manifest has no room.
+// Only for the avatar_debug_wear_item developer option.
+bool AddPartToManifest(uint8_t* manifest, const uint8_t* id);
+
 // Sizes of the two buffers XamAvatarGetAssets fills for a component mask.
 void GetAssetsResultSize(uint16_t component_mask, uint32_t* result_size,
                          uint32_t* gpu_resource_size);

@@ -1157,6 +1157,30 @@ uint32_t CountManifestParts(const uint8_t* manifest) {
   return count;
 }
 
+}  // namespace
+
+bool AddPartToManifest(uint8_t* manifest, const uint8_t* id) {
+  uint32_t count = 0;
+  for (uint32_t o = kManifestParts; o < kManifestPartsEnd; o += 0x20) {
+    if (IsNullId(manifest + o)) {
+      break;
+    }
+    ++count;
+  }
+  const uint32_t offset = kManifestParts + count * 0x20;
+  if (offset + 0x20 > kManifestPartsEnd) {
+    return false;
+  }
+  std::memset(manifest + offset, 0, 0x20);
+  std::memcpy(manifest + offset, id, 16);
+  xe::store_and_swap<uint16_t>(manifest + offset + 0x10,
+                               uint16_t(load_be32(id) & 0xFFFF));
+  return true;
+}
+
+namespace {
+
+
 // 0x81968D88, 0x81968AD8 and 0x81968920: the parts asked for, in the order
 // xam builds them, with the colors each one gets.
 std::vector<QueuedPart> QueueParts(const uint8_t* manifest, uint16_t mask) {

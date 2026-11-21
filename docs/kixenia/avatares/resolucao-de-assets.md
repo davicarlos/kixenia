@@ -99,3 +99,19 @@ Bytes `53 54 52 42 01` (`STRB` + versão 1) e, 1 byte de flag depois, o GUID de 
 bytes acima. Em um pacote STFS, extraia primeiro o arquivo (o STRB começa no byte 0
 dele). O conteúdo dos blocos de modelo (3) e de textura (2) é LZX, em quadros com
 cabeçalho de 12 bytes; o STRB em si não é comprimido.
+
+## Teste de ponta a ponta (21/11)
+
+Com os 5 `.acp` instalados num diretório de conteúdo temporário
+(`<root>/0000000000000000/4D5309DF/00009000/`) e a opção de desenvolvedor
+`--avatar_debug_wear_item=000000300002c142cf8cedd94d5309df` (que acrescenta o
+item ao manifesto que o `GetAssets` recebe), o Kinect Sports Ultimate Collection
+(`--content_root=<root>`) pediu o asset e o log mostrou:
+
+    Avatar: installed asset found for title 4D5309DF (59776 bytes)
+
+59776 bytes é o `avataritem2f`. O item também chegou ao tratamento de formas
+(`shape from 000000300002C142 not applied`: a forma do bloco 4 foi lida mas não
+aplicada neste teste). Não foi conferido na tela se o boneco ganha o item; só que
+a busca, a leitura do pacote 0x9000 e a validação do STRB funcionam dentro do
+jogo. Sem a opção (padrão vazio), nada muda.

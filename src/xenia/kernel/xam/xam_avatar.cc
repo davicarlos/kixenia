@@ -25,6 +25,12 @@
 // their avatar (0x82559B78 reads the table its initializer 0x82557F50 never
 // filled). With the assets, animations and manifests implemented here, saying
 // yes is the answer that matches the console.
+DEFINE_string(avatar_debug_wear_item, "",
+              "Developer option: 32 hex digits, the id of an installed avatar "
+              "item (content type 0x9000) to add to the local user's avatar, "
+              "to exercise the lookup of installed items. Empty: none.",
+              "Avatar");
+
 DEFINE_bool(allow_avatar_initialization, true,
             "Let titles initialize the avatar library (XamAvatarInitialize). "
             "Off, titles that assume it works, like Kinect Sports, can crash.",
@@ -195,6 +201,26 @@ dword_result_t XamAvatarGetAssetsResultSize_entry(
 }
 DECLARE_XAM_EXPORT1(XamAvatarGetAssetsResultSize, kAvatars, kImplemented);
 
+// Developer option avatar_debug_wear_item: adds an installed item to the
+// manifest GetAssets works on, whatever made the manifest.
+static void ApplyDebugWearItem(uint8_t* manifest) {
+  if (cvars::avatar_debug_wear_item.empty()) {
+    return;
+  }
+  uint8_t id[16] = {};
+  const std::string& hex = cvars::avatar_debug_wear_item;
+  bool valid = hex.size() == 32;
+  for (size_t i = 0; valid && i < 16; ++i) {
+    const char pair[3] = {hex[i * 2], hex[i * 2 + 1], 0};
+    char* end = nullptr;
+    id[i] = static_cast<uint8_t>(std::strtoul(pair, &end, 16));
+    valid = end == pair + 2;
+  }
+  if (!valid || !avatar::AddPartToManifest(manifest, id)) {
+    XELOGW("Avatar: avatar_debug_wear_item is not a usable item id");
+  }
+}
+
 dword_result_t XamAvatarGetAssets_entry(
     pointer_t<X_AVATAR_METADATA> avatar_metadata_ptr,
     dword_t avatar_component_mask, dword_t flags, lpdword_t result_buffer_ptr,
@@ -206,6 +232,7 @@ dword_result_t XamAvatarGetAssets_entry(
       manifest.data(),
       reinterpret_cast<const void*>(avatar_metadata_ptr.host_address()),
       manifest.size());
+  ApplyDebugWearItem(manifest.data());
   X_HRESULT result = avatar::GetAssets(
       manifest.data(), static_cast<uint16_t>(avatar_component_mask), flags,
       result_buffer_ptr.guest_address(),
