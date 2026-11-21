@@ -11,6 +11,9 @@
 #define XENIA_GPU_ASYNC_PIPELINE_H_
 
 #include <cstdint>
+#include <mutex>
+#include <set>
+#include <utility>
 
 #include "xenia/base/clock.h"
 #include "xenia/base/logging.h"
@@ -25,6 +28,22 @@
 
 namespace xe {
 namespace gpu {
+
+// Whether a per-draw message about a vertex and pixel shader pair is worth
+// printing: true the first time for each pair, false for the draws after it,
+// so one stuck or slow pipeline doesn't print a line per draw. The set is
+// capped so a title that keeps making new shaders can't grow it forever; past
+// the cap every message is printed.
+inline bool ShouldLogForShaderPair(uint64_t vertex_hash, uint64_t pixel_hash) {
+  constexpr size_t kMaxTrackedPairs = 4096;
+  static std::mutex mutex;
+  static std::set<std::pair<uint64_t, uint64_t>> logged_pairs;
+  std::lock_guard<std::mutex> lock(mutex);
+  if (logged_pairs.size() >= kMaxTrackedPairs) {
+    return true;
+  }
+  return logged_pairs.emplace(vertex_hash, pixel_hash).second;
+}
 
 // A draw whose pipeline doesn't exist yet.
 struct AsyncPipelineDraw {
@@ -140,9 +159,17 @@ bool AwaitDrawPipeline(const RenderTargetCache& render_target_cache,
             double(xe::Clock::QueryHostTickFrequency()));
   }
   if (!has_pipeline()) {
-    XELOGI("Draw skipped, pipeline not ready yet: VS {:016X}, PS {:016X}",
-           vertex_shader.ucode_data_hash(),
-           pixel_shader ? pixel_shader->ucode_data_hash() : 0);
+    const uint64_t vertex_hash = vertex_shader.ucode_data_hash();
+    const uint64_t pixel_hash =
+        pixel_shader ? pixel_shader->ucode_data_hash() : 0;
+    // Only the first skipped draw for each shader pair is logged; the rest
+    // would print once per draw while the pipeline is created.
+    if (ShouldLogForShaderPair(vertex_hash, pixel_hash)) {
+      XELOGI(
+          "Draw skipped, pipeline not ready yet: VS {:016X}, PS {:016X} "
+          "(further skipped draws for this pair aren't logged)",
+          vertex_hash, pixel_hash);
+    }
     return false;
   }
   return true;

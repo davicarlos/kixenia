@@ -14,6 +14,8 @@
 #include <atomic>
 #include <climits>
 #include <cstring>
+#include <mutex>
+#include <unordered_set>
 
 #include "third_party/fmt/include/fmt/format.h"
 #include "xenia/base/assert.h"
@@ -1311,8 +1313,21 @@ uint64_t UndefinedCallExtern(void* raw_context, uint64_t function_ptr) {
     xe::FatalError(fmt::format("undefined extern call to {:08X} {}",
                                function->address(), function->name().c_str()));
   } else {
-    XELOGE("undefined extern call to {:08X} {}", function->address(),
-           function->name());
+    // A title calling an unimplemented export in a loop would print this on
+    // every call, so it is logged once per function; the call still returns 0.
+    static std::mutex logged_mutex;
+    static std::unordered_set<uint32_t> logged_addresses;
+    bool first_call;
+    {
+      std::lock_guard<std::mutex> lock(logged_mutex);
+      first_call = logged_addresses.insert(function->address()).second;
+    }
+    if (first_call) {
+      XELOGE(
+          "undefined extern call to {:08X} {} (returns 0; further calls "
+          "aren't logged)",
+          function->address(), function->name());
+    }
   }
   return 0;
 }

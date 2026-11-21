@@ -25,6 +25,7 @@
 #include <cstring>
 #include <functional>
 #include <mutex>
+#include <thread>
 #include <vector>
 
 #include "xenia/base/logging.h"
@@ -445,8 +446,19 @@ class UsbCameraLibusb : public UsbCamera {
 
   void EventLoop() {
     timeval timeout = {0, kEventTimeoutUs};
+    bool error_logged = false;
     while (running_) {
-      libusb_handle_events_timeout(context_, &timeout);
+      const int result = libusb_handle_events_timeout(context_, &timeout);
+      if (result < 0 && result != LIBUSB_ERROR_INTERRUPTED) {
+        // After the device goes away or the context is bad this returns at
+        // once, which would spin the thread until running_ clears.
+        if (!error_logged) {
+          XELOGW("Kinect: libusb_handle_events failed: {}",
+                 libusb_error_name(result));
+          error_logged = true;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+      }
     }
   }
 

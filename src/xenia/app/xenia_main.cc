@@ -20,6 +20,7 @@
 #include "xenia/base/cvar.h"
 #include "xenia/base/debugging.h"
 #include "xenia/base/logging.h"
+#include "xenia/base/system.h"
 #include "xenia/base/platform.h"
 #include "xenia/base/profiling.h"
 #include "xenia/base/threading.h"
@@ -199,6 +200,31 @@ static std::filesystem::path GameConfigFile(
     const std::filesystem::path& target) {
   return cvars::launch_xbox_disc.empty() ? target
                                          : xe::to_path(cvars::launch_xbox_disc);
+}
+
+// The message shown when a title can't be launched: the status as the
+// emulator reports it, plus what it usually means, so the user isn't left with
+// only a hex code. The log has the specific cause.
+static std::string DescribeLaunchFailure(const std::filesystem::path& path,
+                                         X_STATUS status) {
+  const char* hint;
+  switch (status) {
+    case X_STATUS_NOT_FOUND:
+    case X_STATUS_NO_SUCH_FILE:
+      hint =
+          "The game could not be loaded: the file is missing, is not a valid "
+          "Xbox 360 executable (XEX) or disc image, or could not be read.";
+      break;
+    case X_STATUS_INVALID_PARAMETER:
+      hint = "The game was started with a path or option it can't use.";
+      break;
+    default:
+      hint = "The emulator could not start this game.";
+      break;
+  }
+  return fmt::format("Failed to launch target: {:08X}\n\n{}\n\nFile: {}\n\n{}",
+                     status, hint, xe::path_to_utf8(path),
+                     "The log (xenia.log) has the details.");
 }
 
 class EmulatorApp final : public xe::ui::WindowedApp {
@@ -669,6 +695,14 @@ void EmulatorApp::EmulatorThread() {
       CreateAudioSystem, CreateGraphicsSystem, CreateInputDrivers);
   if (XFAILED(result)) {
     XELOGE("Failed to setup emulator: {:08X}", result);
+    // Without a message the window would just disappear.
+    xe::ShowSimpleMessageBox(
+        xe::SimpleMessageBoxType::Error,
+        fmt::format("Xenia could not start: setting up the emulator failed "
+                    "({:08X}).\n\nThe log (xenia.log) says which part failed, "
+                    "for example memory, the graphics system or the audio "
+                    "system.",
+                    result));
     app_context().RequestDeferredQuit();
     return;
   }
@@ -834,7 +868,7 @@ void EmulatorApp::EmulatorThread() {
       return;
     }
     if (XFAILED(result)) {
-      xe::FatalError(fmt::format("Failed to launch target: {:08X}", result));
+      xe::FatalError(DescribeLaunchFailure(abs_path, result));
       app_context().RequestDeferredQuit();
       return;
     }

@@ -3788,9 +3788,17 @@ bool VulkanCommandProcessor::IssueDraw(xenos::PrimitiveType prim_type,
           primitive_processing_result, normalized_depth_control,
           normalized_color_mask, render_pass_key, zpd_hybrid, viz_survey,
           async_plan, &pipeline)) {
-    XELOGE("IssueDraw: ConfigurePipeline failed for VS={:016X} PS={:016X}",
-           vertex_shader->ucode_data_hash(),
-           pixel_shader ? pixel_shader->ucode_data_hash() : 0);
+    const uint64_t vertex_hash = vertex_shader->ucode_data_hash();
+    const uint64_t pixel_hash =
+        pixel_shader ? pixel_shader->ucode_data_hash() : 0;
+    // Once per shader pair: a pipeline that can't be created fails on every
+    // draw that uses it.
+    if (ShouldLogForShaderPair(vertex_hash, pixel_hash)) {
+      XELOGE(
+          "IssueDraw: ConfigurePipeline failed for VS={:016X} PS={:016X} "
+          "(further failures for this pair aren't logged)",
+          vertex_hash, pixel_hash);
+    }
     return false;
   }
   EndInlinePipelineWork(inline_work_start, *render_target_cache_,

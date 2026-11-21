@@ -10,6 +10,8 @@
 #include "xenia/cpu/backend/a64/a64_emitter.h"
 
 #include <cstring>
+#include <mutex>
+#include <unordered_set>
 
 #include "xenia/base/debugging.h"
 #include "xenia/base/logging.h"
@@ -47,8 +49,21 @@ extern uint64_t ResolveDynamicTailCall(void* raw_context,
 
 static uint64_t UndefinedCallExtern(void* raw_context, uint64_t function_ptr) {
   auto function = reinterpret_cast<Function*>(function_ptr);
-  XELOGE("undefined extern call to {:08X} {}", function->address(),
-         function->name());
+  // Logged once per function; a title calling an unimplemented export in a
+  // loop would otherwise print this on every call. The call returns 0.
+  static std::mutex logged_mutex;
+  static std::unordered_set<uint32_t> logged_addresses;
+  bool first_call;
+  {
+    std::lock_guard<std::mutex> lock(logged_mutex);
+    first_call = logged_addresses.insert(function->address()).second;
+  }
+  if (first_call) {
+    XELOGE(
+        "undefined extern call to {:08X} {} (returns 0; further calls aren't "
+        "logged)",
+        function->address(), function->name());
+  }
   return 0;
 }
 

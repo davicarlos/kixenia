@@ -32,11 +32,13 @@ std::map<std::string, IConfigVar*>* ConfigVars;
 std::multimap<uint32_t, const IConfigVarUpdate*>* IConfigVarUpdate::updates_;
 std::vector<std::string>* config_type_mismatch_warnings = nullptr;
 
-void PrintHelpAndExit() {
+// The exit code is 0 when help was asked for and nonzero when it is printed
+// because the launch arguments were invalid, so a script can tell them apart.
+void PrintHelpAndExit(int exit_code = 0) {
   std::cout << options.help({""}) << std::endl;
   std::cout << "For the full list of command line arguments, see xenia.cfg."
             << std::endl;
-  exit(0);
+  exit(exit_code);
 }
 
 void ParseLaunchArguments(int& argc, char**& argv,
@@ -95,12 +97,12 @@ void ParseLaunchArguments(int& argc, char**& argv,
     xe::AttachConsole();
     if (xe::has_console_attached()) {
       std::cout << e.what() << std::endl;
-      PrintHelpAndExit();
+      PrintHelpAndExit(1);
     } else {
-      std::string m =
-          "Invalid launch options were given.\n" + options.help({""});
+      std::string m = std::string("Invalid launch options were given: ") +
+                      e.what() + "\n" + options.help({""});
       xe::ShowSimpleMessageBox(xe::SimpleMessageBoxType::Error, m);
-      exit(0);
+      exit(1);
     }
   }
 }

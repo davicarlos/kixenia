@@ -7,6 +7,10 @@
  ******************************************************************************
  */
 
+#include <mutex>
+#include <set>
+#include <utility>
+
 #include "xenia/base/logging.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/shim_utils.h"
@@ -20,13 +24,33 @@ namespace xe {
 namespace kernel {
 namespace xam {
 
+// Logs a message to an app the emulator doesn't have, once for each app and
+// message pair. The message number and its buffer are what is needed to work
+// out what a title is asking for, and a title that retries would otherwise
+// print the same line every time.
+static void LogUndefinedAppMessage(const char* caller, uint32_t app,
+                                   uint32_t message, uint32_t buffer_ptr,
+                                   uint32_t buffer_length) {
+  static std::mutex logged_mutex;
+  static std::set<std::pair<uint32_t, uint32_t>> logged;
+  {
+    std::lock_guard<std::mutex> lock(logged_mutex);
+    if (!logged.emplace(app, message).second) {
+      return;
+    }
+  }
+  XELOGE(
+      "{}: app {:08X} undefined (message {:08X}, buffer {:08X}, length {}; "
+      "further messages like this aren't logged)",
+      caller, app, message, buffer_ptr, buffer_length);
+}
+
 dword_result_t XMsgInProcessCall_entry(dword_t app, dword_t message,
                                        dword_t arg1, dword_t arg2) {
   auto result = kernel_state()->app_manager()->DispatchMessageSync(app, message,
                                                                    arg1, arg2);
   if (result == X_ERROR_NOT_FOUND) {
-    XELOGE("XMsgInProcessCall: app {:08X} undefined",
-           static_cast<uint32_t>(app));
+    LogUndefinedAppMessage("XMsgInProcessCall", app, message, arg1, arg2);
   }
   return result;
 }
@@ -38,8 +62,8 @@ dword_result_t XMsgSystemProcessCall_entry(dword_t app, dword_t message,
   auto result = kernel_state()->app_manager()->DispatchMessageAsync(
       app, message, buffer, buffer_length);
   if (result == X_ERROR_NOT_FOUND) {
-    XELOGE("XMsgSystemProcessCall: app {:08X} undefined",
-           static_cast<uint32_t>(app));
+    LogUndefinedAppMessage("XMsgSystemProcessCall", app, message, buffer,
+                           buffer_length);
   }
   return result;
 }
@@ -52,7 +76,8 @@ X_HRESULT xeXMsgStartIORequestEx(uint32_t app, uint32_t message,
   auto result = kernel_state()->app_manager()->DispatchMessageAsync(
       app, message, buffer_ptr, buffer_length, overlapped_ptr);
   if (result == X_E_NOTFOUND) {
-    XELOGE("XMsgStartIORequestEx: app {:08X} undefined", app);
+    LogUndefinedAppMessage("XMsgStartIORequestEx", app, message, buffer_ptr,
+                           buffer_length);
     result = X_E_INVALIDARG;
     XThread::SetLastError(X_ERROR_NOT_FOUND);
     if (overlapped_ptr) {

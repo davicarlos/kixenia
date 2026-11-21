@@ -902,9 +902,11 @@ void EmulatorWindow::OnEmulatorInitialized() {
         xe::FlushLog();
         std::thread([]() {
           std::this_thread::sleep_for(std::chrono::seconds(5));
-          XELOGW("UI loop drain exceeded watchdog timeout, forcing exit");
+          XELOGW(
+              "UI loop drain exceeded the 5 s watchdog timeout, forcing exit "
+              "(exit code 1: the UI did not shut down on its own)");
           xe::FlushLog();
-          std::_Exit(0);
+          std::_Exit(1);
         }).detach();
         // The title runs on into the exit, which deletes the window without
         // closing it, so the title's frames are cut off from the window first.

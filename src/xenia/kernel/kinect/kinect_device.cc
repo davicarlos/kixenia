@@ -9,6 +9,8 @@
 
 #include "xenia/kernel/kinect/kinect_device.h"
 
+#include <algorithm>
+#include <chrono>
 #include <cstdio>
 
 #include "xenia/base/cvar.h"
@@ -162,9 +164,16 @@ KinectDevice::~KinectDevice() {
 // not connected meanwhile, as on the console.
 void KinectDevice::WatchConnection() {
   constexpr auto kInterval = std::chrono::seconds(1);
+  // A sensor that is on the bus but won't reconnect is retried with a growing
+  // wait (1 s up to 30 s), since each attempt opens the device again and logs
+  // its own failures.
+  constexpr int kMaxBackoffSteps = 5;
+  int failed_attempts = 0;
   std::unique_lock<std::mutex> lock(watcher_mutex_);
   while (watching_) {
-    watcher_wake_.wait_for(lock, kInterval);
+    watcher_wake_.wait_for(lock,
+                           kInterval * (1 << std::min(failed_attempts,
+                                                      kMaxBackoffSteps)));
     if (!watching_) {
       break;
     }
@@ -183,7 +192,15 @@ void KinectDevice::WatchConnection() {
     lock.lock();
     if (back) {
       disconnected_ = false;
+      failed_attempts = 0;
       XELOGI("Kinect: the sensor is back");
+    } else if (present) {
+      // On the bus but not usable yet: back off after the first failure.
+      if (failed_attempts++ == 0) {
+        XELOGW(
+            "Kinect: the sensor is on the USB bus but reconnecting failed; "
+            "retrying with a longer wait each time");
+      }
     }
   }
 }
