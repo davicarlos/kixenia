@@ -2356,13 +2356,26 @@ bool BaseHeap::AllocSystemHeap(uint32_t size, uint32_t alignment,
                     protect, top_down, out_address);
 }
 
+bool BaseHeap::IsDecommitRangeValid(uint32_t address, uint32_t size) const {
+  if (address < heap_base_) {
+    return false;
+  }
+  // A size of 0 is one page, as it has always been. In 64 bits, so a size near
+  // 4 GiB doesn't round to 0.
+  const uint64_t page_count =
+      size ? (uint64_t(size) + page_size_ - 1) / page_size_ : 1;
+  const uint64_t start_page_number = (address - heap_base_) / page_size_;
+  return start_page_number + page_count <= page_table_.size();
+}
+
 bool BaseHeap::Decommit(uint32_t address, uint32_t size) {
+  if (!IsDecommitRangeValid(address, size)) {
+    XELOGE("BaseHeap::Decommit failed because the range is outside the heap");
+    return false;
+  }
   uint32_t page_count = get_page_count(size, page_size_);
   uint32_t start_page_number = (address - heap_base_) / page_size_;
   uint32_t end_page_number = start_page_number + page_count - 1;
-  start_page_number =
-      std::min(uint32_t(page_table_.size()) - 1, start_page_number);
-  end_page_number = std::min(uint32_t(page_table_.size()) - 1, end_page_number);
 
   auto global_lock = global_critical_region_.Acquire();
 
@@ -3058,6 +3071,13 @@ bool PhysicalHeap::AllocSystemHeap(uint32_t size, uint32_t alignment,
 
 bool PhysicalHeap::Decommit(uint32_t address, uint32_t size) {
   auto global_lock = global_critical_region_.Acquire();
+
+  // Before the parent or the callbacks are touched, so a bad range changes
+  // nothing.
+  if (!IsDecommitRangeValid(address, size)) {
+    XELOGE("PhysicalHeap::Decommit failed because the range is outside the heap");
+    return false;
+  }
 
   uint32_t parent_address = GetPhysicalAddress(address);
   if (!parent_heap_->Decommit(parent_address, size)) {

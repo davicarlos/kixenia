@@ -231,6 +231,12 @@ class BaseHeap {
   // leaves the heap, is not.
   bool IsRangeCommitted(uint32_t address, uint32_t size) const;
 
+  // Whether Decommit(address, size) names pages of this heap: it starts in the
+  // heap and its last page is too. The size is the title's: round_up of
+  // 0xFFFFFFFF to a page is 0, which made the last page 0xFFFFFFFF and then
+  // clamped to the end of the heap, taking every page's commit away.
+  bool IsDecommitRangeValid(uint32_t address, uint32_t size) const;
+
   // True when no allocation covers any page in the range.
   virtual bool IsRangeUnallocated(uint32_t address, uint32_t size);
 

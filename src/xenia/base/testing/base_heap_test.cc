@@ -160,3 +160,54 @@ TEST_CASE("BaseHeap::IsRangeCommitted", "[memory]") {
 
 }  // namespace test
 }  // namespace xe
+
+namespace xe {
+namespace test {
+
+TEST_CASE("BaseHeap::Decommit range limits", "[memory]") {
+  VirtualHeap heap;
+  InitializeSmallHeap(heap);
+  REQUIRE(heap.AllocFixed(kHeapBase, 4 * kPageSize, kPageSize,
+                          kMemoryAllocationReserve | kMemoryAllocationCommit,
+                          kMemoryProtectRead | kMemoryProtectWrite));
+
+  SECTION("a size near 4 GiB doesn't decommit the whole heap") {
+    // round_up(0xFFFFFFFF, 0x1000) is 0: the last page was 0xFFFFFFFF, clamped
+    // to the end of the heap, and every page lost its commit.
+    REQUIRE_FALSE(heap.Decommit(kHeapBase, 0xFFFFFFFFu));
+    REQUIRE(heap.IsRangeCommitted(kHeapBase, 4 * kPageSize));
+  }
+
+  SECTION("an address outside the heap decommits nothing") {
+    // (address - base) / page wrapped and was clamped to the last page.
+    REQUIRE_FALSE(heap.Decommit(kHeapBase + kHeapSize, kPageSize));
+    REQUIRE_FALSE(heap.Decommit(kHeapBase - kPageSize, kPageSize));
+    REQUIRE(heap.IsRangeCommitted(kHeapBase, 4 * kPageSize));
+  }
+
+  SECTION("a range that ends past the heap is refused, not clamped") {
+    REQUIRE_FALSE(heap.Decommit(kHeapBase + 2 * kPageSize, kHeapSize));
+    REQUIRE(heap.IsRangeCommitted(kHeapBase, 4 * kPageSize));
+  }
+
+  SECTION("an ordinary decommit still works") {
+    REQUIRE(heap.Decommit(kHeapBase, kPageSize));
+    REQUIRE_FALSE(heap.IsRangeCommitted(kHeapBase, 1));
+    REQUIRE(heap.IsRangeCommitted(kHeapBase + kPageSize, 3 * kPageSize));
+    // One byte is a page.
+    REQUIRE(heap.Decommit(kHeapBase + 2 * kPageSize, 1));
+    REQUIRE_FALSE(heap.IsRangeCommitted(kHeapBase + 2 * kPageSize, 1));
+    REQUIRE(heap.IsRangeCommitted(kHeapBase + 3 * kPageSize, kPageSize));
+  }
+
+  SECTION("the last page of the heap can be decommitted") {
+    REQUIRE(heap.AllocFixed(kHeapBase + (kPageCount - 1) * kPageSize,
+                            kPageSize, kPageSize,
+                            kMemoryAllocationReserve | kMemoryAllocationCommit,
+                            kMemoryProtectRead | kMemoryProtectWrite));
+    REQUIRE(heap.Decommit(kHeapBase + (kPageCount - 1) * kPageSize, kPageSize));
+  }
+}
+
+}  // namespace test
+}  // namespace xe
