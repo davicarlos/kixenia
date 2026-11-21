@@ -18,6 +18,7 @@
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_crypt.h"
+#include "xenia/kernel/xboxkrnl/xecrypt_rotsum.h"
 #include "xenia/kernel/util/key_copy.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 
@@ -706,12 +707,16 @@ dword_result_t XeKeysHmacSha_entry(dword_t key_num, lpvoid_t inp_1,
 }
 DECLARE_XBOXKRNL_EXPORT1(XeKeysHmacSha, kNone, kImplemented);
 
+// XeCryptRotSumSha(in1, len1, in2, len2, out, out_len), as in the kernel's
+// 0x800C3A80: see xecrypt_rotsum.h. XeCryptBnQwBeSigVerify uses what it gives.
 void XeCryptRotSumSha_entry(lpvoid_t inp_1, dword_t inp_1_size, lpvoid_t inp_2,
                             dword_t inp_2_size, lpvoid_t out,
                             dword_t out_size) {
-  // out used by XeCryptBnQwBeSigVerify
+  XeCryptRotSumSha(inp_1.as<const uint8_t*>(), inp_1_size,
+                   inp_2.as<const uint8_t*>(), inp_2_size, out.as<uint8_t*>(),
+                   out_size);
 }
-DECLARE_XBOXKRNL_EXPORT1(XeCryptRotSumSha, kNone, kStub);
+DECLARE_XBOXKRNL_EXPORT1(XeCryptRotSumSha, kNone, kImplemented);
 
 dword_result_t XeKeysAesCbcUsingKey_entry(lpvoid_t obscured_key,
                                           lpvoid_t inp_ptr, dword_t inp_size,
