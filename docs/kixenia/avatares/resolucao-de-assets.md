@@ -115,3 +115,23 @@ item ao manifesto que o `GetAssets` recebe), o Kinect Sports Ultimate Collection
 aplicada neste teste). Não foi conferido na tela se o boneco ganha o item; só que
 a busca, a leitura do pacote 0x9000 e a validação do STRB funcionam dentro do
 jogo. Sem a opção (padrão vazio), nada muda.
+
+### Por que a forma do item 2f "não foi aplicada"
+
+Não é defeito. O bloco 4 (forma) de um item mira um componente **já construído**
+pelo ID (`ApplyShape` compara o alvo com os registros construídos e confere os
+tamanhos de índice e de vértice). Alvo lido dos blocos 4 dos itens do Gunstringer
+(bytes 8..24, nos três campos little-endian e 8 bytes crus):
+
+| item | alvo | corpo stock |
+|---|---|---|
+| `avataritem2f`, `3f` | `00000002 0001 0002 C1C8F109A19CB2E0` | feminino |
+| `avataritem2m`, `3m` | `00000002 0000 0001 C1C8F109A19CB2E0` | masculino |
+
+O manifesto do teste (Kinect Sports, avatar aleatório) tinha o corpo masculino
+(`00000002 0000 0001`), então a forma do 2f não tinha onde aplicar. Com o item
+**2m** (`000000300002f151c7cb36ee4d5309df`, 65248 bytes) o log mostrou
+`installed asset found ... (65248 bytes)` e `shape from 000000300002F151 applied`.
+Isso confirma o caminho completo no jogo: busca no conteúdo 0x9000, leitura do
+pacote, STRB válido e forma aplicada ao corpo certo. A imagem na tela não foi
+conferida.
