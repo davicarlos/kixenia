@@ -17,12 +17,21 @@ namespace xe {
 namespace kernel {
 namespace util {
 
-// The first part of the PowerPC CONTEXT that RtlCaptureContext fills, as a
-// guest wants it in memory (big endian). The offsets are the ones
-// xboxkrnl_usermode.cc reads and writes a CONTEXT with; the widths too: the
-// msr, iar, lr, cr and xer are 32 bits, the ctr and the registers 64. The FPSCR,
-// the floating point registers and the vector ones that come after are not
-// known and are left as they were.
+// The PowerPC CONTEXT that RtlCaptureContext fills. Its layout was read in
+// the real kernel (build 1888: KeContextFromKframes 0x8005BB20 and
+// KeContextToKframes 0x8005BC50, and the 2624 byte copies of it in
+// RtlDispatchException and RtlUnwind2), which replaces the earlier guess that
+// only knew the part up to the xer. Big endian, 0xA40 bytes:
+//
+//   0x000 ContextFlags   CONTROL 1, FLOATING_POINT 2, INTEGER 4, VECTOR 0x10
+//   0x004 Msr  0x008 Iar  0x00C Lr (32 bits each)   0x010 Ctr (64 bits)
+//   0x018 Gpr[32] (64 bits each)   0x118 Cr   0x11C Xer
+//   0x120 Fpscr (64 bits, the register in the low word)   0x128 Fpr[32] (doubles)
+//   0x228 a word of the thread's mode, ignored on restore   0x230 Vscr (16 bytes)
+//   0x240 Vr[128] (16 bytes each, VMX128 included)
+//
+// RtlCaptureContext itself is five instructions in the kernel: it stores
+// ContextFlags = 0x17 and traps (sc with r0 = -1); the kernel fills the rest.
 namespace context_layout {
 constexpr size_t kFlags = 0x0;
 constexpr size_t kMsr = 0x4;
@@ -32,8 +41,15 @@ constexpr size_t kCtr = 0x10;
 constexpr size_t kGpr = 0x18;
 constexpr size_t kCr = 0x118;
 constexpr size_t kXer = 0x11C;
-// Bytes written: up to and including the xer.
-constexpr size_t kFilledSize = 0x120;
+constexpr size_t kFpscr = 0x120;
+constexpr size_t kFpr = 0x128;
+constexpr size_t kModeWord = 0x228;
+constexpr size_t kVscr = 0x230;
+constexpr size_t kVr = 0x240;
+// The whole structure.
+constexpr size_t kSize = 0xA40;
+// What the flags of a full capture say is there.
+constexpr uint32_t kCaptureFlags = 0x1 | 0x2 | 0x4 | 0x10;
 }  // namespace context_layout
 
 struct CapturedContext {
@@ -45,6 +61,12 @@ struct CapturedContext {
   uint64_t r[32];
   uint32_t cr;
   uint32_t xer;
+  uint64_t fpscr;
+  uint64_t fpr[32];  // the bits of each double
+  uint32_t mode_word;
+  // As they lie in guest memory, byte for byte.
+  uint8_t vscr[16];
+  uint8_t vr[128][16];
 };
 
 namespace context_detail {
@@ -60,7 +82,8 @@ inline void Put64(uint8_t* p, uint64_t v) {
 }
 }  // namespace context_detail
 
-// Writes the first kFilledSize bytes of a CONTEXT at |out|.
+// Writes the whole CONTEXT (context_layout::kSize bytes) at |out|, with the
+// padding word at 0x22C as 0.
 inline void WriteCapturedContext(uint8_t* out, const CapturedContext& c) {
   using namespace context_detail;
   Put32(out + context_layout::kFlags, c.flags);
@@ -73,6 +96,16 @@ inline void WriteCapturedContext(uint8_t* out, const CapturedContext& c) {
   }
   Put32(out + context_layout::kCr, c.cr);
   Put32(out + context_layout::kXer, c.xer);
+  Put64(out + context_layout::kFpscr, c.fpscr);
+  for (size_t i = 0; i < 32; ++i) {
+    Put64(out + context_layout::kFpr + i * 8, c.fpr[i]);
+  }
+  Put32(out + context_layout::kModeWord, c.mode_word);
+  Put32(out + context_layout::kModeWord + 4, 0);
+  std::memcpy(out + context_layout::kVscr, c.vscr, 16);
+  for (size_t i = 0; i < 128; ++i) {
+    std::memcpy(out + context_layout::kVr + i * 16, c.vr[i], 16);
+  }
 }
 
 }  // namespace util

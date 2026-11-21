@@ -879,33 +879,43 @@ void RtlRaiseException_entry(pointer_t<X_EXCEPTION_RECORD> record,
 }
 DECLARE_XBOXKRNL_EXPORT1(RtlRaiseException, kDebug, kStub);
 
-// RtlCaptureContext(CONTEXT* context): fills the context with the registers of
-// the caller. Its one caller in xam 17559 is the buffer overrun report
-// (0x81a15ee4), which hands it a global buffer in r3, ignores what it gives
-// back, and reads none of the fields after: so the convention is proved, and
-// the layout is the one the user mode code here already reads. Not proved: the
-// flags it sets, what the msr and lr are (the return address is both the iar and
-// the lr here), and the floating point and vector parts, which are left alone.
+// RtlCaptureContext(CONTEXT* context). In the real kernel (build 1888,
+// 0x80060880) it stores ContextFlags = 0x17 and traps; the kernel fills the
+// whole CONTEXT, 0xA40 bytes (see util/context_capture.h for the layout, read
+// from KeContextFromKframes). Here the registers are the caller's: the Iar and
+// the Lr are the return address (the kernel's Iar is the blr of its own stub,
+// which returns to the Lr), r1 and the other registers as they are. The xam
+// 17559 caller (the buffer overrun report) hands it a global buffer, ignores the
+// result and reads nothing of it. Not seen in the kernel: the msr (0 here) and
+// the word at 0x228 (0, which the kernel ignores on restore), and the VSCR is 0.
+// Vectors are written as the 16 bytes of each register reversed, which is how
+// this emulator keeps them: not checked with a guest that stores a vector.
 void RtlCaptureContext_entry(lpvoid_t context_ptr,
                              const ppc_context_t& context) {
   if (!context_ptr ||
       !kernel_memory()->IsGuestRangeCommitted(
-          context_ptr.guest_address(),
-          uint32_t(util::context_layout::kFilledSize))) {
+          context_ptr.guest_address(), uint32_t(util::context_layout::kSize))) {
     return;
   }
-  util::CapturedContext captured = {};
-  // CONTEXT_CONTROL | CONTEXT_INTEGER: what is filled.
-  captured.flags = 0x1 | 0x4;
-  captured.iar = static_cast<uint32_t>(context->lr);
-  captured.lr = static_cast<uint32_t>(context->lr);
-  captured.ctr = context->ctr;
+  auto captured = std::make_unique<util::CapturedContext>();
+  std::memset(captured.get(), 0, sizeof(*captured));
+  captured->flags = util::context_layout::kCaptureFlags;
+  captured->iar = static_cast<uint32_t>(context->lr);
+  captured->lr = static_cast<uint32_t>(context->lr);
+  captured->ctr = context->ctr;
   for (size_t i = 0; i < 32; ++i) {
-    captured.r[i] = context->r[i];
+    captured->r[i] = context->r[i];
+    std::memcpy(&captured->fpr[i], &context->f[i], 8);
   }
-  captured.cr = static_cast<uint32_t>(context->cr());
-  captured.xer = context->xer();
-  util::WriteCapturedContext(context_ptr.as<uint8_t*>(), captured);
+  captured->cr = static_cast<uint32_t>(context->cr());
+  captured->xer = context->xer();
+  captured->fpscr = context->fpscr.value;
+  for (size_t i = 0; i < 128; ++i) {
+    for (size_t k = 0; k < 16; ++k) {
+      captured->vr[i][k] = context->v[i].u8[15 - k];
+    }
+  }
+  util::WriteCapturedContext(context_ptr.as<uint8_t*>(), *captured);
 }
 DECLARE_XBOXKRNL_EXPORT1(RtlCaptureContext, kDebug, kSketchy);
 
