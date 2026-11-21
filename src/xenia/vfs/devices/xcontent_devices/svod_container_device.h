@@ -50,9 +50,12 @@ class SvodContainerDevice : public XContentContainerDevice {
   Result LoadHostFiles() override;
 
   Result Read() override;
+  // |depth| is how far down the recursion is.
   Result ReadEntry(uint32_t sector, uint32_t ordinal,
-                   SvodContainerEntry* parent);
-  void BlockToOffset(size_t sector, size_t* address, size_t* file_index) const;
+                   SvodContainerEntry* parent, int depth);
+  // False when the block is not in the image (before its data, or in a
+  // fragment that was not mapped).
+  bool BlockToOffset(size_t sector, size_t* address, size_t* file_index) const;
 
   Result SetLayout(xe::filesystem::FileHandle* header, size_t& magic_offset);
   Result SetEDGFLayout(xe::filesystem::FileHandle* header,

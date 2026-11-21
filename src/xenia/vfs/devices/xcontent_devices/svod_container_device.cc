@@ -8,6 +8,8 @@
  */
 
 #include "xenia/vfs/devices/xcontent_devices/svod_container_device.h"
+#include "xenia/vfs/gdfx_walk.h"
+#include "xenia/vfs/svod_walk.h"
 #include "xenia/base/logging.h"
 #include "xenia/vfs/devices/xcontent_devices/svod_container_entry.h"
 #include "xenia/vfs/gdfx_util.h"
@@ -90,7 +92,12 @@ XContentContainerDevice::Result SvodContainerDevice::Read() {
   // SVOD Systems can have different layouts. The root block is
   // denoted by the magic "MICROSOFT*XBOX*MEDIA" and is always in
   // the first "actual" data fragment of the system.
-  auto* svod_header = files_.at(0).get();
+  const auto header_file = files_.find(0);
+  if (header_file == files_.end()) {
+    XELOGE("SVOD has no data fragments.");
+    return Result::kFileMismatch;
+  }
+  auto* svod_header = header_file->second.get();
 
   size_t magic_offset;
   SetLayout(svod_header, magic_offset);
@@ -122,11 +129,18 @@ XContentContainerDevice::Result SvodContainerDevice::Read() {
   root_entry_ = std::unique_ptr<Entry>(root_entry);
 
   // Traverse all child entries
-  return ReadEntry(root_data.block, 0, root_entry);
+  return ReadEntry(root_data.block, 0, root_entry, 0);
 }
 
 SvodContainerDevice::Result SvodContainerDevice::ReadEntry(
-    uint32_t block, uint32_t ordinal, SvodContainerEntry* parent) {
+    uint32_t block, uint32_t ordinal, SvodContainerEntry* parent, int depth) {
+  // The tree is in the image: an entry that points back at itself or at an
+  // ancestor made this run until the stack of the host was gone.
+  if (depth > kGdfxMaxWalkDepth) {
+    XELOGE("SVOD directory tree is too deep, or loops");
+    return Result::kFileMismatch;
+  }
+
   // For games with a large amount of files, the ordinal offset can overrun
   // the current block and potentially hit a hash block.
   size_t ordinal_offset = ordinal * 0x4;
@@ -135,7 +149,10 @@ SvodContainerDevice::Result SvodContainerDevice::ReadEntry(
 
   // Calculate the file & address of the block
   size_t entry_address, entry_file;
-  BlockToOffset(block + block_offset, &entry_address, &entry_file);
+  if (!BlockToOffset(block + block_offset, &entry_address, &entry_file)) {
+    XELOGE("SVOD directory block {} is not in the image", block + block_offset);
+    return Result::kFileMismatch;
+  }
   entry_address += true_ordinal_offset;
 
   // Read directory entry
@@ -161,7 +178,7 @@ SvodContainerDevice::Result SvodContainerDevice::ReadEntry(
 
   if (dir_entry.node_l == kGdfxPaddingOffset) {
     const uint32_t padded_ordinal = GdfxPaddedEntryOrdinal(ordinal);
-    return padded_ordinal ? ReadEntry(block, padded_ordinal, parent)
+    return padded_ordinal ? ReadEntry(block, padded_ordinal, parent, depth + 1)
                           : Result::kSuccess;
   }
 
@@ -185,15 +202,22 @@ SvodContainerDevice::Result SvodContainerDevice::ReadEntry(
 
   // Read the left node
   if (dir_entry.node_l) {
-    auto node_result = ReadEntry(block, dir_entry.node_l, parent);
+    auto node_result = ReadEntry(block, dir_entry.node_l, parent, depth + 1);
     if (node_result != Result::kSuccess) {
       return node_result;
     }
   }
 
-  // Read file & address of block's data
-  size_t data_address, data_file;
-  BlockToOffset(dir_entry.data_block, &data_address, &data_file);
+  // Read file & address of block's data. An empty file, or a directory, has
+  // no data to find (an empty file's block is often 0, which is before the
+  // data).
+  size_t data_address = 0, data_file;
+  const bool is_directory = (dir_entry.attributes & kFileAttributeDirectory);
+  if (!is_directory && dir_entry.length &&
+      !BlockToOffset(dir_entry.data_block, &data_address, &data_file)) {
+    XELOGE("SVOD file data block {} is not in the image", dir_entry.data_block);
+    return Result::kFileMismatch;
+  }
 
   // Create the entry
   // NOTE: SVOD entries don't have timestamps for individual files, which can
@@ -212,7 +236,8 @@ SvodContainerDevice::Result SvodContainerDevice::ReadEntry(
 
     if (dir_entry.length) {
       // If length is greater than 0, traverse the directory's children
-      auto directory_result = ReadEntry(dir_entry.data_block, 0, entry.get());
+      auto directory_result =
+          ReadEntry(dir_entry.data_block, 0, entry.get(), depth + 1);
       if (directory_result != Result::kSuccess) {
         return directory_result;
       }
@@ -240,7 +265,10 @@ SvodContainerDevice::Result SvodContainerDevice::ReadEntry(
         constexpr size_t BLOCK_SIZE = 0x800;
 
         size_t offset, file_index;
-        BlockToOffset(block_index, &offset, &file_index);
+        if (!BlockToOffset(block_index, &offset, &file_index)) {
+          XELOGE("SVOD file block {} is not in the image", block_index);
+          return Result::kFileMismatch;
+        }
 
         block_index++;
         remaining_size -= BLOCK_SIZE;
@@ -263,7 +291,7 @@ SvodContainerDevice::Result SvodContainerDevice::ReadEntry(
 
   // Read the right node.
   if (dir_entry.node_r) {
-    auto node_result = ReadEntry(block, dir_entry.node_r, parent);
+    auto node_result = ReadEntry(block, dir_entry.node_r, parent, depth + 1);
     if (node_result != Result::kSuccess) {
       return node_result;
     }
@@ -376,7 +404,7 @@ XContentContainerDevice::Result SvodContainerDevice::SetNormalLayout(
   return Result::kSuccess;
 }
 
-void SvodContainerDevice::BlockToOffset(size_t block, size_t* out_address,
+bool SvodContainerDevice::BlockToOffset(size_t block, size_t* out_address,
                                         size_t* out_file_index) const {
   // SVOD Systems use hash blocks for integrity checks. These hash blocks
   // cause blocks to be discontinuous in memory, and must be accounted for.
@@ -401,11 +429,15 @@ void SvodContainerDevice::BlockToOffset(size_t block, size_t* out_address,
       header_->content_metadata.volume_descriptor.svod.start_data_block();
 
   // Resolve the true block address and file index
-  size_t true_block = block - (BLOCK_OFFSET * 2);
-  if (svod_layout_ == SvodLayoutType::kEnhancedGDF) {
-    // EGDF has an 0x1000 byte offset, which is two blocks
-    true_block += 0x2;
+  // (EGDF has an 0x1000 byte offset, which is two blocks.) A block before the
+  // data is not one of the image.
+  uint64_t true_block_64;
+  if (!SvodTrueBlock(block, BLOCK_OFFSET,
+                     svod_layout_ == SvodLayoutType::kEnhancedGDF,
+                     &true_block_64)) {
+    return false;
   }
+  size_t true_block = static_cast<size_t>(true_block_64);
 
   size_t file_block = true_block % BLOCKS_PER_FILE;
   size_t file_index = true_block / BLOCKS_PER_FILE;
@@ -435,6 +467,8 @@ void SvodContainerDevice::BlockToOffset(size_t block, size_t* out_address,
 
   *out_address = block_address;
   *out_file_index = file_index;
+  // The fragment has to be one that was mapped.
+  return files_.count(file_index) != 0;
 }
 
 }  // namespace vfs
