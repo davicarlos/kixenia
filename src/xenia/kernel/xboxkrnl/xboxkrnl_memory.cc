@@ -19,6 +19,7 @@
 #include "xenia/cpu/processor.h"
 #include "xenia/cpu/xex_module.h"
 #include "xenia/kernel/kernel_state.h"
+#include "xenia/kernel/util/checked_round_up.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 #include "xenia/xbox.h"
@@ -345,7 +346,11 @@ dword_result_t NtFreeVirtualMemory_entry(lpdword_t base_addr_ptr,
           base_addr_value);
       return X_STATUS_INVALID_PARAMETER;
     }
-    region_size_value = xe::round_up(region_size_value, heap->page_size());
+    // A size that rounds past 32 bits was 0, which Decommit takes as one page.
+    if (!util::RoundUpChecked(region_size_value, heap->page_size(),
+                              &region_size_value)) {
+      return X_STATUS_INVALID_PARAMETER;
+    }
     result = heap->Decommit(base_addr_value, region_size_value);
   } else {
     result = heap->Release(base_addr_value, &region_size_value);
@@ -420,10 +425,10 @@ dword_result_t NtAllocateEncryptedMemory_entry(dword_t unk, dword_t region_size,
     return X_STATUS_INVALID_PARAMETER;
   }
 
-  const uint32_t region_size_adjusted =
-      xe::round_up(region_size, 64 * 1024, true);
-
-  if (region_size_adjusted > 16 * 1024 * 1024) {
+  uint32_t region_size_adjusted = 0;
+  // Rounded in 64 bits: 0xFFFFF001 rounded to 0 in 32 and passed the limit.
+  if (!util::RoundUpChecked(region_size, 64 * 1024, &region_size_adjusted) ||
+      region_size_adjusted > 16 * 1024 * 1024) {
     return X_STATUS_INVALID_PARAMETER;
   }
 
@@ -501,8 +506,13 @@ uint32_t xeMmAllocatePhysicalMemoryEx(uint32_t flags, uint32_t region_size,
   }
 
   // Round up the region size and alignment to the next page.
-  uint32_t adjusted_size = xe::round_up(region_size, page_size);
-  uint32_t adjusted_alignment = xe::round_up(alignment, page_size);
+  uint32_t adjusted_size = 0;
+  uint32_t adjusted_alignment = 0;
+  // A size or alignment that rounds past 32 bits was 0, and so one page.
+  if (!util::RoundUpChecked(region_size, page_size, &adjusted_size) ||
+      !util::RoundUpChecked(alignment, page_size, &adjusted_alignment)) {
+    return X_STATUS_INVALID_PARAMETER;
+  }
 
   uint32_t allocation_type = kMemoryAllocationReserve | kMemoryAllocationCommit;
   uint32_t protect = FromXdkProtectFlags(protect_bits);
