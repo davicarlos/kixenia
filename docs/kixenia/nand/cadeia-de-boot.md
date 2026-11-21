@@ -56,24 +56,86 @@ O Xenia só tem essa função como stub. Quatro acumuladores de 64 bits
 é `SHA1( soma ‖ soma ‖ entrada1 ‖ entrada2 ‖ ~soma ‖ ~soma )`, com `soma` = os 4
 acumuladores em big endian (32 bytes).
 
-## Estado do CE decifrado
+## CE decifrado e descomprimido: kernel e hypervisor (build 1888)
 
-352.336 bytes (corpo de 0x18100+0x20 até o tamanho alinhado a 16). Começa com 12
-bytes de cabeçalho (`00000000 00120000 00000000`) e o fluxo LZX. Com início em
-+0x14 e janela de 128 KB (`wbits = 17`) o **primeiro quadro descomprime** (32 KB,
-começando com `4E4E0760 …`); o segundo falha ("match offset beyond LZX
-stream"): os quadros têm um enquadramento próprio, ainda não decifrado (provável
-cabeçalho por chunk, como na compressão normal do XEX).
+Corpo decifrado: 352.336 bytes. Enquadramento do LZX (provado: 36 quadros somam
+exatamente `0x120000`, o campo do próprio cabeçalho):
+
+- 16 bytes de cabeçalho (`00 00 00 00 00 00 00 00 00 12 00 00 00 00 00 00`; o
+  tamanho descomprimido, `0x120000`, está em +8 como big endian `0x00001200`... lido
+  de `0x00120000` na posição +9).
+- Depois, quadros `{tamanho BE16, 0x8000, dados[tamanho]}` até o fim (os últimos 6
+  bytes são preenchimento). Cada quadro decodifica 32 KB.
+- Concatenando só os **dados** dos quadros, é **um fluxo LZX contínuo** (janela de
+  128 KB, `wbits = 17`) com o decodificador `lzxd.c` do Xenia. Tentar decodificar
+  quadro a quadro, com o decodificador reiniciado, não funciona.
+
+Imagem descomprimida (`0x120000` bytes):
+
+| Faixa | Conteúdo |
+|---|---|
+| `0x00000` a `0x3FFFF` | hypervisor (cabeçalho `4E4E0760`) |
+| `0x40000` em diante | **`xboxkrnl.exe`**, PE PowerPC big endian (máquina `0x1F2`) |
+
+O kernel está como **imagem em memória**: o deslocamento no arquivo é o próprio
+RVA (as seções não estão alinhadas ao arquivo). Base `0x80040000`, entrada em
+`0x80050C40`, `SizeOfImage 0xE0000`, 9 seções (`.rdata`, `.pdata`, `.edata`,
+`INIT_RO`, `.timing`, `.xedata`, `.text` de 0x907A8 bytes, `.data`, `_KDATA`). Os
+campos do cabeçalho PE são **little endian** (o `e_lfanew` é `0xE0`).
+
+Exportações (`.edata`, só por ordinal, 622 posições, 615 com código; todos os
+nomes vêm da tabela do Xenia). Endereços de algumas das funções que nos faltavam:
+
+| Função | Ordinal | Endereço |
+|---|---|---|
+| RtlCaptureContext | 0x119 | 0x80060880 |
+| RtlUnwind | 0x147 | 0x8006F9F8 |
+| __C_specific_handler | 0x1A5 | 0x8006FE98 |
+| RtlRaiseException | 0x136 | 0x8006F538 |
+| KeBugCheck / KeBugCheckEx | 0x52 / 0x53 | 0x8005B658 / 0x8005B5C8 |
+| VdQuerySystemCommandBuffer | 0x1C8 | 0x80095188 |
+| VdSetSystemCommandBuffer | 0x1D8 | 0x80095228 |
+| ObTranslateSymbolicLink | 0x113 | 0x80070F78 |
+| NtCreateFile | 0xD2 | 0x80057628 |
+
+(`XamInputRawState`, `XGetDisplaySize`, `RmcDeviceRequest`, os `XAudio*` e as
+`XeCrypt*` mais novas não são exportações do kernel: ou são do xam, ou não existiam
+no build 1888.)
+
+### RtlCaptureContext real (0x80060880)
+
+    li   r0, 23
+    stw  r0, 0(r3)      ; ContextFlags = 0x17
+    li   r0, -1
+    sc                  ; o resto é preenchido pelo atendedor da chamada de sistema
+    blr
+
+O kernel só grava `ContextFlags = 0x17` (controle `0x1`, ponto flutuante `0x2`,
+inteiro `0x4` e vetor `0x10`) e faz `sc` com `r0 = -1`; quem preenche o CONTEXT é
+o hypervisor. A implementação do Xenia gravava `0x5` (só controle e inteiro): era
+um palpite, e está errada. O atendedor do `sc` com `r0 = -1` fica no hypervisor
+(`hv_1888.bin`), ainda não lido.
+
+### Código real que agora dá para ler
+
+`RtlUnwind` (um embrulho: chama uma rotina interna com `r7 = pilha + 80`) e
+`__C_specific_handler` (`(record, frame, contexto, despachante)`, percorre a tabela
+de escopos). Isto prova a convenção do SEH, que faltava.
 
 ## Pendente
 
-1. Formato dos quadros do CE e descompressão completa (kernel + hypervisor 1888).
-2. CF e CG (build 16203 na NAND; 17559 no `xboxupd.bin`): o verificador de
+1. Abrir `xboxkrnl_1888.exe` e `hv_1888.bin` no Ghidra (idioma
+   `PowerPC:BE:64:VMX128-32addr`, base `0x80040000` para o kernel) e ler:
+   o atendedor do `sc` `-1` (layout completo do CONTEXT: FPSCR, FPRs, vetores), a
+   rotina interna do `RtlUnwind` e o `__C_specific_handler`.
+2. CF e CG (build 16203 na NAND, 17559 no `xboxupd.bin`): o verificador de
    assinatura está em 0xF18 do CD (magia `0xDB4B`, tamanhos 288 e 512, RC4 de 224
-   bytes); a chave do CF ainda não foi derivada (o carregador do CF está em 0x690).
-3. Formato do patch CG e aplicação sobre o kernel 1888.
+   bytes); o carregador do CF está em 0x690; a chave do CF não foi derivada.
+3. Formato do patch CG e aplicação sobre o kernel 1888 (para chegar ao 17559).
 
-Ferramentas (fora do repositório): `~/Documentos/Projeto/ab-teste/nand/`
-(`verifica_ce2.py`, `rotsum.py`, `tenta_lzx.c`, `cd_code2.asm` com endereços
-corretos; o `cd_code.asm` antigo está **errado**: o llvm-mc pula palavras que não
-decodifica e os endereços derivam).
+Ferramentas (fora do repositório, em `~/Documentos/Projeto/ab-teste/nand/`):
+`verifica_ce2.py`, `rotsum.py`, `tenta_lzx.c`, `dis_kernel.py` (desmonta o kernel
+por endereço), `cd_code2.asm` (endereços corretos; o `cd_code.asm` antigo está
+**errado**: o llvm-mc pula palavras que não decodifica e os endereços derivam) e
+os resultados `ce_descomprimido.bin`, `xboxkrnl_1888.exe`, `hv_1888.bin` e
+`xboxkrnl_1888_exports.json`. Os binários vêm da sua NAND e não vão ao repositório.
