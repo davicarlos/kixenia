@@ -8,6 +8,7 @@
  */
 
 #include "xenia/vfs/devices/xcontent_devices/stfs_container_device.h"
+#include "xenia/vfs/stfs_parent.h"
 #include "xenia/base/logging.h"
 #include "xenia/kernel/xam/content_manager.h"
 #include "xenia/vfs/devices/xcontent_devices/stfs_container_entry.h"
@@ -76,10 +77,21 @@ StfsContainerDevice::Result StfsContainerDevice::Read() {
         break;
       }
 
+      // The parent is a position the package names: it has to be an entry
+      // already read. A bad one skips the entry but keeps its place in the
+      // list, so the positions that come after still mean the same entries.
+      const StfsParent parent = ResolveStfsParent(dir_entry.directory_index,
+                                                  all_entries.size());
       StfsContainerEntry* parent_entry =
-          dir_entry.directory_index == 0xFFFF
-              ? root_entry
-              : all_entries[dir_entry.directory_index];
+          !parent.valid ? nullptr
+          : parent.root ? root_entry
+                        : all_entries[parent.index];
+      if (!parent_entry) {
+        XELOGW("STFS entry {} names a parent that isn't there ({}); skipped",
+               all_entries.size(), uint16_t(dir_entry.directory_index));
+        all_entries.push_back(nullptr);
+        continue;
+      }
 
       std::unique_ptr<StfsContainerEntry> entry =
           ReadEntry(parent_entry, &dir_entry);
