@@ -174,6 +174,9 @@ class XSocket : public XObject {
                   XSOCKADDR_IN* from, xe::be<uint32_t>* from_len,
                   XWSAOVERLAPPED* overlapped);
   bool IsOverlappedPending(const XWSAOVERLAPPED* overlapped) const;
+  // Completes the overlapped receives that are pending with WSAECANCELLED and
+  // signals their events. Sends are done in the call, so only receives pend.
+  void CancelOverlapped();
 
   // Associates the socket with an XEvent signaled on readiness for any of the
   // requested Winsock FD_* flags. flags == 0 detaches.

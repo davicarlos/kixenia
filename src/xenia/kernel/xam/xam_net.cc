@@ -571,6 +571,24 @@ dword_result_t NetDll_WSAGetOverlappedResult_entry(
 DECLARE_XAM_EXPORT2(NetDll_WSAGetOverlappedResult, kNetworking, kImplemented,
                     kHighFrequency);
 
+// NetDll_WSACancelOverlappedIO(caller, socket), as xam 17559 takes it (thunk
+// 0x81741ca0 -> 0x81745d90): completes the operations pending on the socket with
+// 0x80072777 (WSAECANCELLED) and gives 0; -1 for a socket that isn't one. The
+// errno for that was set inside the lookup and not read: WSAENOTSOCK is what
+// shutdown gives. Which of the xam's two queues is the receives was not read.
+dword_result_t NetDll_WSACancelOverlappedIO_entry(dword_t caller,
+                                                  dword_t socket_handle) {
+  auto socket =
+      kernel_state()->object_table()->LookupObject<XSocket>(socket_handle);
+  if (!socket) {
+    XThread::SetLastError(uint32_t(X_WSAError::X_WSAENOTSOCK));
+    return -1;
+  }
+  socket->CancelOverlapped();
+  return 0;
+}
+DECLARE_XAM_EXPORT1(NetDll_WSACancelOverlappedIO, kNetworking, kSketchy);
+
 // If the socket is a VDP socket, buffer 0 is the game data length, and buffer 1
 // is the unencrypted game data.
 dword_result_t NetDll_WSASendTo_entry(

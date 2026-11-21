@@ -1293,6 +1293,12 @@ bool XSocket::IsOverlappedPending(const XWSAOVERLAPPED* overlapped) const {
   return overlapped_receives_->Pending(overlapped);
 }
 
+void XSocket::CancelOverlapped() {
+  if (overlapped_receives_) {
+    overlapped_receives_->Drop(uint32_t(X_WSAError::X_WSAECANCELLED));
+  }
+}
+
 // Winsock FD_* flags split into asio wait_read / wait_write groups.
 namespace {
 constexpr uint32_t kFD_READ = 1;
