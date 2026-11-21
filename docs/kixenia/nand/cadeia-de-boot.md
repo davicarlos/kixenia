@@ -61,9 +61,8 @@ acumuladores em big endian (32 bytes).
 Corpo decifrado: 352.336 bytes. Enquadramento do LZX (provado: 36 quadros somam
 exatamente `0x120000`, o campo do próprio cabeçalho):
 
-- 16 bytes de cabeçalho (`00 00 00 00 00 00 00 00 00 12 00 00 00 00 00 00`; o
-  tamanho descomprimido, `0x120000`, está em +8 como big endian `0x00001200`... lido
-  de `0x00120000` na posição +9).
+- 16 bytes de cabeçalho, com o tamanho descomprimido em +8 (big endian,
+  `0x00120000`) e o resto zero.
 - Depois, quadros `{tamanho BE16, 0x8000, dados[tamanho]}` até o fim (os últimos 6
   bytes são preenchimento). Cada quadro decodifica 32 KB.
 - Concatenando só os **dados** dos quadros, é **um fluxo LZX contínuo** (janela de
