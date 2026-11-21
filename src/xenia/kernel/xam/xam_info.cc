@@ -1196,6 +1196,32 @@ dword_result_t XamUpdateGetCurrentSystemVersion_entry() {
 }
 DECLARE_XAM_EXPORT1(XamUpdateGetCurrentSystemVersion, kNone, kImplemented);
 
+// XamLrc*: the title's side of the companion client link (xlrc.xex is the
+// system module behind app 0xF1). Read from xam 17559, where both functions are
+// small. There is no companion client here.
+//
+// XamLrcSetTitlePort (0x81810508) hands the port to the module when it is
+// enabled and answers 0 whatever happens. The port is not stored here.
+dword_result_t XamLrcSetTitlePort_entry(dword_t port, dword_t unknown) {
+  return X_ERROR_SUCCESS;
+}
+DECLARE_XAM_EXPORT1(XamLrcSetTitlePort, kNone, kSketchy);
+
+// XamLrcVerifyClientId (0x81810558) answers 0 for a client id the module knows
+// and 0x525 (no such user) for one it doesn't, or when the module is disabled.
+// No client is known here.
+dword_result_t XamLrcVerifyClientId_entry(dword_t client_id_ptr,
+                                          dword_t unknown) {
+  return X_ERROR_NO_SUCH_USER;
+}
+DECLARE_XAM_EXPORT1(XamLrcVerifyClientId, kNone, kSketchy);
+
+// XamFreeToken (0x819A1B40) does nothing for a null token and frees the token's
+// memory otherwise. XamGetToken, which makes one, is not implemented (it
+// returns 0), so a token is always null here; the non-null case is not handled.
+void XamFreeToken_entry(dword_t token) {}
+DECLARE_XAM_EXPORT1(XamFreeToken, kNone, kSketchy);
+
 }  // namespace xam
 }  // namespace kernel
 }  // namespace xe
