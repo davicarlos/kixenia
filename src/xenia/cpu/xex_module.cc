@@ -8,6 +8,7 @@
  */
 
 #include "xenia/cpu/xex_module.h"
+#include "xenia/cpu/xex_image_layout.h"
 #include "xenia/cpu/xex_import_walk.h"
 
 #include <algorithm>
@@ -602,7 +603,23 @@ int XexModule::ReadImageBasicCompressed(const void* xex_addr,
   auto* file_info = opt_file_format_info();
   auto& comp_info = file_info->compression_info.basic;
 
-  uint32_t block_count = (file_info->info_size - 8) / 8;
+  // The counts here are the file's: check them against the header first.
+  // (The header structures are in the module's own copy of the header.)
+  const uint8_t* const xex_bytes = xex_header_mem_.data();
+  const uint64_t header_size = xex_header_mem_.size();
+  const auto bytes_from = [&](const void* field) -> uint64_t {
+    const uint8_t* at = static_cast<const uint8_t*>(field);
+    if (at < xex_bytes || uint64_t(at - xex_bytes) > header_size) {
+      return 0;
+    }
+    return header_size - uint64_t(at - xex_bytes);
+  };
+  uint32_t block_count = 0;
+  if (!BasicCompressionBlockCount(file_info->info_size, bytes_from(file_info),
+                                  &block_count)) {
+    XELOGE("XEX basic compression info is not inside the header");
+    return 1;
+  }
   for (uint32_t n = 0; n < block_count; n++) {
     const uint32_t data_size = comp_info.blocks[n].data_size;
     const uint32_t zero_size = comp_info.blocks[n].zero_size;
@@ -611,12 +628,21 @@ int XexModule::ReadImageBasicCompressed(const void* xex_addr,
 
   // Calculate the total size of the XEX image from its headers.
   uint32_t total_size = 0;
+  if (!PageDescriptorsFit(
+          xex_security_info()->page_descriptor_count,
+          bytes_from(&xex_security_info()->page_descriptors[0]))) {
+    XELOGE("XEX page descriptors are not inside the header");
+    return 1;
+  }
   for (uint32_t i = 0; i < xex_security_info()->page_descriptor_count; i++) {
     // Byteswap the bitfield manually.
     xex2_page_descriptor desc;
     desc.value = xe::byte_swap(xex_security_info()->page_descriptors[i].value);
 
-    total_size += desc.page_count * heap->page_size();
+    if (!AddPageBytes(&total_size, desc.page_count, heap->page_size())) {
+      XELOGE("XEX image size is over 4 GiB");
+      return 1;
+    }
   }
 
   // Allocate in-place the XEX memory.
