@@ -10,6 +10,7 @@
 #ifndef XENIA_KERNEL_KERNEL_H_
 #define XENIA_KERNEL_KERNEL_H_
 
+#include <cstddef>
 #include "xenia/base/byte_order.h"
 #include "xenia/base/memory.h"
 #include "xenia/xbox.h"
@@ -192,11 +193,19 @@ struct X_OBJECT_HEADER_NAME_INFO {
   X_ANSI_STRING name;
 };
 
+// Three words. The xam builds them as root, name pointer, then the 0x40
+// (case insensitive) at +8, in every caller of ObTranslateSymbolicLink that
+// was read (xam 17559: 0x8167fcd8, 0x816840f0, 0x816a0d70). The attributes were
+// declared at 0xC, so the flags xeObCreateObject looks at were read from what
+// came after the structure.
 struct X_OBJECT_ATTRIBUTES {
   xe::be<uint32_t> root_directory;  // 0x0
   xe::be<uint32_t> name_ptr;        // 0x4 PANSI_STRING
-  xe::be<uint32_t> attributes;      // 0xC
+  xe::be<uint32_t> attributes;      // 0x8
 };
+static_assert(offsetof(X_OBJECT_ATTRIBUTES, attributes) == 0x8,
+              "OBJECT_ATTRIBUTES.Attributes is at +8");
+static_assert(sizeof(X_OBJECT_ATTRIBUTES) == 12, "three words");
 
 struct X_OBJECT_TYPE {
   xe::be<uint32_t> allocate_proc;  // 0x0

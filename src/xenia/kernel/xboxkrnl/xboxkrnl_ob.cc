@@ -601,6 +601,41 @@ dword_result_t ObDeleteSymbolicLink_entry(pointer_t<X_ANSI_STRING> path_ptr) {
 }
 DECLARE_XBOXKRNL_EXPORT1(ObDeleteSymbolicLink, kNone, kImplemented);
 
+// Gives where a symbolic link points. The xam calls it with an
+// OBJECT_ATTRIBUTES (root, the name, 0x40) and an ANSI string to fill; after
+// it, it cuts the string down to one less than the maximum length, to put the
+// terminator, so the string is filled up to the maximum length as
+// NtQuerySymbolicLinkObject does. What it returns for a missing link was not
+// read: not found is what NtOpenSymbolicLinkObject's lookup means.
+dword_result_t ObTranslateSymbolicLink_entry(
+    pointer_t<X_OBJECT_ATTRIBUTES> object_attrs,
+    pointer_t<X_ANSI_STRING> target) {
+  if (!object_attrs || !target || !object_attrs->name_ptr) {
+    return X_STATUS_INVALID_PARAMETER;
+  }
+  auto object_name =
+      util::TranslateAnsiStringPointer(kernel_memory(), object_attrs->name_ptr);
+  auto link_name = xeObSymbolicLinkName(
+      util::TranslateAnsiPath(kernel_memory(), object_name));
+
+  std::string link_target;
+  if (!kernel_state()->file_system()->FindSymbolicLink(link_name,
+                                                       link_target)) {
+    return X_STATUS_OBJECT_NAME_NOT_FOUND;
+  }
+  const size_t length = target->pointer
+                            ? std::min<size_t>(target->maximum_length,
+                                               link_target.size())
+                            : 0;
+  if (length > 0) {
+    std::memcpy(kernel_memory()->TranslateVirtual(target->pointer),
+                link_target.data(), length);
+  }
+  target->length = static_cast<uint16_t>(length);
+  return X_STATUS_SUCCESS;
+}
+DECLARE_XBOXKRNL_EXPORT1(ObTranslateSymbolicLink, kNone, kSketchy);
+
 dword_result_t NtDuplicateObject_entry(dword_t handle, lpdword_t new_handle_ptr,
                                        dword_t options) {
   // NOTE: new_handle_ptr can be zero to just close a handle.
