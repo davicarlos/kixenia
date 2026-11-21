@@ -8,6 +8,7 @@
  */
 
 #include <atomic>
+#include <bit>
 
 #include "xenia/apu/audio_system.h"
 #include "xenia/emulator.h"
@@ -103,13 +104,34 @@ dword_result_t XAudioGetVoiceCategoryVolume_entry(dword_t unk,
 DECLARE_XBOXKRNL_EXPORT2(XAudioGetVoiceCategoryVolume, kAudio, kStub,
                          kHighFrequency);
 
-// The ducker lowers the title's volume while the system plays its own sound
-// (a party chat, a guide sound). None of this was read from the real kernel:
-// the argument types are a guess, and no ducking is applied. What is kept is
-// the enabled flag, and the getters give 0 in the 32-bit word they are
-// pointed at, which is neither a level nor a time that was ever set, but is
-// a value a title can read without taking an unset output as garbage.
+// The ducker lowers the title's volume while the system plays its own sound (a
+// party chat, a guide sound). No ducking is applied here: what is kept is what
+// was set, so a title or the xam reads back what it wrote.
+//
+// From the callers in xam 17559 (0x81a44390, 0x81a4473c, 0x81a44788,
+// 0x81a44794, 0x81a4439c, 0x81a44824, 0x819020a0): the getters take no argument
+// and give a float in f1, which is compared or scaled right after the call;
+// XAudioSetDuckerLevel takes one float in f1 (a linear gain, 10^((n-10)*0.15),
+// 1.0 at the loudest setting); XAudioEnableDucker takes a BOOL in r3 and its
+// result is dropped. The other setters are read as floats by symmetry, which
+// no caller proves, and IsDuckerEnabled's contract was not seen at all (it
+// gives the flag in r3). The getters used to take a pointer in r3 and write
+// 0 through it: r3 was whatever the caller had left there.
 static std::atomic<uint32_t> xaudio_ducker_enabled{0};
+
+struct XAudioDuckerFloat {
+  std::atomic<uint32_t> bits;
+  explicit XAudioDuckerFloat(float value) : bits(std::bit_cast<uint32_t>(value)) {}
+  float get() const { return std::bit_cast<float>(bits.load()); }
+  void set(float value) { bits = std::bit_cast<uint32_t>(value); }
+};
+
+// The defaults are not known. A level of 1.0 is no attenuation.
+static XAudioDuckerFloat xaudio_ducker_level{1.0f};
+static XAudioDuckerFloat xaudio_ducker_threshold{0.0f};
+static XAudioDuckerFloat xaudio_ducker_attack{0.0f};
+static XAudioDuckerFloat xaudio_ducker_release{0.0f};
+static XAudioDuckerFloat xaudio_ducker_hold{0.0f};
 
 dword_result_t XAudioEnableDucker_entry(dword_t enable) {
   xaudio_ducker_enabled = enable ? 1 : 0;
@@ -117,43 +139,35 @@ dword_result_t XAudioEnableDucker_entry(dword_t enable) {
 }
 DECLARE_XBOXKRNL_EXPORT1(XAudioEnableDucker, kAudio, kSketchy);
 
-dword_result_t XAudioIsDuckerEnabled_entry(lpdword_t out_ptr) {
-  if (!out_ptr) {
-    return X_E_INVALIDARG;
-  }
-  *out_ptr = xaudio_ducker_enabled.load();
-  return X_ERROR_SUCCESS;
+dword_result_t XAudioIsDuckerEnabled_entry() {
+  return xaudio_ducker_enabled.load();
 }
 DECLARE_XBOXKRNL_EXPORT1(XAudioIsDuckerEnabled, kAudio, kSketchy);
 
-#define XAUDIO_DUCKER_GETTER(Name)                          \
-  dword_result_t Name##_entry(lpdword_t out_ptr) {          \
-    if (!out_ptr) {                                         \
-      return X_E_INVALIDARG;                                \
-    }                                                       \
-    *out_ptr = 0;                                           \
-    return X_ERROR_SUCCESS;                                 \
-  }                                                         \
+#define XAUDIO_DUCKER_GETTER(Name, Var)                       \
+  dword_result_t Name##_entry(const ppc_context_t& ctx) {     \
+    ctx->f[1] = Var.get();                                    \
+    return X_ERROR_SUCCESS;                                   \
+  }                                                           \
   DECLARE_XBOXKRNL_EXPORT1(Name, kAudio, kSketchy);
 
-// The setters take their value as an integer or a float, which isn't known, so
-// they accept it and keep nothing.
-#define XAUDIO_DUCKER_SETTER(Name)                          \
-  dword_result_t Name##_entry(dword_t value) {              \
-    return X_ERROR_SUCCESS;                                 \
-  }                                                         \
+#define XAUDIO_DUCKER_SETTER(Name, Var)                       \
+  dword_result_t Name##_entry(const ppc_context_t& ctx) {     \
+    Var.set(static_cast<float>(ctx->f[1]));                   \
+    return X_ERROR_SUCCESS;                                   \
+  }                                                           \
   DECLARE_XBOXKRNL_EXPORT1(Name, kAudio, kSketchy);
 
-XAUDIO_DUCKER_GETTER(XAudioGetDuckerLevel)
-XAUDIO_DUCKER_GETTER(XAudioGetDuckerThreshold)
-XAUDIO_DUCKER_GETTER(XAudioGetDuckerAttackTime)
-XAUDIO_DUCKER_GETTER(XAudioGetDuckerReleaseTime)
-XAUDIO_DUCKER_GETTER(XAudioGetDuckerHoldTime)
-XAUDIO_DUCKER_SETTER(XAudioSetDuckerLevel)
-XAUDIO_DUCKER_SETTER(XAudioSetDuckerThreshold)
-XAUDIO_DUCKER_SETTER(XAudioSetDuckerAttackTime)
-XAUDIO_DUCKER_SETTER(XAudioSetDuckerReleaseTime)
-XAUDIO_DUCKER_SETTER(XAudioSetDuckerHoldTime)
+XAUDIO_DUCKER_GETTER(XAudioGetDuckerLevel, xaudio_ducker_level)
+XAUDIO_DUCKER_GETTER(XAudioGetDuckerThreshold, xaudio_ducker_threshold)
+XAUDIO_DUCKER_GETTER(XAudioGetDuckerAttackTime, xaudio_ducker_attack)
+XAUDIO_DUCKER_GETTER(XAudioGetDuckerReleaseTime, xaudio_ducker_release)
+XAUDIO_DUCKER_GETTER(XAudioGetDuckerHoldTime, xaudio_ducker_hold)
+XAUDIO_DUCKER_SETTER(XAudioSetDuckerLevel, xaudio_ducker_level)
+XAUDIO_DUCKER_SETTER(XAudioSetDuckerThreshold, xaudio_ducker_threshold)
+XAUDIO_DUCKER_SETTER(XAudioSetDuckerAttackTime, xaudio_ducker_attack)
+XAUDIO_DUCKER_SETTER(XAudioSetDuckerReleaseTime, xaudio_ducker_release)
+XAUDIO_DUCKER_SETTER(XAudioSetDuckerHoldTime, xaudio_ducker_hold)
 
 dword_result_t XAudioRegisterRenderDriverClient_entry(lpdword_t callback_ptr,
                                                       lpdword_t driver_ptr) {
