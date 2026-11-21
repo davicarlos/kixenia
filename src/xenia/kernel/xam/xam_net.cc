@@ -23,6 +23,7 @@
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/util/wsa_buffers.h"
+#include "xenia/kernel/util/xhttp_args.h"
 #include "xenia/kernel/xam/xam_module.h"
 #include "xenia/kernel/xam/xam_private.h"
 #include "xenia/kernel/xam/xam_system_link.h"
@@ -1273,15 +1274,54 @@ dword_result_t NetDll_XHttpOpen_entry(dword_t caller, lpstring_t user_agent,
                                       lpstring_t proxy_name,
                                       lpstring_t proxy_bypass, dword_t flags) {
   // retrieves xhttp directly from array X_HTTP_OBJECT_PTR_ARRAY[xnc]
-  if ((access_type != 0 && access_type != 1 && access_type != 3) ||
-      proxy_bypass) {
+  if (!util::ValidXHttpOpenArgs(access_type, !!proxy_bypass, flags)) {
+    // As the xam does: NULL and ERROR_INVALID_PARAMETER. This used to be
+    // overwritten by the line below.
     XThread::SetLastError(X_ERROR_INVALID_PARAMETER);
+    return 0;
   }
 
+  // The xam gives a handle here and fails later, by callback. There is no
+  // connection to give one for: no handle, and an error the title can stop on.
   XThread::SetLastError(X_ERROR_NOT_SUPPORTED);  // Until properly implemented
   return 0;
 }
 DECLARE_XAM_EXPORT1(NetDll_XHttpOpen, kNetworking, kStub);
+
+// The calls that take a handle of Open's. Open gives none, so every handle is
+// one the xam would not know: the lookups (0x8176f8a0, 0x8176e138, 0x81773170 in
+// xam 17559) fail with 12018 and the call gives NULL or FALSE. Which handle and
+// how many arguments each takes was read at the thunks (all take the caller
+// word first); SetCredentials and QueryAuthSchemes were not recognized as
+// functions there and are taken to be the same, so they are kSketchy too.
+#define XHTTP_NO_HANDLE_CALL(Name)                                         \
+  dword_result_t NetDll_##Name##_entry(dword_t caller, dword_t handle) {  \
+    XThread::SetLastError(util::kXHttpErrorIncorrectHandleType);           \
+    return 0;                                                              \
+  }                                                                        \
+  DECLARE_XAM_EXPORT1(NetDll_##Name, kNetworking, kSketchy);
+
+XHTTP_NO_HANDLE_CALL(XHttpConnect)
+XHTTP_NO_HANDLE_CALL(XHttpSetStatusCallback)
+XHTTP_NO_HANDLE_CALL(XHttpOpenRequest)
+XHTTP_NO_HANDLE_CALL(XHttpOpenRequestUsingMemory)
+XHTTP_NO_HANDLE_CALL(XHttpSendRequest)
+XHTTP_NO_HANDLE_CALL(XHttpReceiveResponse)
+XHTTP_NO_HANDLE_CALL(XHttpQueryHeaders)
+XHTTP_NO_HANDLE_CALL(XHttpReadData)
+XHTTP_NO_HANDLE_CALL(XHttpWriteData)
+XHTTP_NO_HANDLE_CALL(XHttpQueryOption)
+XHTTP_NO_HANDLE_CALL(XHttpSetOption)
+XHTTP_NO_HANDLE_CALL(XHttpDoWork)
+XHTTP_NO_HANDLE_CALL(XHttpSetCredentials)
+XHTTP_NO_HANDLE_CALL(XHttpQueryAuthSchemes)
+
+// CloseHandle gives ERROR_INVALID_HANDLE (6) for a handle it doesn't know.
+dword_result_t NetDll_XHttpCloseHandle_entry(dword_t caller, dword_t handle) {
+  XThread::SetLastError(util::kXHttpErrorInvalidHandle);
+  return 0;
+}
+DECLARE_XAM_EXPORT1(NetDll_XHttpCloseHandle, kNetworking, kSketchy);
 
 dword_result_t NetDll_socket_entry(dword_t caller, dword_t af, dword_t type,
                                    dword_t protocol) {
