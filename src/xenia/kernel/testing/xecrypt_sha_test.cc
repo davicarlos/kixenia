@@ -28,6 +28,10 @@ using xe::kernel::xboxkrnl::XeCryptSha;
 using xe::kernel::xboxkrnl::XeCryptSha256Final;
 using xe::kernel::xboxkrnl::XeCryptSha256Init;
 using xe::kernel::xboxkrnl::XeCryptSha256Update;
+using xe::kernel::xboxkrnl::XeCryptSha384;
+using xe::kernel::xboxkrnl::XeCryptSha384Final;
+using xe::kernel::xboxkrnl::XeCryptSha384Init;
+using xe::kernel::xboxkrnl::XeCryptSha384Update;
 using xe::kernel::xboxkrnl::XeCryptSha512Final;
 using xe::kernel::xboxkrnl::XeCryptSha512Init;
 using xe::kernel::xboxkrnl::XeCryptSha512Update;
@@ -38,6 +42,7 @@ using xe::kernel::xboxkrnl::XeCryptShaUpdate;
 using Digest = std::array<uint8_t, 20>;
 using Digest256 = std::array<uint8_t, 32>;
 using Digest512 = std::array<uint8_t, 64>;
+using Digest384 = std::array<uint8_t, 48>;
 
 template <typename T = Digest>
 T FromHex(std::string_view hex) {
@@ -273,3 +278,87 @@ TEST_CASE("XeCryptSha512Final_copies_digest_to_buffer", "[crypt]") {
   REQUIRE(std::memcmp(state.state, before.state, sizeof(state.state)) == 0);
   REQUIRE(std::memcmp(state.buffer, digest.data(), digest.size()) == 0);
 }
+
+namespace {
+
+Digest384 Sha384Of(std::string_view message, size_t chunk = SIZE_MAX) {
+  XECRYPT_SHA512_STATE state;
+  XeCryptSha384Init(&state);
+  for (size_t offset = 0; offset < message.size();) {
+    const size_t size = std::min(chunk, message.size() - offset);
+    XeCryptSha384Update(&state, Bytes(message) + offset,
+                        static_cast<uint32_t>(size));
+    offset += size;
+  }
+  Digest384 digest;
+  XeCryptSha384Final(&state, digest.data(),
+                     static_cast<uint32_t>(digest.size()));
+  return digest;
+}
+
+constexpr std::string_view kLongMessage =
+    "abcdefghbcdefghicdefghijdefghijkefghijklfghijklmghijklmnhijklmnoijklmnopj"
+    "klmnopqklmnopqrlmnopqrsmnopqrstnopqrstu";
+
+}  // namespace
+
+TEST_CASE("XeCryptSha384_known_answers", "[crypt]") {
+  REQUIRE(Sha384Of("") ==
+          FromHex<Digest384>("38b060a751ac96384cd9327eb1b1e36a21fdb71114be0743"
+                             "4c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b"));
+  REQUIRE(Sha384Of("abc") ==
+          FromHex<Digest384>("cb00753f45a35e8bb5a03d699ac65007272c32ab0eded163"
+                             "1a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7"));
+  REQUIRE(Sha384Of(kLongMessage) ==
+          FromHex<Digest384>("09330c33f71147e83d192fc782cd1b4753111b173b3b05d2"
+                             "2fa08086e3b0f712fcc7c71a557e2db966c3e9fa91746039"));
+}
+
+TEST_CASE("XeCryptSha384Update_streams_across_blocks", "[crypt]") {
+  const Digest384 expected = Sha384Of(kLongMessage);
+  for (size_t chunk : {1, 7, 128, 129}) {
+    REQUIRE(Sha384Of(kLongMessage, chunk) == expected);
+  }
+}
+
+TEST_CASE("XeCryptSha384Final_copies_digest_to_buffer", "[crypt]") {
+  XECRYPT_SHA512_STATE state;
+  XeCryptSha384Init(&state);
+  XeCryptSha384Update(&state, Bytes("abc"), 3);
+  const XECRYPT_SHA512_STATE before = state;
+  Digest384 digest;
+  XeCryptSha384Final(&state, digest.data(),
+                     static_cast<uint32_t>(digest.size()));
+
+  REQUIRE(state.count == 3);
+  REQUIRE(std::memcmp(state.state, before.state, sizeof(state.state)) == 0);
+  REQUIRE(std::memcmp(state.buffer, digest.data(), digest.size()) == 0);
+}
+
+TEST_CASE("XeCryptSha384_out_size_truncates", "[crypt]") {
+  const Digest384 full = Sha384Of("abc");
+  XECRYPT_SHA512_STATE state;
+  XeCryptSha384Init(&state);
+  XeCryptSha384Update(&state, Bytes("abc"), 3);
+  uint8_t out[48];
+  std::memset(out, 0xEE, sizeof(out));
+  XeCryptSha384Final(&state, out, 20);
+  REQUIRE(std::memcmp(out, full.data(), 20) == 0);
+  REQUIRE(out[20] == 0xEE);
+
+  XeCryptSha384Init(&state);
+  std::memset(out, 0xEE, sizeof(out));
+  XeCryptSha384Final(&state, out, 0);
+  REQUIRE(out[0] == 0xEE);
+}
+
+TEST_CASE("XeCryptSha384_one_shot_joins_the_inputs", "[crypt]") {
+  Digest384 digest;
+  XeCryptSha384(Bytes("a"), 1, nullptr, 5, Bytes("bc"), 2, digest.data(),
+                static_cast<uint32_t>(digest.size()));
+  REQUIRE(digest == Sha384Of("abc"));
+  XeCryptSha384(Bytes("abc"), 3, Bytes("zz"), 0, nullptr, 0, digest.data(),
+                static_cast<uint32_t>(digest.size()));
+  REQUIRE(digest == Sha384Of("abc"));
+}
+

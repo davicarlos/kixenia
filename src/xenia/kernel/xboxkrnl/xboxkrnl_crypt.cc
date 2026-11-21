@@ -451,6 +451,33 @@ void XeCryptSha512Final_entry(pointer_t<XECRYPT_SHA512_STATE> sha_state,
 }
 DECLARE_XBOXKRNL_EXPORT1(XeCryptSha512Final, kNone, kImplemented);
 
+void XeCryptSha384Init_entry(pointer_t<XECRYPT_SHA512_STATE> sha_state) {
+  XeCryptSha384Init(sha_state);
+}
+DECLARE_XBOXKRNL_EXPORT1(XeCryptSha384Init, kNone, kImplemented);
+
+void XeCryptSha384Update_entry(pointer_t<XECRYPT_SHA512_STATE> sha_state,
+                               lpvoid_t input, dword_t input_size) {
+  XeCryptSha384Update(sha_state, input.as<uint8_t*>(), input_size);
+}
+DECLARE_XBOXKRNL_EXPORT1(XeCryptSha384Update, kNone, kImplemented);
+
+void XeCryptSha384Final_entry(pointer_t<XECRYPT_SHA512_STATE> sha_state,
+                              pointer_t<uint8_t> out, dword_t out_size) {
+  XeCryptSha384Final(sha_state, out, out_size);
+}
+DECLARE_XBOXKRNL_EXPORT1(XeCryptSha384Final, kNone, kImplemented);
+
+void XeCryptSha384_entry(lpvoid_t input_1, dword_t input_1_size,
+                         lpvoid_t input_2, dword_t input_2_size,
+                         lpvoid_t input_3, dword_t input_3_size,
+                         pointer_t<uint8_t> out, dword_t out_size) {
+  XeCryptSha384(input_1.as<uint8_t*>(), input_1_size, input_2.as<uint8_t*>(),
+                input_2_size, input_3.as<uint8_t*>(), input_3_size, out,
+                out_size);
+}
+DECLARE_XBOXKRNL_EXPORT1(XeCryptSha384, kNone, kImplemented);
+
 void XeCryptMd5Init_entry(pointer_t<XECRYPT_MD5_STATE> md5_state) {
   XeCryptMd5Init(md5_state);
 }
