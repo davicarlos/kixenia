@@ -194,6 +194,13 @@ X_STATUS ObjectTable::ReleaseHandle(X_HANDLE handle) {
   return ReleaseHandleInLock(handle);
 }
 X_STATUS ObjectTable::ReleaseHandleInLock(X_HANDLE handle) {
+  if (handle == 0xFFFFFFFE) {
+    // The current-thread pseudo handle (GetCurrentThread). LookupTableInLock
+    // would translate it to the calling thread's real handle, so closing it
+    // would drop a reference the title never took and could remove the
+    // thread's own handle. Closing a pseudo handle does nothing.
+    return X_STATUS_SUCCESS;
+  }
   ObjectTableEntry* entry = LookupTableInLock(handle);
   if (!entry) {
     return X_STATUS_INVALID_HANDLE;

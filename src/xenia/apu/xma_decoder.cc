@@ -404,6 +404,16 @@ void XmaDecoder::Pause() {
   }
   paused_ = true;
 
+  if (!cvars::use_dedicated_xma_thread) {
+    // There is no worker loop to stop: the host thread created in Setup()
+    // returns at once and kicks decode inline, so nothing signals the fence
+    // and waiting on it would hang forever.
+    return;
+  }
+  // The worker may be asleep waiting for work; wake it so it sees the pause.
+  if (work_event_) {
+    work_event_->Set();
+  }
   pause_fence_.Wait();
 }
 
@@ -413,7 +423,9 @@ void XmaDecoder::Resume() {
   }
   paused_ = false;
 
-  resume_fence_.Signal();
+  if (cvars::use_dedicated_xma_thread) {
+    resume_fence_.Signal();
+  }
 }
 
 }  // namespace apu

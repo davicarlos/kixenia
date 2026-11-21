@@ -565,6 +565,10 @@ void MmFreePhysicalMemory_entry(dword_t type, dword_t base_address) {
   assert_true((base_address & 0x1F) == 0);
 
   auto heap = kernel_state()->memory()->LookupHeap(base_address);
+  if (!heap) {
+    // Not in any heap (a bad pointer from the title): nothing to free.
+    return;
+  }
   heap->Release(base_address);
 }
 DECLARE_XBOXKRNL_EXPORT1(MmFreePhysicalMemory, kMemory, kImplemented);
@@ -572,7 +576,7 @@ DECLARE_XBOXKRNL_EXPORT1(MmFreePhysicalMemory, kMemory, kImplemented);
 dword_result_t MmQueryAddressProtect_entry(dword_t base_address) {
   auto heap = kernel_state()->memory()->LookupHeap(base_address);
   uint32_t access;
-  if (!heap->QueryProtect(base_address, &access)) {
+  if (!heap || !heap->QueryProtect(base_address, &access)) {
     access = 0;
   }
   access = !access ? 0 : ToXdkProtectFlags(access);
@@ -597,6 +601,9 @@ void MmSetAddressProtect_entry(lpvoid_t base_address, dword_t region_size,
 
   uint32_t protect = FromXdkProtectFlags(protect_bits);
   auto heap = kernel_memory()->LookupHeap(base_address);
+  if (!heap) {
+    return;
+  }
 
   // More research required: 544307D1 uses it with base_address in xex range,
   // which causes write exception in long term. Probably console disables
@@ -612,7 +619,7 @@ DECLARE_XBOXKRNL_EXPORT1(MmSetAddressProtect, kMemory, kImplemented);
 dword_result_t MmQueryAllocationSize_entry(lpvoid_t base_address) {
   auto heap = kernel_state()->memory()->LookupHeap(base_address);
   uint32_t size;
-  if (!heap->QuerySize(base_address, &size)) {
+  if (!heap || !heap->QuerySize(base_address, &size)) {
     size = 0;
   }
 
@@ -855,6 +862,11 @@ uint32_t xeAllocatePoolTypeWithTag(PPCContext* context, uint32_t size,
 
     uint32_t addr =
         kernel_state()->memory()->SystemHeapAlloc(adjusted_size, 64);
+    if (!addr) {
+      // Out of memory: the console returns NULL, and the header below would be
+      // written at guest address 0.
+      return 0;
+    }
 
     auto result_ptr = context->TranslateVirtual<X_POOL_ALLOC_HEADER*>(addr);
     result_ptr->unk_2 = 170;
@@ -910,7 +922,7 @@ dword_result_t KeGetImagePageTableEntry_entry(dword_t address,
                                               const ppc_context_t& ctx) {
   auto kernel_state = ctx->kernel_state;
   xe::BaseHeap* image_heap = kernel_state->memory()->LookupHeap(address);
-  if (image_heap->heap_type() != HeapType::kGuestXex) {
+  if (!image_heap || image_heap->heap_type() != HeapType::kGuestXex) {
     return 0;
   }
   uint32_t returned_value = address - image_heap->heap_base();

@@ -2092,8 +2092,10 @@ bool BaseHeap::AllocFixed(uint32_t base_address, uint32_t size,
   uint32_t page_count = get_page_count(size, page_size_);
   uint32_t start_page_number = (base_address - heap_base_) / page_size_;
   uint32_t end_page_number = start_page_number + page_count - 1;
+  // end_page_number is the index of the last page, so it has to be below the
+  // table size (page_table_[size] is one past the end).
   if (start_page_number >= page_table_.size() ||
-      end_page_number > page_table_.size()) {
+      end_page_number >= page_table_.size()) {
     XELOGE("BaseHeap::AllocFixed passed out of range address range");
     return false;
   }
@@ -2390,9 +2392,20 @@ bool BaseHeap::Release(uint32_t base_address, uint32_t* out_region_size) {
 
   // Given address must be a region base address.
   uint32_t base_page_number = (base_address - heap_base_) / page_size_;
+  if (base_page_number >= page_table_.size()) {
+    XELOGE("BaseHeap::Release failed because address is outside the heap");
+    return false;
+  }
   auto base_page_entry = page_table_[base_page_number];
   if (base_page_entry.base_address != base_page_number) {
     XELOGE("BaseHeap::Release failed because address is not a region start");
+    return false;
+  }
+  // A page that was already released has an all-zero entry, which for page 0
+  // of a heap passes the check above but has no region: freeing it would make
+  // the table loop below run past the end of the table.
+  if (!base_page_entry.state || !base_page_entry.region_page_count) {
+    XELOGE("BaseHeap::Release failed because the region is not allocated");
     return false;
   }
 

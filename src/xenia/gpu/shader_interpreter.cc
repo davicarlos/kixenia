@@ -138,8 +138,12 @@ void ShaderInterpreter::Execute() {
         ucode::ControlFlowLoopStartInstruction cf_loop_start =
             *reinterpret_cast<const ucode::ControlFlowLoopStartInstruction*>(
                 &cf_instr);
+        // loop_stack_depth is the number of active loops; the data of the
+        // innermost one is at index loop_stack_depth - 1 (as kLoopEnd and
+        // GetLoopAddress read it), and this loop's goes at the current depth,
+        // which is incremented once, below, only when the loop is entered.
         assert_true(state_.loop_stack_depth < 4);
-        if (++state_.loop_stack_depth > 4) {
+        if (state_.loop_stack_depth >= 4) {
           cf_index_next = cf_loop_start.address();
           continue;
         }
