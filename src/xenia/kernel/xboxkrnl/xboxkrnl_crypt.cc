@@ -18,6 +18,7 @@
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_crypt.h"
+#include "xenia/kernel/util/key_copy.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 
 #include "xenia/kernel/xboxkrnl/xecrypt_aes.h"
@@ -669,7 +670,9 @@ dword_result_t XeKeysGetKey_entry(word_t key, lpvoid_t key_buffer,
                                   lpdword_t key_length) {
   if (key_vault.contains(key)) {
     std::span<const uint8_t> key_needed = key_vault.at(key);
-    std::memcpy(key_buffer, key_needed.data(), *key_length);
+    // The length is the guest's: never copy past the key.
+    std::memcpy(key_buffer, key_needed.data(),
+                util::KeyBytesToCopy(key_needed.size(), *key_length));
   } else {
     XELOGW("Key 0x{:04X} not implemented", static_cast<uint16_t>(key));
   }
