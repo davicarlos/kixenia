@@ -22,6 +22,7 @@
 #include "xenia/kernel/guest_scheduler.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/shim_utils.h"
+#include "xenia/kernel/util/wsa_buffers.h"
 #include "xenia/kernel/xam/xam_module.h"
 #include "xenia/kernel/xam/xam_private.h"
 #include "xenia/kernel/xam/xam_system_link.h"
@@ -429,6 +430,62 @@ dword_result_t NetDll_WSARecvFrom_entry(
 DECLARE_XAM_EXPORT2(NetDll_WSARecvFrom, kNetworking, kImplemented,
                     kHighFrequency);
 
+// WSARecv(socket, buffers, count, bytes, flags, overlapped, routine): the
+// connected-socket form of WSARecvFrom, with no address to report, so it is
+// that, on the sockets this emulator already has. Not read from the xam: the
+// signature is the Winsock one, after the caller word every NetDll takes.
+dword_result_t NetDll_WSARecv_entry(
+    dword_t caller, dword_t socket_handle, pointer_t<XWSABUF> buffers_ptr,
+    dword_t buffer_count, lpdword_t num_bytes_recv, lpdword_t flags_ptr,
+    pointer_t<XWSAOVERLAPPED> overlapped_ptr, lpvoid_t completion_routine_ptr) {
+  auto socket =
+      kernel_state()->object_table()->LookupObject<XSocket>(socket_handle);
+  if (!socket) {
+    XThread::SetLastError(uint32_t(X_WSAError::X_WSAENOTSOCK));
+    return -1;
+  }
+  std::vector<uint32_t> lengths;
+  uint32_t total_length = 0;
+  if (buffers_ptr && buffer_count <= util::kMaxWsaBuffers) {
+    for (uint32_t i = 0; i < buffer_count; ++i) {
+      lengths.push_back(buffers_ptr[i].len);
+    }
+  }
+  if (lengths.size() != buffer_count ||
+      !util::SumWsaBufferLengths(lengths.data(), buffer_count, &total_length)) {
+    XThread::SetLastError(uint32_t(X_WSAError::X_WSAEINVAL));
+    return -1;
+  }
+
+  // These buffers are written by the host: they have to be the guest's memory.
+  std::vector<std::span<uint8_t>> buffers;
+  for (uint32_t i = 0; i < buffer_count; ++i) {
+    if (!kernel_memory()->IsGuestRangeCommitted(buffers_ptr[i].buf_ptr,
+                                                buffers_ptr[i].len)) {
+      XThread::SetLastError(uint32_t(X_WSAError::X_WSAEFAULT));
+      return -1;
+    }
+    buffers.emplace_back(
+        kernel_memory()->TranslateVirtual<uint8_t*>(buffers_ptr[i].buf_ptr),
+        static_cast<size_t>(buffers_ptr[i].len));
+  }
+  const int received =
+      socket->WSARecvFrom(std::move(buffers), flags_ptr ? flags_ptr.value() : 0,
+                          nullptr, nullptr, overlapped_ptr);
+  if (received < 0) {
+    XThread::SetLastError(socket->GetLastWSAError());
+    return -1;
+  }
+  if (num_bytes_recv) {
+    *num_bytes_recv = static_cast<uint32_t>(received);
+  }
+  if (flags_ptr) {
+    *flags_ptr = 0;
+  }
+  return 0;
+}
+DECLARE_XAM_EXPORT2(NetDll_WSARecv, kNetworking, kSketchy, kHighFrequency);
+
 dword_result_t NetDll_WSAGetOverlappedResult_entry(
     dword_t caller, dword_t socket_handle,
     pointer_t<XWSAOVERLAPPED> overlapped_ptr, lpdword_t bytes_ptr, dword_t wait,
@@ -521,6 +578,74 @@ dword_result_t NetDll_WSASendTo_entry(
   return 0;
 }
 DECLARE_XAM_EXPORT1(NetDll_WSASendTo, kNetworking, kImplemented);
+
+// WSASend(socket, buffers, count, bytes, flags, overlapped, routine): the
+// connected-socket form of WSASendTo. The send is done on the spot, so an
+// overlapped one is complete when this gives back (its count and a success
+// status are written, and its event signaled). Not read from the xam: the
+// signature is the Winsock one, after the caller word.
+dword_result_t NetDll_WSASend_entry(
+    dword_t caller, dword_t socket_handle, pointer_t<XWSABUF> buffers_ptr,
+    dword_t buffer_count, lpdword_t num_bytes_sent, dword_t flags,
+    pointer_t<XWSAOVERLAPPED> overlapped_ptr, lpvoid_t completion_routine_ptr) {
+  auto socket =
+      kernel_state()->object_table()->LookupObject<XSocket>(socket_handle);
+  if (!socket) {
+    XThread::SetLastError(uint32_t(X_WSAError::X_WSAENOTSOCK));
+    return -1;
+  }
+  std::vector<uint32_t> lengths;
+  uint32_t total_length = 0;
+  if (buffers_ptr && buffer_count <= util::kMaxWsaBuffers) {
+    for (uint32_t i = 0; i < buffer_count; ++i) {
+      lengths.push_back(buffers_ptr[i].len);
+    }
+  }
+  if (lengths.size() != buffer_count ||
+      !util::SumWsaBufferLengths(lengths.data(), buffer_count, &total_length)) {
+    XThread::SetLastError(uint32_t(X_WSAError::X_WSAEINVAL));
+    return -1;
+  }
+
+  // The buffers are read by the host: they have to be the guest's memory.
+  std::vector<uint8_t> combined(total_length);
+  size_t offset = 0;
+  for (uint32_t i = 0; i < buffer_count; ++i) {
+    if (!kernel_memory()->IsGuestRangeCommitted(buffers_ptr[i].buf_ptr,
+                                                buffers_ptr[i].len)) {
+      XThread::SetLastError(uint32_t(X_WSAError::X_WSAEFAULT));
+      return -1;
+    }
+    if (buffers_ptr[i].len) {
+      std::memcpy(combined.data() + offset,
+                  kernel_memory()->TranslateVirtual(buffers_ptr[i].buf_ptr),
+                  buffers_ptr[i].len);
+    }
+    offset += buffers_ptr[i].len;
+  }
+
+  const int sent = socket->Send(combined.data(), total_length, flags);
+  if (sent < 0) {
+    XThread::SetLastError(socket->GetLastWSAError());
+    return -1;
+  }
+  if (num_bytes_sent) {
+    *num_bytes_sent = static_cast<uint32_t>(sent);
+  }
+  if (overlapped_ptr) {
+    overlapped_ptr->internal = X_STATUS_SUCCESS;
+    overlapped_ptr->internal_high = static_cast<uint32_t>(sent);
+    if (overlapped_ptr->event_handle) {
+      auto event = kernel_state()->object_table()->LookupObject<XEvent>(
+          overlapped_ptr->event_handle);
+      if (event) {
+        event->Set(0, false);
+      }
+    }
+  }
+  return 0;
+}
+DECLARE_XAM_EXPORT1(NetDll_WSASend, kNetworking, kSketchy);
 
 dword_result_t NetDll_WSAWaitForMultipleEvents_entry(dword_t num_events,
                                                      lpdword_t events,
