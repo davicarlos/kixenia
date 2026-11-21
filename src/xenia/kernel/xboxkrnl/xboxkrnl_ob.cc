@@ -9,6 +9,7 @@
 
 #include "xenia/kernel/xboxkrnl/xboxkrnl_ob.h"
 
+#include <atomic>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -538,6 +539,19 @@ void ObReferenceObject_entry(dword_t native_ptr) {
   return;
 }
 DECLARE_XBOXKRNL_EXPORT1(ObReferenceObject, kNone, kImplemented);
+
+// Answers whether an object is one of the title's own, as opposed to the
+// system's. It isn't known how the kernel tells them apart, so this answers
+// false (which is what it returned as an undefined export). Imported by the
+// titles' statically linked driver library; no call has been seen.
+dword_result_t ObIsTitleObject_entry(dword_t object) {
+  static std::atomic<bool> logged = false;
+  if (!logged.exchange(true)) {
+    XELOGW("ObIsTitleObject: stub, answers false; later calls aren't logged");
+  }
+  return 0;
+}
+DECLARE_XBOXKRNL_EXPORT1(ObIsTitleObject, kNone, kStub);
 
 void xeObStripDosDevicesPrefix(std::string& path) {
   // Bytes, as a guest name need not be valid UTF-8.

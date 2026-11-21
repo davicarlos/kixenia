@@ -1680,6 +1680,34 @@ dword_result_t XamShowMessageComposeUI_entry(dword_t user_index,
 }
 DECLARE_XAM_EXPORT1(XamShowMessageComposeUI, kUI, kSketchy);
 
+// XamShowCustomMessageComposeUI (0x816C2D88 in xam 17559) checks its arguments
+// first and answers ERROR_INVALID_PARAMETER (0x57) for a user index of 4 or
+// more, flags other than the two low bits, or either of its two texts being
+// null; only the checks that are certain are made here, as the others (limits
+// on a string and a list further along its arguments) were not worked out.
+// Past them it is the same request as the screens above.
+dword_result_t XamShowCustomMessageComposeUI_entry(
+    dword_t user_index, lpqword_t xuids, dword_t xuid_count, dword_t flags,
+    lpvoid_t title, lpvoid_t text, lpvoid_t initial_text) {
+  if (user_index >= XUserMaxUserCount || (flags & ~3u) || !title || !text) {
+    return X_ERROR_INVALID_PARAMETER;
+  }
+  return CheckLiveScreen(user_index);
+}
+DECLARE_XAM_EXPORT1(XamShowCustomMessageComposeUI, kUI, kSketchy);
+
+// The code of these two was not read; they are taken to be the same request as
+// the other Live screens.
+dword_result_t XamShowQuickChatUI_entry(dword_t user_index) {
+  return CheckLiveScreen(user_index);
+}
+DECLARE_XAM_EXPORT1(XamShowQuickChatUI, kUI, kSketchy);
+
+dword_result_t XamShowCustomPlayerListUI_entry(dword_t user_index) {
+  return CheckLiveScreen(user_index);
+}
+DECLARE_XAM_EXPORT1(XamShowCustomPlayerListUI, kUI, kSketchy);
+
 // Like the Kinect version: a gamer card from Live is not available, so only
 // the signed-in profiles' own cards are shown.
 dword_result_t XamShowGamerCardUIForXUID_entry(dword_t user_index,

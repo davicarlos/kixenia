@@ -10,6 +10,9 @@
 #include <atomic>
 #include <charconv>
 #include <functional>
+#include <mutex>
+#include <set>
+#include <string>
 
 #include "xenia/base/logging.h"
 #include "xenia/base/string.h"
@@ -1057,6 +1060,91 @@ void IoDeleteDevice_entry(pointer_t<X_DEVICE_OBJECT> device_ptr,
 }
 
 DECLARE_XBOXKRNL_EXPORT1(IoDeleteDevice, kFileSystem, kStub);
+
+// Driver-side I/O exports. Titles import them (a statically linked driver
+// library inside the title does) but none of the titles looked at calls them
+// with a device of its own, and there are no drivers or I/O request packets
+// here, so these do nothing. Each logs its first call, to say which of them a
+// title actually uses. Their arguments are the documented ones of the
+// Windows NT kernel exports of the same names; the Xbox 360 kernel's were not
+// read.
+static void LogDriverStubOnce(const char* name) {
+  static std::mutex logged_mutex;
+  static std::set<std::string> logged;
+  {
+    std::lock_guard<std::mutex> lock(logged_mutex);
+    if (!logged.emplace(name).second) {
+      return;
+    }
+  }
+  XELOGW("{}: stub, there are no driver devices here; later calls aren't logged",
+         name);
+}
+
+// Checks a file object's share access against the others open on the same
+// device. No device keeps a share access list here, so nothing conflicts.
+dword_result_t IoCheckShareAccess_entry(dword_t desired_access,
+                                        dword_t desired_share_access,
+                                        dword_t file_object,
+                                        dword_t share_access, dword_t update) {
+  LogDriverStubOnce("IoCheckShareAccess");
+  return X_STATUS_SUCCESS;
+}
+DECLARE_XBOXKRNL_EXPORT1(IoCheckShareAccess, kFileSystem, kStub);
+
+void IoSetShareAccess_entry(dword_t desired_access, dword_t desired_share_access,
+                            dword_t file_object, dword_t share_access) {
+  LogDriverStubOnce("IoSetShareAccess");
+}
+DECLARE_XBOXKRNL_EXPORT1(IoSetShareAccess, kFileSystem, kStub);
+
+void IoRemoveShareAccess_entry(dword_t file_object, dword_t share_access) {
+  LogDriverStubOnce("IoRemoveShareAccess");
+}
+DECLARE_XBOXKRNL_EXPORT1(IoRemoveShareAccess, kFileSystem, kStub);
+
+void IoCompleteRequest_entry(dword_t irp, dword_t priority_boost) {
+  LogDriverStubOnce("IoCompleteRequest");
+}
+DECLARE_XBOXKRNL_EXPORT1(IoCompleteRequest, kFileSystem, kStub);
+
+// The default dispatch routine of a driver: it answers
+// STATUS_INVALID_DEVICE_REQUEST and completes the request, which isn't done
+// here as there are no requests.
+dword_result_t IoInvalidDeviceRequest_entry(dword_t device_object,
+                                            dword_t irp) {
+  LogDriverStubOnce("IoInvalidDeviceRequest");
+  return X_STATUS_INVALID_DEVICE_REQUEST;
+}
+DECLARE_XBOXKRNL_EXPORT1(IoInvalidDeviceRequest, kFileSystem, kSketchy);
+
+// Dismounts a file system volume. Dance Central 3 and Kinect Sports call
+// IoDismountVolumeByFileHandle on the cache partition's handle. Nothing is
+// dismounted here and the call is reported as successful, which is what the
+// calls did before these existed (an undefined export returns 0).
+dword_result_t IoDismountVolume_entry(dword_t device_object) {
+  LogDriverStubOnce("IoDismountVolume");
+  return X_STATUS_SUCCESS;
+}
+DECLARE_XBOXKRNL_EXPORT1(IoDismountVolume, kFileSystem, kStub);
+
+dword_result_t IoDismountVolumeByFileHandle_entry(dword_t file_handle) {
+  LogDriverStubOnce("IoDismountVolumeByFileHandle");
+  return X_STATUS_SUCCESS;
+}
+DECLARE_XBOXKRNL_EXPORT1(IoDismountVolumeByFileHandle, kFileSystem, kStub);
+
+// The write counterpart of NtReadFileScatter. It isn't implemented, so it says
+// so: an undefined export returned success without writing, which would have
+// told a title its data was saved when it wasn't.
+dword_result_t NtWriteFileGather_entry(
+    dword_t file_handle, dword_t event_handle, dword_t apc_routine,
+    dword_t apc_context, dword_t io_status_block, dword_t segment_array,
+    dword_t length, dword_t byte_offset) {
+  LogDriverStubOnce("NtWriteFileGather");
+  return X_STATUS_NOT_IMPLEMENTED;
+}
+DECLARE_XBOXKRNL_EXPORT1(NtWriteFileGather, kFileSystem, kStub);
 
 }  // namespace xboxkrnl
 }  // namespace kernel

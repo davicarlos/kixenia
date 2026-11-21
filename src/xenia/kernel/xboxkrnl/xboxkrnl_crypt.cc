@@ -8,6 +8,7 @@
 */
 
 #include <algorithm>
+#include <atomic>
 #include <cstring>
 #include <random>
 #include <tuple>
@@ -618,6 +619,24 @@ dword_result_t XeKeysGetKeyProperties_entry(dword_t key) {
   return 0;
 }
 DECLARE_XBOXKRNL_EXPORT1(XeKeysGetKeyProperties, kNone, kImplemented);
+
+// Verifies a signature made with the console's own key. There is no console
+// key here, so every signature is accepted, as XeCryptBnQwBeSigVerify above
+// does (it returned 0 before as an undefined export). Imported by the titles'
+// statically linked driver library; no call has been seen.
+dword_result_t XeKeysConsoleSignatureVerification_entry(dword_t arg0,
+                                                        dword_t arg1,
+                                                        dword_t arg2,
+                                                        dword_t arg3) {
+  static std::atomic<bool> logged = false;
+  if (!logged.exchange(true)) {
+    XELOGW(
+        "XeKeysConsoleSignatureVerification: stub, accepts any signature; "
+        "later calls aren't logged");
+  }
+  return X_STATUS_SUCCESS;
+}
+DECLARE_XBOXKRNL_EXPORT1(XeKeysConsoleSignatureVerification, kNone, kStub);
 
 dword_result_t XeKeysGetKey_entry(word_t key, lpvoid_t key_buffer,
                                   lpdword_t key_length) {
