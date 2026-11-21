@@ -17,6 +17,9 @@ namespace {
 
 using xe::cpu::AddPageBytes;
 using xe::cpu::BasicCompressionBlockCount;
+using xe::cpu::CompressedBlockFits;
+using xe::cpu::CompressedChunkFits;
+using xe::cpu::CompressedChunkSizeFits;
 using xe::cpu::PageDescriptorsFit;
 
 TEST_CASE("BasicCompressionBlockCount counts the blocks after 8 bytes",
@@ -68,6 +71,33 @@ TEST_CASE("AddPageBytes sums the pages without wrapping", "[xex]") {
   total = 0x10000000;
   REQUIRE_FALSE(AddPageBytes(&total, 0x10000, 0x10000));
   REQUIRE(total == 0x10000000);
+}
+
+TEST_CASE("CompressedBlockFits keeps a block inside the input", "[xex]") {
+  REQUIRE(CompressedBlockFits(24, 0, 24));
+  REQUIRE(CompressedBlockFits(100, 900, 1000));  // exactly at the end
+  REQUIRE_FALSE(CompressedBlockFits(101, 900, 1000));
+  // Under the 24 bytes of its own header, the loader stepped past its end.
+  REQUIRE_FALSE(CompressedBlockFits(23, 0, 1000));
+  REQUIRE_FALSE(CompressedBlockFits(0, 0, 1000));
+  // The hash read 4 GiB.
+  REQUIRE_FALSE(CompressedBlockFits(0xFFFFFFFFu, 0, 1000));
+  // pos + size wraps in 32 bits.
+  REQUIRE_FALSE(CompressedBlockFits(0xFFFFFF00u, 0x200, 0x100000000ull));
+}
+
+TEST_CASE("CompressedChunkFits keeps a chunk in its block and the buffer",
+          "[xex]") {
+  REQUIRE(CompressedChunkSizeFits(98, 100));
+  REQUIRE_FALSE(CompressedChunkSizeFits(99, 100));
+  // Inside both.
+  REQUIRE(CompressedChunkFits(10, 100, 50, 0, 1000));
+  // Touching the end of the block and of the buffer.
+  REQUIRE(CompressedChunkFits(50, 100, 50, 950, 1000));
+  // 0xFFFF bytes with 10 left in the block.
+  REQUIRE_FALSE(CompressedChunkFits(90, 100, 0xFFFF, 0, 0x100000));
+  // The chunks add up to more than the buffer: 2 bytes at its last byte.
+  REQUIRE_FALSE(CompressedChunkFits(10, 100, 2, 999, 1000));
 }
 
 }  // namespace

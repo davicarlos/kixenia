@@ -753,11 +753,21 @@ int XexModule::ReadImageCompressed(const void* xex_addr, size_t xex_length) {
 
   uint8_t block_calced_digest[0x14];
   while (cur_block->block_size) {
-    const uint8_t* pnext = p + cur_block->block_size;
+    // The sizes are the file's: keep the block, and then each chunk, inside the
+    // input and the buffer they are copied to.
+    const uint32_t block_size = cur_block->block_size;
+    const uint64_t block_pos = size_t(p - input_buffer);
+    if (!CompressedBlockFits(block_size, block_pos, input_size)) {
+      XELOGE("XEX compressed block is not inside the image");
+      result_code = 4;
+      break;
+    }
+    const uint64_t block_end = block_pos + block_size;
+    const uint8_t* pnext = p + block_size;
     const auto* next_block = (const xex2_compressed_block_info*)p;
 
     // Compare block hash, if no match we probably used wrong decrypt key
-    mbedtls_sha1(p, cur_block->block_size, block_calced_digest);
+    mbedtls_sha1(p, block_size, block_calced_digest);
     if (memcmp(block_calced_digest, cur_block->block_hash, 0x14) != 0) {
       result_code = 2;
       break;
@@ -767,16 +777,31 @@ int XexModule::ReadImageCompressed(const void* xex_addr, size_t xex_length) {
     p += 4;
     p += 20;
 
+    bool chunks_ok = true;
     while (true) {
+      if (!CompressedChunkSizeFits(size_t(p - input_buffer), block_end)) {
+        chunks_ok = false;
+        break;
+      }
       const size_t chunk_size = (p[0] << 8) | p[1];
       p += 2;
       if (!chunk_size) {
+        break;
+      }
+      if (!CompressedChunkFits(size_t(p - input_buffer), block_end, chunk_size,
+                               size_t(d - compress_buffer), exe_length)) {
+        chunks_ok = false;
         break;
       }
 
       memcpy(d, p, chunk_size);
       p += chunk_size;
       d += chunk_size;
+    }
+    if (!chunks_ok) {
+      XELOGE("XEX compressed chunk is not inside its block");
+      result_code = 4;
+      break;
     }
 
     p = pnext;

@@ -52,6 +52,39 @@ inline bool AddPageBytes(uint32_t* total, uint32_t page_count,
   return true;
 }
 
+// De-blocking a normally compressed image. The blocks are the file's: each one
+// starts with 4 bytes for the size of the next and 20 for its hash, then
+// chunks of a 16 bit size and that many bytes, ended by a size of 0. The
+// loader hashed and copied by those sizes without comparing them to the input
+// or to the buffer they are copied to.
+
+// Bytes of a block's own header: the next block's size and hash.
+constexpr uint32_t kCompressedBlockHeaderSize = 4 + 20;
+
+// Whether the block of |block_size| bytes at |pos| is inside an input of
+// |input_size| bytes, and has room for its header.
+inline bool CompressedBlockFits(uint32_t block_size, uint64_t pos,
+                                uint64_t input_size) {
+  return block_size >= kCompressedBlockHeaderSize &&
+         pos + block_size <= input_size;
+}
+
+// Whether the 16 bit size of a chunk, at |pos|, is inside the block that ends
+// at |block_end|.
+inline bool CompressedChunkSizeFits(uint64_t pos, uint64_t block_end) {
+  return pos + 2 <= block_end;
+}
+
+// Whether a chunk of |chunk_size| bytes that starts at |data_pos| in the input
+// is inside its block, and the |d_pos| it is copied to leaves room for it in
+// the buffer of |d_capacity| bytes.
+inline bool CompressedChunkFits(uint64_t data_pos, uint64_t block_end,
+                                uint32_t chunk_size, uint64_t d_pos,
+                                uint64_t d_capacity) {
+  return data_pos + chunk_size <= block_end &&
+         d_pos + chunk_size <= d_capacity;
+}
+
 }  // namespace cpu
 }  // namespace xe
 
