@@ -2781,6 +2781,33 @@ bool BaseHeap::IsPageCommitted(uint32_t address) {
           kMemoryAllocationCommit) != 0;
 }
 
+bool BaseHeap::IsRangeCommitted(uint32_t address, uint32_t size) const {
+  if (!size) {
+    return true;
+  }
+  if (address < heap_base_ || (address - heap_base_) >= heap_size_ ||
+      size > heap_size_ - (address - heap_base_)) {
+    return false;
+  }
+  const uint32_t first = (address - heap_base_) >> page_size_shift_;
+  const uint32_t last = (address + (size - 1) - heap_base_) >> page_size_shift_;
+  auto global_lock = global_critical_region_.Acquire();
+  for (uint32_t i = first; i <= last; ++i) {
+    if (!(page_table_[i].state & kMemoryAllocationCommit)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool Memory::IsGuestRangeCommitted(uint32_t address, uint32_t size) {
+  if (!size) {
+    return true;
+  }
+  const auto* heap = LookupHeap(address);
+  return heap && heap->IsRangeCommitted(address, size);
+}
+
 bool BaseHeap::IsRangeUnallocated(uint32_t address, uint32_t size) {
   if (address < heap_base_ || (address - heap_base_) >= heap_size_ ||
       size > heap_size_ - (address - heap_base_)) {

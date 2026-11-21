@@ -115,3 +115,48 @@ TEST_CASE("BaseHeap::Release of an allocated region", "[memory]") {
 
 }  // namespace test
 }  // namespace xe
+
+namespace xe {
+namespace test {
+
+TEST_CASE("BaseHeap::IsRangeCommitted", "[memory]") {
+  VirtualHeap heap;
+  InitializeSmallHeap(heap);
+  // Pages 2 and 3 committed, 4 only reserved.
+  REQUIRE(heap.AllocFixed(kHeapBase + 2 * kPageSize, 2 * kPageSize, kPageSize,
+                          kMemoryAllocationReserve | kMemoryAllocationCommit,
+                          kMemoryProtectRead | kMemoryProtectWrite));
+  REQUIRE(heap.AllocFixed(kHeapBase + 4 * kPageSize, kPageSize, kPageSize,
+                          kMemoryAllocationReserve, kMemoryProtectRead));
+
+  SECTION("a range inside committed pages") {
+    REQUIRE(heap.IsRangeCommitted(kHeapBase + 2 * kPageSize, 2 * kPageSize));
+    REQUIRE(heap.IsRangeCommitted(kHeapBase + 2 * kPageSize + 8, 16));
+  }
+
+  SECTION("nothing is always committed") {
+    REQUIRE(heap.IsRangeCommitted(kHeapBase + 9 * kPageSize, 0));
+  }
+
+  SECTION("a range that runs into a page that isn't committed") {
+    REQUIRE_FALSE(
+        heap.IsRangeCommitted(kHeapBase + 2 * kPageSize, 2 * kPageSize + 1));
+    REQUIRE_FALSE(heap.IsRangeCommitted(kHeapBase + 4 * kPageSize, 1));
+    REQUIRE_FALSE(heap.IsRangeCommitted(kHeapBase, 1));
+  }
+
+  SECTION("a size from the title that is far too big") {
+    // 0xFFFFFFFF bytes was zeroed from the buffer.
+    REQUIRE_FALSE(heap.IsRangeCommitted(kHeapBase + 2 * kPageSize, 0xFFFFFFFFu));
+    REQUIRE_FALSE(heap.IsRangeCommitted(kHeapBase + 2 * kPageSize, kHeapSize));
+  }
+
+  SECTION("a range that leaves the heap, or wraps the address space") {
+    REQUIRE_FALSE(heap.IsRangeCommitted(kHeapBase + kHeapSize, 1));
+    REQUIRE_FALSE(heap.IsRangeCommitted(0xFFFFFFF0u, 0x20));
+    REQUIRE_FALSE(heap.IsRangeCommitted(0, 1));
+  }
+}
+
+}  // namespace test
+}  // namespace xe

@@ -226,6 +226,11 @@ class BaseHeap {
   // Whether the page holding |address| is committed.
   bool IsPageCommitted(uint32_t address);
 
+  // Whether every page of |size| bytes from |address| is in this heap and
+  // committed. Nothing (size 0) is. A range that wraps the address space, or
+  // leaves the heap, is not.
+  bool IsRangeCommitted(uint32_t address, uint32_t size) const;
+
   // True when no allocation covers any page in the range.
   virtual bool IsRangeUnallocated(uint32_t address, uint32_t size);
 
@@ -582,6 +587,12 @@ class Memory {
   // Returns the guest physical address for the guest virtual address, or
   // UINT32_MAX if it can't be obtained.
   uint32_t GetPhysicalAddress(uint32_t address) const;
+
+  // Whether |size| bytes from the guest address |address| are committed memory
+  // of one heap, which is what a title's buffer has to be for the host to write
+  // it. A size from a title can be anything, and a write of it that left the
+  // mapping took the host down.
+  bool IsGuestRangeCommitted(uint32_t address, uint32_t size);
 
   // Zeros out a range of memory at the given guest address.
   void Zero(uint32_t address, uint32_t size);

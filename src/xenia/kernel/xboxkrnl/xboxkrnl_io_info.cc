@@ -67,6 +67,11 @@ dword_result_t NtQueryInformationFile_entry(
     return X_STATUS_INVALID_HANDLE;
   }
 
+  // The length is the title's, and is what is zeroed: it has to be memory.
+  if (!kernel_memory()->IsGuestRangeCommitted(info_ptr.guest_address(),
+                                              info_length)) {
+    return X_STATUS_ACCESS_VIOLATION;
+  }
   info_ptr.Zero(info_length);
 
   X_STATUS status = X_STATUS_SUCCESS;
@@ -391,6 +396,11 @@ dword_result_t NtQueryVolumeInformationFile_entry(
     return X_STATUS_INVALID_HANDLE;
   }
 
+  // The length is the title's, and is what is zeroed: it has to be memory.
+  if (!kernel_memory()->IsGuestRangeCommitted(info_ptr.guest_address(),
+                                              info_length)) {
+    return X_STATUS_ACCESS_VIOLATION;
+  }
   info_ptr.Zero(info_length);
 
   X_STATUS status = X_STATUS_SUCCESS;
