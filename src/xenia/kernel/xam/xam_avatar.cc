@@ -400,18 +400,32 @@ dword_result_t XamAvatarGetAssetIcon_entry(
 }
 DECLARE_XAM_EXPORT1(XamAvatarGetAssetIcon, kAvatars, kStub);
 
+// XamAvatarGetAssetBinary(id, flags, *size, buffer, overlapped), read in xam
+// 17559 (thunk 0x81674B70; handler 0x8196AB10): the old signature here was a
+// guess. *size holds the buffer's size going in and the asset's coming out. Only
+// installed items (nibble 1 or 2 of id[6]) are given, as the STRB they are; the
+// stock pack's is built into a new STRB by the xam and not here, and what the xam
+// does for an item that isn't installed (a download) is not.
 dword_result_t XamAvatarGetAssetBinary_entry(
-    lpvoid_t asset_metadata, dword_t unk2, dword_t unk3, dword_t unk4,
+    lpvoid_t asset_id, dword_t flags, lpdword_t size_ptr, lpvoid_t buffer,
     pointer_t<XAM_OVERLAPPED> overlapped_ptr) {
+  X_HRESULT result = X_HRESULT(0x80070057);
+  if (asset_id) {
+    result = avatar::GetAssetBinary(asset_id.as<const uint8_t*>(), flags,
+                                    size_ptr.guest_address(),
+                                    buffer.guest_address());
+  }
+  // As the xam completes it: the HRESULT, and 0x65B for a failure.
   if (overlapped_ptr) {
-    kernel_state()->CompleteOverlappedImmediate(overlapped_ptr,
-                                                X_ERROR_SUCCESS);
+    kernel_state()->CompleteOverlappedImmediateEx(
+        overlapped_ptr,
+        XSUCCEEDED(result) ? X_ERROR_SUCCESS : X_ERROR_FUNCTION_FAILED,
+        result, 0);
     return X_ERROR_IO_PENDING;
   }
-
-  return X_STATUS_SUCCESS;
+  return result;
 }
-DECLARE_XAM_EXPORT1(XamAvatarGetAssetBinary, kAvatars, kStub);
+DECLARE_XAM_EXPORT1(XamAvatarGetAssetBinary, kAvatars, kSketchy);
 
 void XamAvatarGetInstalledAssetPackageDescription_entry(
     pointer_t<X_ASSET_ID> asset_id_ptr,

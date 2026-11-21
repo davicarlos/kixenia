@@ -34,6 +34,7 @@
 #include "xenia/cpu/lzx.h"
 #include "xenia/gpu/texture_address.h"
 #include "xenia/kernel/kernel_state.h"
+#include "xenia/kernel/util/avatar_asset_binary.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/vfs/devices/host_path_entry.h"
 #include "xenia/vfs/avatar_item_package.h"
@@ -1158,6 +1159,35 @@ uint32_t CountManifestParts(const uint8_t* manifest) {
 }
 
 }  // namespace
+
+X_HRESULT GetAssetBinary(const uint8_t* id, uint32_t flags,
+                         uint32_t capacity_address, uint32_t buffer_address) {
+  // The xam doesn't look at these two for null (it would fault).
+  if (!capacity_address || !buffer_address) {
+    return X_HRESULT(util::kAvatarEInvalidArg);
+  }
+  switch (util::ClassifyAssetBinarySource(id, flags)) {
+    case util::AssetBinarySource::kInstalled:
+      break;
+    case util::AssetBinarySource::kStockNotBuilt:
+      XELOGW("Avatar: GetAssetBinary of a stock asset isn't built");
+      return X_HRESULT(util::kAvatarEFail);
+    case util::AssetBinarySource::kNotFound:
+      return X_HRESULT(util::kAvatarEFail);
+  }
+  auto asset = FindInstalledAsset(id);
+  if (!asset) {
+    return X_HRESULT(util::kAvatarEFail);
+  }
+  const uint32_t capacity = load_be32(TranslateVirtual(capacity_address));
+  const auto plan = util::PlanAssetBinaryCopy(asset->size(), capacity);
+  if (!plan.copy) {
+    return X_HRESULT(plan.result);
+  }
+  std::memcpy(TranslateVirtual(buffer_address), asset->data(), asset->size());
+  StoreU32(TranslateVirtual(capacity_address), uint32_t(asset->size()));
+  return X_E_SUCCESS;
+}
 
 bool AddPartToManifest(uint8_t* manifest, const uint8_t* id) {
   uint32_t count = 0;

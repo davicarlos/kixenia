@@ -68,6 +68,14 @@ void EndAssetEnumeration();
 // AvatarAssetPack.
 bool RandomManifests(uint8_t* out, uint32_t count, uint32_t body_types);
 
+// XamAvatarGetAssetBinary: the STRB of an installed avatar item (see
+// util/avatar_asset_binary.h) into the title's buffer. |capacity_address| is
+// the guest word that holds the buffer's size going in and the asset's coming
+// out. An HRESULT: 0, or what the xam gives (0x8007000E when the buffer is too
+// small, 0x80004005 when the asset is not there or is not installed).
+X_HRESULT GetAssetBinary(const uint8_t* id, uint32_t flags,
+                         uint32_t capacity_address, uint32_t buffer_address);
+
 // Appends a part record for the asset |id| to a manifest, so GetAssets looks
 // the asset up: the record is the id, the component mask (the low 16 bits of
 // the id's first word) and no colors. False when the manifest has no room.
