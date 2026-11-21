@@ -8,6 +8,7 @@
  */
 
 #include "xenia/gpu/command_processor.h"
+#include "xenia/gpu/ring_buffer_plan.h"
 
 #include <algorithm>
 #include <chrono>
@@ -656,9 +657,17 @@ uint32_t CommandProcessor::GuestReadPtrOffset(int32_t offset) const {
 }
 
 void CommandProcessor::InitializeRingBuffer(uint32_t ptr, uint32_t size_log2) {
+  // Both are the title's: the buffer has to be inside the physical view, or
+  // zeroing it goes past it in the host's memory.
+  const auto plan = PlanPrimaryRingBuffer(ptr, size_log2);
+  if (!plan.ok) {
+    XELOGE("GPU: ring buffer at {:08X} of 2^{} quadwords is not valid", ptr,
+           size_log2 + 3);
+    return;
+  }
   read_ptr_index_ = 0;
   primary_buffer_ptr_ = ptr;
-  primary_buffer_size_ = uint32_t(1) << (size_log2 + 3);
+  primary_buffer_size_ = plan.size_bytes;
 
   std::memset(kernel_state_->memory()->TranslatePhysical(primary_buffer_ptr_),
               0, primary_buffer_size_);
