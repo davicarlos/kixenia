@@ -140,6 +140,24 @@ ControlPc em +0 e a entrada da função em +4. O dado do handler está em
 
 A lógica pura está em `util/seh_scope_table.h`, com teste `[seh]`.
 
+### `RtlUnwind` (0x8006F9F8) e a rotina interna 0x8006F560, kernel 1888
+
+`RtlUnwind(TargetFrame, TargetIp, ExceptionRecord, ReturnValue)` chama a rotina
+interna com o CONTEXT em `pilha + 80`. Provado: `CONTEXT+8 = TargetIp` (é o
+campo que o `__C_specific_handler` lê como alvo, o que fecha a dúvida da seção
+anterior) e `CONTEXT+0x30 = ReturnValue` (r3). Sem registro cria um com código
+`0xC0000027`. Flags: `UNWINDING` (2), mais `EXIT_UNWIND` (4) se não há
+TargetFrame; `TARGET_UNWIND` (0x20) só na chamada do handler do frame do alvo.
+
+Por frame: desenrolo virtual, valida (limites da pilha, alinhamento em 8, não
+passar do alvo; senão `0xC0000028`), e só chama o handler se os 2 bits altos da
+segunda palavra do `.pdata` forem `0xC0000000` e o desenrolo reportar handler.
+Disposição 1 segue, 3 soma `COLLIDED` (0x40), qualquer outra levanta
+`0xC0000026`. Termina quando o frame é o alvo e restaura o CONTEXT.
+
+Lógica pura em `util/seh_unwind.h`, teste `[seh]`. Ainda não ligada ao
+`RtlUnwind` do emulador; falta o desenrolo virtual (`RtlVirtualUnwind`).
+
 ## Pendente
 
 1. Abrir `xboxkrnl_1888.exe` e `hv_1888.bin` no Ghidra (idioma
