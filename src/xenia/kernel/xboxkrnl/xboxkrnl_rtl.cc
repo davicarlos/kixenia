@@ -17,6 +17,7 @@
 #include "xenia/kernel/user_module.h"
 #include "xenia/kernel/util/memory_compare.h"
 #include "xenia/kernel/util/shim_utils.h"
+#include "xenia/kernel/util/string_copy.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_threading.h"
 #include "xenia/kernel/xthread.h"
@@ -285,11 +286,13 @@ void RtlCopyUnicodeString_entry(pointer_t<X_UNICODE_STRING> destination,
     return;
   }
 
-  auto length = std::min(destination->maximum_length, source->length);
+  // Both lengths are in bytes.
+  const uint16_t length = static_cast<uint16_t>(
+      util::UnicodeCopyBytes(destination->maximum_length, source->length));
   if (length > 0) {
     auto dst_buf = kernel_memory()->TranslateVirtual(destination->pointer);
     auto src_buf = kernel_memory()->TranslateVirtual(source->pointer);
-    std::memcpy(dst_buf, src_buf, length * 2);
+    std::memcpy(dst_buf, src_buf, length);
   }
   destination->length = length;
 }
@@ -323,17 +326,21 @@ dword_result_t RtlUnicodeStringToAnsiString_entry(
         static_cast<uint16_t>(ansi_str.size() + 1);
     destination_ptr->pointer = static_cast<uint32_t>(buffer_ptr);
   } else {
-    uint32_t buffer_capacity = destination_ptr->maximum_length;
-    auto buffer_ptr =
-        kernel_memory()->TranslateVirtual(destination_ptr->pointer);
-    if (buffer_capacity < ansi_str.size() + 1) {
+    const auto plan =
+        util::PlanAnsiCopy(ansi_str.size(), destination_ptr->maximum_length);
+    if (plan.overflow) {
       // Too large - we just write what we can.
       result = X_STATUS_BUFFER_OVERFLOW;
-      memcpy(buffer_ptr, ansi_str.data(), buffer_capacity - 1);
-    } else {
-      memcpy(buffer_ptr, ansi_str.data(), ansi_str.size() + 1);
     }
-    buffer_ptr[buffer_capacity - 1] = 0;  // \0
+    if (plan.copy_bytes > 0 || plan.terminator_index != SIZE_MAX) {
+      auto buffer_ptr =
+          kernel_memory()->TranslateVirtual(destination_ptr->pointer);
+      std::memcpy(buffer_ptr, ansi_str.data(), plan.copy_bytes);
+      if (plan.terminator_index != SIZE_MAX) {
+        buffer_ptr[plan.terminator_index] = 0;  // \0
+      }
+    }
+    destination_ptr->length = static_cast<uint16_t>(plan.length);
   }
   return result;
 }
