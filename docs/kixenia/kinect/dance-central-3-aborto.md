@@ -86,3 +86,16 @@ O que falta é saber **qual limite de tempo** do jogo expira (~12 s depois de o 
 (Plano anterior, mantido:)
 
 Descobrir quem manda o jogo sair: observar as notificações (`XNotifyGetNext`) e os eventos do sistema entregues ao título nos últimos segundos, ou os resultados das chamadas de rede e perfil que o jogo faz logo antes. Com o `main` encerrando de propósito, o ponto é uma condição de saída, não uma falha do emulador.
+
+## Os scripts do jogo (`gen/main_xbox.hdr` + `main_xbox_N.ark`)
+
+Para ver se a saída vem de um script, o formato foi decodificado (leitura somente dos arquivos do jogo; nenhuma chave externa é usada, a semente de cada cifra é o primeiro dword do próprio arquivo).
+
+**Provado (decodificado e conferido):**
+- `main_xbox.hdr` (333686 B) é cifrado com um gerador de Park-Miller (multiplicador 0x41A7, módulo 0x7FFFFFFF) semeado pelo primeiro dword; o byte do fluxo é o byte baixo do estado. Depois de decifrado o formato é a versão 6: 10 partes (`gen/main_xbox_0..9.ark`, tamanhos u32), blob de strings (128460 B), 12954 deslocamentos de string e **180638 entradas** (deslocamento u64 global, nome, pasta, tamanho, tamanho expandido). O parser consome o arquivo até o último byte.
+- Os `.dtb` (246 arquivos, 230 com conteúdo) usam a mesma cifra e são árvores de nós (tipos 0..6, 7..9 com 4 bytes de carga, 0x10 vetor, 0x11 comando, 0x12 texto, 0x13 propriedade, 0x20..0x25 diretivas). Os 230 decodificam sem sobras.
+- Nos scripts decodificados **não existe nenhum comando que encerre o jogo** (sem exit/quit/shutdown do aplicativo; só `exit_party_mode`, `game_restart` e telas de confirmação). Em `config/gen/kinect.dtb`: `(speech (enabled TRUE) ...)`. A tela de título só depende de `saveload_mgr`, `speech_mgr`, `platform_mgr`.
+
+**Conclusão:** a decisão de encerrar não está nos scripts; é nativa (no executável), como o resto do laço. Os scripts só descrevem as telas. Logo a causa continua não provada, e o caminho que sobra é seguir o código nativo da tarefa 0x824B32C0 (que objeto ela executa) ou o carregamento de voz (thread 0x82310C80), sem inventar retornos.
+
+Ferramentas (fora do repositório): `~/Documentos/Projeto/ab-teste/{hdr_dec,ark_parse,ark_extract,dtb2txt}.py`.
