@@ -111,6 +111,30 @@ dword_result_t XamInputGetCapabilities_entry(
 }
 DECLARE_XAM_EXPORT1(XamInputGetCapabilities, kInput, kSketchy);
 
+// XamInputSendStayAliveRequest (0x816F1850, xam 17559): para cada uma das 4
+// portas marcadas na máscara resolve o dispositivo (0x816D8A58) e manda o pedido
+// ao driver; devolve a máscara das portas em que os dois passos deram certo.
+// Aqui uma porta conta como atendida quando há um controle conectado nela. Os
+// dois auxiliares não foram lidos a fundo, por isso fica kSketchy.
+dword_result_t XamInputSendStayAliveRequest_entry(dword_t port_mask) {
+  uint32_t result = 0;
+  auto input_system = kernel_state()->emulator()->input_system();
+  auto lock = input_system->lock();
+  for (uint32_t port = 0; port < 4; ++port) {
+    if (!(port_mask & (1u << port))) {
+      continue;
+    }
+    X_INPUT_CAPABILITIES_EX caps = {};
+    if (input_system->GetCapabilities(
+            port, X_INPUT_FLAG::X_INPUT_FLAG_GAMEPAD, &caps) ==
+        X_ERROR_SUCCESS) {
+      result |= 1u << port;
+    }
+  }
+  return result;
+}
+DECLARE_XAM_EXPORT1(XamInputSendStayAliveRequest, kInput, kSketchy);
+
 // https://msdn.microsoft.com/en-us/library/windows/desktop/microsoft.directx_sdk.reference.xinputgetstate(v=vs.85).aspx
 dword_result_t XamInputGetState_entry(dword_t user_index, dword_t flags,
                                       pointer_t<X_INPUT_STATE> input_state) {
