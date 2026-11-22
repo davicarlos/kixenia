@@ -519,6 +519,18 @@ dword_result_t XeCryptBnQwNeRsaPubCrypt_entry(pointer_t<uint64_t> qw_a,
 }
 DECLARE_XBOXKRNL_EXPORT1(XeCryptBnQwNeRsaPubCrypt, kNone, kImplemented);
 
+// XeCryptBnQwNeRsaPrvCrypt (1888 kernel, 0x800C1478): the same argument order
+// as the public one, the key with p, q, dp, dq and u after the modulus.
+dword_result_t XeCryptBnQwNeRsaPrvCrypt_entry(pointer_t<uint64_t> qw_a,
+                                              pointer_t<uint64_t> qw_b,
+                                              pointer_t<XECRYPT_RSA> rsa) {
+  return XeCryptBnQwNeRsaPrvCrypt(
+      reinterpret_cast<const uint8_t*>(&qw_a[0]),
+      reinterpret_cast<uint8_t*>(&qw_b[0]),
+      reinterpret_cast<const uint8_t*>(rsa.host_address()), rsa->size);
+}
+DECLARE_XBOXKRNL_EXPORT1(XeCryptBnQwNeRsaPrvCrypt, kNone, kImplemented);
+
 dword_result_t XeCryptBnQwBeSigVerify_entry(pointer_t<XECRYPT_SIG> sig,
                                             lpvoid_t hash, lpstring_t salt,
                                             pointer_t<XECRYPT_RSA> rsa) {

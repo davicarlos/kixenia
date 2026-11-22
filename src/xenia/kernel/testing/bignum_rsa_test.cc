@@ -196,3 +196,82 @@ TEST_CASE("XeCryptBnQwNeRsaPubCrypt_2048bit_zero_base", "[crypt]") {
     REQUIRE(output[i] == 0x00);
   }
 }
+
+namespace {
+
+// A key made for the test only (two primes of 256 bits found with a script,
+// not belonging to any real key), in the Xbox limb layout, with the CRT values
+// the private operation reads.
+void MpiToXboxLimbs(const mbedtls_mpi& m, uint8_t* out, uint32_t qwords) {
+  std::vector<uint8_t> be(qwords * 8);
+  REQUIRE(mbedtls_mpi_write_binary(&m, be.data(), be.size()) == 0);
+  for (uint32_t i = 0; i < qwords; i++) {
+    std::memcpy(&out[i * 8], &be[(qwords - 1 - i) * 8], 8);
+  }
+}
+
+}  // namespace
+
+TEST_CASE("XeCryptBnQwNeRsaPrvCrypt_undoes_the_public_operation", "[crypt]") {
+  const uint32_t half = 4;  // 256-bit primes, a 512-bit modulus
+  mbedtls_mpi p, q, n, e, phi, d, dp, dq, u, t1, t2;
+  for (auto* m : {&p, &q, &n, &e, &phi, &d, &dp, &dq, &u, &t1, &t2}) {
+    mbedtls_mpi_init(m);
+  }
+  REQUIRE(mbedtls_mpi_lset(&e, 65537) == 0);
+  REQUIRE(mbedtls_mpi_read_string(
+              &p, 16,
+              "e0635153967865c0b6b35473215325a6dbc7767bd75b2a8aadd6597efe33413f") ==
+          0);
+  REQUIRE(mbedtls_mpi_read_string(
+              &q, 16,
+              "feccfafe325e4aa6beb593ec5f6bce0eed86fc6455a2cc9d2adf7c395c429141") ==
+          0);
+  REQUIRE(mbedtls_mpi_mul_mpi(&n, &p, &q) == 0);
+  REQUIRE(mbedtls_mpi_sub_int(&t1, &p, 1) == 0);
+  REQUIRE(mbedtls_mpi_sub_int(&t2, &q, 1) == 0);
+  REQUIRE(mbedtls_mpi_mul_mpi(&phi, &t1, &t2) == 0);
+  REQUIRE(mbedtls_mpi_inv_mod(&d, &e, &phi) == 0);
+  REQUIRE(mbedtls_mpi_mod_mpi(&dp, &d, &t1) == 0);
+  REQUIRE(mbedtls_mpi_mod_mpi(&dq, &d, &t2) == 0);
+  REQUIRE(mbedtls_mpi_inv_mod(&u, &q, &p) == 0);
+
+  std::vector<uint8_t> key(0x10 + 8 * half * 2 + 5 * half * 8);
+  key[3] = half * 2;      // size in qwords, big-endian
+  key[7] = 0x01;          // exponent 65537 = 0x10001
+  key[6] = 0x01;
+  key[5] = 0x00;
+  MpiToXboxLimbs(n, &key[0x10], half * 2);
+  uint8_t* cursor = &key[0x10 + half * 2 * 8];
+  for (auto* m : {&p, &q, &dp, &dq, &u}) {
+    MpiToXboxLimbs(*m, cursor, half);
+    cursor += half * 8;
+  }
+
+  // A message below the modulus, encrypted with the public operation.
+  std::vector<uint8_t> message(half * 2 * 8);
+  for (size_t i = 0; i < message.size(); ++i) {
+    message[i] = static_cast<uint8_t>(i * 7 + 3);
+  }
+  message[(half * 2 - 1) * 8] = 0x00;  // the top limb, big-endian: well below n
+  message[(half * 2 - 1) * 8 + 1] = 0x01;
+  std::vector<uint8_t> encrypted(message.size()), decrypted(message.size());
+  REQUIRE(XeCryptBnQwNeRsaPubCrypt(message.data(), encrypted.data(),
+                                   &key[0x10], half * 2, 65537) == 1);
+  REQUIRE(encrypted != message);
+  REQUIRE(XeCryptBnQwNeRsaPrvCrypt(encrypted.data(), decrypted.data(),
+                                   key.data(), half * 2) == 1);
+  REQUIRE(decrypted == message);
+
+  for (auto* m : {&p, &q, &n, &e, &phi, &d, &dp, &dq, &u, &t1, &t2}) {
+    mbedtls_mpi_free(m);
+  }
+}
+
+TEST_CASE("XeCryptBnQwNeRsaPrvCrypt_rejects_more_than_32_qwords_per_prime",
+          "[crypt]") {
+  std::vector<uint8_t> key(0x10 + 8 * 66 + 5 * 33 * 8, 0);
+  std::vector<uint8_t> in(66 * 8, 0), out(66 * 8, 0);
+  REQUIRE(XeCryptBnQwNeRsaPrvCrypt(in.data(), out.data(), key.data(), 66) == 0);
+  REQUIRE(XeCryptBnQwNeRsaPrvCrypt(in.data(), out.data(), key.data(), 1) == 0);
+}

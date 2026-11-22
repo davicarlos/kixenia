@@ -13,6 +13,7 @@
 #include "xenia/kernel/user_module.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
+#include "xenia/kernel/xboxkrnl/xboxkrnl_threading.h"
 #include "xenia/xbox.h"
 
 namespace xe {
@@ -216,6 +217,15 @@ dword_result_t XexUnloadImage_entry(lpvoid_t hmodule) {
   return X_STATUS_SUCCESS;
 }
 DECLARE_XBOXKRNL_EXPORT1(XexUnloadImage, kModules, kImplemented);
+
+// Read in the 1888 kernel (0x80064FA0): XexUnloadImage on the module, then
+// ExTerminateThread with the status; it doesn't return to the caller.
+dword_result_t XexUnloadImageAndExitThread_entry(lpvoid_t hmodule,
+                                                 dword_t exit_status) {
+  XexUnloadImage_entry(hmodule);
+  return ExTerminateThread(exit_status);
+}
+DECLARE_XBOXKRNL_EXPORT1(XexUnloadImageAndExitThread, kModules, kImplemented);
 
 dword_result_t XexGetProcedureAddress_entry(lpvoid_t hmodule, dword_t ordinal,
                                             lpdword_t out_function_ptr) {
