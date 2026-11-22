@@ -1867,6 +1867,63 @@ const std::filesystem::path Emulator::GetNewDiscPath(
   return path;
 }
 
+// The frames aren't unwound: the words on the guest stack that fall in the
+// title's code range, nearest first, are a guess at the call chain.
+static std::string GuestStackCandidates(Memory* memory, uint32_t sp) {
+  std::string candidates;
+  int found = 0;
+  for (uint32_t offset = 0; offset < 0x800 && found < 24; offset += 4) {
+    const uint32_t address = sp + offset;
+    // Only a committed, readable page: the stack's top is followed by pages
+    // nobody mapped, and a read there is a fault inside the crash handler.
+    auto* heap = memory->LookupHeap(address);
+    uint32_t protect = 0;
+    if (!heap || !heap->QueryProtect(address, &protect) ||
+        !(protect & kMemoryProtectRead)) {
+      break;
+    }
+    const uint32_t value =
+        xe::load_and_swap<uint32_t>(memory->TranslateVirtual(address));
+    if (value >= 0x82000000 && value < 0x8F000000 && !(value & 3)) {
+      candidates.append(fmt::format(" {:08X}", value));
+      ++found;
+    }
+  }
+  return candidates;
+}
+
+// Printable runs of at least 8 characters on the guest stack: the messages a
+// title formats into local buffers before it aborts (an assertion's text).
+static std::string GuestStackStrings(Memory* memory, uint32_t sp) {
+  std::string out;
+  std::string run;
+  int printed = 0;
+  auto flush = [&]() {
+    if (run.size() >= 8 && printed < 12) {
+      out.append(fmt::format(" \"{}\"", run));
+      ++printed;
+    }
+    run.clear();
+  };
+  for (uint32_t offset = 0; offset < 0x1000 && printed < 12; ++offset) {
+    const uint32_t address = sp + offset;
+    auto* heap = memory->LookupHeap(address);
+    uint32_t protect = 0;
+    if (!heap || !heap->QueryProtect(address, &protect) ||
+        !(protect & kMemoryProtectRead)) {
+      break;
+    }
+    const uint8_t c = *memory->TranslateVirtual(address);
+    if (c >= 0x20 && c < 0x7F && run.size() < 200) {
+      run.push_back(static_cast<char>(c));
+    } else {
+      flush();
+    }
+  }
+  flush();
+  return out;
+}
+
 bool Emulator::ExceptionCallbackThunk(Exception* ex, void* data) {
   return reinterpret_cast<Emulator*>(data)->ExceptionCallback(ex);
 }
@@ -1990,6 +2047,16 @@ bool Emulator::ExceptionCallback(Exception* ex) {
           fiber_self->handle(), fiber_self->thread_id(), code_name,
           fault_detail, ex->pc(), module_offset, guest_lr, host_sp,
           host_sp % 16);
+      if (fiber_self->thread_state()) {
+        XELOGE("Stack return address candidates of the fiber:{}",
+               GuestStackCandidates(
+                   memory_.get(),
+                   uint32_t(fiber_self->thread_state()->context()->r[1])));
+        XELOGE("Stack strings of the fiber:{}",
+               GuestStackStrings(
+                   memory_.get(),
+                   uint32_t(fiber_self->thread_state()->context()->r[1])));
+      }
       DivertToThunk(ex, &HaltCrashedFiberThunk);
       return true;
     }
@@ -2024,6 +2091,12 @@ bool Emulator::ExceptionCallback(Exception* ex) {
   }
   // Usually the caller, which a crash in a shared stub needs.
   crash_msg.append(fmt::format("LR: 0x{:08X}\n", uint32_t(context->lr)));
+  crash_msg.append(fmt::format("Stack return address candidates:{}\n",
+                               GuestStackCandidates(memory_.get(),
+                                                    uint32_t(context->r[1]))));
+  crash_msg.append(fmt::format("Stack strings:{}\n",
+                               GuestStackStrings(memory_.get(),
+                                                 uint32_t(context->r[1]))));
   if (ex->code() == Exception::Code::kAccessViolation) {
     const char* op_str = "unknown";
     if (ex->access_violation_operation() ==
