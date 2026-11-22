@@ -18,6 +18,7 @@
 #include "xenia/kernel/xam/apps/xam_app.h"
 #include "xenia/kernel/xam/apps/xgi_app.h"
 #include "xenia/kernel/xam/apps/xlivebase_app.h"
+#include "xenia/kernel/xam/apps/xlrc_app.h"
 #include "xenia/kernel/xam/apps/xmp_app.h"
 
 namespace xe {
@@ -35,6 +36,7 @@ void AppManager::RegisterApps(KernelState* kernel_state, AppManager* manager) {
   manager->RegisterApp(std::make_unique<apps::XgiApp>(kernel_state));
   manager->RegisterApp(std::make_unique<apps::XLiveBaseApp>(kernel_state));
   manager->RegisterApp(std::make_unique<apps::XamApp>(kernel_state));
+  manager->RegisterApp(std::make_unique<apps::XlrcApp>(kernel_state));
 }
 
 void AppManager::RegisterApp(std::unique_ptr<App> app) {

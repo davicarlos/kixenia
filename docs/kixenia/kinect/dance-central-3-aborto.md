@@ -16,7 +16,8 @@ Notas de 2026-11-22 sobre o aborto do Dance Central 3 (`default.xex` solto, imag
 ## O que não se prova
 
 - **Por que o `main` volta.** O jogo decide encerrar cerca de 21,8 s depois de abrir, no mesmo instante em que a thread de entrada 0x82310C80 (carrega `grammar\en-us\*.cfg`, a gramática de voz) e a `Bink Snd` terminam. Pode ser um pedido de saída (notificação do sistema, perfil, Live, atualização) ou uma falha de inicialização que o jogo trata saindo. Nenhuma cadeia de texto de erro foi encontrada na pilha nem nos registradores.
-- A suspeita sobre `xlrc.xex` (o log lista `XLRC: 2.0.21173.0`) ou a rede (`XMsgStartIORequestEx: app 0xF1 undefined (message 0x800002)`, `XNetStartup`, `WSAStartup`) continua só suspeita.
+- **O app 0xF1 é o `xlrc.xex`** (tabela de apps de sistema do xam 17559, 0x815F9290; tratador 0x8198B8F0): a biblioteca XLRC que o jogo traz (`XLRC: 2.0.21173.0`) manda mensagens a ele. O tratador despacha 0x800001 a 0x800005 para 0x8198BF78, 0x8198BA50, 0x8198BAA0, 0x8198BAF0 e 0x8198BB40. A **0x800002** (a do jogo, logo depois de `XNetStartup` e `WSAStartup`, quadro ~210) pergunta a 0x8168AF28, que é o bit 2 do halfword em 0x8E03860A (na página que o kernel mantém zerada aqui) e, com o bit zerado e a primeira palavra do buffer em 0, **falha com `E_FAIL` (0x80004005)**; com a palavra diferente de 0 segue para 0x81A32C10, que não foi lida. O Xenia respondia "app indefinido" (`E_INVALIDARG`); agora responde `E_FAIL` nesse caso, e o jogo sai **igual**, no quadro ~376: a resposta a essa mensagem não é o motivo da saída.
+- Nenhuma abertura de arquivo falha nos últimos ~2 s antes da saída (a thread da gramática de voz abre `grammar\en-us\*.cfg` com sucesso).
 
 ## Contexto do log
 
