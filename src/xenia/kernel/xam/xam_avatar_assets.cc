@@ -226,6 +226,12 @@ struct StrbBlockView {
 
 // Blocks of an STRB file: a 1 byte type, then the size and another field as
 // big endian 32 bit values, the body 4 byte aligned after that.
+// Read in xam 17559 (the header 0x8196DBE8, the block sizes 0x8196D6D0), for
+// SetCustomAsset's reader: the xam also takes version 0 in file[4], a 20 byte
+// header after the 6 first bytes with the alignment 1 and the first block at
+// 0x1A; for version 1 the alignment is file[0x1A] as it is, and the block
+// header is file[0x16] + 2 * file[0x17] bytes, where this only takes 1 and 4
+// (9 bytes), the sizes real files have. A version above 1 fails in both.
 bool ParseStrb(std::span<const uint8_t> file,
                std::vector<StrbBlockView>* blocks) {
   if (file.size() < 0x20 || std::memcmp(file.data(), "STRB", 4) ||
