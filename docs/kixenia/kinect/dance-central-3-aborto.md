@@ -41,6 +41,13 @@ Com o sensor o jogo lê o microfone o tempo todo (~125 leituras por segundo); co
 
 Com o rastreamento de chamadas ligado o convidado fica muito mais lento. Em 90 s o jogo chegou ao quadro **1012** (2,8 milhões de linhas de chamadas) e **não saiu**, enquanto sem rastreamento sai em ~21,8 s, quadro ~430. Portanto a saída **não é um limite de tempo de relógio puro nem uma contagem de quadros**: depende da relação entre o ritmo do convidado e o fluxo do Kinect (que continua em tempo real). Combinado com o experimento da gravação, a hipótese que melhor cabe é um **tempo ou contagem de quadros do Kinect sem jogador**, medido em dados do sensor. Não está provada.
 
+### Rastreamento só da thread principal e experimento do xlrc
+
+- Com `--cpu_trace_mask=4 --cpu_trace_thread=6 --cpu_trace_after_ms=9000` (build com `--enable-ftrace`) o jogo também **não saiu** em 70 s (quadro 1893), e o log dessa rodada **não tem** `NetDll_XNetStartup` nem `WSAStartup` (o jogo não chegou à etapa de rede), ao contrário das rodadas que saem, em que a rede inicia no quadro ~207 e a saída vem ~150 quadros depois.
+- Depois da rede, a sequência da thread principal nas rodadas que saem é: `XamNotifyCreateListener(0xA7)`, `XamUserGetSigninInfo(0, 2)`, `XamGetLiveHiveValueA`, `NetDll_XNetGetTitleXnAddr` (o Xenia devolve ETHERNET|STATIC pelo System Link), `XMsgStartIORequest(0xF1, 0x800002, ...)` com overlapped e `xeRtlNtStatusToDosError 103 => 3E5` (o jogo vê a requisição pendente).
+- **Experimento:** responder **sucesso** à mensagem 0x800002 do xlrc (em vez de `E_FAIL`) não muda nada: saída no mesmo ponto (quadro ~356, `uptime_ms` ≈ 22.070). A resposta do xlrc não é a causa.
+- Ainda **não há causa provada**. O que separa as rodadas que saem das que não saem é passar ou não pela etapa de rede e login (`XamUserGetSigninInfo`, `XNetGetTitleXnAddr`), o que sugere que o jogo sai por algo dessa etapa (sessão, Live ou perfil), e não do Kinect em si.
+
 ## O que não se prova
 
 - **Por que o `main` volta.** O jogo decide encerrar cerca de 21,8 s depois de abrir, no mesmo instante em que a thread de entrada 0x82310C80 (carrega `grammar\en-us\*.cfg`, a gramática de voz) e a `Bink Snd` terminam. Pode ser um pedido de saída (notificação do sistema, perfil, Live, atualização) ou uma falha de inicialização que o jogo trata saindo. Nenhuma cadeia de texto de erro foi encontrada na pilha nem nos registradores.

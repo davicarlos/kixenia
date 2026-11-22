@@ -94,7 +94,8 @@ static inline uint64_t trace_u64(const void* p) {
 
 #define TARGET_THREAD 0
 
-#define THREAD_MATCH (!TARGET_THREAD || ppc_context->thread_id == TARGET_THREAD)
+#define THREAD_MATCH \
+  (!cvars::cpu_trace_thread || ppc_context->thread_id == cvars::cpu_trace_thread)
 #define IFLUSH()
 #define IPRINT(s)                                              \
   if ((cvars::cpu_trace_mask & TRACING_INSTR) && THREAD_MATCH) \

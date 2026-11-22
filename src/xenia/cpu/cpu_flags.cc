@@ -50,6 +50,12 @@ DEFINE_uint32(
     "can be captured without the trace slowing the whole run down.",
     "CPU");
 
+DEFINE_uint32(
+    cpu_trace_thread, 0,
+    "Only trace the guest thread with this id (the number after \"Guest:\" in "
+    "a crash dump or \"tid=\" in the scheduler's log); 0 traces every thread.",
+    "CPU");
+
 DEFINE_bool(validate_hir, false,
             "Perform validation checks on the HIR during compilation.", "CPU");
 
