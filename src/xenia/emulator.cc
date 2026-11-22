@@ -1885,11 +1885,42 @@ static std::string GuestStackCandidates(Memory* memory, uint32_t sp) {
     const uint32_t value =
         xe::load_and_swap<uint32_t>(memory->TranslateVirtual(address));
     if (value >= 0x82000000 && value < 0x8F000000 && !(value & 3)) {
-      candidates.append(fmt::format(" {:08X}", value));
+      candidates.append(fmt::format(" +{:X}:{:08X}", offset, value));
       ++found;
     }
   }
   return candidates;
+}
+
+// The text a register points at, for r3 to r12: an assertion or error text
+// the title was about to show is often one of them.
+static std::string GuestRegisterStrings(Memory* memory,
+                                        const cpu::ppc::PPCContext* context) {
+  std::string out;
+  for (int i = 3; i <= 12; ++i) {
+    const uint32_t address = uint32_t(context->r[i]);
+    if (address < 0x10000) {
+      continue;
+    }
+    std::string text;
+    for (uint32_t offset = 0; offset < 160; ++offset) {
+      auto* heap = memory->LookupHeap(address + offset);
+      uint32_t protect = 0;
+      if (!heap || !heap->QueryProtect(address + offset, &protect) ||
+          !(protect & kMemoryProtectRead)) {
+        break;
+      }
+      const uint8_t c = *memory->TranslateVirtual(address + offset);
+      if (c < 0x20 || c >= 0x7F) {
+        break;
+      }
+      text.push_back(static_cast<char>(c));
+    }
+    if (text.size() >= 4) {
+      out.append(fmt::format(" r{}=\"{}\"", i, text));
+    }
+  }
+  return out;
 }
 
 // Printable runs of at least 8 characters on the guest stack: the messages a
@@ -2052,6 +2083,9 @@ bool Emulator::ExceptionCallback(Exception* ex) {
                GuestStackCandidates(
                    memory_.get(),
                    uint32_t(fiber_self->thread_state()->context()->r[1])));
+        XELOGE("Register strings of the fiber:{}",
+               GuestRegisterStrings(
+                   memory_.get(), fiber_self->thread_state()->context()));
         XELOGE("Stack strings of the fiber:{}",
                GuestStackStrings(
                    memory_.get(),
@@ -2094,6 +2128,8 @@ bool Emulator::ExceptionCallback(Exception* ex) {
   crash_msg.append(fmt::format("Stack return address candidates:{}\n",
                                GuestStackCandidates(memory_.get(),
                                                     uint32_t(context->r[1]))));
+  crash_msg.append(fmt::format("Register strings:{}\n",
+                               GuestRegisterStrings(memory_.get(), context)));
   crash_msg.append(fmt::format("Stack strings:{}\n",
                                GuestStackStrings(memory_.get(),
                                                  uint32_t(context->r[1]))));
