@@ -40,7 +40,7 @@ O avatarcore trata três grupos de mensagem (0x81965AC0):
 | `XamAvatarGetAssetBinary` | 1525 | 0xF2 | 0x600008 | 0x81964D80 | — |
 | `XamAvatarSetManifest` | 1508 | 0xF3 | 0x600009 | avatarsyscore | — |
 | `XamAvatarSetCustomAsset` | 1507 | 0xF2 | 0x60000A (síncrona) | 0x81964CE0 | stub |
-| `XamAvatarGetAssetIcon` | 1523 | 0xF2 | 0x60000B | 0x81964DD0 | — |
+| `XamAvatarGetAssetIcon` | 1523 | 0xF2 | 0x60000B | 0x81964DD0 → 0x8196AE88 | stub (só rede) |
 | `XamAvatarBeginEnumAssets` | 1512 | 0xF2 | 0x60000C | 0x81964EA8 | — |
 | `XamAvatarEnumAssets` | 1514 | 0xF2 | 0x60000D | 0x81964EF0 | — |
 | `XamAvatarEndEnumAssets` | 1513 | 0xF2 | 0x60000E | 0x81964F28 | — |
@@ -301,8 +301,11 @@ Mensagens 0x60000C, 0x60000D e 0x60000E do avatarcore, atendidas pelo item de tr
 - **Item de 0x2C4 bytes** (0x8197E300): +0 o ID de 16 bytes da peça (o mesmo dos manifestos), +0x10 máscara, +0x14/+0x15 bytes 4 e 5 da entrada, +0x18 byte 6, +0x1C cópia dos bytes 7 a 0x97, +0xC0 a palavra +0x98, +0xC4 0x20 bytes de +0x9C, +0xE4 o nome (UTF-16BE, até 63 caracteres, terminador em +0x162), +0x164/+0x168 deslocamento e tamanho dos dados, +0x2C0 o bit do pacote (1 no principal).
 - **No Xenia:** `avatar::BeginAssetEnumeration` / `EnumerateAssets` / `EndAssetEnumeration` em `xam_avatar_assets.cc` fazem o mesmo sobre o TOC já carregado, com o nome no idioma de `user_language`. Nenhum dos jogos testados chama a enumeração (é do editor de avatares e da loja), então foi conferida só pela leitura do xam.
 
+### `XamAvatarGetAssetIcon` (mensagem 0x60000B → 0x8196AE88)
+O tratador (0x81964DD0) é o do `GetAssetBinary` (0x8196AB10) com o argumento de modo em **1** no lugar de 0 (0x8196AE88 e 0x8196AE70 só trocam esse registrador e saltam). Na rotina que nomeia o recurso (0x81969B88) o modo 0 monta o caminho do `asset_v2.bin` (`%s/%08x/avataritems/v2/%s.bin`) e o modo 1 monta a **URL** `%s:%s/global/t.%08x/avataritem/%s/128`, com as configurações `AvatarPictureUriRoot` e `AvatarPictureUriPort`, o ID do título e o GUID do item (formato `%08x-%04x-%04x-%02x%02x-%02x%02x%02x%02x%02x%02x`). O pedido vai ao app de sistema 0xFE (0x81969F20): o ícone de 128 pixels vem do serviço de imagens de avatar, **pela rede**. **No Xenia continua stub**: o emulador não acessa a rede, e nenhum dos 97 jogos da coleção importa essa função (é da loja e do editor). O que o sistema devolve quando o download falha não foi lido.
+
 ### `XamAvatarGenerateMipMaps` (mensagem 0x600007 → 0x8196B1E8)
-Junta as texturas do resultado do GetAssets que ainda não têm mipmaps (até 234), ordena e gera os níveis de cada uma no buffer de mipmaps (0x81978C90): descomprime o nível 0 (DXT1/DXT5 com rotinas próprias, outros formatos pela XG), reduz à metade a cada nível e recomprime, cada nível alinhado a 4 KB, limite 0xA0000 por textura. **No Xenia continua stub** (responde sucesso sem gerar): precisaria de um codificador DXT, e nenhum jogo testado a chama.
+Junta as texturas do resultado do GetAssets que ainda não têm mipmaps (até 234), ordena e gera os níveis de cada uma no buffer de mipmaps (0x81978C90): descomprime o nível 0 (DXT1/DXT5 com rotinas próprias, outros formatos pela XG), reduz à metade a cada nível e recomprime, cada nível alinhado a 4 KB, limite 0xA0000 por textura. **No Xenia continua stub** (responde sucesso sem gerar): precisaria de um codificador DXT. 14 jogos da coleção a importam (Adrenalin Misfits, Crashed Ice, Crossboard 7, Home Run Stars, Kinect Adventures, Motion Explosion, Rapala, Sonic Free Riders, Wreckateer e outros), mas só a chamam com `XamAvatarInitialize` aceito, que é desligado por padrão; nenhuma chamada apareceu nas rodadas. Lido em 0x8196B1E8: percorre as categorias do resultado (52 bytes cada, em +16, a contagem em +8) e as texturas de cada uma (44 bytes, a contagem em +24 da categoria), até 234 no total, e chama o gerador de nível (0x81978C90) com um bloco de trabalho de 0xA0000 bytes. Falta provar o layout das duas estruturas, o teste de "ainda sem mipmaps" e o formato exato do resultado.
 
 ## O que acontece nos jogos Kinect (levantamento de 2026-10-27)
 

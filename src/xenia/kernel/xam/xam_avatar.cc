@@ -387,6 +387,14 @@ dword_result_t XamAvatarGetInstrumentation_entry(qword_t unk1, lpdword_t unk2) {
 }
 DECLARE_XAM_EXPORT1(XamAvatarGetInstrumentation, kAvatars, kStub);
 
+// XamAvatarGetAssetIcon, read in xam 17559: the handler of message 0x60000B
+// (0x81964DD0 -> 0x8196AE88) is GetAssetBinary's 0x8196AB10 with the mode
+// argument set to 1 instead of 0. In that mode the name of the resource is
+// the URL "%s:%s/global/t.%08x/avataritem/%s/128" (the "AvatarPictureUriRoot"
+// and "AvatarPictureUriPort" settings, the title ID and the item's GUID), asked
+// of the system app 0xFE: the 128-pixel icon comes from the avatar picture
+// service over the network. It stays a stub because the emulator doesn't
+// reach out to the network; no title in the collection imports it.
 dword_result_t XamAvatarGetAssetIcon_entry(
     lpqword_t unk1, dword_t unk2, lpqword_t unk3, lpqword_t unk4,
     pointer_t<XAM_OVERLAPPED> overlapped_ptr) {
