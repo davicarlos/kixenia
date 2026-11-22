@@ -1268,6 +1268,24 @@ dword_result_t XamBackgroundDownloadItemGetStatus_entry(
 }
 DECLARE_XAM_EXPORT1(XamBackgroundDownloadItemGetStatus, kNone, kSketchy);
 
+// XamBackgroundDownloadGetActiveItem (0x81710080, xam 17559): chama o método
+// 0x81712B84 do gerenciador (o mesmo objeto do GetMode) e devolve sempre 0. Com
+// os dois ponteiros (1º e 2º argumentos) não nulos, esse método grava neles o
+// identificador do item ativo (campo +1836 do gerenciador) e copia 896 bytes
+// dos dados dele (+1848); com algum nulo não faz nada. Não há gerenciador nem
+// item ativo aqui (os itens nascem de XamBackgroundDownloadItemAdd, que não
+// existe), então grava 0 e 896 bytes zerados; que 0 seja o "sem item" de um
+// gerenciador recém-criado não foi lido.
+dword_result_t XamBackgroundDownloadGetActiveItem_entry(lpdword_t item_id_out,
+                                                        lpvoid_t item_data_out) {
+  if (item_id_out && item_data_out) {
+    *item_id_out = 0;
+    std::memset(item_data_out, 0, 896);
+  }
+  return X_ERROR_SUCCESS;
+}
+DECLARE_XAM_EXPORT1(XamBackgroundDownloadGetActiveItem, kNone, kSketchy);
+
 // XCustomGetLastActionPressEx (0x816CCA10, xam 17559). Ninguém grava o último
 // toque de ação aqui (o gravador, 0x816CCB20, não foi implementado), então o
 // estado fica sempre zerado e o resultado é 232 (ERROR_NO_DATA) com saídas
