@@ -62,6 +62,13 @@ O anel guarda as últimas chamadas de função de cada thread (sem gravar tudo n
 - Nenhuma mensagem de saída ou de erro legível aparece (`quit`, `exit`, `error`) antes do fim do laço; só `exit_controller_mode`, `enter_controller_mode`, `has_skeleton`, `num_tracked_skeletons`, `voice_control_enabled`, `joypad_connect` e `speech_reco` surgem na criação de símbolos, e não se sabe se isso é antes ou depois do fim do laço.
 - **Ainda não há causa provada.** A decisão de sair está dentro de uma das funções do último quadro (família 0x8252xxxx e 0x8231CCB0), que não foram lidas.
 
+### O que muda no último quadro (comparação com os quadros normais, 8 quadros de ~700 chamadas)
+
+- No trecho depois do último marcador `D3D(phys):Mesh` aparecem **67 funções que nunca aparecem nos quadros anteriores**. O ponto de partida delas é 0x824B2EC8, chamada de **0x824B32C0** (índice ~65.841 do anel). Essa função roda todo quadro (pelo atalho 0x82313778) e normalmente sai cedo; no último quadro ela segue até o fim.
+- **0x824B32C0** é o laço de execução de uma **tarefa** do motor (`Task`, objeto com estado em `+56`, fila de itens em `+68`, objeto de espera em `+52` e tempo de execução medido com `mftb`). Quando a fila de `+68` esvazia, ela termina a tarefa chamando **0x824B2EC8** (parar/concluir a tarefa), que avisa o objeto de `+88` pela tabela virtual e zera o estado.
+- Em seguida entra a família **0x8252A290/0x8252A420** e as chamadas a 0x8231CCB0 e 0x827DEAC8 (despacho de mensagens) por ~1500 chamadas, e a `Run` vai para o desligamento. Ou seja, **o fim do laço principal acompanha o término de uma tarefa do motor**: quando ela acaba, o jogo encerra em vez de seguir adiante.
+- Isso aponta para uma **condição de saída vinda do próprio script do jogo** (os scripts Milo do pacote `gen\main_xbox_*.ark`, em formato compilado `.dtb`): a tarefa é uma sequência de script cuja conclusão leva à saída. Qual script e qual condição (por exemplo uma verificação de jogador, de sessão ou de conteúdo) **não foi lido**: exigiria extrair e decodificar os `.dtb` do `.ark`.
+
 ## O que não se prova
 
 - **Por que o `main` volta.** O jogo decide encerrar cerca de 21,8 s depois de abrir, no mesmo instante em que a thread de entrada 0x82310C80 (carrega `grammar\en-us\*.cfg`, a gramática de voz) e a `Bink Snd` terminam. Pode ser um pedido de saída (notificação do sistema, perfil, Live, atualização) ou uma falha de inicialização que o jogo trata saindo. Nenhuma cadeia de texto de erro foi encontrada na pilha nem nos registradores.
