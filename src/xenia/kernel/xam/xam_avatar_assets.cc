@@ -2654,15 +2654,29 @@ X_HRESULT GetAssets(const uint8_t* manifest, uint16_t component_mask,
                            ManifestBodyType(manifest))) {
       XELOGW("Avatar: the stock skeleton couldn't be read");
     } else if (component_mask & kBodyComponent) {
-      uint8_t* body_block =
-          TranslateVirtual(xe::load_and_swap<uint32_t>(header + 0x4));
-      uint8_t* body_root =
-          TranslateVirtual(xe::load_and_swap<uint32_t>(body_block + 4));
-      std::memcpy(body_root + 0x50, block + 0x10 + 0x50, 16);
-      for (uint32_t k = 0; k < 4; ++k) {
-        float s = xe::load_and_swap<float>(block + 0x10 + 0x50 + k * 4);
-        StoreFloat(body_root + 0x30 + k * 4,
-                   xe::load_and_swap<float>(body_root + 0x30 + k * 4) * s);
+      // The body component (header + 4) points at its skeleton block with its
+      // first word, and that block at its root with its second (both set up
+      // above); reading the root through the component's second word gave 0
+      // and wrote through guest address 0 (Motion Explosion crashed there).
+      const uint32_t body_component =
+          xe::load_and_swap<uint32_t>(header + 0x4);
+      const uint32_t body_skeleton_address =
+          body_component
+              ? xe::load_and_swap<uint32_t>(TranslateVirtual(body_component))
+              : 0;
+      const uint32_t body_root_address =
+          body_skeleton_address
+              ? xe::load_and_swap<uint32_t>(
+                    TranslateVirtual(body_skeleton_address) + 4)
+              : 0;
+      if (body_root_address) {
+        uint8_t* body_root = TranslateVirtual(body_root_address);
+        std::memcpy(body_root + 0x50, block + 0x10 + 0x50, 16);
+        for (uint32_t k = 0; k < 4; ++k) {
+          float s = xe::load_and_swap<float>(block + 0x10 + 0x50 + k * 4);
+          StoreFloat(body_root + 0x30 + k * 4,
+                     xe::load_and_swap<float>(body_root + 0x30 + k * 4) * s);
+        }
       }
     }
   }
