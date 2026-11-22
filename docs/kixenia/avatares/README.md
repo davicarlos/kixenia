@@ -47,7 +47,7 @@ O avatarcore trata três grupos de mensagem (0x81965AC0):
 | `XamAvatarLoadAnimation` | 1511 | 0xF2 | 0x60000F | 0x81964E70 → 0x81968390 | stub |
 | `XamAvatarGetMetadataRandom` | 1515 | 0xF2 | 0x600010 | 0x81964F30 → 0x8196B5C8 | stub |
 | `XamAvatarGetMetadataSignedOutProfileCount` | 1518 | 0xF3 | 0x600013 | avatarsyscore | stub |
-| `XamAvatarGetMetadataSignedOutProfile` | 1519 | 0xF3 | 0x600014 | avatarsyscore | stub |
+| `XamAvatarGetMetadataSignedOutProfile` | 1519 | 0xF3 | 0x600014 | 0x81982660 | aproximada: 0x80070012 (nenhum perfil guardado) |
 | `XamAvatarWearNow` | 1524 | 0xF3 | 0x600018 | avatarsyscore | — |
 | `XamAvatarManifestGetBodyType` | 1521 | — | lê o manifesto direto (0x8173EE60, 0x8196CA80) | — | stub |
 

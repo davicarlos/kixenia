@@ -351,18 +351,26 @@ dword_result_t XamAvatarGetMetadataSignedOutProfileCount_entry(
 DECLARE_XAM_EXPORT1(XamAvatarGetMetadataSignedOutProfileCount, kAvatars,
                     kSketchy);
 
+// Read in xam 17559 (thunk 0x81675358, message 0x600014 of the avatarsyscore
+// app 243, handler 0x81982660; the message is {index, output}). It walks the
+// profiles that are not signed in, counting down |profile_index| on each that
+// has an avatar, and fetches the manifest of the one where it reaches zero.
+// When the walk runs out first, the HRESULT is the enumerator's last status
+// (ERROR_NO_MORE_FILES, 18, the same one the count handler 0x819825A8 stops
+// at) made into 0x80070012, with the output untouched. None are kept here (the
+// count is 0), so every index is past the end.
 dword_result_t XamAvatarGetMetadataSignedOutProfile_entry(
     dword_t profile_index, pointer_t<X_AVATAR_METADATA> avatar_metadata_ptr,
     pointer_t<XAM_OVERLAPPED> overlapped_ptr) {
+  const X_HRESULT result = X_HRESULT_FROM_WIN32(X_ERROR_NO_MORE_FILES);
   if (overlapped_ptr) {
-    kernel_state()->CompleteOverlappedImmediate(overlapped_ptr,
-                                                X_ERROR_SUCCESS);
+    kernel_state()->CompleteOverlappedImmediateEx(
+        overlapped_ptr, X_ERROR_FUNCTION_FAILED, result, 0);
     return X_ERROR_IO_PENDING;
   }
-
-  return X_STATUS_SUCCESS;
+  return result;
 }
-DECLARE_XAM_EXPORT1(XamAvatarGetMetadataSignedOutProfile, kAvatars, kStub);
+DECLARE_XAM_EXPORT1(XamAvatarGetMetadataSignedOutProfile, kAvatars, kSketchy);
 
 dword_result_t XamAvatarManifestGetBodyType_entry(
     pointer_t<X_AVATAR_METADATA> avatar_metadata_ptr) {
