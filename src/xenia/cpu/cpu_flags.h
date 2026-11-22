@@ -23,6 +23,7 @@ DECLARE_bool(no_round_to_single);
 DECLARE_bool(trace_function_coverage);
 
 DECLARE_uint32(cpu_trace_mask);
+DECLARE_uint32(cpu_trace_after_ms);
 
 DECLARE_bool(validate_hir);
 

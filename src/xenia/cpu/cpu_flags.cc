@@ -43,6 +43,13 @@ DEFINE_uint32(
     "4=function calls (7=all). Each mode must be compiled in to be usable.",
     "CPU");
 
+DEFINE_uint32(
+    cpu_trace_after_ms, 0,
+    "Start logging the JIT function-call trace (cpu_trace_mask bit 4) only "
+    "after this many milliseconds since the first traced call, so the last seconds of a run "
+    "can be captured without the trace slowing the whole run down.",
+    "CPU");
+
 DEFINE_bool(validate_hir, false,
             "Perform validation checks on the HIR during compilation.", "CPU");
 

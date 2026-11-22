@@ -11,6 +11,7 @@
 
 #include <cstring>
 
+#include "xenia/base/clock.h"
 #include "xenia/base/logging.h"
 #include "xenia/base/vec128.h"
 #include "xenia/cpu/backend/x64/x64_emitter.h"
@@ -103,8 +104,20 @@ static inline uint64_t trace_u64(const void* p) {
   if ((cvars::cpu_trace_mask & TRACING_DATA) && THREAD_MATCH)                \
   xe::logging::AppendLogLineFormat(xe::LogSrc::Cpu, xe::LogLevel::Info, 't', \
                                    __VA_ARGS__)
+// True once cpu_trace_after_ms have passed since the first traced call (always
+// when 0).
+static bool TraceWindowOpen() {
+  const uint32_t after = cvars::cpu_trace_after_ms;
+  if (!after) {
+    return true;
+  }
+  static const uint64_t start = xe::Clock::QueryHostUptimeMillis();
+  return xe::Clock::QueryHostUptimeMillis() - start >= after;
+}
+
 #define FPRINT(...)                                                          \
-  if ((cvars::cpu_trace_mask & TRACING_FUNC) && THREAD_MATCH)                \
+  if ((cvars::cpu_trace_mask & TRACING_FUNC) && THREAD_MATCH &&              \
+      TraceWindowOpen())                                                     \
   xe::logging::AppendLogLineFormat(xe::LogSrc::Cpu, xe::LogLevel::Info, 't', \
                                    __VA_ARGS__)
 

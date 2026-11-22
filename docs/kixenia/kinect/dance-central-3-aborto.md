@@ -37,6 +37,10 @@ Com `--kinect_replay_path=<gravação kinect_rec_aovivo2>` (3812 quadros de cor 
 
 Com o sensor o jogo lê o microfone o tempo todo (~125 leituras por segundo); com a gravação ele para de ler depois de uma chamada, ou seja, **trata o microfone como ausente** e o jogo vive mais (~46,9 s). Mesmo assim, com o firmware de áudio carregado e o microfone aberto, a saída com o sensor ficou no mesmo ponto, então o microfone, só, não explica os 21,8 s. Os códigos de `PsCamDeviceRequest` distintos são os mesmos nos dois casos (0, 27, 35, 24, 33, 13, 14, 25, 5, 36) e nenhum quadro de esqueleto traz jogador rastreado. **Ainda não há hipótese provada**; o que sobra a investigar é a rotina 0x82312690 do jogo.
 
+### Com o rastreamento de funções ligado (build com `--enable-ftrace`, `--cpu_trace_mask=4 --cpu_trace_after_ms=8000`)
+
+Com o rastreamento de chamadas ligado o convidado fica muito mais lento. Em 90 s o jogo chegou ao quadro **1012** (2,8 milhões de linhas de chamadas) e **não saiu**, enquanto sem rastreamento sai em ~21,8 s, quadro ~430. Portanto a saída **não é um limite de tempo de relógio puro nem uma contagem de quadros**: depende da relação entre o ritmo do convidado e o fluxo do Kinect (que continua em tempo real). Combinado com o experimento da gravação, a hipótese que melhor cabe é um **tempo ou contagem de quadros do Kinect sem jogador**, medido em dados do sensor. Não está provada.
+
 ## O que não se prova
 
 - **Por que o `main` volta.** O jogo decide encerrar cerca de 21,8 s depois de abrir, no mesmo instante em que a thread de entrada 0x82310C80 (carrega `grammar\en-us\*.cfg`, a gramática de voz) e a `Bink Snd` terminam. Pode ser um pedido de saída (notificação do sistema, perfil, Live, atualização) ou uma falha de inicialização que o jogo trata saindo. Nenhuma cadeia de texto de erro foi encontrada na pilha nem nos registradores.
