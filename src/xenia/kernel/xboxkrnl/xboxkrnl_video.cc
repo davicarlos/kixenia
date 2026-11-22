@@ -297,6 +297,35 @@ void VdShutdownEngines_entry() {
 }
 DECLARE_XBOXKRNL_EXPORT1(VdShutdownEngines, kVideo, kStub);
 
+// Hardware that isn't there, read in the 1888 kernel:
+// VdInitializeEDRAM (0x80098670) writes the GPU registers, waits and trains the
+// EDRAM, which nothing here has to do.
+void VdInitializeEDRAM_entry() {}
+DECLARE_XBOXKRNL_EXPORT1(VdInitializeEDRAM, kVideo, kStub);
+
+// VdSetMacrovisionOption (0x800926C8) programs the video encoder (I2C device
+// 224) with the two values it gets; no encoder here.
+void VdSetMacrovisionOption_entry(dword_t option, dword_t value) {}
+DECLARE_XBOXKRNL_EXPORT1(VdSetMacrovisionOption, kVideo, kStub);
+
+// VdSendClosedCaptionData (0x800922D0) writes two bytes of a field's caption to
+// the encoder's registers 4 and 5; no encoder here.
+void VdSendClosedCaptionData_entry(dword_t field, dword_t byte0,
+                                   dword_t byte1) {}
+DECLARE_XBOXKRNL_EXPORT1(VdSendClosedCaptionData, kVideo, kStub);
+
+// VdGetClosedCaptionReadyStatus (0x80092340): reads the encoder's register 1,
+// whose bit 0 is ready for the first field and bit 1 for the second, and
+// returns 1 when every field asked for (a nonzero argument) is ready: with the
+// register at 0 only a call asking for neither gives 1. With no encoder it is
+// taken as ready for both, so the answer is always 1, so that a title that
+// waits for it before sending captions doesn't wait for good.
+dword_result_t VdGetClosedCaptionReadyStatus_entry(dword_t first_field,
+                                                   dword_t second_field) {
+  return 1;
+}
+DECLARE_XBOXKRNL_EXPORT1(VdGetClosedCaptionReadyStatus, kVideo, kSketchy);
+
 dword_result_t VdGetGraphicsAsicID_entry() {
   // Games compare for < 0x10 and do VdInitializeEDRAM, else other
   // (retrain/etc).
