@@ -16,6 +16,8 @@
 #include "xenia/base/logging.h"
 #include "xenia/base/math.h"
 #include "xenia/kernel/util/shim_utils.h"
+#include "xenia/kernel/user_module.h"
+#include "xenia/kernel/util/xex2_info.h"
 #include "xenia/kernel/xam/xam_avatar_assets.h"
 #include "xenia/kernel/xam/xam_private.h"
 
@@ -151,14 +153,27 @@ DECLARE_XAM_EXPORT1(XamAvatarGetManifestLocalUser, kAvatars, kSketchy);
 // result for each into |out_results|, 0 or 0x80990001 (no avatar stored for
 // that xuid; the manifest is zeroed then). The names here used to be
 // swapped, and neither output was written. Other users' avatars are not kept
-// here, so every one has no avatar. The xam also fails with 0x80070005 for a
-// caller without a privilege (0x1D) that was not identified.
+// here, so every one has no avatar. The xam first asks
+// XexCheckExecutablePrivilege(0x1D) (0x816749E8 calls the kernel export 0x194):
+// bit 29 of the executable's system flags, XEX_SYSTEM_ALLOW_AVATAR_GET_METADATA
+// _BY_XUID, and without it returns 0x80070005 (access denied) at once, before
+// anything is written or the overlapped is touched.
 dword_result_t XamAvatarGetManifestsByXuid_entry(
     dword_t user_index, dword_t xuid_count, lpqword_t xuids,
     dword_t out_manifests_ptr, dword_t out_results_ptr,
     pointer_t<XAM_OVERLAPPED> overlapped_ptr) {
   constexpr uint32_t kMaxXuids = 16;
   constexpr uint32_t kNoAvatar = 0x80990001;
+  {
+    uint32_t system_flags = 0;
+    auto module = kernel_state()->GetExecutableModule();
+    if (module) {
+      module->GetOptHeader<uint32_t>(XEX_HEADER_SYSTEM_FLAGS, &system_flags);
+    }
+    if (!(system_flags & XEX_SYSTEM_ALLOW_AVATAR_GET_METADATA_BY_XUID)) {
+      return X_E_ACCESS_DENIED;
+    }
+  }
   const uint32_t count = std::min<uint32_t>(xuid_count, kMaxXuids);
   if (count && out_manifests_ptr &&
       kernel_memory()->IsGuestRangeCommitted(out_manifests_ptr,
