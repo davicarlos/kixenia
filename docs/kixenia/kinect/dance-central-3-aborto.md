@@ -16,9 +16,13 @@ Notas de 2026-11-22 sobre o aborto do Dance Central 3 (`default.xex` solto, imag
 ## O que o log de depuração mostrou (`--log_level=3`, 2026-11-22)
 
 - **A saída é um desligamento ordenado, sem chamada de saída do sistema.** Nenhuma chamada a `XamLoaderLaunchTitle`, `XamLoaderTerminateTitle` ou similar. A sequência final da thread principal é: libera mutantes, devolve a prioridade da thread (`KeSetBasePriorityThread` 16 → 0), `XamBackgroundDownloadSetMode(1)`, fecha handles, as threads de trabalho terminam por `ExTerminateThread`; só depois vem a escrita em 0. O `main` volta sozinho, no fluxo normal do jogo.
-- **É por tempo de relógio, não por quadros.** A saída acontece com `uptime_ms` ≈ 21.825 a 21.918 em todas as rodadas, enquanto o quadro varia (382 a 476) conforme a velocidade do emulador (o log de depuração deixa a execução mais lenta). Isso aponta para um limite de tempo do próprio jogo (por exemplo, um tempo sem jogador, sem sessão ou sem resposta de algo), e não para uma contagem de quadros.
+- **Acontece no mesmo tempo de relógio com o sensor ligado, não no mesmo número de quadros** (com a gravação do Kinect muda; ver abaixo). A saída acontece com `uptime_ms` ≈ 21.825 a 21.918 em todas as rodadas, enquanto o quadro varia (382 a 476) conforme a velocidade do emulador (o log de depuração deixa a execução mais lenta). Isso aponta para um limite de tempo do próprio jogo (por exemplo, um tempo sem jogador, sem sessão ou sem resposta de algo), e não para uma contagem de quadros.
 - Antes da saída o jogo estava carregando texturas e renderizando normalmente. A última chamada de configuração é `ExGetXConfigSetting(3, 9)`, e `XNotifyPositionUI(2)` aparece ~1 s antes.
 - Nenhuma das 3429 alocações físicas falha.
+
+## Experimento com gravação do Kinect (2026-11-22)
+
+Com `--kinect_replay_path=<gravação kinect_rec_aovivo2>` (3812 quadros de cor e de profundidade, cerca de 127 s) no lugar do sensor ligado, o jogo **sai mais tarde**: com `uptime_ms` ≈ **46.900** (quadro ~1369), contra ≈ 21.800 com o sensor. A gravação ainda tem quadros nesse ponto, então não é o fim dela. O log mostra `0 tracked` nos dois casos, de modo que a diferença não vem de um jogador rastreado visível no log. A saída depende, portanto, de **alguma coisa do fluxo do Kinect** (cadência, atraso, estado das câmeras ou um tempo sem dados), e não de um tempo fixo.
 
 ## O que não se prova
 
