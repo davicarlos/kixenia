@@ -56,6 +56,13 @@ DEFINE_uint32(
     "a crash dump or \"tid=\" in the scheduler's log); 0 traces every thread.",
     "CPU");
 
+DEFINE_bool(
+    cpu_trace_ring, false,
+    "Keep the last guest function calls of every thread in a ring buffer "
+    "(build with --enable-ftrace) and list the crashing thread's last ones in "
+    "the crash dump, without logging every call.",
+    "CPU");
+
 DEFINE_bool(validate_hir, false,
             "Perform validation checks on the HIR during compilation.", "CPU");
 

@@ -14,6 +14,7 @@
 #include <cstdint>
 
 namespace xe {
+class Memory;
 namespace cpu {
 namespace backend {
 namespace x64 {
@@ -39,6 +40,10 @@ bool GetTraceFuncEnabled();
 void SetTraceFuncEnabled(bool value);
 
 void TraceFunctionEntry(void* raw_context, uint64_t function_address);
+
+// Logs the last |count| guest function calls the ring (cpu_trace_ring) holds
+// for |thread_id|, oldest first.
+void DumpFunctionTraceRing(Memory* memory, uint32_t thread_id, size_t count);
 void TraceFunctionReturn(void* raw_context, uint64_t function_address);
 void TraceString(void* raw_context, const char* str);
 

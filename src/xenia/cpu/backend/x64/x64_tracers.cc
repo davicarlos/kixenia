@@ -9,11 +9,14 @@
 
 #include "xenia/cpu/backend/x64/x64_tracers.h"
 
+#include <atomic>
 #include <cstring>
+#include <mutex>
 
 #include "xenia/base/clock.h"
 #include "xenia/base/logging.h"
 #include "xenia/base/vec128.h"
+#include "xenia/memory.h"
 #include "xenia/cpu/backend/x64/x64_emitter.h"
 #include "xenia/cpu/cpu_flags.h"
 #include "xenia/cpu/processor.h"
@@ -22,6 +25,7 @@
 #include "xenia/base/profiling.h"
 
 #if XE_OPTION_PROFILING
+#include <string>
 #include <vector>
 #endif
 
@@ -153,8 +157,79 @@ bool GetTraceFuncEnabled() {
 }
 void SetTraceFuncEnabled(bool value) { SetTraceMaskBit(TRACING_FUNC, value); }
 
+// The last guest function calls of every thread, for the crash dump. One slot
+// per call: the thread, the function, its caller and r3.
+namespace {
+struct RingEntry {
+  uint32_t thread_id;
+  uint32_t function;
+  uint32_t lr;
+  uint32_t r3;
+  uint32_t r4;
+};
+constexpr size_t kRingSize = size_t(1) << 22;
+RingEntry* g_ring = nullptr;
+std::atomic<uint64_t> g_ring_next{0};
+std::once_flag g_ring_once;
+}  // namespace
+
+// The text a guest pointer addresses, when it is a short printable string.
+static std::string RingString(Memory* memory, uint32_t address) {
+  std::string text;
+  if (address < 0x10000) {
+    return text;
+  }
+  for (uint32_t offset = 0; offset < 48; ++offset) {
+    auto* heap = memory->LookupHeap(address + offset);
+    uint32_t protect = 0;
+    if (!heap || !heap->QueryProtect(address + offset, &protect) ||
+        !(protect & kMemoryProtectRead)) {
+      break;
+    }
+    const uint8_t c = *memory->TranslateVirtual(address + offset);
+    if (c < 0x20 || c >= 0x7F) {
+      break;
+    }
+    text.push_back(static_cast<char>(c));
+  }
+  return text.size() >= 3 ? text : std::string();
+}
+
+void DumpFunctionTraceRing(Memory* memory, uint32_t thread_id, size_t count) {
+  if (!g_ring) {
+    return;
+  }
+  const uint64_t end = g_ring_next.load();
+  std::vector<RingEntry> last;
+  for (uint64_t i = end; i > 0 && end - i < kRingSize && last.size() < count;
+       --i) {
+    const RingEntry& e = g_ring[(i - 1) & (kRingSize - 1)];
+    if (e.thread_id == thread_id) {
+      last.push_back(e);
+    }
+  }
+  XELOGE("Last {} guest calls of thread {:X}, oldest first:", last.size(),
+         thread_id);
+  for (auto it = last.rbegin(); it != last.rend(); ++it) {
+    std::string s3 = RingString(memory, it->r3);
+    std::string s4 = RingString(memory, it->r4);
+    XELOGE("  call {:08X} lr={:08X} r3={:08X} r4={:08X}{}{}{}{}", it->function,
+           it->lr, it->r3, it->r4, s3.empty() ? "" : " s3=\"", s3,
+           s4.empty() ? "" : " s4=\"", s4);
+  }
+}
+
 void TraceFunctionEntry(void* raw_context, uint64_t function_address) {
   auto ppc_context = reinterpret_cast<ppc::PPCContext*>(raw_context);
+  if (cvars::cpu_trace_ring) {
+    std::call_once(g_ring_once, [] { g_ring = new RingEntry[kRingSize](); });
+    const uint64_t slot = g_ring_next.fetch_add(1) & (kRingSize - 1);
+    g_ring[slot] = {ppc_context->thread_id,
+                    static_cast<uint32_t>(function_address),
+                    static_cast<uint32_t>(ppc_context->lr),
+                    static_cast<uint32_t>(ppc_context->r[3]),
+                    static_cast<uint32_t>(ppc_context->r[4])};
+  }
   // Guest function entry: caller (lr) and the PPC GPR argument registers
   // r3-r10.
   FPRINT(

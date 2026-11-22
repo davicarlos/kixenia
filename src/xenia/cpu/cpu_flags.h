@@ -25,6 +25,7 @@ DECLARE_bool(trace_function_coverage);
 DECLARE_uint32(cpu_trace_mask);
 DECLARE_uint32(cpu_trace_after_ms);
 DECLARE_uint32(cpu_trace_thread);
+DECLARE_bool(cpu_trace_ring);
 
 DECLARE_bool(validate_hir);
 

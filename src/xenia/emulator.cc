@@ -24,6 +24,9 @@
 #include "xenia/base/exception_handler.h"
 #include "xenia/base/literals.h"
 #include "xenia/base/logging.h"
+#if XE_ARCH_AMD64
+#include "xenia/cpu/backend/x64/x64_tracers.h"
+#endif
 #include "xenia/base/mapped_memory.h"
 #include "xenia/base/memory.h"
 #include "xenia/base/platform.h"
@@ -2083,6 +2086,10 @@ bool Emulator::ExceptionCallback(Exception* ex) {
                GuestStackCandidates(
                    memory_.get(),
                    uint32_t(fiber_self->thread_state()->context()->r[1])));
+#if XE_ARCH_AMD64
+        cpu::backend::x64::DumpFunctionTraceRing(
+            memory_.get(), fiber_self->thread_id(), 80000);
+#endif
         XELOGE("Register strings of the fiber:{}",
                GuestRegisterStrings(
                    memory_.get(), fiber_self->thread_state()->context()));
@@ -2128,6 +2135,10 @@ bool Emulator::ExceptionCallback(Exception* ex) {
   crash_msg.append(fmt::format("Stack return address candidates:{}\n",
                                GuestStackCandidates(memory_.get(),
                                                     uint32_t(context->r[1]))));
+#if XE_ARCH_AMD64
+  cpu::backend::x64::DumpFunctionTraceRing(memory_.get(), current_thread->thread_id(),
+                                              80000);
+#endif
   crash_msg.append(fmt::format("Register strings:{}\n",
                                GuestRegisterStrings(memory_.get(), context)));
   crash_msg.append(fmt::format("Stack strings:{}\n",

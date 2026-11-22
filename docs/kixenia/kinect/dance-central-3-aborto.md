@@ -52,6 +52,16 @@ Com o rastreamento de chamadas ligado o convidado fica muito mais lento. Em 90 s
 
 Com `--network_offline=true` (sem link Ethernet, sem endereço, System Link desligado) e também só com `--systemlink_transport=off`, o jogo sai **igual** (quadros 390 e 398, `uptime_ms` 22.792 e 23.036). A rede, ligada ou desligada, não é a causa da saída.
 
+### Registro das últimas chamadas (`--cpu_trace_ring`, build com `--enable-ftrace`)
+
+O anel guarda as últimas chamadas de função de cada thread (sem gravar tudo no log) e o crash dump lista as da thread que cai, com o texto apontado por `r3` e `r4` quando é legível. Com ele o jogo **volta a sair** como sempre (~27 a 28 s de execução com o anel ligado). O que se leu nas últimas 80 mil chamadas da thread principal:
+
+- A rotina `Run` (0x823126B0) é a inicialização e o desligamento do jogo (um motor Milo da Harmonix); o laço de quadros está dentro da chamada virtual de 0x82312D74 (objeto global em 0x82D14904, método do deslocamento 88).
+- Cada quadro tem ~700 chamadas, marcado por `D3D(phys):Mesh`; o último laço termina por volta do índice 65.672 do anel, e depois vêm ~1500 chamadas de transição antes de a `Run` entrar no desligamento (0x82312D88).
+- As chamadas com nomes de `splash` e `stream_end` que aparecem no fim do anel pertencem ao **desligamento** (destruição de objetos), não à causa da saída: uma leitura anterior desta nota as tratou como causa, e estava errada.
+- Nenhuma mensagem de saída ou de erro legível aparece (`quit`, `exit`, `error`) antes do fim do laço; só `exit_controller_mode`, `enter_controller_mode`, `has_skeleton`, `num_tracked_skeletons`, `voice_control_enabled`, `joypad_connect` e `speech_reco` surgem na criação de símbolos, e não se sabe se isso é antes ou depois do fim do laço.
+- **Ainda não há causa provada.** A decisão de sair está dentro de uma das funções do último quadro (família 0x8252xxxx e 0x8231CCB0), que não foram lidas.
+
 ## O que não se prova
 
 - **Por que o `main` volta.** O jogo decide encerrar cerca de 21,8 s depois de abrir, no mesmo instante em que a thread de entrada 0x82310C80 (carrega `grammar\en-us\*.cfg`, a gramática de voz) e a `Bink Snd` terminam. Pode ser um pedido de saída (notificação do sistema, perfil, Live, atualização) ou uma falha de inicialização que o jogo trata saindo. Nenhuma cadeia de texto de erro foi encontrada na pilha nem nos registradores.
