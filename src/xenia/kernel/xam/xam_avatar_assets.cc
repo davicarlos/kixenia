@@ -2417,6 +2417,15 @@ void GetAssetsResultSize(uint16_t component_mask, uint32_t* result_size,
   }
 }
 
+// Checked against xam 17559 (thunk 0x81675038: six arguments in a message to
+// app 0xF2, 0x60000A, answered synchronously; routine 0x81965B98): every
+// failure is E_FAIL (0x80004005), in this order: the STRB can't be read, the
+// manifest's body type (export 1521) shares no bit with the asset's, the
+// skinning version isn't 2 for an initialize version of 3 or more, else 1. The
+// ID is category, byte 6 |= 0xF, byte 7 = body type & 0xF, size with byte 8 =
+// 0xC0, address; type 1 gets the colors (3, those given over the defaults),
+// types 2 and 3 need |slot_enabled|. What 0x81965B98 does inside the STRB
+// reader (0x8196F...) was not read again here.
 X_HRESULT SetCustomAsset(uint32_t buffer_size, uint32_t asset_data_ptr,
                          uint32_t custom_color_count,
                          uint32_t custom_colors_ptr, uint32_t slot_enabled,
@@ -2467,7 +2476,8 @@ X_HRESULT SetCustomAsset(uint32_t buffer_size, uint32_t asset_data_ptr,
         xe::store_and_swap<uint32_t>(record + 0x14 + i * 4, colors[i]);
       }
       // 0x8196D1B0, which WearNow uses too. A full manifest is not an error
-      // here (SetCustomAsset's handler was not read to say); WearNow's is.
+      // here: the routine (0x81965B98) ignores what 0x8196D1B0 returns and
+      // answers success; WearNow's handler does not.
       util::avatar_manifest::ApplyPartRecord(manifest, record);
       return X_E_SUCCESS;
     }
