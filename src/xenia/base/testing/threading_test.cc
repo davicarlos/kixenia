@@ -8,7 +8,9 @@
 */
 
 #include <array>
+#include <atomic>
 #include <memory>
+#include <thread>
 #include <vector>
 
 #include "xenia/base/threading.h"
@@ -389,6 +391,30 @@ TEST_CASE("Wait on Event", "[event]") {
   // Call wait on now consumed Event
   result = Wait(evt.get(), false, 50ms);
   REQUIRE(result == WaitResult::kTimeout);
+}
+
+TEST_CASE("A set manual-reset event releases the waiter it found waiting",
+          "[event]") {
+  // Set then Reset back to back: a waiter parked before the Set is released
+  // even if it only runs again after the Reset.
+  for (int i = 0; i < 20; ++i) {
+    auto evt = Event::CreateManualResetEvent(false);
+    REQUIRE(evt);
+    std::atomic<bool> started{false};
+    WaitResult result = WaitResult::kFailed;
+    std::thread waiter([&] {
+      started = true;
+      result = Wait(evt.get(), false, 2000ms);
+    });
+    while (!started) {
+      std::this_thread::yield();
+    }
+    std::this_thread::sleep_for(20ms);
+    evt->Set();
+    evt->Reset();
+    waiter.join();
+    REQUIRE(result == WaitResult::kSuccess);
+  }
 }
 
 TEST_CASE("Reset Event", "[event]") {

@@ -503,7 +503,13 @@ class PosixConditionBase {
 
   WaitResult Wait(std::chrono::milliseconds timeout) {
     bool executed;
-    auto predicate = [this] { return this->signaled(); };
+    // A waiter that saw the object released is satisfied even when it was reset
+    // before the waiter ran again (the way a manual-reset event wakes its
+    // waiters when it is set), so the count of releases is part of the test.
+    const uint64_t start_release_count = release_count();
+    auto predicate = [this, start_release_count] {
+      return this->signaled() || this->release_count() != start_release_count;
+    };
 #if XE_PLATFORM_MAC
     // Standard locking on macOS (no robust mutex support).
     std::unique_lock<std::mutex> lock(mutex_);
@@ -590,6 +596,11 @@ class PosixConditionBase {
     }
 
     MultiWaitRegistration registration(handles);
+    std::vector<uint64_t> start_release_counts;
+    start_release_counts.reserve(handles.size());
+    for (auto* h : handles) {
+      start_release_counts.push_back(h->release_count());
+    }
 
     // For multiple handles, we need to poll since we can't wait on multiple
     // condition variables simultaneously. This is a limitation of the POSIX
@@ -667,7 +678,8 @@ class PosixConditionBase {
       } else {
         // For wait_any, check if ANY is signaled.
         for (size_t i = 0; i < handles.size(); ++i) {
-          if (handles[i]->signaled()) {
+          if (handles[i]->signaled() ||
+              handles[i]->release_count() != start_release_counts[i]) {
             first_signaled = i;
             condition_met = true;
             break;
@@ -724,6 +736,9 @@ class PosixConditionBase {
 
  protected:
   [[nodiscard]] inline virtual bool signaled() const = 0;
+  // How many times the object was released for every waiter at once (a set
+  // manual-reset event); 0 for the types that release one waiter at a time.
+  [[nodiscard]] virtual uint64_t release_count() const { return 0; }
   inline virtual void post_execution() = 0;
   // Threads currently inside a cond_ wait on this object. Guarded by mutex_
   // (the wait sites hold it on both sides of the park, so the counter is
@@ -761,6 +776,9 @@ class PosixCondition<Event> : public PosixConditionBase {
   bool Signal() override {
     auto lock = std::unique_lock(mutex_);
     signal_ = true;
+    if (manual_reset_) {
+      release_count_.fetch_add(1, std::memory_order_release);
+    }
     NotifyAll();
     return true;
   }
@@ -772,6 +790,10 @@ class PosixCondition<Event> : public PosixConditionBase {
 
  private:
   [[nodiscard]] bool signaled() const override { return signal_; }
+  [[nodiscard]] uint64_t release_count() const override {
+    return release_count_.load(std::memory_order_acquire);
+  }
+  std::atomic<uint64_t> release_count_{0};
   void post_execution() override {
     if (!manual_reset_) {
       signal_ = false;
