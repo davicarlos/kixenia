@@ -9,11 +9,14 @@
 
 #include <atomic>
 
+#include "third_party/fmt/include/fmt/format.h"
+
 #include "xenia/base/console_app_main.h"
 #include "xenia/base/cvar.h"
 #include "xenia/base/literals.h"
 #include "xenia/base/logging.h"
 #include "xenia/base/math.h"
+#include "xenia/base/string_buffer.h"
 
 #include "xenia/vfs/devices/xcontent_container_device.h"
 #include "xenia/vfs/file.h"
@@ -28,8 +31,13 @@ DEFINE_transient_path(source, "", "Specifies the file to dump from.",
 DEFINE_transient_path(dump_path, "",
                       "Specifies the directory to dump files to.", "General");
 
+DEFINE_transient_bool(list_only, false,
+                      "Only list the files and directories of the source "
+                      "(path and size) instead of extracting them.",
+                      "General");
+
 int vfs_dump_main(const std::vector<std::string>& args) {
-  if (cvars::source.empty() || cvars::dump_path.empty()) {
+  if (cvars::source.empty() || (cvars::dump_path.empty() && !cvars::list_only)) {
     XELOGE("Usage: {} [source] [dump_path]", args[0]);
     return 1;
   }
@@ -41,6 +49,13 @@ int vfs_dump_main(const std::vector<std::string>& args) {
   if (!device->Initialize()) {
     XELOGE("Failed to initialize device");
     return 1;
+  }
+
+  if (cvars::list_only) {
+    StringBuffer listing;
+    device->Dump(&listing);
+    fmt::print("{}", listing.to_string_view());
+    return 0;
   }
 
   std::atomic<uint64_t> progress{0};
