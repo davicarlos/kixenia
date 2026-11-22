@@ -382,18 +382,17 @@ dword_result_t XamAvatarManifestGetBodyType_entry(
 }
 DECLARE_XAM_EXPORT1(XamAvatarManifestGetBodyType, kAvatars, kImplemented);
 
-dword_result_t XamAvatarGetInstrumentation_entry(qword_t unk1, lpdword_t unk2) {
-  /* Notes:
-     - unk1 not used?
-     - unk1 recieves values of 1, 2, and 6
-     - mark implemented once confirmed first param not used and params named
-  */
-  if (unk2) {
-    *unk2 = 0;
+// Read in xam 17559 (export 1522, 0x816755D0, the whole function): the first
+// argument is not used; if the second is not null the xam stores 0 through it,
+// and it returns 1.
+dword_result_t XamAvatarGetInstrumentation_entry(dword_t unused,
+                                                 lpdword_t out_value) {
+  if (out_value) {
+    *out_value = 0;
   }
   return 1;
 }
-DECLARE_XAM_EXPORT1(XamAvatarGetInstrumentation, kAvatars, kStub);
+DECLARE_XAM_EXPORT1(XamAvatarGetInstrumentation, kAvatars, kImplemented);
 
 // XamAvatarGetAssetIcon, read in xam 17559: the handler of message 0x60000B
 // (0x81964DD0 -> 0x8196AE88) is GetAssetBinary's 0x8196AB10 with the mode
@@ -663,12 +662,18 @@ dword_result_t XamAvatarWearNow_entry(
 }
 DECLARE_XAM_EXPORT1(XamAvatarWearNow, kAvatars, kSketchy);
 
-dword_result_t XamAvatarReinstallAwardedAsset_entry(lpstring_t string_out_ptr,
-                                                    dword_t string_size,
-                                                    lpdword_t unk_ptr) {
-  return X_ERROR_SUCCESS;
+// Read in xam 17559 (export 1526, 0x8169D2F0, tail-calling 0x8169C308 with the
+// object kept at 0x81A9F850). When that object has an awarded asset waiting
+// (+4636 not zero) it copies its name (+5748) into |name_out|, with the size
+// the title gave, stores the value at +4648 through |value_out| if that isn't
+// null, and returns 1; otherwise it returns 0 and touches nothing. No awards
+// are kept here, so there never is one waiting.
+dword_result_t XamAvatarReinstallAwardedAsset_entry(lpstring_t name_out,
+                                                    dword_t name_size,
+                                                    lpdword_t value_out) {
+  return 0;
 }
-DECLARE_XAM_EXPORT1(XamAvatarReinstallAwardedAsset, kAvatars, kStub);
+DECLARE_XAM_EXPORT1(XamAvatarReinstallAwardedAsset, kAvatars, kSketchy);
 
 }  // namespace xam
 }  // namespace kernel
