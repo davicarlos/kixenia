@@ -21,6 +21,7 @@
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/title_id_utils.h"
 #include "xenia/kernel/user_module.h"
+#include "xenia/kernel/util/last_action_press.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xam/xam.h"
 #include "xenia/kernel/xam/xam_module.h"
@@ -1266,6 +1267,38 @@ dword_result_t XamBackgroundDownloadItemGetStatus_entry(
   return X_ERROR_SUCCESS;
 }
 DECLARE_XAM_EXPORT1(XamBackgroundDownloadItemGetStatus, kNone, kSketchy);
+
+// XCustomGetLastActionPressEx (0x816CCA10, xam 17559). Ninguém grava o último
+// toque de ação aqui (o gravador, 0x816CCB20, não foi implementado), então o
+// estado fica sempre zerado e o resultado é 232 (ERROR_NO_DATA) com saídas
+// zeradas.
+static xe::kernel::util::LastActionPress g_last_action_press;
+
+dword_result_t XCustomGetLastActionPressEx_entry(lpdword_t a_ptr,
+                                                 lpdword_t b_ptr,
+                                                 lpqword_t c_ptr,
+                                                 lpvoid_t buffer_ptr,
+                                                 lpword_t len_ptr) {
+  const bool has_len = len_ptr.guest_address() != 0;
+  auto take = xe::kernel::util::TakeLastActionPress(
+      g_last_action_press, has_len, has_len ? uint16_t(*len_ptr) : 0);
+  if (!take.consumed) {
+    if (has_len) *len_ptr = take.len;
+    return take.status;
+  }
+  if (a_ptr) *a_ptr = take.a;
+  if (b_ptr) *b_ptr = take.b;
+  if (c_ptr) *c_ptr = take.c;
+  if (has_len && buffer_ptr) {
+    *len_ptr = take.len;
+    if (take.len && !take.data.empty()) {
+      std::memcpy(buffer_ptr, take.data.data(),
+                  std::min<size_t>(take.len, take.data.size()));
+    }
+  }
+  return take.status;
+}
+DECLARE_XAM_EXPORT1(XCustomGetLastActionPressEx, kNone, kSketchy);
 
 }  // namespace xam
 }  // namespace kernel
