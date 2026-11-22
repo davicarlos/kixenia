@@ -309,7 +309,8 @@ dword_result_t RtlUnicodeStringToAnsiString_entry(
 
   std::u16string unicode_str =
       util::TranslateUnicodeString(kernel_memory(), source_ptr);
-  std::string ansi_str = xe::to_utf8(unicode_str);
+  // A byte per character, as the 1888 kernel does (0x8006D148).
+  std::string ansi_str = util::UnicodeToAnsiBytes(unicode_str);
   if (ansi_str.size() > 0xFFFF - 1) {
     return X_STATUS_INVALID_PARAMETER_2;
   }

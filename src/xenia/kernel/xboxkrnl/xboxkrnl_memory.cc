@@ -645,8 +645,10 @@ dword_result_t xeMmQueryStatistics(
 
   const uint32_t size = sizeof(X_MM_QUERY_STATISTICS_RESULT);
 
+  // The 1888 kernel (0x80067BE0) answers STATUS_INVALID_PARAMETER (0xC000000D)
+  // to any other size, not BUFFER_TOO_SMALL.
   if (stats_ptr->size != size) {
-    return X_STATUS_BUFFER_TOO_SMALL;
+    return X_STATUS_INVALID_PARAMETER;
   }
 
   // Zero out the struct.

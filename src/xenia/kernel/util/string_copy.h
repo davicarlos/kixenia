@@ -13,6 +13,8 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <string>
+#include <string_view>
 
 namespace xe {
 namespace kernel {
@@ -41,6 +43,18 @@ inline AnsiCopyPlan PlanAnsiCopy(size_t ansi_size, size_t capacity) {
     return {capacity - 1, capacity - 1, capacity - 1, true};
   }
   return {ansi_size + 1, SIZE_MAX, ansi_size, false};
+}
+
+// What RtlUnicodeStringToAnsiString makes of the characters, as the 1888 kernel
+// does it (0x8006D148): a byte per character, the character itself under 256
+// and '?' above, not UTF-8 (which gave two or three bytes for one character).
+inline std::string UnicodeToAnsiBytes(std::u16string_view source) {
+  std::string ansi;
+  ansi.reserve(source.size());
+  for (char16_t c : source) {
+    ansi.push_back(c < 256 ? static_cast<char>(c) : '?');
+  }
+  return ansi;
 }
 
 // How many bytes RtlCopyUnicodeString copies. Both lengths of a UNICODE_STRING

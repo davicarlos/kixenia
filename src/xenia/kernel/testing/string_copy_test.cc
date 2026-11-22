@@ -70,6 +70,15 @@ TEST_CASE("PlanAnsiCopy never copies past the capacity", "[rtl]") {
   }
 }
 
+TEST_CASE("UnicodeToAnsiBytes is a byte per character", "[rtl]") {
+  // UTF-8 made two bytes of U+00E9 and three of U+20AC.
+  REQUIRE(xe::kernel::util::UnicodeToAnsiBytes(u"abc") == "abc");
+  REQUIRE(xe::kernel::util::UnicodeToAnsiBytes(u"\u00e9") == std::string("\xe9"));
+  REQUIRE(xe::kernel::util::UnicodeToAnsiBytes(u"\u20ac") == "?");
+  REQUIRE(xe::kernel::util::UnicodeToAnsiBytes(u"a\u0100b") == "a?b");
+  REQUIRE(xe::kernel::util::UnicodeToAnsiBytes(u"").empty());
+}
+
 TEST_CASE("UnicodeCopyBytes is in bytes and not doubled", "[rtl]") {
   // maximum 8 and length 8 copied 16 bytes: 8 past each string.
   REQUIRE(UnicodeCopyBytes(8, 8) == 8);
