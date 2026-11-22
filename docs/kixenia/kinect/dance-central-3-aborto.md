@@ -24,6 +24,19 @@ Notas de 2026-11-22 sobre o aborto do Dance Central 3 (`default.xex` solto, imag
 
 Com `--kinect_replay_path=<gravação kinect_rec_aovivo2>` (3812 quadros de cor e de profundidade, cerca de 127 s) no lugar do sensor ligado, o jogo **sai mais tarde**: com `uptime_ms` ≈ **46.900** (quadro ~1369), contra ≈ 21.800 com o sensor. A gravação ainda tem quadros nesse ponto, então não é o fim dela. O log mostra `0 tracked` nos dois casos, de modo que a diferença não vem de um jogador rastreado visível no log. A saída depende, portanto, de **alguma coisa do fluxo do Kinect** (cadência, atraso, estado das câmeras ou um tempo sem dados), e não de um tempo fixo.
 
+### Comparação das chamadas de Kinect (log de depuração, sensor × gravação)
+
+| Chamada | Sensor ligado | Gravação |
+|---|---|---|
+| `PsCamDeviceRequest` | 4013 | 7250 |
+| `XamVoiceGetMicArrayUnderrunStatus` | 8274 | 0 |
+| `XamVoiceGetMicArrayAudioEx` | 2760 | 1 |
+| `XamNuiCameraTiltReportStatus` | 78 | 0 |
+| `XamNuiGetDeviceSerialNumber` | 1 | 0 |
+| `XAudioRegisterRenderDriverMECClient` | sim | não |
+
+Com o sensor o jogo lê o microfone o tempo todo (~125 leituras por segundo); com a gravação ele para de ler depois de uma chamada, ou seja, **trata o microfone como ausente** e o jogo vive mais (~46,9 s). Mesmo assim, com o firmware de áudio carregado e o microfone aberto, a saída com o sensor ficou no mesmo ponto, então o microfone, só, não explica os 21,8 s. Os códigos de `PsCamDeviceRequest` distintos são os mesmos nos dois casos (0, 27, 35, 24, 33, 13, 14, 25, 5, 36) e nenhum quadro de esqueleto traz jogador rastreado. **Ainda não há hipótese provada**; o que sobra a investigar é a rotina 0x82312690 do jogo.
+
 ## O que não se prova
 
 - **Por que o `main` volta.** O jogo decide encerrar cerca de 21,8 s depois de abrir, no mesmo instante em que a thread de entrada 0x82310C80 (carrega `grammar\en-us\*.cfg`, a gramática de voz) e a `Bink Snd` terminam. Pode ser um pedido de saída (notificação do sistema, perfil, Live, atualização) ou uma falha de inicialização que o jogo trata saindo. Nenhuma cadeia de texto de erro foi encontrada na pilha nem nos registradores.
