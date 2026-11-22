@@ -13,6 +13,13 @@ Notas de 2026-11-22 sobre o aborto do Dance Central 3 (`default.xex` solto, imag
 
 - **Áudio do Kinect.** O log mostra `Kinect: camera open, audio device not found` quando `kinect_audio_firmware_path` não está preenchido. Com o firmware informado (`$SystemUpdate/FFFE07DF00000001`) aparece `audio firmware running` e `audio device open`, e o jogo **cai igual** no quadro ~429. Não é o microfone.
 
+## O que o log de depuração mostrou (`--log_level=3`, 2026-11-22)
+
+- **A saída é um desligamento ordenado, sem chamada de saída do sistema.** Nenhuma chamada a `XamLoaderLaunchTitle`, `XamLoaderTerminateTitle` ou similar. A sequência final da thread principal é: libera mutantes, devolve a prioridade da thread (`KeSetBasePriorityThread` 16 → 0), `XamBackgroundDownloadSetMode(1)`, fecha handles, as threads de trabalho terminam por `ExTerminateThread`; só depois vem a escrita em 0. O `main` volta sozinho, no fluxo normal do jogo.
+- **É por tempo de relógio, não por quadros.** A saída acontece com `uptime_ms` ≈ 21.825 a 21.918 em todas as rodadas, enquanto o quadro varia (382 a 476) conforme a velocidade do emulador (o log de depuração deixa a execução mais lenta). Isso aponta para um limite de tempo do próprio jogo (por exemplo, um tempo sem jogador, sem sessão ou sem resposta de algo), e não para uma contagem de quadros.
+- Antes da saída o jogo estava carregando texturas e renderizando normalmente. A última chamada de configuração é `ExGetXConfigSetting(3, 9)`, e `XNotifyPositionUI(2)` aparece ~1 s antes.
+- Nenhuma das 3429 alocações físicas falha.
+
 ## O que não se prova
 
 - **Por que o `main` volta.** O jogo decide encerrar cerca de 21,8 s depois de abrir, no mesmo instante em que a thread de entrada 0x82310C80 (carrega `grammar\en-us\*.cfg`, a gramática de voz) e a `Bink Snd` terminam. Pode ser um pedido de saída (notificação do sistema, perfil, Live, atualização) ou uma falha de inicialização que o jogo trata saindo. Nenhuma cadeia de texto de erro foi encontrada na pilha nem nos registradores.
@@ -24,5 +31,9 @@ Notas de 2026-11-22 sobre o aborto do Dance Central 3 (`default.xex` solto, imag
 `update:\gen`, `update:\Database.xmplr`, `update:\NuiIdentity.bin.be` e `UPDATE:\nuisp1033` não existem (dispositivo de atualização ausente). A mensagem do app 0xF1 ficou sem tratador.
 
 ## Como seguir
+
+O que falta é saber **qual limite de tempo** do jogo expira (~12 s depois de o jogo abrir). Como o relógio do convidado vem do relógio real, só se muda isso mudando o que o jogo espera: um jogador rastreado pelo Kinect, uma sessão de perfil ou uma resposta de rede. O passo seguinte é achar no código do jogo, dentro da rotina que o `main` chama (0x82312690), a comparação com um tempo de cerca de 10 a 20 s e ver o que ela espera.
+
+(Plano anterior, mantido:)
 
 Descobrir quem manda o jogo sair: observar as notificações (`XNotifyGetNext`) e os eventos do sistema entregues ao título nos últimos segundos, ou os resultados das chamadas de rede e perfil que o jogo faz logo antes. Com o `main` encerrando de propósito, o ponto é uma condição de saída, não uma falha do emulador.
