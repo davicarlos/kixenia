@@ -258,6 +258,7 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr,
 
       break;
     }
+    case PM4_EVENT_WRITE_CFL:  // cache flush done, laid out like SHD
     case PM4_EVENT_WRITE_SHD: {
       // generate a VS|PS_done event
       static constexpr PacketTypeInfo op_info = {PacketCategory::kGeneric,
