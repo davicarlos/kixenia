@@ -90,6 +90,11 @@ passo(f"imagem {len(d)} bytes, base {base:08X}, entrada {j['entry']:08X}, {len(j
 est_nomes = json.load(open(f"{RE}/modulos/dados/estado.json"))["names"]
 grupos = {}
 for a, lib, kind, ordi in j["imports"]:
+    # O xexinfo lê a tabela de nomes de módulo com um "0" espúrio de preenchimento
+    # entre "xboxkrnl.exe" e "xam.xex" (Bulletstorm), e os registros do xam saem com a
+    # biblioteca "0". Com a tabela real de duas bibliotecas, "0" é o xam.
+    if lib == "0" and "xam.xex" in j.get("libs", []):
+        lib = "xam.xex"
     g = grupos.setdefault((lib, ordi), {"imp": None, "thunk": None})
     g["thunk" if kind == 1 else "imp"] = a
 est = xenia_estado.estado_xenia()

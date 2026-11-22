@@ -20,7 +20,7 @@ Não usa o sensor. O que importa do mesmo grupo de funções:
 
 ## Chamadas ao sistema
 
-**272 importações** (0 do `xam.xex`, 150 do `xboxkrnl.exe`), 1128 chamadas diretas no código. Estado no Xenia Edge (kixenia): 119 implementadas, 8 aproximadas, 20 stubs, 124 ausentes.
+**272 importações** (122 do `xam.xex`, 150 do `xboxkrnl.exe`), 1128 chamadas diretas no código. Estado no Xenia Edge (kixenia): 201 implementadas, 35 aproximadas, 33 stubs, 2 ausentes.
 
 **Como foi feito:** XEX decifrado (`mex_decifra.py`) e descomprimido (`xexinfo`); importações e thunks da tabela do XEX; chamadas = `bl`/`b` para cada thunk; a função de cada chamada vem do `.pdata`; essas funções (e quem as chama) foram decompiladas pelo Ghidra 12.1.4 com a linguagem VMX128, sem análise automática (`jogos/pipeline.py`).
 
@@ -48,128 +48,128 @@ Das 1 funções que chamam o sistema, **1 são o runtime NUI embutido** (a bibli
 
 | Importação | Biblioteca, ordinal | Chamadas | Em execução | Xenia |
 |---|---|---|---|---|
-| `0_1` | 0 0x1 | 1 | 0 | ❌ |
-| `0_10` | 0 0x10 | 1 | 0 | ❌ |
-| `0_12` | 0 0x12 | 1 | 0 | ❌ |
-| `0_13` | 0 0x13 | 1 | 0 | ❌ |
-| `0_135` | 0 0x135 | 1 | 0 | ❌ |
-| `0_136` | 0 0x136 | 3 | 0 | ❌ |
-| `0_14` | 0 0x14 | 1 | 0 | ❌ |
-| `0_15` | 0 0x15 | 1 | 0 | ❌ |
-| `0_16` | 0 0x16 | 1 | 0 | ❌ |
-| `0_18` | 0 0x18 | 1 | 0 | ❌ |
-| `0_190` | 0 0x190 | 2 | 0 | ❌ |
-| `0_191` | 0 0x191 | 1 | 0 | ❌ |
-| `0_192` | 0 0x192 | 1 | 0 | ❌ |
-| `0_1A` | 0 0x1A | 1 | 0 | ❌ |
-| `0_1A4` | 0 0x1A4 | 1 | 0 | ❌ |
-| `0_1A6` | 0 0x1A6 | 1 | 0 | ❌ |
-| `0_1A7` | 0 0x1A7 | 1 | 0 | ❌ |
-| `0_1A8` | 0 0x1A8 | 1 | 0 | ❌ |
-| `0_1A9` | 0 0x1A9 | 2 | 0 | ❌ |
-| `0_1B` | 0 0x1B | 1 | 0 | ❌ |
-| `0_1C` | 0 0x1C | 1 | 0 | ❌ |
-| `0_1D` | 0 0x1D | 1 | 0 | ❌ |
-| `0_1E` | 0 0x1E | 1 | 0 | ❌ |
-| `0_1EA` | 0 0x1EA | 13 | 0 | ❌ |
-| `0_1EC` | 0 0x1EC | 17 | 0 | ❌ |
-| `0_1F` | 0 0x1F | 1 | 0 | ❌ |
-| `0_1F4` | 0 0x1F4 | 13 | 0 | ❌ |
-| `0_1F7` | 0 0x1F7 | 27 | 0 | ❌ |
-| `0_1F8` | 0 0x1F8 | 3 | 0 | ❌ |
-| `0_1FC` | 0 0x1FC | 1 | 0 | ❌ |
-| `0_2` | 0 0x2 | 1 | 0 | ❌ |
-| `0_20` | 0 0x20 | 1 | 0 | ❌ |
-| `0_208` | 0 0x208 | 1 | 0 | ❌ |
-| `0_20A` | 0 0x20A | 3 | 0 | ❌ |
-| `0_20E` | 0 0x20E | 1 | 0 | ❌ |
-| `0_21` | 0 0x21 | 1 | 0 | ❌ |
-| `0_210` | 0 0x210 | 5 | 0 | ❌ |
-| `0_212` | 0 0x212 | 3 | 0 | ❌ |
-| `0_213` | 0 0x213 | 2 | 0 | ❌ |
-| `0_219` | 0 0x219 | 3 | 0 | ❌ |
-| `0_21A` | 0 0x21A | 1 | 0 | ❌ |
-| `0_227` | 0 0x227 | 1 | 0 | ❌ |
-| `0_24E` | 0 0x24E | 1 | 0 | ❌ |
-| `0_24F` | 0 0x24F | 1 | 0 | ❌ |
-| `0_250` | 0 0x250 | 1 | 0 | ❌ |
-| `0_259` | 0 0x259 | 1 | 0 | ❌ |
-| `0_25A` | 0 0x25A | 1 | 0 | ❌ |
-| `0_25B` | 0 0x25B | 1 | 0 | ❌ |
-| `0_25C` | 0 0x25C | 1 | 0 | ❌ |
-| `0_25E` | 0 0x25E | 1 | 0 | ❌ |
-| `0_262` | 0 0x262 | 1 | 0 | ❌ |
-| `0_265` | 0 0x265 | 1 | 0 | ❌ |
-| `0_280` | 0 0x280 | 1 | 0 | ❌ |
-| `0_282` | 0 0x282 | 7 | 0 | ❌ |
-| `0_28A` | 0 0x28A | 2 | 0 | ❌ |
-| `0_28B` | 0 0x28B | 14 | 0 | ❌ |
-| `0_28C` | 0 0x28C | 9 | 0 | ❌ |
-| `0_2BC` | 0 0x2BC | 1 | 0 | ❌ |
-| `0_2BF` | 0 0x2BF | 1 | 0 | ❌ |
-| `0_2C0` | 0 0x2C0 | 1 | 0 | ❌ |
-| `0_2C1` | 0 0x2C1 | 1 | 0 | ❌ |
-| `0_2C2` | 0 0x2C2 | 1 | 0 | ❌ |
-| `0_2C5` | 0 0x2C5 | 1 | 0 | ❌ |
-| `0_2C6` | 0 0x2C6 | 1 | 0 | ❌ |
-| `0_2C7` | 0 0x2C7 | 2 | 0 | ❌ |
-| `0_2C8` | 0 0x2C8 | 1 | 0 | ❌ |
-| `0_2CB` | 0 0x2CB | 1 | 0 | ❌ |
-| `0_2CC` | 0 0x2CC | 1 | 0 | ❌ |
-| `0_2CD` | 0 0x2CD | 1 | 0 | ❌ |
-| `0_2CE` | 0 0x2CE | 1 | 0 | ❌ |
-| `0_2D5` | 0 0x2D5 | 1 | 0 | ❌ |
-| `0_2D9` | 0 0x2D9 | 1 | 0 | ❌ |
-| `0_2DC` | 0 0x2DC | 1 | 0 | ❌ |
-| `0_2E6` | 0 0x2E6 | 1 | 0 | ❌ |
-| `0_2E7` | 0 0x2E7 | 1 | 0 | ❌ |
-| `0_2EE` | 0 0x2EE | 1 | 0 | ❌ |
-| `0_2F0` | 0 0x2F0 | 1 | 0 | ❌ |
-| `0_2F5` | 0 0x2F5 | 1 | 0 | ❌ |
-| `0_2F7` | 0 0x2F7 | 2 | 0 | ❌ |
-| `0_3` | 0 0x3 | 1 | 0 | ❌ |
-| `0_30C` | 0 0x30C | 1 | 0 | ❌ |
-| `0_30D` | 0 0x30D | 1 | 0 | ❌ |
-| `0_30E` | 0 0x30E | 2 | 0 | ❌ |
-| `0_30F` | 0 0x30F | 3 | 0 | ❌ |
-| `0_316` | 0 0x316 | 1 | 0 | ❌ |
-| `0_317` | 0 0x317 | 14 | 0 | ❌ |
-| `0_33` | 0 0x33 | 1 | 0 | ❌ |
-| `0_34` | 0 0x34 | 1 | 0 | ❌ |
-| `0_35` | 0 0x35 | 1 | 0 | ❌ |
-| `0_36` | 0 0x36 | 1 | 0 | ❌ |
-| `0_37` | 0 0x37 | 1 | 0 | ❌ |
-| `0_38` | 0 0x38 | 1 | 0 | ❌ |
-| `0_39` | 0 0x39 | 1 | 0 | ❌ |
-| `0_3A` | 0 0x3A | 1 | 0 | ❌ |
-| `0_3CB` | 0 0x3CB | 1 | 0 | ❌ |
-| `0_3CC` | 0 0x3CC | 2 | 0 | ❌ |
-| `0_3CD` | 0 0x3CD | 1 | 0 | ❌ |
-| `0_3D1` | 0 0x3D1 | 2 | 0 | ❌ |
-| `0_3F` | 0 0x3F | 1 | 0 | ❌ |
-| `0_4` | 0 0x4 | 1 | 0 | ❌ |
-| `0_41` | 0 0x41 | 1 | 0 | ❌ |
-| `0_42` | 0 0x42 | 1 | 0 | ❌ |
-| `0_43` | 0 0x43 | 1 | 0 | ❌ |
-| `0_44` | 0 0x44 | 1 | 0 | ❌ |
-| `0_45` | 0 0x45 | 1 | 0 | ❌ |
-| `0_46` | 0 0x46 | 1 | 0 | ❌ |
-| `0_47` | 0 0x47 | 1 | 0 | ❌ |
-| `0_48` | 0 0x48 | 1 | 0 | ❌ |
-| `0_49` | 0 0x49 | 1 | 0 | ❌ |
-| `0_4B` | 0 0x4B | 1 | 0 | ❌ |
-| `0_4D` | 0 0x4D | 1 | 0 | ❌ |
-| `0_5` | 0 0x5 | 1 | 0 | ❌ |
-| `0_6` | 0 0x6 | 1 | 0 | ❌ |
-| `0_7` | 0 0x7 | 1 | 0 | ❌ |
-| `0_8` | 0 0x8 | 1 | 0 | ❌ |
-| `0_9` | 0 0x9 | 1 | 0 | ❌ |
-| `0_A` | 0 0xA | 1 | 0 | ❌ |
-| `0_B` | 0 0xB | 1 | 0 | ❌ |
-| `0_C` | 0 0xC | 1 | 0 | ❌ |
-| `0_D` | 0 0xD | 1 | 0 | ❌ |
-| `0_E` | 0 0xE | 1 | 0 | ❌ |
-| `0_F` | 0 0xF | 1 | 0 | ❌ |
+| `NetDll_WSAStartup` | xam 0x1 | 1 | 0 | ✅ |
+| `NetDll_WSAGetOverlappedResult` | xam 0x10 | 1 | 0 | ✅ |
+| `NetDll_recv` | xam 0x12 | 1 | 0 | ✅ |
+| `NetDll_WSARecv` | xam 0x13 | 1 | 0 | 🟡 |
+| `XNetLogonGetMachineID` | xam 0x135 | 1 | 0 | ⚪ stub |
+| `XNetLogonGetTitleID` | xam 0x136 | 3 | 0 | ✅ |
+| `NetDll_recvfrom` | xam 0x14 | 1 | 0 | ✅ |
+| `NetDll_WSARecvFrom` | xam 0x15 | 1 | 0 | ✅ |
+| `NetDll_send` | xam 0x16 | 1 | 0 | ✅ |
+| `NetDll_sendto` | xam 0x18 | 1 | 0 | ✅ |
+| `XamInputGetCapabilities` | xam 0x190 | 2 | 0 | 🟡 |
+| `XamInputGetState` | xam 0x191 | 1 | 0 | ✅ |
+| `XamInputSetState` | xam 0x192 | 1 | 0 | ✅ |
+| `NetDll_inet_addr` | xam 0x1A | 1 | 0 | ✅ |
+| `XamLoaderLaunchTitle` | xam 0x1A4 | 1 | 0 | 🟡 |
+| `XamLoaderSetLaunchData` | xam 0x1A6 | 1 | 0 | 🟡 |
+| `XamLoaderGetLaunchDataSize` | xam 0x1A7 | 1 | 0 | 🟡 |
+| `XamLoaderGetLaunchData` | xam 0x1A8 | 1 | 0 | 🟡 |
+| `XamLoaderTerminateTitle` | xam 0x1A9 | 2 | 0 | 🟡 |
+| `NetDll_WSAGetLastError` | xam 0x1B | 1 | 0 | ✅ |
+| `NetDll_WSASetLastError` | xam 0x1C | 1 | 0 | ✅ |
+| `NetDll_WSACreateEvent` | xam 0x1D | 1 | 0 | ✅ |
+| `NetDll_WSACloseEvent` | xam 0x1E | 1 | 0 | ✅ |
+| `XamAlloc` | xam 0x1EA | 13 | 0 | ✅ |
+| `XamFree` | xam 0x1EC | 17 | 0 | ✅ |
+| `NetDll_WSASetEvent` | xam 0x1F | 1 | 0 | ✅ |
+| `XMsgInProcessCall` | xam 0x1F4 | 13 | 0 | ✅ |
+| `XMsgStartIORequest` | xam 0x1F7 | 27 | 0 | ✅ |
+| `XMsgCancelIORequest` | xam 0x1F8 | 3 | 0 | ✅ |
+| `XMsgStartIORequestEx` | xam 0x1FC | 1 | 0 | ✅ |
+| `NetDll_WSACleanup` | xam 0x2 | 1 | 0 | ✅ |
+| `NetDll_WSAResetEvent` | xam 0x20 | 1 | 0 | ✅ |
+| `XamUserGetDeviceContext` | xam 0x208 | 1 | 0 | ⚪ stub |
+| `XamUserGetXUID` | xam 0x20A | 3 | 0 | ✅ |
+| `XamUserGetName` | xam 0x20E | 1 | 0 | ✅ |
+| `NetDll_WSAWaitForMultipleEvents` | xam 0x21 | 1 | 0 | ✅ |
+| `XamUserGetSigninState` | xam 0x210 | 5 | 0 | ✅ |
+| `XamUserCheckPrivilege` | xam 0x212 | 3 | 0 | 🟡 |
+| `XamUserAreUsersFriends` | xam 0x213 | 2 | 0 | 🟡 |
+| `XamUserReadProfileSettings` | xam 0x219 | 3 | 0 | ✅ |
+| `XamUserWriteProfileSettings` | xam 0x21A | 1 | 0 | ✅ |
+| `XamUserGetSigninInfo` | xam 0x227 | 1 | 0 | ✅ |
+| `XamCreateEnumeratorHandle` | xam 0x24E | 1 | 0 | ✅ |
+| `XamGetPrivateEnumStructureFromHandle` | xam 0x24F | 1 | 0 | ✅ |
+| `XamEnumerate` | xam 0x250 | 1 | 0 | ✅ |
+| `XamContentCreateEx` | xam 0x259 | 1 | 0 | ✅ |
+| `XamContentClose` | xam 0x25A | 1 | 0 | ✅ |
+| `XamContentDelete` | xam 0x25B | 1 | 0 | ✅ |
+| `XamContentCreateEnumerator` | xam 0x25C | 1 | 0 | ✅ |
+| `XamContentGetDeviceData` | xam 0x25E | 1 | 0 | ✅ |
+| `XamContentGetCreator` | xam 0x262 | 1 | 0 | ✅ |
+| `XamContentGetDeviceState` | xam 0x265 | 1 | 0 | ⚪ stub |
+| `XamGetExecutionId` | xam 0x280 | 1 | 0 | ✅ |
+| `XamGetSystemVersion` | xam 0x282 | 7 | 0 | ✅ |
+| `XamNotifyCreateListener` | xam 0x28A | 2 | 0 | ✅ |
+| `XNotifyGetNext` | xam 0x28B | 14 | 0 | ✅ |
+| `XNotifyPositionUI` | xam 0x28C | 9 | 0 | ⚪ stub |
+| `XamShowSigninUI` | xam 0x2BC | 1 | 0 | ✅ |
+| `XamShowFriendsUI` | xam 0x2BF | 1 | 0 | 🟡 |
+| `XamShowMessagesUI` | xam 0x2C0 | 1 | 0 | 🟡 |
+| `XamShowKeyboardUI` | xam 0x2C1 | 1 | 0 | ✅ |
+| `XamShowQuickChatUI` | xam 0x2C2 | 1 | 0 | 🟡 |
+| `XamShowAchievementsUI` | xam 0x2C5 | 1 | 0 | ✅ |
+| `XamShowPlayerReviewUI` | xam 0x2C6 | 1 | 0 | 🟡 |
+| `XamShowMarketplaceUI` | xam 0x2C7 | 2 | 0 | 🟡 |
+| `XamShowPlayersUI` | xam 0x2C8 | 1 | 0 | 🟡 |
+| `XamShowDeviceSelectorUI` | xam 0x2CB | 1 | 0 | ✅ |
+| `XamShowMessageComposeUI` | xam 0x2CC | 1 | 0 | 🟡 |
+| `XamShowGameInviteUI` | xam 0x2CD | 1 | 0 | 🟡 |
+| `XamShowFriendRequestUI` | xam 0x2CE | 1 | 0 | 🟡 |
+| `XamShowGamerCardUIForXUID` | xam 0x2D5 | 1 | 0 | 🟡 |
+| `XamShowDirtyDiscErrorUI` | xam 0x2D9 | 1 | 0 | ✅ |
+| `XamShowMessageBoxUIEx` | xam 0x2DC | 1 | 0 | ✅ |
+| `XamShowCustomPlayerListUI` | xam 0x2E6 | 1 | 0 | 🟡 |
+| `XamShowMarketplaceDownloadItemsUI` | xam 0x2E7 | 1 | 0 | 🟡 |
+| `XamUserCreateAchievementEnumerator` | xam 0x2EE | 1 | 0 | 🟡 |
+| `XamWriteGamerTile` | xam 0x2F0 | 1 | 0 | 🟡 |
+| `XamReadTileToTexture` | xam 0x2F5 | 1 | 0 | ⚪ stub |
+| `XamUserCreateStatsEnumerator` | xam 0x2F7 | 2 | 0 | 🟡 |
+| `NetDll_socket` | xam 0x3 | 1 | 0 | ✅ |
+| `XamVoiceCreate` | xam 0x30C | 1 | 0 | ⚪ stub |
+| `XamVoiceHeadsetPresent` | xam 0x30D | 1 | 0 | ⚪ stub |
+| `XamVoiceSubmitPacket` | xam 0x30E | 2 | 0 | ⚪ stub |
+| `XamVoiceClose` | xam 0x30F | 3 | 0 | ⚪ stub |
+| `XamSessionCreateHandle` | xam 0x316 | 1 | 0 | ✅ |
+| `XamSessionRefObjByHandle` | xam 0x317 | 14 | 0 | ✅ |
+| `NetDll_XNetStartup` | xam 0x33 | 1 | 0 | ✅ |
+| `NetDll_XNetCleanup` | xam 0x34 | 1 | 0 | ✅ |
+| `NetDll_XNetRandom` | xam 0x35 | 1 | 0 | ✅ |
+| `NetDll_XNetCreateKey` | xam 0x36 | 1 | 0 | ✅ |
+| `NetDll_XNetRegisterKey` | xam 0x37 | 1 | 0 | ✅ |
+| `NetDll_XNetUnregisterKey` | xam 0x38 | 1 | 0 | ✅ |
+| `NetDll_XNetXnAddrToInAddr` | xam 0x39 | 1 | 0 | ✅ |
+| `NetDll_XNetServerToInAddr` | xam 0x3A | 1 | 0 | 🟡 |
+| `XGetAVPack` | xam 0x3CB | 1 | 0 | ⚪ stub |
+| `XGetGameRegion` | xam 0x3CC | 2 | 0 | ⚪ stub |
+| `XGetLanguage` | xam 0x3CD | 1 | 0 | ✅ |
+| `XGetVideoMode` | xam 0x3D1 | 2 | 0 | 🟡 |
+| `NetDll_XNetUnregisterInAddr` | xam 0x3F | 1 | 0 | ✅ |
+| `NetDll_closesocket` | xam 0x4 | 1 | 0 | ✅ |
+| `NetDll_XNetConnect` | xam 0x41 | 1 | 0 | ✅ |
+| `NetDll_XNetGetConnectStatus` | xam 0x42 | 1 | 0 | ✅ |
+| `NetDll_XNetDnsLookup` | xam 0x43 | 1 | 0 | ✅ |
+| `NetDll_XNetDnsRelease` | xam 0x44 | 1 | 0 | ⚪ stub |
+| `NetDll_XNetQosListen` | xam 0x45 | 1 | 0 | ✅ |
+| `NetDll_XNetQosLookup` | xam 0x46 | 1 | 0 | ✅ |
+| `NetDll_XNetQosServiceLookup` | xam 0x47 | 1 | 0 | ⚪ stub |
+| `NetDll_XNetQosRelease` | xam 0x48 | 1 | 0 | ✅ |
+| `NetDll_XNetGetTitleXnAddr` | xam 0x49 | 1 | 0 | ✅ |
+| `NetDll_XNetGetEthernetLinkStatus` | xam 0x4B | 1 | 0 | ✅ |
+| `NetDll_XNetQosGetListenStats` | xam 0x4D | 1 | 0 | 🟡 |
+| `NetDll_shutdown` | xam 0x5 | 1 | 0 | ✅ |
+| `NetDll_ioctlsocket` | xam 0x6 | 1 | 0 | ✅ |
+| `NetDll_setsockopt` | xam 0x7 | 1 | 0 | ✅ |
+| `NetDll_getsockopt` | xam 0x8 | 1 | 0 | ✅ |
+| `NetDll_getsockname` | xam 0x9 | 1 | 0 | ✅ |
+| `NetDll_getpeername` | xam 0xA | 1 | 0 | ✅ |
+| `NetDll_bind` | xam 0xB | 1 | 0 | ✅ |
+| `NetDll_connect` | xam 0xC | 1 | 0 | ✅ |
+| `NetDll_listen` | xam 0xD | 1 | 0 | ✅ |
+| `NetDll_accept` | xam 0xE | 1 | 0 | ✅ |
+| `NetDll_select` | xam 0xF | 1 | 0 | ✅ |
 
 </details>
 
@@ -379,7 +379,7 @@ Das 1 funções que chamam o sistema, **1 são o runtime NUI embutido** (a bibli
 
 </details>
 
-**Ausentes no Xenia (124):** `0_1`, `0_10`, `0_12`, `0_13`, `0_135`, `0_136`, `0_14`, `0_15`, `0_16`, `0_18`, `0_190`, `0_191`, `0_192`, `0_1A`, `0_1A4`, `0_1A6`, `0_1A7`, `0_1A8`, `0_1A9`, `0_1B`, `0_1C`, `0_1D`, `0_1E`, `0_1EA`, `0_1EC`, `0_1F`, `0_1F4`, `0_1F7`, `0_1F8`, `0_1FC`, `0_2`, `0_20`, `0_208`, `0_20A`, `0_20E`, `0_21`, `0_210`, `0_212`, `0_213`, `0_219`, `0_21A`, `0_227`, `0_24E`, `0_24F`, `0_250`, `0_259`, `0_25A`, `0_25B`, `0_25C`, `0_25E`, `0_262`, `0_265`, `0_280`, `0_282`, `0_28A`, `0_28B`, `0_28C`, `0_2BC`, `0_2BF`, `0_2C0`, `0_2C1`, `0_2C2`, `0_2C5`, `0_2C6`, `0_2C7`, `0_2C8`, `0_2CB`, `0_2CC`, `0_2CD`, `0_2CE`, `0_2D5`, `0_2D9`, `0_2DC`, `0_2E6`, `0_2E7`, `0_2EE`, `0_2F0`, `0_2F5`, `0_2F7`, `0_3`, `0_30C`, `0_30D`, `0_30E`, `0_30F`, `0_316`, `0_317`, `0_33`, `0_34`, `0_35`, `0_36`, `0_37`, `0_38`, `0_39`, `0_3A`, `0_3CB`, `0_3CC`, `0_3CD`, `0_3D1`, `0_3F`, `0_4`, `0_41`, `0_42`, `0_43`, `0_44`, `0_45`, `0_46`, `0_47`, `0_48`, `0_49`, `0_4B`, `0_4D`, `0_5`, `0_6`, `0_7`, `0_8`, `0_9`, `0_A`, `0_B`, `0_C`, `0_D`, `0_E`, `0_F`, `RtlUnwind`, `__C_specific_handler`.
+**Ausentes no Xenia (2):** `RtlUnwind`, `__C_specific_handler`
 
 ## Pendências
 
