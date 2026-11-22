@@ -48,6 +48,10 @@ Com o rastreamento de chamadas ligado o convidado fica muito mais lento. Em 90 s
 - **Experimento:** responder **sucesso** à mensagem 0x800002 do xlrc (em vez de `E_FAIL`) não muda nada: saída no mesmo ponto (quadro ~356, `uptime_ms` ≈ 22.070). A resposta do xlrc não é a causa.
 - Ainda **não há causa provada**. O que separa as rodadas que saem das que não saem é passar ou não pela etapa de rede e login (`XamUserGetSigninInfo`, `XNetGetTitleXnAddr`), o que sugere que o jogo sai por algo dessa etapa (sessão, Live ou perfil), e não do Kinect em si.
 
+### Rede desligada (opção nova `network_offline`)
+
+Com `--network_offline=true` (sem link Ethernet, sem endereço, System Link desligado) e também só com `--systemlink_transport=off`, o jogo sai **igual** (quadros 390 e 398, `uptime_ms` 22.792 e 23.036). A rede, ligada ou desligada, não é a causa da saída.
+
 ## O que não se prova
 
 - **Por que o `main` volta.** O jogo decide encerrar cerca de 21,8 s depois de abrir, no mesmo instante em que a thread de entrada 0x82310C80 (carrega `grammar\en-us\*.cfg`, a gramática de voz) e a `Bink Snd` terminam. Pode ser um pedido de saída (notificação do sistema, perfil, Live, atualização) ou uma falha de inicialização que o jogo trata saindo. Nenhuma cadeia de texto de erro foi encontrada na pilha nem nos registradores.

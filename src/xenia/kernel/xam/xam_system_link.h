@@ -23,6 +23,9 @@ namespace xam {
 
 // Whether System Link is on, which is also whether the console has a network
 // link.
+// True when network_offline tells titles the console has no network.
+bool NetworkOffline();
+
 bool SystemLinkEnabled();
 
 // Whether the running title has cross-platform System Link.

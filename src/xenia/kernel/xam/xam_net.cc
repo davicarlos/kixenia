@@ -858,6 +858,12 @@ dword_result_t NetDll_XNetGetTitleXnAddr_entry(dword_t caller,
            XnAddrStatus::XNET_GET_XNADDR_STATIC;
   }
 
+  if (NetworkOffline()) {
+    // No cable: no address of any kind, as XNET_GET_XNADDR_NONE says.
+    addr_ptr.Zero();
+    return XnAddrStatus::XNET_GET_XNADDR_NONE;
+  }
+
   // Just return a loopback address atm.
   addr_ptr->ina.s_addr = htonl(INADDR_LOOPBACK);
   addr_ptr->inaOnline.s_addr = 0;

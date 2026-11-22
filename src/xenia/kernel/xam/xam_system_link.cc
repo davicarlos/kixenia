@@ -29,6 +29,13 @@
 #include "xenia/net/host_interfaces.h"
 #include "xenia/net/packet_transport.h"
 
+DEFINE_bool(network_offline, false,
+            "Tell titles the console has no network at all: no Ethernet link, "
+            "no address (XNetGetTitleXnAddr says there is none) and System "
+            "Link off, as a console with the cable unplugged. Titles that ask "
+            "for a network connection see it as not there.",
+            "Network");
+
 DEFINE_string(systemlink_transport, "tunnel",
               "How System Link traffic travels. \"tunnel\" sends it straight "
               "to other Xenia instances on this LAN and is the better choice "
@@ -230,7 +237,11 @@ std::unique_ptr<net::secure::PacketTransport> OpenCrossPlatformTransport(
 
 }  // namespace
 
-bool SystemLinkEnabled() { return cvars::systemlink_transport != "off"; }
+bool NetworkOffline() { return cvars::network_offline; }
+
+bool SystemLinkEnabled() {
+  return !cvars::network_offline && cvars::systemlink_transport != "off";
+}
 
 bool CrossPlatformTitle(KernelState* kernel_state) {
   auto module = kernel_state->GetExecutableModule();
