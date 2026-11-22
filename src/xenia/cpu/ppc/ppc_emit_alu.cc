@@ -1193,9 +1193,13 @@ int InstrEmit_sradx(PPCHIRBuilder& f, const InstrData& i) {
   Value* v = f.Sha(rt, clamp_sh);
 
   // CA is set if any bits are shifted out of the right and if the result
-  // is negative.
-  Value* ca =
-      f.And(f.IsTrue(f.Shr(rt, 63)), f.CompareNE(f.Shl(v, clamp_sh), rt));
+  // is negative. A shift of 64 or more takes every bit out, including the
+  // sign bit itself, which the clamped shift can't tell from keeping it (the
+  // lowest value, 0x8000000000000000, shifts back to itself).
+  Value* ca = f.And(
+      f.IsTrue(f.Shr(rt, 63)),
+      f.Or(f.CompareNE(f.Shl(v, clamp_sh), rt),
+           f.CompareUGE(sh, f.LoadConstantInt8(0x40))));
   f.StoreCA(ca);
 
   f.StoreGPR(i.X.RA, v);
@@ -1253,9 +1257,13 @@ int InstrEmit_srawx(PPCHIRBuilder& f, const InstrData& i) {
   Value* v = f.Sha(rt, clamp_sh);
 
   // CA is set if any bits are shifted out of the right and if the result
-  // is negative.
-  Value* ca =
-      f.And(f.IsTrue(f.Shr(rt, 31)), f.CompareNE(f.Shl(v, clamp_sh), rt));
+  // is negative. A shift of 32 or more takes every bit out, including the sign
+  // bit itself, which the clamped shift can't tell from keeping it (0x80000000
+  // shifts back to itself).
+  Value* ca = f.And(
+      f.IsTrue(f.Shr(rt, 31)),
+      f.Or(f.CompareNE(f.Shl(v, clamp_sh), rt),
+           f.CompareUGE(sh, f.LoadConstantInt8(0x20))));
   f.StoreCA(ca);
 
   v = f.SignExtend(v, INT64_TYPE);
