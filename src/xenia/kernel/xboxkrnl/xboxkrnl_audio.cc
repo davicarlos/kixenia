@@ -22,13 +22,32 @@ namespace xe {
 namespace kernel {
 namespace xboxkrnl {
 
+// Read in the 1888 kernel: the speaker configuration is one variable of the
+// audio driver. XAudioGetSpeakerConfig (0x800C87A8) stores it through the
+// pointer and returns 0; XAudioSetSpeakerConfig (0x800C8940) replaces it and
+// returns 0 (when bit 16, 0x10000, changes it also tells the driver, which
+// isn't done here). Until a title sets it, it is the console setting.
+static std::atomic<bool> g_speaker_config_set{false};
+static std::atomic<uint32_t> g_speaker_config{0};
+
 dword_result_t XAudioGetSpeakerConfig_entry(lpdword_t config_ptr) {
+  if (g_speaker_config_set) {
+    *config_ptr = g_speaker_config.load();
+    return X_ERROR_SUCCESS;
+  }
   kernel_state()->xconfig()->ReadSetting(
       XCONFIG_USER_CATEGORY,
       XCONFIG_USER_CATEGORY_ENTRIES::XCONFIG_USER_AUDIO_FLAGS, config_ptr);
   return X_ERROR_SUCCESS;
 }
 DECLARE_XBOXKRNL_EXPORT1(XAudioGetSpeakerConfig, kAudio, kImplemented);
+
+dword_result_t XAudioSetSpeakerConfig_entry(dword_t config) {
+  g_speaker_config = config.value();
+  g_speaker_config_set = true;
+  return X_ERROR_SUCCESS;
+}
+DECLARE_XBOXKRNL_EXPORT1(XAudioSetSpeakerConfig, kAudio, kSketchy);
 
 // Structure for XAudioQueryDriverPerformance
 struct XAudioDriverPerformance {
