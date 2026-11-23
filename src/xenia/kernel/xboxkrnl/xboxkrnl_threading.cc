@@ -1364,9 +1364,11 @@ DECLARE_XBOXKRNL_EXPORT3(KeAcquireSpinLockAtRaisedIrql, kThreading,
 
 dword_result_t KeTryToAcquireSpinLockAtRaisedIrql_entry(
     pointer_t<X_KSPINLOCK> lock_ptr, const ppc_context_t& ppc_ctx) {
-  // Lock.
+  // Lido no kernel 1888 (0x8005A2EC): uma única tentativa de lwarx/stwcx. que
+  // grava r13 (o PCR) só se o lock vale 0; devolve 0 se já estava ocupado por
+  // qualquer dono, inclusive o próprio (não há verificação de recursão), e
+  // nunca espera.
   auto lock = reinterpret_cast<uint32_t*>(lock_ptr.host_address());
-  assert_true(lock_ptr->prcb_of_owner != static_cast<uint32_t>(ppc_ctx->r[13]));
   PrefetchForCAS(lock);
   if (!ppc_ctx->processor->GuestAtomicCAS32(
           ppc_ctx, 0, static_cast<uint32_t>(ppc_ctx->r[13]),
@@ -1375,8 +1377,8 @@ dword_result_t KeTryToAcquireSpinLockAtRaisedIrql_entry(
   }
   return 1;
 }
-DECLARE_XBOXKRNL_EXPORT4(KeTryToAcquireSpinLockAtRaisedIrql, kThreading,
-                         kImplemented, kBlocking, kHighFrequency, kSketchy);
+DECLARE_XBOXKRNL_EXPORT2(KeTryToAcquireSpinLockAtRaisedIrql, kThreading,
+                         kImplemented, kHighFrequency);
 
 void KeReleaseSpinLockFromRaisedIrql_entry(pointer_t<X_KSPINLOCK> lock_ptr,
                                            const ppc_context_t& ppc_ctx) {
