@@ -113,15 +113,39 @@ dword_result_t XAudioGetVoiceCategoryVolumeChangeMask_entry(
 DECLARE_XBOXKRNL_EXPORT2(XAudioGetVoiceCategoryVolumeChangeMask, kAudio, kStub,
                          kHighFrequency);
 
-dword_result_t XAudioGetVoiceCategoryVolume_entry(dword_t unk,
-                                                  lpfloat_t out_ptr) {
-  // Expects a floating point single. Volume %?
-  *out_ptr = 1.0f;
+// Lidas no kernel 1888: XAudioGetVoiceCategoryVolume (0x800C8620) e
+// XAudioSetVoiceCategoryVolume (0x800C8FF8) guardam um float por categoria
+// (0..31); com a categoria >= 32 devolvem 0x80070057 sem tocar em nada, e o
+// Get devolve o último valor que o Set gravou (o valor em f1). O valor
+// inicial fica em memória fora da imagem, então 1.0f (sem atenuação) é
+// SUPOSTO. As máscaras de mudança que o Set também marca não são
+// modeladas.
+static std::atomic<float> xaudio_voice_category_volume[32] = {
+    1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
+    1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
+    1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
 
+dword_result_t XAudioGetVoiceCategoryVolume_entry(dword_t category,
+                                                  lpfloat_t out_ptr) {
+  if (category >= 32) {
+    return 0x80070057;
+  }
+  *out_ptr = xaudio_voice_category_volume[category].load();
   return X_ERROR_SUCCESS;
 }
-DECLARE_XBOXKRNL_EXPORT2(XAudioGetVoiceCategoryVolume, kAudio, kStub,
+DECLARE_XBOXKRNL_EXPORT2(XAudioGetVoiceCategoryVolume, kAudio, kImplemented,
                          kHighFrequency);
+
+dword_result_t XAudioSetVoiceCategoryVolume_entry(
+    dword_t category, const ppc_context_t& ctx) {
+  if (category >= 32) {
+    return 0x80070057;
+  }
+  xaudio_voice_category_volume[category].store(
+      static_cast<float>(ctx->f[1]));
+  return X_ERROR_SUCCESS;
+}
+DECLARE_XBOXKRNL_EXPORT1(XAudioSetVoiceCategoryVolume, kAudio, kImplemented);
 
 // The ducker lowers the title's volume while the system plays its own sound (a
 // party chat, a guide sound). No ducking is applied here: what is kept is what
