@@ -1108,15 +1108,21 @@ void IoCompleteRequest_entry(dword_t irp, dword_t priority_boost) {
 }
 DECLARE_XBOXKRNL_EXPORT1(IoCompleteRequest, kFileSystem, kStub);
 
-// The default dispatch routine of a driver: it answers
-// STATUS_INVALID_DEVICE_REQUEST and completes the request, which isn't done
-// here as there are no requests.
+// A rotina de despacho padrão de um driver (kernel 1888, 0x80055FD0): o
+// primeiro argumento é ignorado; grava STATUS_INVALID_DEVICE_REQUEST em
+// irp+0x10 (IoStatus.Status), chama IoCompleteRequest(irp, 0) (0x800557E0,
+// aqui um stub, pois não há pedidos) e devolve o mesmo status.
 dword_result_t IoInvalidDeviceRequest_entry(dword_t device_object,
                                             dword_t irp) {
-  LogDriverStubOnce("IoInvalidDeviceRequest");
+  if (irp) {
+    xe::store_and_swap<uint32_t>(
+        kernel_memory()->TranslateVirtual(irp.value() + 0x10),
+        X_STATUS_INVALID_DEVICE_REQUEST);
+  }
+  IoCompleteRequest_entry(irp, 0);
   return X_STATUS_INVALID_DEVICE_REQUEST;
 }
-DECLARE_XBOXKRNL_EXPORT1(IoInvalidDeviceRequest, kFileSystem, kSketchy);
+DECLARE_XBOXKRNL_EXPORT1(IoInvalidDeviceRequest, kFileSystem, kImplemented);
 
 // Dismounts a file system volume. Dance Central 3 and Kinect Sports call
 // IoDismountVolumeByFileHandle on the cache partition's handle. Nothing is
