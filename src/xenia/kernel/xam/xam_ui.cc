@@ -628,6 +628,15 @@ dword_result_t XamShowDeviceSelectorUI_entry(
 }
 DECLARE_XAM_EXPORT1(XamShowDeviceSelectorUI, kUI, kImplemented);
 
+// xam 17559, 0x816C3A88: se outra tela do guia está aberta devolve 5; senão
+// manda ao app 0xFE a mensagem 0x21024 (registro de palavra do
+// reconhecimento de voz, não lida) com o argumento e devolve 0 no sucesso.
+// Não há tela aqui: o argumento é ignorado e a chamada tem sucesso.
+dword_result_t XamShowWordRegisterUI_entry(dword_t unk) {
+  return X_ERROR_SUCCESS;
+}
+DECLARE_XAM_EXPORT1(XamShowWordRegisterUI, kUI, kSketchy);
+
 // XamShowDeviceSelectorUI with the tracking ID of a Kinect skeleton first.
 dword_result_t XamShowNuiDeviceSelectorUI_entry(
     dword_t tracking_id, dword_t user_index, dword_t content_type,

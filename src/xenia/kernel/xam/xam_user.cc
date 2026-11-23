@@ -877,6 +877,35 @@ dword_result_t XamUserCreateTitlesPlayedEnumerator_entry(
 }
 DECLARE_XAM_EXPORT1(XamUserCreateTitlesPlayedEnumerator, kUserProfiles, kStub);
 
+// xam 17559, 0x816B0968: com usuário >= 4, contagem 0 ou ponteiro nulo devolve
+// 87 (sem exigir login); grava count * 48 em *buffer_size_ptr e abre o
+// enumerador no app 0xFC (mensagens de abrir 0x58012 e fechar 0x58013),
+// pedindo ao app a lista com a mensagem 0x58011. Os jogadores recentes vêm
+// desse app, que não foi lido: o enumerador aqui sai vazio, SUPOSTO. O
+// segundo argumento (flags) é só repassado ao app.
+dword_result_t XamUserCreatePlayerEnumerator_entry(
+    dword_t user_index, dword_t flags, dword_t count,
+    lpdword_t buffer_size_ptr, lpdword_t handle_ptr) {
+  if (user_index >= XUserMaxUserCount || !count || !buffer_size_ptr ||
+      !handle_ptr) {
+    return X_ERROR_INVALID_PARAMETER;
+  }
+
+  *buffer_size_ptr = count * 48;
+
+  auto e = object_ref<XStaticUntypedEnumerator>(
+      new XStaticUntypedEnumerator(kernel_state(), count, 48));
+  auto result = e->Initialize(user_index, 0xFC, 0x58012, 0x58013, 0);
+  if (XFAILED(result)) {
+    *handle_ptr = X_INVALID_HANDLE_VALUE;
+    return X_ERROR_FUNCTION_FAILED;
+  }
+
+  *handle_ptr = e->handle();
+  return X_ERROR_SUCCESS;
+}
+DECLARE_XAM_EXPORT1(XamUserCreatePlayerEnumerator, kUserProfiles, kSketchy);
+
 dword_result_t XamReadTile_entry(dword_t tile_type, dword_t title_id,
                                  qword_t item_id, dword_t user_index,
                                  lpdword_t output_ptr,
