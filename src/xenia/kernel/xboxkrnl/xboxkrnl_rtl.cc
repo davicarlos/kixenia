@@ -17,6 +17,7 @@
 #include "xenia/kernel/user_module.h"
 #include "xenia/kernel/util/memory_compare.h"
 #include "xenia/kernel/util/shim_utils.h"
+#include "xenia/kernel/util/string_convert.h"
 #include "xenia/kernel/util/string_copy.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_threading.h"
@@ -347,30 +348,25 @@ dword_result_t RtlUnicodeStringToAnsiString_entry(
 }
 DECLARE_XBOXKRNL_EXPORT1(RtlUnicodeStringToAnsiString, kNone, kImplemented);
 
+// Lidas no kernel 1888: RtlMultiByteToUnicodeN em 0x8006CD30 e
+// RtlUnicodeToMultiByteN em 0x8006CDA8. Cópia byte a byte (sem página de
+// código, sem terminador); a conta está em util/string_convert.h.
 // https://msdn.microsoft.com/en-us/library/ff553113
 dword_result_t RtlMultiByteToUnicodeN_entry(lpword_t destination_ptr,
                                             dword_t destination_len,
                                             lpdword_t written_ptr,
                                             pointer_t<uint8_t> source_ptr,
                                             dword_t source_len) {
-  uint32_t copy_len = destination_len >> 1;
-  copy_len = copy_len < source_len ? copy_len : source_len.value();
-
-  // TODO(benvanik): maybe use MultiByteToUnicode on Win32? would require
-  // swapping.
-
-  for (uint32_t i = 0; i < copy_len; i++) {
-    destination_ptr[i] = source_ptr[i];
-  }
-
+  size_t written = 0;
+  util::MultiByteToUnicodeN(source_ptr, source_len, destination_len,
+                            destination_ptr, &written);
   if (written_ptr.guest_address() != 0) {
-    *written_ptr = copy_len << 1;
+    *written_ptr = static_cast<uint32_t>(written);
   }
-
   return 0;
 }
-DECLARE_XBOXKRNL_EXPORT3(RtlMultiByteToUnicodeN, kNone, kImplemented,
-                         kHighFrequency, kSketchy);
+DECLARE_XBOXKRNL_EXPORT2(RtlMultiByteToUnicodeN, kNone, kImplemented,
+                         kHighFrequency);
 
 // https://msdn.microsoft.com/en-us/library/ff553261
 dword_result_t RtlUnicodeToMultiByteN_entry(pointer_t<uint8_t> destination_ptr,
@@ -378,22 +374,16 @@ dword_result_t RtlUnicodeToMultiByteN_entry(pointer_t<uint8_t> destination_ptr,
                                             lpdword_t written_ptr,
                                             lpword_t source_ptr,
                                             dword_t source_len) {
-  uint32_t copy_len = source_len >> 1;
-  copy_len = copy_len < destination_len ? copy_len : destination_len.value();
-
-  // TODO(benvanik): maybe use UnicodeToMultiByte on Win32?
-  for (uint32_t i = 0; i < copy_len; i++) {
-    uint16_t c = source_ptr[i];
-    destination_ptr[i] = c < 256 ? (uint8_t)c : '?';
-  }
-
+  size_t written = 0;
+  util::UnicodeToMultiByteN(source_ptr, source_len, destination_len,
+                            destination_ptr, &written);
   if (written_ptr.guest_address() != 0) {
-    *written_ptr = copy_len;
+    *written_ptr = static_cast<uint32_t>(written);
   }
   return 0;
 }
-DECLARE_XBOXKRNL_EXPORT3(RtlUnicodeToMultiByteN, kNone, kImplemented,
-                         kHighFrequency, kSketchy);
+DECLARE_XBOXKRNL_EXPORT2(RtlUnicodeToMultiByteN, kNone, kImplemented,
+                         kHighFrequency);
 
 dword_result_t RtlDowncaseUnicodeChar_entry(word_t unicode_char) {
   return std::towlower(unicode_char);
