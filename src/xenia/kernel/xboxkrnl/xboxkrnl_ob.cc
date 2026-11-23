@@ -17,6 +17,7 @@
 #include "xenia/base/logging.h"
 #include "xenia/cpu/processor.h"
 #include "xenia/kernel/kernel_state.h"
+#include "xenia/kernel/util/ob_title_object.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_threading.h"
 #include "xenia/kernel/xthread.h"
@@ -541,17 +542,17 @@ void ObReferenceObject_entry(dword_t native_ptr) {
 DECLARE_XBOXKRNL_EXPORT1(ObReferenceObject, kNone, kImplemented);
 
 // Answers whether an object is one of the title's own, as opposed to the
-// system's. It isn't known how the kernel tells them apart, so this answers
-// false (which is what it returned as an undefined export). Imported by the
-// titles' statically linked driver library; no call has been seen.
+// system's. Kernel 1888 (0x80071C58) returns bit 0x10 of the object header
+// flags (the halfword at object-4), set by ObCreateObject for title objects.
+// The real one doesn't validate the pointer; a null one answers false here.
 dword_result_t ObIsTitleObject_entry(dword_t object) {
-  static std::atomic<bool> logged = false;
-  if (!logged.exchange(true)) {
-    XELOGW("ObIsTitleObject: stub, answers false; later calls aren't logged");
+  if (object.value() < 4) {
+    return 0;
   }
-  return 0;
+  auto* flags = kernel_memory()->TranslateVirtual<uint16_t*>(object.value() - 4);
+  return xe::kernel::util::ObHeaderFlagsIsTitleObject(xe::load_and_swap<uint16_t>(flags));
 }
-DECLARE_XBOXKRNL_EXPORT1(ObIsTitleObject, kNone, kStub);
+DECLARE_XBOXKRNL_EXPORT1(ObIsTitleObject, kNone, kImplemented);
 
 void xeObStripDosDevicesPrefix(std::string& path) {
   // Bytes, as a guest name need not be valid UTF-8.
