@@ -736,6 +736,39 @@ dword_result_t XamUserGetAgeGroup_entry(
 }
 DECLARE_XAM_EXPORT1(XamUserGetAgeGroup, kUserProfiles, kImplemented);
 
+// XamUserGetAge (xam 17559, 0x816D9BC0) é irmã de XamUserGetAgeGroup: mesma
+// forma, ponteiro de saída nulo dá 87, senão manda ao app 0xFE a mensagem
+// 0x2300D (a do AgeGroup é 0x2300E) com {usuário, saída}, e sem overlapped um
+// erro vira 1627 e com overlapped 997. Provado só isso. O app 0xFE não foi
+// lido, então a idade gravada é SUPOSTA: 25, um adulto, coerente com o
+// ADULT que o AgeGroup devolve. Um usuário sem login dá NO_SUCH_USER, também
+// por analogia com o AgeGroup.
+dword_result_t XamUserGetAge_entry(dword_t user_index, lpdword_t age_ptr,
+                                   pointer_t<XAM_OVERLAPPED> overlapped_ptr) {
+  if (!age_ptr) {
+    return X_ERROR_INVALID_PARAMETER;
+  }
+
+  if (!kernel_state()->xam_state()->IsUserSignedIn(user_index)) {
+    return X_ERROR_NO_SUCH_USER;
+  }
+
+  auto run = [age_ptr](uint32_t& extended_error, uint32_t& length) -> X_RESULT {
+    *age_ptr = 25;
+    extended_error = X_HRESULT_FROM_WIN32(X_ERROR_SUCCESS);
+    length = 0;
+    return X_ERROR_SUCCESS;
+  };
+
+  if (!overlapped_ptr) {
+    uint32_t extended_error, length;
+    return run(extended_error, length);
+  }
+  kernel_state()->CompleteOverlappedDeferredEx(run, overlapped_ptr);
+  return X_ERROR_IO_PENDING;
+}
+DECLARE_XAM_EXPORT1(XamUserGetAge, kUserProfiles, kSketchy);
+
 dword_result_t XamUserCreateAchievementEnumerator_entry(
     dword_t title_id, dword_t user_index, qword_t xuid, dword_t flags,
     dword_t offset, dword_t count, lpdword_t buffer_size_ptr,
