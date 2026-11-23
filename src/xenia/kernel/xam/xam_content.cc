@@ -1183,6 +1183,20 @@ dword_result_t XamCacheReset_entry(dword_t type) {
   return type == 0 || IsCacheType(type);
 }
 DECLARE_XAM_EXPORT1(XamCacheReset, kContent, kSketchy);
+
+// CurlOpenTitleBackingFile (xam 17559, 0x816D6338): zera os 8 bytes de
+// `size_ptr`, abre o dispositivo \Device\Harddisk0\TitleURLCachePartition
+// (NtOpenFile, acesso 0xC0000000, compartilhamento 3, opções 0x60) com o
+// handle em `handle_ptr` e devolve 0, ou 0x8002 se a abertura falhar. Esse
+// dispositivo não existe aqui, então a abertura falha e o handle não é tocado.
+dword_result_t CurlOpenTitleBackingFile_entry(lpdword_t handle_ptr,
+                                              lpqword_t size_ptr) {
+  if (size_ptr) {
+    *size_ptr = 0;
+  }
+  return 0x8002;
+}
+DECLARE_XAM_EXPORT1(CurlOpenTitleBackingFile, kContent, kSketchy);
 }  // namespace xam
 }  // namespace kernel
 }  // namespace xe
