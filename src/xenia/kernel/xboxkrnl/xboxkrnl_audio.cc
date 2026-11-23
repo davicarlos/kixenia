@@ -16,6 +16,7 @@
 #include "xenia/kernel/kinect/kinect_audio.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/util/xaudio_change_mask.h"
+#include "xenia/kernel/util/xaudio_driver_perf.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 #include "xenia/xbox.h"
 
@@ -52,55 +53,20 @@ dword_result_t XAudioSetSpeakerConfig_entry(dword_t config) {
 }
 DECLARE_XBOXKRNL_EXPORT1(XAudioSetSpeakerConfig, kAudio, kSketchy);
 
-// Structure for XAudioQueryDriverPerformance
-struct XAudioDriverPerformance {
-  xe::be<uint32_t> frames_submitted;
-  xe::be<uint32_t> frames_processed;
-  xe::be<uint32_t> frames_dropped;
-  xe::be<uint32_t> latency_ms;
-  xe::be<uint32_t> reserved[4];
-};
-
-dword_result_t XAudioQueryDriverPerformance_entry(
-    lpunknown_t driver_ptr, pointer_t<XAudioDriverPerformance> perf_ptr) {
-  if (!driver_ptr || !perf_ptr) {
+// Kernel 1888: o thunk 0x800C9670 passa (out, tipo) a 0x800C9468, que zera 48
+// bytes da saída e, com o tipo 0..3, preenche 6 qwords com os contadores do
+// driver (lidos e reiniciados). Esses contadores não existem aqui, então fica
+// só o zero (sem atividade); o tipo não é usado. A forma antiga tratava o
+// primeiro argumento como um handle 0x4155xxxx, o que o kernel não faz.
+dword_result_t XAudioQueryDriverPerformance_entry(lpvoid_t out_ptr,
+                                                  dword_t type) {
+  if (!out_ptr) {
     return X_E_INVALIDARG;
   }
-
-  assert_true((driver_ptr.guest_address() & 0xFFFF0000) == 0x41550000);
-
-  size_t client_index = driver_ptr.guest_address() & 0x0000FFFF;
-  auto audio_system = kernel_state()->emulator()->audio_system();
-
-  // Get real performance metrics from the audio system
-  apu::AudioSystem::ClientPerformance perf;
-  if (audio_system->GetClientPerformance(client_index, &perf)) {
-    perf_ptr->frames_submitted = perf.frames_submitted;
-    perf_ptr->frames_processed = perf.frames_processed;
-    perf_ptr->frames_dropped = perf.frames_dropped;
-  } else {
-    // Client not found, return zeros
-    perf_ptr->frames_submitted = 0;
-    perf_ptr->frames_processed = 0;
-    perf_ptr->frames_dropped = 0;
-  }
-
-  // Calculate latency based on queued frames
-  // At 48kHz with 256 samples per frame for 6-channel audio:
-  // Frame duration = 256 samples / 48000 Hz = ~5.33ms per frame
-  // With default 8 queued frames: 8 * 5.33ms = ~42.67ms latency
-  uint32_t queued_frames = perf.frames_submitted - perf.frames_processed;
-  constexpr float kFrameDurationMs = 256.0f / 48000.0f * 1000.0f;  // ~5.33ms
-  perf_ptr->latency_ms =
-      static_cast<uint32_t>(queued_frames * kFrameDurationMs);
-
-  for (int i = 0; i < 4; i++) {
-    perf_ptr->reserved[i] = 0;
-  }
-
+  xe::kernel::util::ClearXAudioDriverPerformance(out_ptr);
   return X_ERROR_SUCCESS;
 }
-DECLARE_XBOXKRNL_EXPORT1(XAudioQueryDriverPerformance, kAudio, kStub);
+DECLARE_XBOXKRNL_EXPORT1(XAudioQueryDriverPerformance, kAudio, kSketchy);
 
 // Kernel 1888 (0x800C8FE0 -> 0x800C8D00): o handle deve ser um dos 8 clientes
 // do driver (aqui 0x4155 no alto e o índice nos 16 bits baixos, como o resto
