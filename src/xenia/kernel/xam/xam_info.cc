@@ -364,6 +364,8 @@ void XCustomRegisterDynamicActions_entry() {
 }
 DECLARE_XAM_EXPORT1(XCustomRegisterDynamicActions, kNone, kStub);
 
+// xam 17559, 0x816FB0F0: um desvio para o import 0x81A731A4, que é o export
+// 0x22 do kernel, HalGetCurrentAVPack (devolve o mesmo valor).
 dword_result_t XGetAVPack_entry() {
   // Value from
   // https://github.com/Free60Project/libxenon/blob/920146f/libxenon/drivers/xenos/xenos_videomodes.h
@@ -374,7 +376,7 @@ dword_result_t XGetAVPack_entry() {
   // they explode with errors if not in PAL mode.
   return (cvars::avpack);
 }
-DECLARE_XAM_EXPORT1(XGetAVPack, kNone, kStub);
+DECLARE_XAM_EXPORT1(XGetAVPack, kNone, kImplemented);
 
 dword_result_t XamGetCurrentTitleId_entry() {
   return kernel_state()->emulator()->title_id();

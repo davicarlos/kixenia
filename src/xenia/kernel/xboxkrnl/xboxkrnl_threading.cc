@@ -1801,11 +1801,10 @@ dword_result_t KeRemoveQueueApc_entry(pointer_t<XAPC> apc,
 }
 DECLARE_XBOXKRNL_EXPORT1(KeRemoveQueueApc, kThreading, kImplemented);
 
-dword_result_t KiApcNormalRoutineNop_entry(dword_t unk0 /* output? */,
-                                           dword_t unk1 /* 0x13 */) {
-  return 0;
-}
-DECLARE_XBOXKRNL_EXPORT1(KiApcNormalRoutineNop, kThreading, kStub);
+// Kernel 1888, 0x8006D268: a rotina é só um blr, sem tocar em registrador nem
+// em memória. Por isso o retorno é void (r3 do chamador fica como está).
+void KiApcNormalRoutineNop_entry() {}
+DECLARE_XBOXKRNL_EXPORT1(KiApcNormalRoutineNop, kThreading, kImplemented);
 
 // Lido no kernel 1888 (0x8005DA70): grava o tipo 19 em +0, 0 em +2 e +3, a
 // rotina em +12 e o contexto em +16; a lista (+4) e os argumentos (+20, +24)
