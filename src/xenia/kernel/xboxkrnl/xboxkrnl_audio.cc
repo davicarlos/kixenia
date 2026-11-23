@@ -15,12 +15,15 @@
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/kinect/kinect_audio.h"
 #include "xenia/kernel/util/shim_utils.h"
+#include "xenia/kernel/util/xaudio_change_mask.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 #include "xenia/xbox.h"
 
 namespace xe {
 namespace kernel {
 namespace xboxkrnl {
+
+static xe::kernel::util::VoiceCategoryChangeMask g_voice_change_mask;
 
 // Read in the 1888 kernel: the speaker configuration is one variable of the
 // audio driver. XAudioGetSpeakerConfig (0x800C87A8) stores it through the
@@ -99,27 +102,31 @@ dword_result_t XAudioQueryDriverPerformance_entry(
 }
 DECLARE_XBOXKRNL_EXPORT1(XAudioQueryDriverPerformance, kAudio, kStub);
 
+// Kernel 1888 (0x800C8FE0 -> 0x800C8D00): o handle deve ser um dos 8 clientes
+// do driver (aqui 0x4155 no alto e o índice nos 16 bits baixos, como o resto
+// do emulador), senão 0x80070057. Devolve a máscara do cliente e a zera.
 dword_result_t XAudioGetVoiceCategoryVolumeChangeMask_entry(
     lpunknown_t driver_ptr, lpdword_t out_ptr) {
-  assert_true((driver_ptr.guest_address() & 0xFFFF0000) == 0x41550000);
-
   xe::threading::MaybeYield();
 
-  // Checking these bits to see if any voice volume changed.
-  // I think.
-  *out_ptr = 0;
+  uint32_t handle = driver_ptr.guest_address();
+  uint32_t mask = 0;
+  if ((handle >> 16) != 0x4155 ||
+      !g_voice_change_mask.Take(handle & 0xFFFF, &mask) || !out_ptr) {
+    return xe::kernel::util::VoiceCategoryChangeMask::kInvalid;
+  }
+  *out_ptr = mask;
   return X_ERROR_SUCCESS;
 }
-DECLARE_XBOXKRNL_EXPORT2(XAudioGetVoiceCategoryVolumeChangeMask, kAudio, kStub,
-                         kHighFrequency);
+DECLARE_XBOXKRNL_EXPORT2(XAudioGetVoiceCategoryVolumeChangeMask, kAudio,
+                         kImplemented, kHighFrequency);
 
 // Lidas no kernel 1888: XAudioGetVoiceCategoryVolume (0x800C8620) e
 // XAudioSetVoiceCategoryVolume (0x800C8FF8) guardam um float por categoria
 // (0..31); com a categoria >= 32 devolvem 0x80070057 sem tocar em nada, e o
 // Get devolve o último valor que o Set gravou (o valor em f1). O valor
 // inicial fica em memória fora da imagem, então 1.0f (sem atenuação) é
-// SUPOSTO. As máscaras de mudança que o Set também marca não são
-// modeladas.
+// SUPOSTO. O Set também marca a máscara de mudança dos 8 clientes.
 static std::atomic<float> xaudio_voice_category_volume[32] = {
     1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
     1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
@@ -143,6 +150,7 @@ dword_result_t XAudioSetVoiceCategoryVolume_entry(
   }
   xaudio_voice_category_volume[category].store(
       static_cast<float>(ctx->f[1]));
+  g_voice_change_mask.Mark(category);
   return X_ERROR_SUCCESS;
 }
 DECLARE_XBOXKRNL_EXPORT1(XAudioSetVoiceCategoryVolume, kAudio, kImplemented);
