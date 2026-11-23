@@ -310,13 +310,15 @@ dword_result_t XamInputGetKeystrokeHud_entry(
 }
 DECLARE_XAM_EXPORT1(XamInputGetKeystrokeHud, kInput, kImplemented);
 
+// xam 17559, 0x816D8A58: com o usuário >= 4 (inclusive XUserIndexAny) ou sem
+// entrada na tabela interna de dispositivos devolve 0x8007048F SEM escrever na
+// saída; com entrada grava o contexto do dispositivo e devolve 0. O conteúdo
+// da tabela é do xam e fica fora da imagem, então o contexto gravado aqui
+// (o índice do usuário, ou MIC_2 para o microfone) é aproximado. Divergência
+// mantida de propósito: XUserIndexAny dá sucesso aqui, o xam real falha.
 X_HRESULT_result_t XamUserGetDeviceContext_entry(dword_t user_index,
                                                  dword_t device_type,
                                                  lpdword_t out_ptr) {
-  // Games check the result - usually with some masking.
-  // If this function fails they assume zero, so let's fail AND
-  // set zero just to be safe.
-  *out_ptr = 0;
   if (kernel_state()->xam_state()->IsUserSignedIn(user_index) ||
       (user_index & XUserIndexAny) == XUserIndexAny) {
     if (device_type == X_USER_DEVICE_CLASS::DEVICE_CLASS_MIC &&
@@ -326,11 +328,10 @@ X_HRESULT_result_t XamUserGetDeviceContext_entry(dword_t user_index,
       *out_ptr = (uint32_t)user_index;
     }
     return X_E_SUCCESS;
-  } else {
-    return X_E_DEVICE_NOT_CONNECTED;
   }
+  return X_E_DEVICE_NOT_CONNECTED;
 }
-DECLARE_XAM_EXPORT1(XamUserGetDeviceContext, kInput, kStub);
+DECLARE_XAM_EXPORT1(XamUserGetDeviceContext, kInput, kSketchy);
 
 X_HRESULT_result_t XamInputNonControllerGetRawEx_entry(
     dword_t device_id, lpdword_t buffer_ptr, lpdword_t buffer_length_ptr,
