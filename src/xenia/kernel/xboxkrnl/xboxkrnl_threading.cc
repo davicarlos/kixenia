@@ -1807,11 +1807,14 @@ dword_result_t KiApcNormalRoutineNop_entry(dword_t unk0 /* output? */,
 }
 DECLARE_XBOXKRNL_EXPORT1(KiApcNormalRoutineNop, kThreading, kStub);
 
+// Lido no kernel 1888 (0x8005DA70): grava o tipo 19 em +0, 0 em +2 e +3, a
+// rotina em +12 e o contexto em +16; a lista (+4) e os argumentos (+20, +24)
+// ficam intocados, como em XDPC::Initialize.
 void KeInitializeDpc_entry(pointer_t<XDPC> dpc, lpvoid_t routine,
                            lpvoid_t context) {
   dpc->Initialize(routine, context);
 }
-DECLARE_XBOXKRNL_EXPORT2(KeInitializeDpc, kThreading, kImplemented, kSketchy);
+DECLARE_XBOXKRNL_EXPORT1(KeInitializeDpc, kThreading, kImplemented);
 
 // DPCs queued while a DPC routine runs, with the guest thread running it, as
 // {thread id, DPC}. They run after it returns, as the console drains its DPC
