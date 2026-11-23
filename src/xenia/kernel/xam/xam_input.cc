@@ -403,6 +403,29 @@ X_HRESULT_result_t XamInputNonControllerSetRaw_entry(dword_t buffer_length,
 }
 DECLARE_XAM_EXPORT1(XamInputNonControllerSetRaw, kInput, kSketchy);
 
+// XamInputRawState (xam 17559, 0x816F19C0) e XamInputControl (0x816F1B38),
+// lidas no desmonte. As duas escolhem um tipo de dispositivo a partir de
+// flags (bit 0x08 -> 3; senão bit 0x10 -> bit 0x04 do flags, senão 1), pedem à
+// tabela interna de dispositivos (0x816D8A58, indexada pelo usuário 0..3 e
+// pelo tipo; usuário >= 4 ou entrada sem dispositivo dá 0x8007048F) e, se o
+// pedido falha, devolvem 1167 (ERROR_DEVICE_NOT_CONNECTED) sem tocar nos
+// ponteiros de saída. Com dispositivo presente chamam o driver de entrada do
+// sistema (0x81A73094 / 0x81A730A4), cujo protocolo não foi lido; por isso só
+// o caminho "sem dispositivo" é implementado (o estado cru de um controle não
+// é fornecido: os jogos veem o dispositivo como ausente, e antes a chamada era
+// um import sem implementação que devolvia 0 sem gravar a saída).
+dword_result_t XamInputRawState_entry(dword_t user_index, dword_t flags,
+                                      dword_t unk3, pointer_t<uint8_t> state) {
+  return X_ERROR_DEVICE_NOT_CONNECTED;
+}
+DECLARE_XAM_EXPORT1(XamInputRawState, kInput, kSketchy);
+
+dword_result_t XamInputControl_entry(dword_t user_index, dword_t flags,
+                                     lpvoid_t buffer) {
+  return X_ERROR_DEVICE_NOT_CONNECTED;
+}
+DECLARE_XAM_EXPORT1(XamInputControl, kInput, kSketchy);
+
 }  // namespace xam
 }  // namespace kernel
 }  // namespace xe
