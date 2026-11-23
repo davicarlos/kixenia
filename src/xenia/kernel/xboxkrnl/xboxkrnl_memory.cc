@@ -20,8 +20,10 @@
 #include "xenia/cpu/xex_module.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/checked_round_up.h"
+#include "xenia/kernel/util/l2_lock.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
+#include "xenia/kernel/xthread.h"
 #include "xenia/xbox.h"
 
 DEFINE_bool(
@@ -983,15 +985,27 @@ dword_result_t KeGetImagePageTableEntry_entry(dword_t address,
 }
 DECLARE_XBOXKRNL_EXPORT1(KeGetImagePageTableEntry, kMemory, kStub);
 
-dword_result_t KeLockL2_entry() {
-  // Since the L2 cache isn't emulated, the XPS range is always backed, so
-  // there's nothing to lock.
-  return 0;
-}
-DECLARE_XBOXKRNL_EXPORT2(KeLockL2, kMemory, kImplemented, kSketchy);
+// Lidas no kernel 1888 (0x8005CF18 e 0x8005D000): uma tabela de entradas de
+// intervalo guardadas por índice; a cache L2 em si não é emulada.
+static util::L2LockTable g_l2_lock_table;
 
-void KeUnlockL2_entry() {}
-DECLARE_XBOXKRNL_EXPORT2(KeUnlockL2, kMemory, kImplemented, kSketchy);
+static uint32_t CurrentCpu(const ppc_context_t& ctx) {
+  return ctx->TranslateVirtualGPR<X_KPCR*>(static_cast<uint32_t>(ctx->r[13]))
+      ->prcb_data.current_cpu;
+}
+
+dword_result_t KeLockL2_entry(dword_t index, dword_t address, dword_t size,
+                              dword_t arg_a, dword_t arg_b,
+                              const ppc_context_t& ctx) {
+  return g_l2_lock_table.Lock(index, CurrentCpu(ctx), address, size, arg_a,
+                              arg_b);
+}
+DECLARE_XBOXKRNL_EXPORT1(KeLockL2, kMemory, kImplemented);
+
+void KeUnlockL2_entry(dword_t index, const ppc_context_t& ctx) {
+  g_l2_lock_table.Unlock(index, CurrentCpu(ctx));
+}
+DECLARE_XBOXKRNL_EXPORT1(KeUnlockL2, kMemory, kImplemented);
 
 uint32_t xeMmCreateKernelStack(uint32_t stack_size, uint32_t r4) {
   auto stack_size_aligned = (stack_size + 0xFFF) & 0xFFFFF000;
