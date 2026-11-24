@@ -15,6 +15,7 @@
 #include "xenia/cpu/xex_module.h"
 #include "xenia/emulator.h"
 #include "xenia/kernel/kernel_state.h"
+#include "xenia/kernel/util/pdata_lookup.h"
 #include "xenia/kernel/util/context_capture.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
@@ -312,6 +313,31 @@ static bool LookupGuestRuntimeFunction(uint32_t address, uint32_t* out_start,
   *out_packed = packed;
   return true;
 }
+
+// RtlLookupFunctionEntry(pc) (kernel 1888, 0x8006EBE8): XexPcToFileHeader(pc)
+// finds the image, RtlImageDirectoryEntryToData(base, 1, 3) its exception
+// table (.pdata), and a binary search (FindPdataEntry) answers the guest
+// address of the 8-byte entry covering pc, or 0 when there is none.
+struct GuestPdataEntry {
+  xe::be<uint32_t> begin;
+  xe::be<uint32_t> word1;
+};
+
+dword_result_t RtlLookupFunctionEntry_entry(dword_t pc) {
+  uint32_t count = 0;
+  const auto* entries = GetGuestPdata(pc, &count);
+  if (!entries || !count) {
+    return 0;
+  }
+  const auto* table = reinterpret_cast<const GuestPdataEntry*>(entries);
+  const int64_t index =
+      xe::kernel::util::FindPdataEntry(table, count, pc.value());
+  if (index < 0) {
+    return 0;
+  }
+  return kernel_memory()->HostToGuestVirtual(table + index);
+}
+DECLARE_XBOXKRNL_EXPORT1(RtlLookupFunctionEntry, kDebug, kImplemented);
 
 // Walks the back chain, annotating each frame with its .pdata entry.
 // A frame holds its entry sp in the back chain word and its saved lr 8 bytes

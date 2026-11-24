@@ -36,15 +36,18 @@ inline uint32_t PdataEnd(const PdataEntry& e) {
 
 // Busca binária como a do kernel: pc < begin desce, pc >= end sobe.
 // Devolve o índice ou -1. A tabela precisa estar ordenada por begin.
-inline int64_t FindPdataEntry(const PdataEntry* table, size_t count,
-                              uint32_t pc) {
+// `Entry` só precisa de `begin` e `word1` convertíveis para uint32_t (por
+// exemplo, com campos xe::be<uint32_t> lidos direto da memória do convidado).
+template <typename Entry>
+inline int64_t FindPdataEntry(const Entry* table, size_t count, uint32_t pc) {
   int64_t lo = 0;
   int64_t hi = int64_t(count) - 1;
   while (lo <= hi) {
     const int64_t mid = (lo + hi) / 2;
-    if (pc < table[mid].begin) {
+    const uint32_t begin = table[mid].begin;
+    if (pc < begin) {
       hi = mid - 1;
-    } else if (pc >= PdataEnd(table[mid])) {
+    } else if (pc >= begin + PdataLengthBytes(table[mid].word1)) {
       lo = mid + 1;
     } else {
       return mid;

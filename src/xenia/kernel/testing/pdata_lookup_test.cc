@@ -44,4 +44,20 @@ TEST_CASE("pdata: busca binária", "[seh]") {
   REQUIRE(FindPdataEntry(t.data(), 0, 0x1000) == -1);
 }
 
+// Entradas com outro tipo de campo (como as lidas do convidado, em be<>).
+struct WrappedU32 {
+  uint32_t v;
+  operator uint32_t() const { return v; }
+};
+struct OtherEntry {
+  WrappedU32 begin;
+  WrappedU32 word1;
+};
+
+TEST_CASE("pdata: busca em outro tipo de entrada", "[seh]") {
+  std::vector<OtherEntry> t = {{{0x1000}, {W1(4)}}, {{0x2000}, {W1(2)}}};
+  REQUIRE(FindPdataEntry(t.data(), t.size(), 0x2004) == 1);
+  REQUIRE(FindPdataEntry(t.data(), t.size(), 0x1800) == -1);
+}
+
 }  // namespace
