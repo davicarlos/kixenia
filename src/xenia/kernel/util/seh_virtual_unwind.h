@@ -33,6 +33,7 @@ namespace seh {
 // Layout do CONTEXT (kernel 1888): GPR[n] em +24+8n, LR em +12, CR em +280,
 // FPR[n] em +296+8n. Aqui os campos já estão em ordem do host.
 struct UnwindContext {
+  uint32_t iar;  // +8
   uint64_t gpr[32];
   uint32_t lr;
   uint32_t cr;
