@@ -11,6 +11,7 @@
 #define XENIA_KERNEL_UTIL_CONTEXT_CAPTURE_H_
 
 #include <cstddef>
+#include <cstring>
 #include <cstdint>
 
 namespace xe {
