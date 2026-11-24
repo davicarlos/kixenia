@@ -7,6 +7,7 @@
  ******************************************************************************
  */
 
+#include <bit>
 #include <cstring>
 
 #include "xenia/base/debugging.h"
@@ -16,6 +17,7 @@
 #include "xenia/emulator.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/pdata_lookup.h"
+#include "xenia/kernel/util/seh_rtl_unwind.h"
 #include "xenia/kernel/util/context_capture.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
@@ -338,6 +340,209 @@ dword_result_t RtlLookupFunctionEntry_entry(dword_t pc) {
   return kernel_memory()->HostToGuestVirtual(table + index);
 }
 DECLARE_XBOXKRNL_EXPORT1(RtlLookupFunctionEntry, kDebug, kImplemented);
+
+// ---- RtlUnwind -------------------------------------------------------------
+// Wires util/seh_rtl_unwind.h (the core of the 1888 kernel's 0x8006F560) to the
+// guest. The kernel first captures its own context and unwinds the wrapper's
+// frame; here the host export already runs on the caller's registers, so the
+// walk starts at the call site (lr - 4) with the guest registers as the
+// CONTEXT. The jump at the end follows ApplyCppDispatch: lr is pointed at the
+// target so the import thunk lands there on the way out, which strands the
+// host JIT frames in between and doesn't restore lr itself (a function's
+// epilogue reloads it from its frame).
+
+static constexpr uint32_t kGuestContextSize = 2624;
+static constexpr uint32_t kGuestExceptionRecordSize = 80;
+static constexpr uint32_t kGuestDispatcherContextSize = 16;
+
+static void StoreGuestWord(uint32_t address, uint32_t value) {
+  xe::store_and_swap<uint32_t>(kernel_memory()->TranslateVirtual(address),
+                               value);
+}
+static void StoreGuestQword(uint32_t address, uint64_t value) {
+  xe::store_and_swap<uint64_t>(kernel_memory()->TranslateVirtual(address),
+                               value);
+}
+static uint64_t LoadGuestQword(uint32_t address) {
+  return xe::load_and_swap<uint64_t>(kernel_memory()->TranslateVirtual(address));
+}
+
+// CONTEXT layout (kernel 1888): iar +8, lr +12, gpr[n] +24+8n, cr +280,
+// fpr[n] +296+8n.
+static void WriteGuestContext(uint32_t address,
+                              const xe::kernel::util::seh::UnwindContext& c) {
+  std::memset(kernel_memory()->TranslateVirtual(address), 0, kGuestContextSize);
+  StoreGuestWord(address + 8, c.iar);
+  StoreGuestWord(address + 12, c.lr);
+  for (uint32_t n = 0; n < 32; ++n) {
+    StoreGuestQword(address + 24 + 8 * n, c.gpr[n]);
+    StoreGuestQword(address + 296 + 8 * n, c.fpr[n]);
+  }
+  StoreGuestWord(address + 280, c.cr);
+}
+static void ReadGuestContext(uint32_t address,
+                             xe::kernel::util::seh::UnwindContext* c) {
+  c->iar = ReadGuestWord(address + 8);
+  c->lr = ReadGuestWord(address + 12);
+  for (uint32_t n = 0; n < 32; ++n) {
+    c->gpr[n] = LoadGuestQword(address + 24 + 8 * n);
+    c->fpr[n] = LoadGuestQword(address + 296 + 8 * n);
+  }
+  c->cr = ReadGuestWord(address + 280);
+}
+
+static bool GuestFindFunction(uint32_t pc,
+                              xe::kernel::util::seh::FoundFunction* out) {
+  uint32_t count = 0;
+  const auto* entries = GetGuestPdata(pc, &count);
+  if (!entries || !count) {
+    return false;
+  }
+  const auto* table = reinterpret_cast<const GuestPdataEntry*>(entries);
+  const int64_t index = xe::kernel::util::FindPdataEntry(table, count, pc);
+  if (index < 0) {
+    return false;
+  }
+  out->entry = {table[index].begin, table[index].word1};
+  out->address = kernel_memory()->HostToGuestVirtual(table + index);
+  return true;
+}
+
+static uint32_t RunRtlUnwind(uint32_t target_frame, uint32_t target_ip,
+                             uint32_t er_ptr, uint32_t return_value,
+                             PPCContext* context) {
+  using namespace xe::kernel::util::seh;
+  auto* thread = XThread::GetCurrentThread();
+  if (!thread || !context) {
+    return 0;
+  }
+  const uint32_t saved_lr = uint32_t(context->lr);
+  const uint64_t saved_r1 = context->r[1];
+
+  UnwindContext ctx{};
+  for (uint32_t n = 0; n < 32; ++n) {
+    ctx.gpr[n] = context->r[n];
+    ctx.fpr[n] = std::bit_cast<uint64_t>(context->f[n]);
+  }
+  ctx.lr = saved_lr;
+  ctx.cr = uint32_t(context->cr());
+
+  ExceptionRecord er_in{};
+  const ExceptionRecord* er_in_ptr = nullptr;
+  if (er_ptr && IsGuestRangeReadable(er_ptr, kGuestExceptionRecordSize)) {
+    er_in.code = ReadGuestWord(er_ptr);
+    er_in.flags = ReadGuestWord(er_ptr + 4);
+    er_in.address = ReadGuestWord(er_ptr + 12);
+    er_in_ptr = &er_in;
+  }
+
+  UnwindMemory mem;
+  mem.read_insn = [](uint32_t pc) { return ReadGuestWord(pc); };
+  mem.read32 = [](uint32_t a) { return ReadGuestWord(a); };
+  mem.read64 = [](uint32_t a) { return LoadGuestQword(a); };
+  mem.lookup_function = [](uint32_t pc, xe::kernel::util::PdataEntry* e) {
+    FoundFunction f;
+    if (!GuestFindFunction(pc, &f)) return false;
+    *e = f.entry;
+    return true;
+  };
+
+  RtlUnwindEnv env;
+  // Stack bounds as in the kernel (0x8006E830): the high and low words of the
+  // KPCR at r13 + 0x70 and + 0x74.
+  const uint32_t kpcr = uint32_t(context->r[13]);
+  env.stack_high = ReadGuestWord(kpcr + 0x70);
+  env.stack_low = ReadGuestWord(kpcr + 0x74);
+  env.lookup = [](uint32_t pc, FoundFunction* out) {
+    return GuestFindFunction(pc, out);
+  };
+  env.virtual_unwind = [&mem](uint32_t pc, const FoundFunction* found,
+                              UnwindContext& c, uint32_t* next_pc,
+                              bool* in_function, uint32_t* frame,
+                              bool* wrote) {
+    auto r = VirtualUnwind(pc, found ? &found->entry : nullptr, c, mem);
+    if (r.status != VirtualUnwindStatus::kOk) {
+      return false;
+    }
+    *next_pc = r.next_pc;
+    *wrote = r.outputs_written;
+    if (r.outputs_written) {
+      *in_function = r.in_function;
+      *frame = r.establisher_frame;
+    }
+    return true;
+  };
+  env.call_handler = [&](const ExceptionRecord& er, uint32_t frame,
+                         UnwindContext& c, const DispatcherContext& dc) {
+    const uint32_t handler = ReadGuestWord(dc.entry.begin - 8);
+    if (!IsGuestRangeReadable(handler, 4)) {
+      XELOGE("RtlUnwind: handler 0x{:08X} of frame 0x{:08X} is not code",
+             handler, frame);
+      return int32_t(1);
+    }
+    const uint32_t scratch = kernel_memory()->SystemHeapAlloc(
+        kGuestExceptionRecordSize + kGuestDispatcherContextSize +
+        kGuestContextSize);
+    if (!scratch) {
+      return int32_t(1);
+    }
+    const uint32_t er_addr = scratch;
+    const uint32_t dc_addr = scratch + kGuestExceptionRecordSize;
+    const uint32_t ctx_addr = dc_addr + kGuestDispatcherContextSize;
+    std::memset(kernel_memory()->TranslateVirtual(er_addr), 0,
+                kGuestExceptionRecordSize);
+    StoreGuestWord(er_addr, er.code);
+    StoreGuestWord(er_addr + 4, er.flags);
+    StoreGuestWord(er_addr + 12, er.address);
+    StoreGuestWord(dc_addr, dc.control_pc);
+    StoreGuestWord(dc_addr + 4, dc.entry_address);
+    StoreGuestWord(dc_addr + 8, dc.establisher_frame);
+    StoreGuestWord(dc_addr + 12, ctx_addr);
+    WriteGuestContext(ctx_addr, c);
+    uint64_t args[4] = {er_addr, frame, ctx_addr, dc_addr};
+    const uint64_t result = kernel_state()->processor()->Execute(
+        thread->thread_state(), handler, args, 4);
+    ReadGuestContext(ctx_addr, &c);
+    kernel_memory()->SystemHeapFree(scratch);
+    return int32_t(result);
+  };
+  env.raise_status = [](uint32_t status) {
+    XELOGE("RtlUnwind: the kernel would raise 0x{:08X} here; not delivered",
+           status);
+  };
+
+  const auto out = RtlUnwindCore(target_frame, target_ip, er_in_ptr,
+                                 return_value, ctx, saved_lr - 4, env);
+  // The handlers ran guest code on this context: put back what the import
+  // thunk returns through.
+  context->lr = saved_lr;
+  context->r[1] = saved_r1;
+  if (out.action == RtlUnwindAction::kContinueAtTarget) {
+    for (uint32_t n = 0; n < 32; ++n) {
+      context->r[n] = out.ctx.gpr[n];
+      context->f[n] = std::bit_cast<double>(out.ctx.fpr[n]);
+    }
+    context->set_cr(out.ctx.cr);
+    context->lr = out.ctx.iar;
+    XELOGD("RtlUnwind: jumping to 0x{:08X} with sp=0x{:08X}", out.ctx.iar,
+           uint32_t(out.ctx.gpr[1]));
+    return uint32_t(out.ctx.gpr[3]);
+  }
+  XELOGE("RtlUnwind: {}; returning without unwinding",
+         out.action == RtlUnwindAction::kUnsupported
+             ? "an unwind step is not supported"
+             : "the target frame was not reached");
+  return 0;
+}
+
+dword_result_t RtlUnwind_entry(dword_t target_frame, dword_t target_ip,
+                               dword_t exception_record,
+                               dword_t return_value,
+                               const ppc_context_t& context) {
+  return RunRtlUnwind(target_frame, target_ip, exception_record, return_value,
+                      context);
+}
+DECLARE_XBOXKRNL_EXPORT1(RtlUnwind, kDebug, kSketchy);
 
 // Walks the back chain, annotating each frame with its .pdata entry.
 // A frame holds its entry sp in the back chain word and its saved lr 8 bytes
