@@ -19,6 +19,7 @@
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/pdata_lookup.h"
 #include "xenia/kernel/util/seh_dispatch.h"
+#include "xenia/kernel/util/seh_dispatch_exception.h"
 #include "xenia/kernel/util/seh_rtl_unwind.h"
 #include "xenia/kernel/util/context_capture.h"
 #include "xenia/kernel/util/shim_utils.h"
@@ -1185,6 +1186,131 @@ void HandleCppException(pointer_t<X_EXCEPTION_RECORD> record,
   }
 }
 
+// First phase of the 1888 kernel's exception dispatch (0x8006F838) on the
+// running thread's registers; see util/seh_dispatch_exception.h. The kernel
+// walks from its own wrapper frame; here the walk starts at the caller of
+// RtlRaiseException with Iar = lr (the return address, where the kernel
+// resumes). Returns true when a handler took the exception: the registers are
+// then the (possibly handler-modified) CONTEXT and lr points at its Iar.
+static bool TryDispatchGuestException(uint32_t er_ptr, PPCContext* context) {
+  using namespace xe::kernel::util::seh;
+  auto* thread = XThread::GetCurrentThread();
+  if (!thread || !context || !IsGuestRangeReadable(er_ptr, 20)) {
+    return false;
+  }
+  const uint32_t saved_lr = uint32_t(context->lr);
+  const uint64_t saved_r1 = context->r[1];
+
+  UnwindContext ctx{};
+  for (uint32_t n = 0; n < 32; ++n) {
+    ctx.gpr[n] = context->r[n];
+    ctx.fpr[n] = std::bit_cast<uint64_t>(context->f[n]);
+  }
+  ctx.iar = saved_lr;
+  ctx.lr = saved_lr;
+  ctx.cr = uint32_t(context->cr());
+
+  ExceptionRecord er;
+  er.code = ReadGuestWord(er_ptr);
+  er.flags = ReadGuestWord(er_ptr + 4);
+  er.address = ReadGuestWord(er_ptr + 12);
+
+  UnwindMemory mem;
+  mem.read_insn = [](uint32_t pc) { return ReadGuestWord(pc); };
+  mem.read32 = [](uint32_t a) { return ReadGuestWord(a); };
+  mem.read64 = [](uint32_t a) { return LoadGuestQword(a); };
+  mem.lookup_function = [](uint32_t pc, xe::kernel::util::PdataEntry* e) {
+    FoundFunction f;
+    if (!GuestFindFunction(pc, &f)) return false;
+    *e = f.entry;
+    return true;
+  };
+
+  const uint32_t scratch = kernel_memory()->SystemHeapAlloc(
+      kGuestExceptionRecordSize + kGuestDispatcherContextSize +
+      kGuestContextSize);
+  if (!scratch) {
+    return false;
+  }
+  const uint32_t er_addr = scratch;
+  const uint32_t dc_addr = scratch + kGuestExceptionRecordSize;
+  const uint32_t ctx_addr = dc_addr + kGuestDispatcherContextSize;
+
+  DispatchExceptionEnv env;
+  const uint32_t kpcr = uint32_t(context->r[13]);
+  env.stack_high = ReadGuestWord(kpcr + 0x70);
+  env.stack_low = ReadGuestWord(kpcr + 0x74);
+  env.lookup = [](uint32_t pc, FoundFunction* out) {
+    return GuestFindFunction(pc, out);
+  };
+  env.virtual_unwind = [&mem](uint32_t pc, const FoundFunction* found,
+                              UnwindContext& c, uint32_t* next_pc,
+                              bool* in_function, uint32_t* frame,
+                              bool* wrote) {
+    auto r = VirtualUnwind(pc, found ? &found->entry : nullptr, c, mem);
+    if (r.status != VirtualUnwindStatus::kOk) {
+      return false;
+    }
+    *next_pc = r.next_pc;
+    *wrote = r.outputs_written;
+    if (r.outputs_written) {
+      *in_function = r.in_function;
+      *frame = r.establisher_frame;
+    }
+    return true;
+  };
+  env.call_handler = [&](ExceptionRecord& e, uint32_t frame, UnwindContext& c,
+                         DispatcherContext& dc) {
+    // [Begin - 8] holds the handler; a bad one is treated as ContinueSearch.
+    const uint32_t handler = ReadGuestWord(dc.entry.begin - 8);
+    if (!IsGuestRangeReadable(handler, 4)) {
+      XELOGE("Exception dispatch: handler 0x{:08X} of frame 0x{:08X} is not "
+             "code",
+             handler, frame);
+      return int32_t(1);
+    }
+    std::memset(kernel_memory()->TranslateVirtual(er_addr), 0,
+                kGuestExceptionRecordSize);
+    StoreGuestWord(er_addr, e.code);
+    StoreGuestWord(er_addr + 4, e.flags);
+    StoreGuestWord(er_addr + 12, e.address);
+    StoreGuestWord(dc_addr, dc.control_pc);
+    StoreGuestWord(dc_addr + 4, dc.entry_address);
+    StoreGuestWord(dc_addr + 8, dc.establisher_frame);
+    StoreGuestWord(dc_addr + 12, ctx_addr);
+    WriteGuestContext(ctx_addr, c);
+    uint64_t args[4] = {er_addr, frame, ctx_addr, dc_addr};
+    const uint64_t result = kernel_state()->processor()->Execute(
+        thread->thread_state(), handler, args, 4);
+    context->lr = saved_lr;
+    context->r[1] = saved_r1;
+    ReadGuestContext(ctx_addr, &c);
+    e.flags = ReadGuestWord(er_addr + 4);
+    dc.establisher_frame = ReadGuestWord(dc_addr + 8);
+    return int32_t(result);
+  };
+  env.raise_status = [](uint32_t status) {
+    XELOGE("Exception dispatch: the kernel would raise 0x{:08X} here; not "
+           "delivered",
+           status);
+  };
+
+  const auto result = DispatchException(er, ctx, env);
+  kernel_memory()->SystemHeapFree(scratch);
+  context->lr = saved_lr;
+  context->r[1] = saved_r1;
+  if (result != DispatchExceptionResult::kHandled) {
+    return false;
+  }
+  for (uint32_t n = 0; n < 32; ++n) {
+    context->r[n] = ctx.gpr[n];
+    context->f[n] = std::bit_cast<double>(ctx.fpr[n]);
+  }
+  context->set_cr(ctx.cr);
+  context->lr = ctx.iar;
+  return true;
+}
+
 void RtlRaiseException_entry(pointer_t<X_EXCEPTION_RECORD> record,
                              const ppc_context_t& context) {
   switch (record->code) {
@@ -1198,9 +1324,16 @@ void RtlRaiseException_entry(pointer_t<X_EXCEPTION_RECORD> record,
     }
   }
 
-  // TODO(benvanik): unwinding.
-  // This is going to suck.
-  // xe::debugging::Break();
+  // Warnings and breakpoints (0x8xxxxxxx) went to the kernel debugger, not to
+  // the frames' handlers; they are still only logged. Any other code gets the
+  // first dispatch phase: a handler that continues execution resumes the guest
+  // after the call. Without one it is logged as before.
+  if ((uint32_t(record->code) >> 28) != 8 &&
+      TryDispatchGuestException(record.guest_address(), context)) {
+    XELOGD("Guest exception 0x{:08X} handled by a frame handler",
+           uint32_t(record->code));
+    return;
+  }
 
   // RtlRaiseException definitely wasn't a noreturn function, we can return
   // safe-ish
@@ -1212,7 +1345,7 @@ void RtlRaiseException_entry(pointer_t<X_EXCEPTION_RECORD> record,
       uint32_t(record->code), uint32_t(record->exception_flags),
       uint32_t(record->exception_address), uint32_t(record->number_parameters));
 }
-DECLARE_XBOXKRNL_EXPORT1(RtlRaiseException, kDebug, kStub);
+DECLARE_XBOXKRNL_EXPORT1(RtlRaiseException, kDebug, kSketchy);
 
 // RtlCaptureContext(CONTEXT* context). In the real kernel (build 1888,
 // 0x80060880) it stores ContextFlags = 0x17 and traps; the kernel fills the
