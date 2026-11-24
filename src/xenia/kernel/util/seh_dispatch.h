@@ -21,21 +21,26 @@ namespace kernel {
 namespace util {
 namespace seh {
 
-// Lógica do laço de escopos do __C_specific_handler (kernel 1888, 0x8006FE98),
-// sem tocar na memória do convidado: os filtros e os finalizadores são
-// chamados por callbacks (no emulador serão chamadas reentrantes do convidado).
+// Lógica do laço de escopos do __C_specific_handler (kernel 1888,
+// 0x8006FE98), sem tocar na memória do convidado: os filtros, os finalizadores
+// e o RtlUnwind entram por callbacks. O ControlPc comparado em todos os
+// escopos é o original; só o DispatcherContext.ControlPc recebe End+4 depois
+// de cada finalizador (0x8006FFC0).
 struct DispatchResult {
   Disposition disposition;
-  // Verdadeiro quando um filtro pediu para desenrolar até `jump_target`.
-  bool unwind_to_target;
-  uint32_t jump_target;
+  // Novo DispatcherContext.ControlPc, quando um finalizador rodou.
+  bool control_pc_changed;
+  uint32_t new_control_pc;
 };
 
 struct DispatchCallbacks {
-  // Devolve o resultado do filtro do escopo (negativo, 0 ou positivo).
+  // Resultado do filtro do escopo (negativo, 0 ou positivo).
   std::function<int32_t(const ScopeEntry&)> run_filter;
-  // Roda o finalizador do escopo; `control_pc` é o novo ControlPc.
-  std::function<void(const ScopeEntry&, uint32_t control_pc)> run_finalizer;
+  // Roda o finalizador do escopo (abnormal termination = 1).
+  std::function<void(const ScopeEntry&)> run_finalizer;
+  // Filtro positivo: RtlUnwind(frame, JumpTarget, ...). Devolve true se o
+  // desenrolar saltou (o kernel não volta); falso, o laço continua.
+  std::function<bool(const ScopeEntry&)> unwind_to;
 };
 
 inline DispatchResult DispatchScopes(const std::vector<ScopeEntry>& scopes,
@@ -43,6 +48,7 @@ inline DispatchResult DispatchScopes(const std::vector<ScopeEntry>& scopes,
                                      uint32_t exception_flags,
                                      uint32_t target_ip,
                                      const DispatchCallbacks& cb) {
+  DispatchResult result{Disposition::kContinueSearch, false, 0};
   if (!IsUnwinding(exception_flags)) {
     for (const auto& e : scopes) {
       if (!ScopeHandlesDispatch(e, control_pc)) continue;
@@ -50,24 +56,26 @@ inline DispatchResult DispatchScopes(const std::vector<ScopeEntry>& scopes,
         case FilterAction::kContinueExecution:
           return {Disposition::kContinueExecution, false, 0};
         case FilterAction::kUnwindToTarget:
-          return {Disposition::kContinueSearch, true, e.jump_target};
+          if (cb.unwind_to(e)) return result;
+          break;
         case FilterAction::kNextScope:
           break;
       }
     }
-    return {Disposition::kContinueSearch, false, 0};
+    return result;
   }
   for (const auto& e : scopes) {
     UnwindStep step = PlanUnwindStep(e, control_pc, target_ip);
     if (step.action == UnwindAction::kStop) {
-      return {Disposition::kContinueSearch, false, 0};
+      return result;
     }
     if (step.action == UnwindAction::kTerminate) {
-      cb.run_finalizer(e, step.new_control_pc);
-      control_pc = step.new_control_pc;
+      cb.run_finalizer(e);
+      result.control_pc_changed = true;
+      result.new_control_pc = step.new_control_pc;
     }
   }
-  return {Disposition::kContinueSearch, false, 0};
+  return result;
 }
 
 }  // namespace seh

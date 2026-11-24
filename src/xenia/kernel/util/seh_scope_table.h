@@ -17,9 +17,10 @@ namespace kernel {
 namespace util {
 
 // Tabela de escopos do __C_specific_handler, lida do kernel 1888
-// (0x8006FE98). O dado do handler fica em [BeginAddress - 4] da função e é
-// { uint32 count; entradas[count] }, cada entrada com 16 bytes:
-// { Begin, End, Handler (filtro ou finally), JumpTarget }.
+// (0x8006FE98). Em [BeginAddress - 4] da função fica um PONTEIRO para a
+// tabela { uint32 count; entradas[count] } (entradas a partir de +4), cada
+// entrada com 16 bytes: { Begin, End, Handler (filtro ou finally),
+// JumpTarget }. Begin e End são absolutos e comparados sem sinal.
 // JumpTarget == 0 marca um __finally; senão é um __except.
 namespace seh {
 
