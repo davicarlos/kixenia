@@ -9,6 +9,7 @@
 
 #include <bit>
 #include <cstring>
+#include <vector>
 
 #include "xenia/base/debugging.h"
 #include "xenia/base/logging.h"
@@ -17,6 +18,7 @@
 #include "xenia/emulator.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/pdata_lookup.h"
+#include "xenia/kernel/util/seh_dispatch.h"
 #include "xenia/kernel/util/seh_rtl_unwind.h"
 #include "xenia/kernel/util/context_capture.h"
 #include "xenia/kernel/util/shim_utils.h"
@@ -408,24 +410,21 @@ static bool GuestFindFunction(uint32_t pc,
   return true;
 }
 
-static uint32_t RunRtlUnwind(uint32_t target_frame, uint32_t target_ip,
-                             uint32_t er_ptr, uint32_t return_value,
-                             PPCContext* context) {
+// Unwinds from `ctx` (the registers at `control_pc`) to `target_frame`. On
+// success points `context` (the running thread's) at the target and returns
+// true; the caller returns through the import thunk, which jumps there.
+static bool RunUnwindFrom(xe::kernel::util::seh::UnwindContext ctx,
+                          uint32_t control_pc, uint32_t target_frame,
+                          uint32_t target_ip, uint32_t er_ptr,
+                          uint32_t return_value, PPCContext* context,
+                          uint32_t* result_r3) {
   using namespace xe::kernel::util::seh;
   auto* thread = XThread::GetCurrentThread();
   if (!thread || !context) {
-    return 0;
+    return false;
   }
   const uint32_t saved_lr = uint32_t(context->lr);
   const uint64_t saved_r1 = context->r[1];
-
-  UnwindContext ctx{};
-  for (uint32_t n = 0; n < 32; ++n) {
-    ctx.gpr[n] = context->r[n];
-    ctx.fpr[n] = std::bit_cast<uint64_t>(context->f[n]);
-  }
-  ctx.lr = saved_lr;
-  ctx.cr = uint32_t(context->cr());
 
   ExceptionRecord er_in{};
   const ExceptionRecord* er_in_ptr = nullptr;
@@ -512,7 +511,7 @@ static uint32_t RunRtlUnwind(uint32_t target_frame, uint32_t target_ip,
   };
 
   const auto out = RtlUnwindCore(target_frame, target_ip, er_in_ptr,
-                                 return_value, ctx, saved_lr - 4, env);
+                                 return_value, ctx, control_pc, env);
   // The handlers ran guest code on this context: put back what the import
   // thunk returns through.
   context->lr = saved_lr;
@@ -526,23 +525,122 @@ static uint32_t RunRtlUnwind(uint32_t target_frame, uint32_t target_ip,
     context->lr = out.ctx.iar;
     XELOGD("RtlUnwind: jumping to 0x{:08X} with sp=0x{:08X}", out.ctx.iar,
            uint32_t(out.ctx.gpr[1]));
-    return uint32_t(out.ctx.gpr[3]);
+    *result_r3 = uint32_t(out.ctx.gpr[3]);
+    return true;
   }
   XELOGE("RtlUnwind: {}; returning without unwinding",
          out.action == RtlUnwindAction::kUnsupported
              ? "an unwind step is not supported"
              : "the target frame was not reached");
-  return 0;
+  return false;
 }
 
 dword_result_t RtlUnwind_entry(dword_t target_frame, dword_t target_ip,
                                dword_t exception_record,
                                dword_t return_value,
                                const ppc_context_t& context) {
-  return RunRtlUnwind(target_frame, target_ip, exception_record, return_value,
-                      context);
+  using xe::kernel::util::seh::UnwindContext;
+  UnwindContext ctx{};
+  for (uint32_t n = 0; n < 32; ++n) {
+    ctx.gpr[n] = context->r[n];
+    ctx.fpr[n] = std::bit_cast<uint64_t>(context->f[n]);
+  }
+  ctx.lr = uint32_t(context->lr);
+  ctx.cr = uint32_t(context->cr());
+  uint32_t r3 = 0;
+  RunUnwindFrom(ctx, uint32_t(context->lr) - 4, target_frame, target_ip,
+                exception_record, return_value, context, &r3);
+  return r3;
 }
 DECLARE_XBOXKRNL_EXPORT1(RtlUnwind, kDebug, kSketchy);
+
+// __C_specific_handler(ExceptionRecord, EstablisherFrame, ContextRecord,
+// DispatcherContext) (kernel 1888, 0x8006FE98). [DispatcherContext+4] is the
+// function's .pdata entry, [Begin - 4] a pointer to { count; scopes[] } and
+// each scope is { Begin, End, Handler, JumpTarget }. A filter is called as
+// handler(&{ExceptionRecord, ContextRecord}) with r12 = the establisher frame
+// (the thunk at 0x800BCB54), a finalizer as handler(1) the same way.
+dword_result_t __C_specific_handler_entry(dword_t er_ptr, dword_t frame,
+                                        dword_t ctx_ptr, dword_t dc_ptr,
+                                        const ppc_context_t& context) {
+  using namespace xe::kernel::util::seh;
+  auto* thread = XThread::GetCurrentThread();
+  if (!thread || !IsGuestRangeReadable(er_ptr, 8) ||
+      !IsGuestRangeReadable(dc_ptr, 16)) {
+    return 1;
+  }
+  const uint32_t flags = ReadGuestWord(er_ptr + 4);
+  const uint32_t control_pc = ReadGuestWord(dc_ptr);
+  const uint32_t entry_ptr = ReadGuestWord(dc_ptr + 4);
+  if (!IsGuestRangeReadable(entry_ptr, 4)) {
+    return 1;
+  }
+  const uint32_t begin = ReadGuestWord(entry_ptr);
+  const uint32_t table = ReadGuestWord(begin - 4);
+  if (!IsGuestRangeReadable(table, 4)) {
+    return 1;
+  }
+  const uint32_t count = ReadGuestWord(table);
+  if (!count || count > 4096 || !IsGuestRangeReadable(table + 4, count * 16)) {
+    return 1;
+  }
+  std::vector<ScopeEntry> scopes;
+  for (uint32_t i = 0; i < count; ++i) {
+    const uint32_t e = table + 4 + 16 * i;
+    scopes.push_back({ReadGuestWord(e), ReadGuestWord(e + 4),
+                      ReadGuestWord(e + 8), ReadGuestWord(e + 12)});
+  }
+  const uint32_t target_ip =
+      IsGuestRangeReadable(ctx_ptr, 12) ? ReadGuestWord(ctx_ptr + 8) : 0;
+
+  const uint32_t saved_lr = uint32_t(context->lr);
+  const uint64_t saved_r1 = context->r[1];
+  auto call_handler = [&](uint32_t handler, uint64_t r3) -> int32_t {
+    if (!IsGuestRangeReadable(handler, 4)) {
+      XELOGE("__C_specific_handler: handler 0x{:08X} is not code", handler);
+      return 0;
+    }
+    context->r[12] = frame.value();
+    uint64_t args[1] = {r3};
+    const uint64_t result = kernel_state()->processor()->Execute(
+        thread->thread_state(), handler, args, 1);
+    context->lr = saved_lr;
+    context->r[1] = saved_r1;
+    return int32_t(result);
+  };
+
+  DispatchCallbacks cb;
+  cb.run_filter = [&](const ScopeEntry& e) {
+    const uint32_t ptrs = kernel_memory()->SystemHeapAlloc(8);
+    if (!ptrs) return int32_t(0);
+    StoreGuestWord(ptrs, er_ptr.value());
+    StoreGuestWord(ptrs + 4, ctx_ptr.value());
+    const int32_t r = call_handler(e.handler, ptrs);
+    kernel_memory()->SystemHeapFree(ptrs);
+    return r;
+  };
+  cb.run_finalizer = [&](const ScopeEntry& e) { call_handler(e.handler, 1); };
+  cb.unwind_to = [&](const ScopeEntry& e) {
+    // The kernel's own capture walks its frames up to the faulting context;
+    // here the walk starts from the ContextRecord itself.
+    UnwindContext uc{};
+    if (!IsGuestRangeReadable(ctx_ptr, kGuestContextSize)) return false;
+    ReadGuestContext(ctx_ptr, &uc);
+    uint32_t r3 = 0;
+    const bool jumped = RunUnwindFrom(uc, uc.iar, frame.value(), e.jump_target,
+                                      er_ptr.value(),
+                                      ReadGuestWord(er_ptr.value()), context,
+                                      &r3);
+    return jumped;
+  };
+
+  const auto result = DispatchScopes(scopes, control_pc, flags, target_ip, cb);
+  if (result.control_pc_changed) {
+    StoreGuestWord(dc_ptr, result.new_control_pc);
+  }
+  return uint32_t(result.disposition);
+}
+DECLARE_XBOXKRNL_EXPORT1(__C_specific_handler, kDebug, kSketchy);
 
 // Walks the back chain, annotating each frame with its .pdata entry.
 // A frame holds its entry sp in the back chain word and its saved lr 8 bytes
