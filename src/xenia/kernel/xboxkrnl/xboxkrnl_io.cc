@@ -20,6 +20,7 @@
 #include "xenia/emulator.h"
 #include "xenia/kernel/info/file.h"
 #include "xenia/kernel/kernel_state.h"
+#include "xenia/kernel/util/fsc_cache_count.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_ob.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
@@ -802,15 +803,23 @@ dword_result_t NtQuerySymbolicLinkObject_entry(
 }
 DECLARE_XBOXKRNL_EXPORT1(NtQuerySymbolicLinkObject, kFileSystem, kImplemented);
 
-dword_result_t FscGetCacheElementCount_entry(dword_t r3) { return 0; }
-DECLARE_XBOXKRNL_EXPORT1(FscGetCacheElementCount, kFileSystem, kStub);
+// Ver util/fsc_cache_count.h (kernel 17559, 0x8006E920/0x8006E9D0).
+static std::mutex fsc_cache_mutex;
+static util::FscCacheCounts fsc_cache_counts;
 
-dword_result_t FscSetCacheElementCount_entry(dword_t unk_0, dword_t unk_1) {
-  // unk_0 = 0
-  // unk_1 looks like a count? in what units? 256 is a common value
-  return X_STATUS_SUCCESS;
+dword_result_t FscGetCacheElementCount_entry(dword_t type,
+                                             const ppc_context_t& ctx) {
+  std::lock_guard<std::mutex> lock(fsc_cache_mutex);
+  return fsc_cache_counts.Get(type, xeKeGetCurrentProcessType(ctx));
 }
-DECLARE_XBOXKRNL_EXPORT1(FscSetCacheElementCount, kFileSystem, kStub);
+DECLARE_XBOXKRNL_EXPORT1(FscGetCacheElementCount, kFileSystem, kImplemented);
+
+dword_result_t FscSetCacheElementCount_entry(dword_t type, dword_t count,
+                                             const ppc_context_t& ctx) {
+  std::lock_guard<std::mutex> lock(fsc_cache_mutex);
+  return fsc_cache_counts.Set(type, xeKeGetCurrentProcessType(ctx), count);
+}
+DECLARE_XBOXKRNL_EXPORT1(FscSetCacheElementCount, kFileSystem, kImplemented);
 
 struct X_DRIVE_GEOMETRY {
   xe::be<uint32_t> sector_count;
