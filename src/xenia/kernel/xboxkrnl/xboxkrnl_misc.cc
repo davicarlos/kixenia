@@ -12,6 +12,7 @@
 #include "xenia/base/math.h"
 #include "xenia/cpu/lzx.h"
 #include "xenia/cpu/processor.h"
+#include "xenia/kernel/util/rmc_request.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 #include "xenia/kernel/xthread.h"
@@ -178,6 +179,22 @@ dword_result_t MicDeviceRequest_entry(pointer_t<X_MIC_DEVICE> device_ptr) {
   return X_STATUS_PENDING;
 }
 DECLARE_XBOXKRNL_EXPORT1(MicDeviceRequest, kNone, kStub);
+
+// Ausente no kernel 1888; forma lida na biblioteca de microfone do Dance
+// Central 3 (ver util/rmc_request.h). Sem dispositivo Rmc: o tipo 0 informa
+// "não conectado" e os demais falham na hora sem chamar a rotina de conclusão.
+dword_result_t RmcDeviceRequest_entry(lpvoid_t request) {
+  const bool has_request = static_cast<bool>(request);
+  const uint16_t type =
+      has_request ? xe::load_and_swap<uint16_t>(request.as<uint8_t*>()) : 0;
+  const util::RmcResult result = util::HandleRmcRequest(has_request, type);
+  if (result.write_state) {
+    xe::store_and_swap<uint32_t>(request.as<uint8_t*>() + 4,
+                                 util::kRmcStateNotConnected);
+  }
+  return result.status;
+}
+DECLARE_XBOXKRNL_EXPORT1(RmcDeviceRequest, kNone, kSketchy);
 
 // The kernel's LZX decompression as cabinets use it. A context keeps the
 // stream and each call passes one compressed frame.
