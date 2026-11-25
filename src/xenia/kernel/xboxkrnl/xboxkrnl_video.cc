@@ -9,10 +9,13 @@
 
 #include "xenia/kernel/xboxkrnl/xboxkrnl_video.h"
 
+#include <mutex>
+
 #include "xenia/base/logging.h"
 #include "xenia/emulator.h"
 #include "xenia/gpu/graphics_system.h"
 #include "xenia/kernel/kernel_state.h"
+#include "xenia/kernel/util/display_info.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/util/video_flags.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
@@ -178,11 +181,20 @@ struct X_DISPLAY_INFO {
 };
 static_assert_size(X_DISPLAY_INFO, 0x58);
 
+// Parte do cache de display que VdInitializeScalerCommandBuffer grava (kernel
+// 1888, 0x8009C5A0). Antes dela, filtros e overscan ficam 0.
+static std::mutex display_scaler_mutex;
+static bool display_scaler_set = false;
+static util::ScalerDisplayFields display_scaler_fields;
+static X_D3DFILTER_PARAMETERS display_vertical_filter_params;
+static X_D3DFILTER_PARAMETERS display_horizontal_filter_params;
+
 void VdGetCurrentDisplayInformation_entry(
     pointer_t<X_DISPLAY_INFO> display_info) {
   X_VIDEO_MODE mode;
   VdQueryVideoMode(&mode, false);
 
+  // Campos da troca de modo (0x80094298..0x800943E0).
   display_info.Zero();
   display_info->front_buffer_width = (uint16_t)mode.display_width;
   display_info->front_buffer_height = (uint16_t)mode.display_height;
@@ -191,20 +203,37 @@ void VdGetCurrentDisplayInformation_entry(
   display_info->scaler_parameters.scaler_source_rect.y2 = mode.display_height;
   display_info->scaler_parameters.scaled_output_width = mode.display_width;
   display_info->scaler_parameters.scaled_output_height = mode.display_height;
-  display_info->scaler_parameters.horizontal_filter_type = 1;
-  display_info->scaler_parameters.vertical_filter_type = 1;
 
-  display_info->display_window_overscan_left = 320;
-  display_info->display_window_overscan_top = 180;
-  display_info->display_window_overscan_right = 320;
-  display_info->display_window_overscan_bottom = 180;
   display_info->display_width = (uint16_t)mode.display_width;
   display_info->display_height = (uint16_t)mode.display_height;
   display_info->display_refresh_rate = mode.refresh_rate;
   display_info->display_interlaced = mode.is_interlaced;
   display_info->actual_display_width = (uint16_t)mode.display_width;
+
+  std::lock_guard<std::mutex> lock(display_scaler_mutex);
+  if (!display_scaler_set) {
+    return;
+  }
+  const util::ScalerDisplayFields& f = display_scaler_fields;
+  auto& scaler = display_info->scaler_parameters;
+  display_info->front_buffer_width = f.front_buffer_width;
+  display_info->front_buffer_height = f.front_buffer_height;
+  scaler.scaler_source_rect.x1 = f.source_x1;
+  scaler.scaler_source_rect.y1 = f.source_y1;
+  scaler.scaler_source_rect.x2 = f.source_x2;
+  scaler.scaler_source_rect.y2 = f.source_y2;
+  scaler.scaled_output_width = f.scaled_output_width;
+  scaler.scaled_output_height = f.scaled_output_height;
+  scaler.vertical_filter_type = f.vertical_filter_type;
+  scaler.vertical_filter_parameters = display_vertical_filter_params;
+  scaler.horizontal_filter_type = f.horizontal_filter_type;
+  scaler.horizontal_filter_parameters = display_horizontal_filter_params;
+  display_info->display_window_overscan_left = f.overscan_left;
+  display_info->display_window_overscan_top = f.overscan_top;
+  display_info->display_window_overscan_right = f.overscan_right;
+  display_info->display_window_overscan_bottom = f.overscan_bottom;
 }
-DECLARE_XBOXKRNL_EXPORT1(VdGetCurrentDisplayInformation, kVideo, kStub);
+DECLARE_XBOXKRNL_EXPORT1(VdGetCurrentDisplayInformation, kVideo, kSketchy);
 
 void VdQueryVideoMode(X_VIDEO_MODE* video_mode,
                       [[maybe_unused]] bool is_internal_resolution) {
@@ -405,6 +434,31 @@ dword_result_t VdInitializeScalerCommandBuffer_entry(
   auto dest = dest_ptr.as_array<uint32_t>();
   for (size_t i = 0; i < dest_count; ++i) {
     dest[i] = 0x80000000;
+  }
+
+  {
+    // Cache de display (0x8009C5F8..0x8009C6BC). O 10º argumento é o bloco de
+    // estado do scaler do jogo; o overscan sai dos seus campos +1312/+1304/
+    // +1316/+1308.
+    util::ScalerOverscanWords overscan{};
+    if (unk9) {
+      auto block = unk9.as<uint8_t*>();
+      overscan.at_1312 = xe::load_and_swap<uint32_t>(block + 1312);
+      overscan.at_1304 = xe::load_and_swap<uint32_t>(block + 1304);
+      overscan.at_1316 = xe::load_and_swap<uint32_t>(block + 1316);
+      overscan.at_1308 = xe::load_and_swap<uint32_t>(block + 1308);
+    }
+    std::lock_guard<std::mutex> lock(display_scaler_mutex);
+    display_scaler_fields = util::ScalerFieldsFromCommandBuffer(
+        scaler_source_xy, scaler_source_wh, scaled_output_wh, front_buffer_wh,
+        vertical_filter_type, horizontal_filter_type, overscan);
+    display_vertical_filter_params = vertical_filter_params
+                                         ? *vertical_filter_params
+                                         : X_D3DFILTER_PARAMETERS{};
+    display_horizontal_filter_params = horizontal_filter_params
+                                           ? *horizontal_filter_params
+                                           : X_D3DFILTER_PARAMETERS{};
+    display_scaler_set = true;
   }
 
   uint32_t fb_x = (scaled_output_wh >> 16) & 0xFFFF;
