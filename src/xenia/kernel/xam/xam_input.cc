@@ -13,6 +13,7 @@
 #include "xenia/hid/input_system.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/shim_utils.h"
+#include "xenia/kernel/util/xinput_caps_plan.h"
 #include "xenia/kernel/xam/xam_private.h"
 #include "xenia/ui/virtual_key.h"
 #include "xenia/xbox.h"
@@ -56,44 +57,28 @@ dword_result_t XamEnableInactivityProcessing_entry(dword_t inactivity_index,
 }
 DECLARE_XAM_EXPORT1(XamEnableInactivityProcessing, kInput, kStub);
 
+// Ver util/xinput_caps_plan.h (xam 17559, 0x816F12B8). O xam não testa caps
+// nulo (o memset falharia); aqui ele é recusado. Os campos vêm do descritor do
+// controle (driver do kernel 0x800EE2A0), que o sistema de entrada preenche.
 dword_result_t XamInputGetCapabilitiesEx_entry(
-    dword_t unk, dword_t user_index, dword_t flags,
+    dword_t version, dword_t user_index, dword_t flags,
     pointer_t<X_INPUT_CAPABILITIES_EX> caps) {
-  if (unk > 1) {
-    return X_ERROR_NOT_SUPPORTED;
+  const util::XInputCapsPlan plan =
+      util::PlanXInputCapabilitiesEx(version, user_index, flags);
+  if (plan.early_error == util::kXInputCapsNotSupported) {
+    return plan.early_error;
   }
-
-  // Fail-safe check
   if (!caps) {
     return X_ERROR_BAD_ARGUMENTS;
   }
-
   caps.Zero();
-
-  if ((flags & X_INPUT_FLAG::X_INPUT_FLAG_ANY_USER) != 0) {
-    // should trap
-  }
-
-  if ((flags & 4) != 0) {
-    // should trap
-  }
-
-  uint32_t actual_user_index = user_index;
-  if ((actual_user_index & XUserIndexAny) == XUserIndexAny ||
-      (flags & X_INPUT_FLAG::X_INPUT_FLAG_ANY_USER)) {
-    // Always pin user to 0.
-    actual_user_index = 0;
-  }
-
-  uint32_t actual_flags = flags;
-  if (!flags) {
-    actual_flags = X_INPUT_FLAG::X_INPUT_FLAG_GAMEPAD |
-                   X_INPUT_FLAG::X_INPUT_FLAG_KEYBOARD;
+  if (plan.early_error) {
+    return plan.early_error;
   }
 
   auto input_system = kernel_state()->emulator()->input_system();
   auto lock = input_system->lock();
-  return input_system->GetCapabilities(actual_user_index, actual_flags, caps);
+  return input_system->GetCapabilities(user_index, plan.flags, caps);
 }
 DECLARE_XAM_EXPORT1(XamInputGetCapabilitiesEx, kInput, kSketchy);
 
