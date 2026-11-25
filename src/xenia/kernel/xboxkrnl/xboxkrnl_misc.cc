@@ -7,11 +7,14 @@
  ******************************************************************************
  */
 
+#include <cstring>
 #include <memory>
 
 #include "xenia/base/math.h"
 #include "xenia/cpu/lzx.h"
+#include "xenia/cpu/backend/backend.h"
 #include "xenia/cpu/processor.h"
+#include "xenia/kernel/util/fpu_state_save.h"
 #include "xenia/kernel/util/rmc_request.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
@@ -97,26 +100,51 @@ void KeEnableFpuExceptions_entry(
 }
 DECLARE_XBOXKRNL_EXPORT1(KeEnableFpuExceptions, kNone, kImplemented);
 
-void KeSaveFloatingPointState_entry(const ppc_context_t& ctx) {
-  // Probably we should use: thread_fpu_related to store/restore state
-  X_KTHREAD* kthread = ctx->TranslateVirtual(
-      ctx->TranslateVirtualGPR<X_KPCR*>(ctx->r[13])->prcb_data.current_thread);
-
-  for (size_t i = 0; i < xe::countof(ctx->f); ++i) {
-    kthread->fpu_context[i] = ctx->f[i];
+// Ver util/fpu_state_save.h (kernel 17559 0x8007599C / 0x80075970). A marca da
+// região é o byte KPCR+0xA (alto de unk_0A); o estado salvo é o da KTHREAD
+// (+0x980 FPSCR, +0x988 f0..f31). Mudar o FPSCR exige ajustar o arredondamento
+// do host.
+static void RunFpuSaveRestore(const ppc_context_t& ctx, bool save) {
+  auto* kpcr = ctx->TranslateVirtualGPR<X_KPCR*>(ctx->r[13]);
+  X_KTHREAD* kthread =
+      ctx->TranslateVirtual(kpcr->prcb_data.current_thread);
+  util::FpuSaveState state;
+  state.in_region = (kpcr->unk_0A >> 8) != 0;
+  for (size_t i = 0; i < 32; ++i) {
+    state.saved_f[i] = kthread->fpu_context[i];
   }
+  const double saved_fpscr = kthread->fpscr;
+  std::memcpy(&state.saved_fpscr, &saved_fpscr, sizeof(state.saved_fpscr));
+
+  uint32_t fpscr = ctx->fpscr.value;
+  if (save) {
+    util::FpuSave(state, ctx->f, fpscr);
+  } else {
+    util::FpuRestore(state, ctx->f, fpscr);
+  }
+  ctx->fpscr.value = fpscr;
+  ctx->processor->backend()->SetGuestRoundingMode(
+      ctx.value(), ctx->fpscr.bits.rn | (ctx->fpscr.bits.ni << 2));
+
+  kpcr->unk_0A = uint16_t((state.in_region ? 1u : 0u) << 8) |
+                 (kpcr->unk_0A & 0xFF);
+  for (size_t i = 0; i < 32; ++i) {
+    kthread->fpu_context[i] = state.saved_f[i];
+  }
+  double fpscr_image;
+  std::memcpy(&fpscr_image, &state.saved_fpscr, sizeof(fpscr_image));
+  kthread->fpscr = fpscr_image;
 }
-DECLARE_XBOXKRNL_EXPORT1(KeSaveFloatingPointState, kNone, kSketchy);
+
+void KeSaveFloatingPointState_entry(const ppc_context_t& ctx) {
+  RunFpuSaveRestore(ctx, true);
+}
+DECLARE_XBOXKRNL_EXPORT1(KeSaveFloatingPointState, kNone, kImplemented);
 
 void KeRestoreFloatingPointState_entry(const ppc_context_t& ctx) {
-  const X_KTHREAD* kthread = ctx->TranslateVirtual(
-      ctx->TranslateVirtualGPR<X_KPCR*>(ctx->r[13])->prcb_data.current_thread);
-
-  for (size_t i = 0; i < xe::countof(ctx->f); ++i) {
-    ctx->f[i] = kthread->fpu_context[i];
-  }
+  RunFpuSaveRestore(ctx, false);
 }
-DECLARE_XBOXKRNL_EXPORT1(KeRestoreFloatingPointState, kNone, kSketchy);
+DECLARE_XBOXKRNL_EXPORT1(KeRestoreFloatingPointState, kNone, kImplemented);
 
 static qword_result_t KeQueryInterruptTime_entry(const ppc_context_t& ctx) {
   auto kstate = ctx->kernel_state;
