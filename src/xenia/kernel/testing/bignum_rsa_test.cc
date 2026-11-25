@@ -275,3 +275,56 @@ TEST_CASE("XeCryptBnQwNeRsaPrvCrypt_rejects_more_than_32_qwords_per_prime",
   REQUIRE(XeCryptBnQwNeRsaPrvCrypt(in.data(), out.data(), key.data(), 66) == 0);
   REQUIRE(XeCryptBnQwNeRsaPrvCrypt(in.data(), out.data(), key.data(), 1) == 0);
 }
+
+namespace {
+
+int TestRandom(void* context, unsigned char* out, size_t len) {
+  auto* state = static_cast<uint64_t*>(context);
+  for (size_t i = 0; i < len; ++i) {
+    *state = *state * 6364136223846793005ull + 1442695040888963407ull;
+    out[i] = static_cast<unsigned char>(*state >> 56);
+  }
+  return 0;
+}
+
+TEST_CASE("XeCryptBnQwNeRsaKeyGen: rejeita tamanhos inválidos", "[rsa]") {
+  std::vector<uint8_t> pub(16 + 64 * 8), prv(16 + 64 * 8 + 5 * 32 * 8);
+  uint64_t seed = 1;
+  for (uint32_t bits : {0u, 384u, 511u, 1000u, 4224u}) {
+    REQUIRE(XeCryptBnQwNeRsaKeyGen(bits, 65537, pub.data(), prv.data(),
+                                   TestRandom, &seed) == 0);
+  }
+}
+
+TEST_CASE("XeCryptBnQwNeRsaKeyGen: par de 1024 bits funciona com Pub/Prv",
+          "[rsa]") {
+  const uint32_t bits = 1024, cqw = bits / 64;
+  std::vector<uint8_t> pub(16 + cqw * 8), prv(16 + cqw * 8 + 5 * (cqw / 2) * 8);
+  uint64_t seed = 0x1234;
+  REQUIRE(XeCryptBnQwNeRsaKeyGen(bits, 65537, pub.data(), prv.data(),
+                                 TestRandom, &seed) == 1);
+  // Cabeçalho big-endian: cqw = 16, expoente, 0.
+  REQUIRE(pub[3] == 16);
+  REQUIRE(pub[0] == 0);
+  REQUIRE(((pub[4] << 24) | (pub[5] << 16) | (pub[6] << 8) | pub[7]) == 65537);
+  REQUIRE(std::memcmp(pub.data(), prv.data(), 16 + cqw * 8) == 0);
+  // Mensagem menor que n (qword mais alto, que é o último, zerado).
+  std::vector<uint8_t> msg(cqw * 8), enc(cqw * 8), dec(cqw * 8);
+  for (uint32_t i = 0; i < (cqw - 1) * 8; ++i) msg[i] = uint8_t(i * 7 + 3);
+  REQUIRE(XeCryptBnQwNeRsaPubCrypt(msg.data(), enc.data(), pub.data() + 16,
+                                   cqw, 65537) == 1);
+  REQUIRE(enc != msg);
+  REQUIRE(XeCryptBnQwNeRsaPrvCrypt(enc.data(), dec.data(), prv.data(), cqw) ==
+          1);
+  REQUIRE(dec == msg);
+}
+
+TEST_CASE("XeCryptBnQwNeRsaKeyGen: expoente sem inverso falha", "[rsa]") {
+  std::vector<uint8_t> pub(16 + 8 * 8), prv(16 + 8 * 8 + 5 * 4 * 8);
+  uint64_t seed = 7;
+  // e = 4 é par: nunca tem inverso módulo (P-1)(Q-1).
+  REQUIRE(XeCryptBnQwNeRsaKeyGen(512, 4, pub.data(), prv.data(), TestRandom,
+                                 &seed) == 0);
+}
+
+}  // namespace

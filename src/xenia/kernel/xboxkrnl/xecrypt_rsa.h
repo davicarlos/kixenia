@@ -135,4 +135,86 @@ inline uint32_t XeCryptBnQwNeRsaPrvCrypt(const uint8_t* qw_a, uint8_t* qw_b,
   return 1;
 }
 
+// XeCryptBnQwNeRsaKeyGen(bits, exp, pub, prv) (kernel 17559, 0x80112408):
+// recusa bits que não sejam múltiplo de 128, < 512 ou > 4096
+// (0x80112428..3C); gera P e Q de bits/2, n = P*Q, d = e^-1 mod (P-1)(Q-1)
+// (sem inverso, falha: o kernel não tenta de novo), DP, DQ e CR = Q^-1 mod P.
+// pub = cabeçalho {cqw = bits/64, exp, 0} + n; prv = o mesmo cabeçalho + n,
+// P, Q, DP, DQ, CR (0x80112604..0x801126B4), no layout que
+// XeCryptBnQwNeRsaPrvCrypt lê. |random| enche um buffer de bytes aleatórios.
+// Devolve 1 ou 0.
+inline void XeCryptMpiToXboxLimbs(const mbedtls_mpi* in, uint8_t* limbs,
+                                  uint32_t num_qwords, bool* ok) {
+  std::vector<uint8_t> be(num_qwords * 8);
+  if (mbedtls_mpi_write_binary(in, be.data(), be.size())) {
+    *ok = false;
+    return;
+  }
+  for (uint32_t i = 0; i < num_qwords; i++) {
+    std::memcpy(&limbs[i * 8], &be[(num_qwords - 1 - i) * 8], 8);
+  }
+}
+
+inline void XeCryptStoreBe32(uint8_t* out, uint32_t value) {
+  out[0] = uint8_t(value >> 24);
+  out[1] = uint8_t(value >> 16);
+  out[2] = uint8_t(value >> 8);
+  out[3] = uint8_t(value);
+}
+
+using XeCryptRandomFn = int (*)(void* context, unsigned char* out, size_t len);
+
+inline uint32_t XeCryptBnQwNeRsaKeyGen(uint32_t bits, uint32_t exponent,
+                                       uint8_t* pub, uint8_t* prv,
+                                       XeCryptRandomFn random,
+                                       void* random_context) {
+  if ((bits & 0x7F) || bits < 512 || bits > 4096) {
+    return 0;
+  }
+  const uint32_t cqw = bits / 64;
+  const uint32_t half = cqw / 2;
+  mbedtls_mpi p, q, n, e, d, phi, p1, q1, dp, dq, cr;
+  mbedtls_mpi* all[] = {&p, &q, &n, &e, &d, &phi, &p1, &q1, &dp, &dq, &cr};
+  for (auto* m : all) {
+    mbedtls_mpi_init(m);
+  }
+  bool ok = !mbedtls_mpi_lset(&e, exponent);
+  // Primos de bits/2 até n ter exatamente |bits| bits e P != Q.
+  for (int tries = 0; ok && tries < 64; ++tries) {
+    ok = !mbedtls_mpi_gen_prime(&p, bits / 2, 0, random, random_context) &&
+         !mbedtls_mpi_gen_prime(&q, bits / 2, 0, random, random_context) &&
+         !mbedtls_mpi_mul_mpi(&n, &p, &q);
+    if (ok && mbedtls_mpi_cmp_mpi(&p, &q) != 0 &&
+        mbedtls_mpi_bitlen(&n) == bits) {
+      break;
+    }
+    if (tries == 63) {
+      ok = false;
+    }
+  }
+  ok = ok && !mbedtls_mpi_sub_int(&p1, &p, 1) &&
+       !mbedtls_mpi_sub_int(&q1, &q, 1) &&
+       !mbedtls_mpi_mul_mpi(&phi, &p1, &q1) &&
+       !mbedtls_mpi_inv_mod(&d, &e, &phi) &&
+       !mbedtls_mpi_mod_mpi(&dp, &d, &p1) &&
+       !mbedtls_mpi_mod_mpi(&dq, &d, &q1) && !mbedtls_mpi_inv_mod(&cr, &q, &p);
+  if (ok) {
+    for (uint8_t* key : {pub, prv}) {
+      XeCryptStoreBe32(key, cqw);
+      XeCryptStoreBe32(key + 4, exponent);
+      std::memset(key + 8, 0, 8);
+      XeCryptMpiToXboxLimbs(&n, key + 16, cqw, &ok);
+    }
+    uint8_t* part = prv + 16 + cqw * 8;
+    for (const mbedtls_mpi* m : {&p, &q, &dp, &dq, &cr}) {
+      XeCryptMpiToXboxLimbs(m, part, half, &ok);
+      part += half * 8;
+    }
+  }
+  for (auto* m : all) {
+    mbedtls_mpi_free(m);
+  }
+  return ok ? 1 : 0;
+}
+
 #endif  // XECRYPT_RSA_H_

@@ -531,6 +531,28 @@ dword_result_t XeCryptBnQwNeRsaPrvCrypt_entry(pointer_t<uint64_t> qw_a,
 }
 DECLARE_XBOXKRNL_EXPORT1(XeCryptBnQwNeRsaPrvCrypt, kNone, kImplemented);
 
+static int XeCryptHostRandom(void* context, unsigned char* out, size_t len) {
+  auto* engine = static_cast<std::random_device*>(context);
+  for (size_t i = 0; i < len; ++i) {
+    out[i] = static_cast<unsigned char>((*engine)());
+  }
+  return 0;
+}
+
+// XeCryptBnQwNeRsaKeyGen (kernel 17559, 0x80112408): ver xecrypt_rsa.h. As
+// saídas são aleatórias também no console.
+dword_result_t XeCryptBnQwNeRsaKeyGen_entry(dword_t bits, dword_t exponent,
+                                            lpvoid_t pub_ptr, lpvoid_t prv_ptr) {
+  if (!pub_ptr || !prv_ptr) {
+    return 0;
+  }
+  std::random_device engine;
+  return XeCryptBnQwNeRsaKeyGen(bits, exponent, pub_ptr.as<uint8_t*>(),
+                                prv_ptr.as<uint8_t*>(), XeCryptHostRandom,
+                                &engine);
+}
+DECLARE_XBOXKRNL_EXPORT1(XeCryptBnQwNeRsaKeyGen, kNone, kImplemented);
+
 dword_result_t XeCryptBnQwBeSigVerify_entry(pointer_t<XECRYPT_SIG> sig,
                                             lpvoid_t hash, lpstring_t salt,
                                             pointer_t<XECRYPT_RSA> rsa) {
