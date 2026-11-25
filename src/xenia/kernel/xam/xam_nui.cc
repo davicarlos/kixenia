@@ -26,6 +26,7 @@
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/kinect/kinect_device.h"
 #include "xenia/kernel/nui.h"
+#include "xenia/kernel/util/nui_cam_request.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xam/profile_manager.h"
 #include "xenia/kernel/xam/user_profile.h"
@@ -339,6 +340,11 @@ dword_result_t XamNuiGetTrueColorInfo_entry(dword_t unk, dword_t selector,
       {49.1f, 7.5f, 0.13f},    {160.5f, 10.0f, 0.1f},
       {402.4f, 15.0f, 0.06f},  {603.6f, 30.0f, 0.03f},
       {1207.2f, 30.0f, 0.02f}, {3418.8f, 30.0f, 0.01f}};
+  // xam 17559 (0x816F9B38): pedido 46 ao PsCamDeviceRequest; sem câmera o
+  // kernel dá 0xC000009D e o xam devolve 0xD000009D.
+  if (!kernel_state()->nui()->IsDeviceReady()) {
+    return util::NuiCamRequestResult(util::kCamStatusDeviceNotConnected);
+  }
   if (!buffer || !returned_size) {
     return X_E_INVALIDARG;
   }
