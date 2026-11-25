@@ -10,6 +10,7 @@
 #include <atomic>
 #include <bit>
 
+#include "xenia/base/clock.h"
 #include "xenia/apu/audio_system.h"
 #include "xenia/emulator.h"
 #include "xenia/kernel/kernel_state.h"
@@ -46,24 +47,27 @@ dword_result_t XAudioGetSpeakerConfig_entry(lpdword_t config_ptr) {
 }
 DECLARE_XBOXKRNL_EXPORT1(XAudioGetSpeakerConfig, kAudio, kImplemented);
 
+// Kernel 17559 (0x8012D5D8 -> 0x8012D0E0, rlwinm em 0x8012D0F8): guarda a
+// configuração sem o bit 0x40000000. Os efeitos dos bits 31/30 e 0x10000 no
+// driver de áudio não existem aqui.
 dword_result_t XAudioSetSpeakerConfig_entry(dword_t config) {
-  g_speaker_config = config.value();
+  g_speaker_config = config.value() & ~0x40000000u;
   g_speaker_config_set = true;
   return X_ERROR_SUCCESS;
 }
 DECLARE_XBOXKRNL_EXPORT1(XAudioSetSpeakerConfig, kAudio, kSketchy);
 
-// Kernel 1888: o thunk 0x800C9670 passa (out, tipo) a 0x800C9468, que zera 48
-// bytes da saída e, com o tipo 0..3, preenche 6 qwords com os contadores do
-// driver (lidos e reiniciados). Esses contadores não existem aqui, então fica
-// só o zero (sem atividade); o tipo não é usado. A forma antiga tratava o
+// Kernel 17559 (0x8012FCF8 -> 0x8012FA90): zera 48 bytes, preenche contadores
+// do driver conforme o tipo (aqui não existem: ficam 0) e grava em +32 a
+// frequência do contador (ver util/xaudio_driver_perf.h). A forma antiga tratava o
 // primeiro argumento como um handle 0x4155xxxx, o que o kernel não faz.
 dword_result_t XAudioQueryDriverPerformance_entry(lpvoid_t out_ptr,
                                                   dword_t type) {
   if (!out_ptr) {
     return X_E_INVALIDARG;
   }
-  xe::kernel::util::ClearXAudioDriverPerformance(out_ptr);
+  xe::kernel::util::FillXAudioDriverPerformance(out_ptr,
+                                                Clock::guest_tick_frequency());
   return X_ERROR_SUCCESS;
 }
 DECLARE_XBOXKRNL_EXPORT1(XAudioQueryDriverPerformance, kAudio, kSketchy);

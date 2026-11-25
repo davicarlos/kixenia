@@ -16,11 +16,15 @@
 
 namespace {
 
-TEST_CASE("XAudioQueryDriverPerformance: zera 48 bytes e só eles", "[xaudio]") {
+TEST_CASE("XAudioQueryDriverPerformance: zera 48 bytes e grava a frequência",
+          "[xaudio]") {
   uint8_t buf[64];
   std::memset(buf, 0xFF, sizeof(buf));
-  xe::kernel::util::ClearXAudioDriverPerformance(buf);
-  for (int i = 0; i < 48; ++i) REQUIRE(buf[i] == 0);
+  xe::kernel::util::FillXAudioDriverPerformance(buf, 50000000);
+  const uint8_t freq[8] = {0, 0, 0, 0, 0x02, 0xFA, 0xF0, 0x80};
+  for (int i = 0; i < 48; ++i) {
+    REQUIRE(buf[i] == ((i >= 32 && i < 40) ? freq[i - 32] : 0));
+  }
   for (int i = 48; i < 64; ++i) REQUIRE(buf[i] == 0xFF);
 }
 

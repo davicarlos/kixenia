@@ -246,7 +246,8 @@ void VdQueryVideoMode(X_VIDEO_MODE* video_mode,
   video_mode->display_height = display_res.second;
   video_mode->is_interlaced = cvars::interlaced;
   video_mode->is_widescreen = cvars::widescreen;
-  video_mode->is_hi_def = video_mode->display_width >= 0x500;
+  // Kernel 17559 0x800C6DA0..DCC (e 1888 0x80094E98): largura >= 1024.
+  video_mode->is_hi_def = video_mode->display_width >= 1024;
   video_mode->refresh_rate = GetVideoRefreshRate();
   video_mode->video_standard = GetVideoStandard();
   video_mode->pixel_rate = 0x8A;
