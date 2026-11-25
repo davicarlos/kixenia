@@ -112,3 +112,15 @@ Imagem carregada lida para um diretório fora do repositório; a memória do jog
 - O tempo da saída varia por execução (13,6 a 21,8 s medidos).
 
 **Ainda não provado:** por que o tratador de `init` termina cedo. Hipótese mais forte (SUPOSTO): um comando DTA do `init` falha ou devolve erro e o laço de comandos (0x824BC7F4 → 0x824B1510) o ignora, abortando em silêncio uma sequência que deveria ficar presa no laço final; a segunda é uma propriedade de configuração vazia. Próximo passo: registrar o retorno de cada 0x8266D200 e o tipo do resultado de cada 0x824BBDD0 (tipo 6 = erro).
+
+## Registro das chamadas de `Handle`/`Start` (2026-11-25)
+
+Medido com um gancho temporário na entrada e saída das funções (compilação com `--enable-ftrace`, patch não commitado). O rastro completo de chamadas é lento demais (~1000×) para chegar ao fim da inicialização, então só foram registradas as funções abaixo.
+
+- `0x82705F90` (slot 88) é chamado no quadro 361 e **retorna** no quadro ~440, com r3 = ponteiro para um objeto (`[r3]` = 0x82062438, 0x82062488). A inicialização dura ~80 quadros, não ~15 s.
+- `Handle` (`0x824BBDD0`) devolve `{valor, tipo}` em r3. Tipo **6 é `kDataUnhandled`** (não tratado, passa ao próximo tratador); não é erro. Muitas chamadas devolvem `{0, 6}` e isso é o caminho normal.
+- O `Handle(init)` do app (lr `0x8262EEDC`, objeto `0x82EE3A00`) recebe o array `{ui my_init ...}` e devolve o inteiro 0 (tipo 0).
+- Depois do retorno de `0x82705F90` há mais dois `Handle` com o array `{screen_change ...}`, ambos devolvem `{0, 6}`; ~70 quadros depois chega a escrita de aborto em `0x82311A68`.
+- Uma instância antiga do emulador, esquecida em segundo plano, escrevia no mesmo log e contaminou as primeiras execuções; o `pkill` precisa de `-9`.
+
+Não provado: por que o jogo não fica no laço principal depois de `screen_change`. Os `Handle` devolvem o esperado pelo padrão Milo; a causa mais provável continua fora dos imports de sistema.
