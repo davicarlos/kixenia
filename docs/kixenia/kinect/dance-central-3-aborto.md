@@ -99,3 +99,16 @@ Para ver se a saída vem de um script, o formato foi decodificado (leitura somen
 **Conclusão:** a decisão de encerrar não está nos scripts; é nativa (no executável), como o resto do laço. Os scripts só descrevem as telas. Logo a causa continua não provada, e o caminho que sobra é seguir o código nativo da tarefa 0x824B32C0 (que objeto ela executa) ou o carregamento de voz (thread 0x82310C80), sem inventar retornos.
 
 Ferramentas (fora do repositório): `~/Documentos/Projeto/ab-teste/{hdr_dec,ark_parse,ark_extract,dtb2txt}.py`.
+
+## Leitura do executável em tempo de execução (2026-11-24)
+
+Imagem carregada lida para um diretório fora do repositório; a memória do jogo em execução foi lida por `/proc/PID/mem` (base do convidado 0x100000000) e a pilha da thread principal foi amostrada a cada 4 ms (ferramenta temporária, não commitada). Correções às notas acima e o que ficou provado:
+
+- **A thread 0x82310C80 não carrega gramática.** Ela cria um ouvinte de notificações (`XamNotifyCreateListener`), bombeia `XNotifyGetNext` e, ao ver `0x0006001A`, chama `XamShowNuiGuideUI`. Ela só termina porque o `Run` zera o flag 0x82D5C790 depois de voltar: é consequência da saída, não causa. A `Bink Snd` provavelmente também.
+- **O `Run` (0x823126B0) chama uma única vez o slot 88 do objeto *(0x82D14904)** (= 0x82EE3A00, vtable 0x820B4F94, slot 88 = 0x82705F90) em 0x82312D74. Ao voltar, vai direto para o desligamento. Esse slot é a inicialização e execução do app inteiro; **não há laço nem flag de saída nele**. Ele registra três sinks de evento (`connection_status_changed`, `disk_error`, `kinect_guide_gesture`), chama 0x8262F2D8(this), depois procura a propriedade `augmented_photo` em `ui`, cria um objeto com 0x824B5080 e guarda o resultado de um cast em this+184.
+- **0x8262F2D8 não é o laço de quadros.** É uma inicialização grande (lê `[ui.cam]`, cria subsistemas) e termina com `Handle(init)` (0x824BBDD0) enviado ao próprio app: os ~15 s de execução são o tratador DTA de `init`, que roda scripts por `TaskMgr::Start` síncronos (0x8266D200) aninhados, com a `Task::Run` (0x824B32C0) dentro. Quando ele volta, tudo é linear até o desligamento.
+- **O fim de 15 s é normal para o fluxo do jogo**: a última coisa que roda é a criação do objeto em 0x827060E4 (uma Task de ~30 ms), e em seguida o 0x82705F90 retorna. O `Run` desliga e, depois que todas as threads terminam, o jogo escreve no endereço 0 em 0x82311A94 (função 0x82311A68, que registra o filtro 0x82311A40 e provoca a falha de propósito) e o Xenia relata a violação de acesso. **Essa escrita é a asserção de saída do jogo, não a causa**: ela vem depois do desligamento.
+- **Nenhum import do sistema foi alcançado** nas pilhas nem nas funções lidas; a decisão não está num retorno de kernel ou xam visto até aqui.
+- O tempo da saída varia por execução (13,6 a 21,8 s medidos).
+
+**Ainda não provado:** por que o tratador de `init` termina cedo. Hipótese mais forte (SUPOSTO): um comando DTA do `init` falha ou devolve erro e o laço de comandos (0x824BC7F4 → 0x824B1510) o ignora, abortando em silêncio uma sequência que deveria ficar presa no laço final; a segunda é uma propriedade de configuração vazia. Próximo passo: registrar o retorno de cada 0x8266D200 e o tipo do resultado de cada 0x824BBDD0 (tipo 6 = erro).
