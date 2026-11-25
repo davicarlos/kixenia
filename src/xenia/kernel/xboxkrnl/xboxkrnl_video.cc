@@ -9,6 +9,7 @@
 
 #include "xenia/kernel/xboxkrnl/xboxkrnl_video.h"
 
+#include <cstring>
 #include <mutex>
 
 #include "xenia/base/logging.h"
@@ -17,6 +18,7 @@
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/display_info.h"
 #include "xenia/kernel/util/shim_utils.h"
+#include "xenia/kernel/util/vd_system_command_buffer.h"
 #include "xenia/kernel/util/video_flags.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_rtl.h"
@@ -396,18 +398,52 @@ void VdEnableRingBufferRPtrWriteBack_entry(lpvoid_t ptr,
 }
 DECLARE_XBOXKRNL_EXPORT1(VdEnableRingBufferRPtrWriteBack, kVideo, kImplemented);
 
-void VdGetSystemCommandBuffer_entry(lpunknown_t p0_ptr, lpunknown_t p1_ptr) {
-  p0_ptr.Zero(0x94);
-  xe::store_and_swap<uint32_t>(p0_ptr, 0xBEEF0000);
-  xe::store_and_swap<uint32_t>(p1_ptr, 0xBEEF0001);
-}
-DECLARE_XBOXKRNL_EXPORT1(VdGetSystemCommandBuffer, kVideo, kStub);
+// Estado do buffer de comandos de sistema (ver util/vd_system_command_buffer.h;
+// kernel 17559, objeto do driver em 0x80170E70, trava em +480).
+static std::mutex system_command_buffer_mutex;
+static util::VdSystemCommandBufferState system_command_buffer;
 
-void VdSetSystemCommandBufferGpuIdentifierAddress_entry(lpunknown_t unk) {
-  // r3 = 0x2B10(d3d?) + 8
+void VdGetSystemCommandBuffer_entry(lpvoid_t buffer_ptr, lpdword_t id_ptr) {
+  std::lock_guard<std::mutex> lock(system_command_buffer_mutex);
+  uint8_t slot[util::VdSystemCommandBufferState::kSlotSize];
+  const uint32_t id = system_command_buffer.Get(slot);
+  std::memcpy(buffer_ptr.as<uint8_t*>(), slot, sizeof(slot));
+  *id_ptr = id;
+}
+DECLARE_XBOXKRNL_EXPORT1(VdGetSystemCommandBuffer, kVideo, kImplemented);
+
+void VdSetSystemCommandBuffer_entry(lpvoid_t buffer_ptr) {
+  std::lock_guard<std::mutex> lock(system_command_buffer_mutex);
+  system_command_buffer.Set(buffer_ptr.as<const uint8_t*>());
+}
+DECLARE_XBOXKRNL_EXPORT1(VdSetSystemCommandBuffer, kVideo, kImplemented);
+
+// O identificador que a GPU já processou fica em *endereço; no console o VdSwap
+// manda a GPU gravá-lo (EVENT_WRITE_SHD), o que este emulador não faz, então o
+// valor só muda quando o próprio jogo o escreve.
+dword_result_t VdQuerySystemCommandBuffer_entry(lpvoid_t buffer_ptr) {
+  std::lock_guard<std::mutex> lock(system_command_buffer_mutex);
+  const uint32_t address = system_command_buffer.gpu_identifier_address();
+  const uint32_t gpu_value =
+      address ? xe::load_and_swap<uint32_t>(
+                    kernel_memory()->TranslateVirtual(address))
+              : 0;
+  uint8_t slot[util::VdSystemCommandBufferState::kSlotSize];
+  const uint32_t ready =
+      system_command_buffer.Query(gpu_value, buffer_ptr ? slot : nullptr);
+  if (ready && buffer_ptr) {
+    std::memcpy(buffer_ptr.as<uint8_t*>(), slot, sizeof(slot));
+  }
+  return ready;
+}
+DECLARE_XBOXKRNL_EXPORT1(VdQuerySystemCommandBuffer, kVideo, kSketchy);
+
+void VdSetSystemCommandBufferGpuIdentifierAddress_entry(dword_t address) {
+  std::lock_guard<std::mutex> lock(system_command_buffer_mutex);
+  system_command_buffer.SetGpuIdentifierAddress(address);
 }
 DECLARE_XBOXKRNL_EXPORT1(VdSetSystemCommandBufferGpuIdentifierAddress, kVideo,
-                         kStub);
+                         kImplemented);
 
 // VdVerifyMEInitCommand
 // r3
