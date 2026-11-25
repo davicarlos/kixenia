@@ -418,9 +418,8 @@ void VdSetSystemCommandBuffer_entry(lpvoid_t buffer_ptr) {
 }
 DECLARE_XBOXKRNL_EXPORT1(VdSetSystemCommandBuffer, kVideo, kImplemented);
 
-// O identificador que a GPU já processou fica em *endereço; no console o VdSwap
-// manda a GPU gravá-lo (EVENT_WRITE_SHD), o que este emulador não faz, então o
-// valor só muda quando o próprio jogo o escreve.
+// O identificador que a GPU já processou fica em *endereço; o VdSwap
+// manda a GPU gravá-lo (EVENT_WRITE_SHD) a cada troca de quadro.
 dword_result_t VdQuerySystemCommandBuffer_entry(lpvoid_t buffer_ptr) {
   std::lock_guard<std::mutex> lock(system_command_buffer_mutex);
   const uint32_t address = system_command_buffer.gpu_identifier_address();
@@ -436,7 +435,7 @@ dword_result_t VdQuerySystemCommandBuffer_entry(lpvoid_t buffer_ptr) {
   }
   return ready;
 }
-DECLARE_XBOXKRNL_EXPORT1(VdQuerySystemCommandBuffer, kVideo, kSketchy);
+DECLARE_XBOXKRNL_EXPORT1(VdQuerySystemCommandBuffer, kVideo, kImplemented);
 
 void VdSetSystemCommandBufferGpuIdentifierAddress_entry(dword_t address) {
   std::lock_guard<std::mutex> lock(system_command_buffer_mutex);
@@ -643,6 +642,21 @@ void VdSwap_entry(
 
   dwords[offset++] = *width;
   dwords[offset++] = *height;
+
+  // Kernel 17559 (VdSwap 0x800C8CA4..0x800C8CFC): depois da troca a GPU grava o
+  // identificador do buffer de sistema (r7, vindo de VdGetSystemCommandBuffer)
+  // no ponteiro de writeback (r5), em endereço físico com endian 2; é esse
+  // valor que VdQuerySystemCommandBuffer compara. Sem ponteiro, nada a gravar.
+  if (unk2.guest_address()) {
+    const uint32_t writeback_physical =
+        kernel_memory()->GetPhysicalAddress(unk2.guest_address());
+    if (writeback_physical != UINT32_MAX) {
+      dwords[offset++] = xenos::MakePacketType3(xenos::PM4_EVENT_WRITE_SHD, 3);
+      dwords[offset++] = 3;  // initiator: escrever o valor
+      dwords[offset++] = writeback_physical | 2;
+      dwords[offset++] = unk4.guest_address();
+    }
+  }
 
   // Fill the rest of the buffer with NOP packets.
   for (uint32_t i = offset; i < 64; i++) {
