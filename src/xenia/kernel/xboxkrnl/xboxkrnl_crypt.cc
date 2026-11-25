@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cstring>
+#include <mutex>
 #include <random>
 #include <tuple>
 
@@ -20,6 +21,8 @@
 #include "xenia/kernel/xboxkrnl/xboxkrnl_crypt.h"
 #include "xenia/kernel/xboxkrnl/xecrypt_rotsum.h"
 #include "xenia/kernel/util/key_copy.h"
+#include "xenia/kernel/util/xekeys_title_slots.h"
+#include "xenia/kernel/user_module.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 
 #include "xenia/kernel/xboxkrnl/xecrypt_aes.h"
@@ -700,6 +703,117 @@ dword_result_t XeKeysConsoleSignatureVerification_entry(dword_t arg0,
   return X_STATUS_SUCCESS;
 }
 DECLARE_XBOXKRNL_EXPORT1(XeKeysConsoleSignatureVerification, kNone, kStub);
+
+// Slots de chave de título (ver util/xekeys_title_slots.h). No console a chave
+// efetiva do slot é derivada pelo hipervisor e o resultado do AES depende da
+// console; aqui o slot guarda a chave crua.
+static std::mutex xekeys_title_mutex;
+static util::XeKeysTitleSlots xekeys_title_slots;
+
+static void WarnXeKeysOnce(std::atomic<bool>& logged, const char* message) {
+  if (!logged.exchange(true)) {
+    XELOGW("{}", message);
+  }
+}
+
+// XeKeysSetKey (kernel 17559 0x80108E78 -> sc 0x38 -> hipervisor 0x7A90).
+dword_result_t XeKeysSetKey_entry(dword_t key_id, lpvoid_t buffer,
+                                  dword_t size) {
+  static std::atomic<bool> logged = false;
+  WarnXeKeysOnce(logged,
+                 "XeKeysSetKey: a chave de título é guardada crua (no console "
+                 "o hipervisor a deriva); later calls aren't logged");
+  std::lock_guard<std::mutex> lock(xekeys_title_mutex);
+  return xekeys_title_slots.SetKey(key_id, buffer.as<const uint8_t*>(), size);
+}
+DECLARE_XBOXKRNL_EXPORT1(XeKeysSetKey, kNone, kSketchy);
+
+// XeKeysAesCbc(id, in, size, out, feed, encrypt) (kernel 17559 0x801092B0 ->
+// sc 0x3D -> hipervisor 0x55E0): chave de um slot de título ou de uma chave
+// AES do key vault (os 16 primeiros bytes); sem feed, ECB bloco a bloco; com
+// feed, CBC atualizando o feed.
+dword_result_t XeKeysAesCbc_entry(dword_t key_id, lpvoid_t input,
+                                  dword_t size, lpvoid_t output,
+                                  lpvoid_t feed, dword_t encrypt) {
+  const uint32_t size_status = util::XeKeysAesSizeStatus(size);
+  if (size_status) {
+    return size_status;
+  }
+  uint8_t key[16];
+  bool have_key;
+  {
+    std::lock_guard<std::mutex> lock(xekeys_title_mutex);
+    have_key = xekeys_title_slots.GetTitleKey(key_id, key);
+  }
+  if (!have_key) {
+    // Do key vault só as chaves AES que o emulador conhece.
+    if (util::IsXeKeysVaultAesKey(key_id) &&
+        key_vault.contains(uint16_t(key_id)) &&
+        key_vault.at(uint16_t(key_id)).size() >= 16) {
+      std::memcpy(key, key_vault.at(uint16_t(key_id)).data(), 16);
+    } else {
+      static std::atomic<bool> logged = false;
+      WarnXeKeysOnce(logged,
+                     "XeKeysAesCbc: chave desconhecida aqui; later calls "
+                     "aren't logged");
+      return key_id < 0x39 ? util::kXeKeysStatusKeyNotAllowed
+                           : util::kXeKeysStatusBadKeyId;
+    }
+  }
+  XECRYPT_AES_STATE aes;
+  XeCryptAesKey(&aes, key);
+  const uint8_t* in = input.as<const uint8_t*>();
+  uint8_t* out = output.as<uint8_t*>();
+  if (feed) {
+    XeCryptAesCbc(&aes, in, size, out, feed.as<uint8_t*>(), encrypt != 0);
+  } else {
+    for (uint32_t offset = 0; offset < size; offset += 16) {
+      XeCryptAesEcb(&aes, in + offset, out + offset, encrypt != 0);
+    }
+  }
+  return util::kXeKeysStatusSuccess;
+}
+DECLARE_XBOXKRNL_EXPORT1(XeKeysAesCbc, kNone, kSketchy);
+
+// XeKeysQwNeRsaPrvCrypt(id, in, out) (kernel 17559 0x801091B0): só chaves de
+// tamanho 0x1D0 ou 0x390 (senão 0xC000000D). As que existem são privadas da
+// própria console (0x33, 0x34, 0x35), que o emulador não tem: falha honesta.
+dword_result_t XeKeysQwNeRsaPrvCrypt_entry(dword_t key_id, lpvoid_t input,
+                                           lpvoid_t output) {
+  uint32_t key_size = 0;
+  if (X_Key_Properties.contains(key_id)) {
+    key_size = std::get<1>(X_Key_Properties.at(key_id));
+  }
+  if (!util::XeKeysRsaBlockSize(key_size)) {
+    return X_STATUS_INVALID_PARAMETER;
+  }
+  static std::atomic<bool> logged = false;
+  WarnXeKeysOnce(logged,
+                 "XeKeysQwNeRsaPrvCrypt: chave privada da console não existe "
+                 "aqui; later calls aren't logged");
+  return util::kXeKeysStatusKeyNotAllowed;
+}
+DECLARE_XBOXKRNL_EXPORT1(XeKeysQwNeRsaPrvCrypt, kNone, kSketchy);
+
+// XexTitleHash(key, key_size, out, out_size) (kernel 17559 0x8007E610):
+// HMAC-SHA1 com a chave do chamador sobre as páginas da imagem dos módulos do
+// título, menos até 3 faixas que o kernel exclui. Aqui: a imagem inteira do
+// executável, sem exclusões (as faixas não estão provadas e o emulador muda os
+// thunks de import), então o resultado não bate com o do console.
+dword_result_t XexTitleHash_entry(lpvoid_t key, dword_t key_size,
+                                  lpvoid_t out, dword_t out_size) {
+  auto module = kernel_state()->GetExecutableModule();
+  if (!module || !module->xex_module()) {
+    return X_STATUS_UNSUCCESSFUL;
+  }
+  const auto* xex = module->xex_module();
+  const uint8_t* image =
+      kernel_memory()->TranslateVirtual<const uint8_t*>(xex->base_address());
+  XeCryptHmacSha(key.as<const uint8_t*>(), key_size, image, xex->image_size(),
+                 nullptr, 0, nullptr, 0, out.as<uint8_t*>(), out_size);
+  return X_STATUS_SUCCESS;
+}
+DECLARE_XBOXKRNL_EXPORT1(XexTitleHash, kNone, kSketchy);
 
 dword_result_t XeKeysGetKey_entry(word_t key, lpvoid_t key_buffer,
                                   lpdword_t key_length) {
