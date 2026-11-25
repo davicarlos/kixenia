@@ -180,14 +180,18 @@ dword_result_t MicDeviceRequest_entry(pointer_t<X_MIC_DEVICE> device_ptr) {
 }
 DECLARE_XBOXKRNL_EXPORT1(MicDeviceRequest, kNone, kStub);
 
-// Ausente no kernel 1888; forma lida na biblioteca de microfone do Dance
-// Central 3 (ver util/rmc_request.h). Sem dispositivo Rmc: o tipo 0 informa
+// Kernel 17559 (0x80101328) e biblioteca de microfone do Dance Central 3 (ver
+// util/rmc_request.h). Sem dispositivo Rmc: o tipo 0 informa
 // "não conectado" e os demais falham na hora sem chamar a rotina de conclusão.
 dword_result_t RmcDeviceRequest_entry(lpvoid_t request) {
   const bool has_request = static_cast<bool>(request);
   const uint16_t type =
       has_request ? xe::load_and_swap<uint16_t>(request.as<uint8_t*>()) : 0;
-  const util::RmcResult result = util::HandleRmcRequest(has_request, type);
+  const uint16_t port =
+      has_request ? xe::load_and_swap<uint16_t>(request.as<uint8_t*>() + 2)
+                  : 0;
+  const util::RmcResult result =
+      util::HandleRmcRequest(has_request, port, type);
   if (result.write_state) {
     xe::store_and_swap<uint32_t>(request.as<uint8_t*>() + 4,
                                  util::kRmcStateNotConnected);

@@ -16,7 +16,11 @@ namespace xe {
 namespace kernel {
 namespace util {
 
-// RmcDeviceRequest(req) (xboxkrnl 0x2E1) não existe no kernel 1888; a forma
+// RmcDeviceRequest(req) (xboxkrnl 0x2E1): ausente no 1888, conferido no kernel
+// 17559 (0x80101328). Porta @2 >= 4 devolve STATUS_INVALID_PARAMETER antes de
+// ler o tipo (0x80101338..0x8010134C); tipo 0 grava em +4 o estado do
+// dispositivo (0 se ausente) e devolve sucesso; sem dispositivo, os demais
+// tipos devolvem STATUS_DEVICE_NOT_CONNECTED na hora. A forma do lado do jogo
 // vem da biblioteca de microfone do Dance Central 3. Requisição: u16 tipo @0,
 // u16 porta @2, u32 @4 (tipo 0: estado escrito pelo kernel; assíncronos:
 // contexto do dono), u32 rotina de conclusão @8 (r3 = req, r4 = NTSTATUS).
@@ -30,6 +34,7 @@ constexpr uint32_t kRmcStatusSuccess = 0x00000000;
 constexpr uint32_t kRmcStatusInvalidParameter = 0xC000000D;
 constexpr uint32_t kRmcStatusDeviceNotConnected = 0xC000009D;
 constexpr uint16_t kRmcRequestGetStatus = 0;
+constexpr uint16_t kRmcPortCount = 4;
 constexpr uint32_t kRmcStateNotConnected = 0;
 
 struct RmcResult {
@@ -37,8 +42,10 @@ struct RmcResult {
   bool write_state;  // grava kRmcStateNotConnected em +4
 };
 
-inline RmcResult HandleRmcRequest(bool has_request, uint16_t request_type) {
-  if (!has_request) {
+// O kernel não testa ponteiro nulo (falharia na leitura); o emulador recusa.
+inline RmcResult HandleRmcRequest(bool has_request, uint16_t port,
+                                  uint16_t request_type) {
+  if (!has_request || port >= kRmcPortCount) {
     return {kRmcStatusInvalidParameter, false};
   }
   if (request_type == kRmcRequestGetStatus) {
