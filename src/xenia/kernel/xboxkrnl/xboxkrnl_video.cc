@@ -136,10 +136,14 @@ void VdGetCurrentDisplayGamma_entry(lpdword_t type_ptr, lpfloat_t power_ptr) {
   // 3 - use the power written to *power_ptr.
   // Anything else - linear.
   // Used in D3D SetGammaRamp/SetPWLGamma to adjust the ramp for the display.
+  // Kernel 17559 (0x800C6658): tipo em 0x801710E8 (0 vira 2) e potência em
+  // 0x801710E4 (0.0 vira 2.2222223), gravados só por
+  // VdSetColorProfileAdjustment, que não existe aqui; os padrões dos cvars são
+  // os mesmos do kernel.
   *type_ptr = cvars::kernel_display_gamma_type;
   *power_ptr = float(cvars::kernel_display_gamma_power);
 }
-DECLARE_XBOXKRNL_EXPORT1(VdGetCurrentDisplayGamma, kVideo, kStub);
+DECLARE_XBOXKRNL_EXPORT1(VdGetCurrentDisplayGamma, kVideo, kSketchy);
 
 struct X_D3DPRIVATE_RECT {
   xe::be<uint32_t> x1;  // 0x0
@@ -250,13 +254,17 @@ void VdQueryVideoMode(X_VIDEO_MODE* video_mode,
   video_mode->display_width = display_res.first;
   video_mode->display_height = display_res.second;
   video_mode->is_interlaced = cvars::interlaced;
-  video_mode->is_widescreen = cvars::widescreen;
+  video_mode->is_widescreen = util::VideoModeIsWidescreen(
+      cvars::widescreen, video_mode->display_width,
+      video_mode->display_height);
   // Kernel 17559 0x800C6DA0..DCC (e 1888 0x80094E98): largura >= 1024.
   video_mode->is_hi_def = video_mode->display_width >= 1024;
   video_mode->refresh_rate = GetVideoRefreshRate();
   video_mode->video_standard = GetVideoStandard();
   video_mode->pixel_rate = 0x8A;
-  video_mode->widescreen_flag = cvars::widescreen ? 0x01 : 0x03;
+  // Ver util/video_flags.h: 1 para os modos nativamente largos, senão 3.
+  video_mode->widescreen_flag = util::VideoModeWidescreenFlag(
+      video_mode->display_width, video_mode->display_height);
 }
 
 void VdQueryRealVideoMode_entry(pointer_t<X_VIDEO_MODE> video_mode) {
@@ -267,7 +275,7 @@ DECLARE_XBOXKRNL_EXPORT1(VdQueryRealVideoMode, kVideo, kStub);
 void VdQueryVideoMode_entry(pointer_t<X_VIDEO_MODE> video_mode) {
   VdQueryVideoMode(video_mode, false);
 }
-DECLARE_XBOXKRNL_EXPORT1(VdQueryVideoMode, kVideo, kStub);
+DECLARE_XBOXKRNL_EXPORT1(VdQueryVideoMode, kVideo, kSketchy);
 
 dword_result_t VdQueryVideoFlags_entry() {
   // Semântica conferida no kernel 1888 (0x80095030).
@@ -301,9 +309,11 @@ dword_result_t VdSetDisplayMode_entry(dword_t flags) {
   // c: Color space (0 = RGB, 1 = ?, 2 = ?)
   // ?: (always set?)
 
+  // Kernel 17559 (0x800C7650): reprograma o display e não tem retorno útil (r3
+  // é o que sobra de uma chamada interna); o D3D o descarta.
   return 0;
 }
-DECLARE_XBOXKRNL_EXPORT1(VdSetDisplayMode, kVideo, kStub);
+DECLARE_XBOXKRNL_EXPORT1(VdSetDisplayMode, kVideo, kSketchy);
 
 dword_result_t VdSetDisplayModeOverride_entry(dword_t width, dword_t height,
                                               double_t refresh_rate,
@@ -316,14 +326,15 @@ DECLARE_XBOXKRNL_EXPORT1(VdSetDisplayModeOverride, kVideo, kStub);
 dword_result_t VdInitializeEngines_entry(unknown_t unk0, function_t callback,
                                          lpvoid_t arg, lpdword_t pfp_ptr,
                                          lpdword_t me_ptr) {
-  // r3 = 0x4F810000
+  // Kernel 17559 (0x800C7E18): r3 não é lido; guarda o callback (r4) e o
+  // argumento (r5), carrega os microcódigos PFP/ME (r6/r7) e devolve sempre 1.
   // r4 = function ptr (cleanup callback?)
   // r5 = function arg
   // r6 = PFP Microcode
   // r7 = ME Microcode
   return 1;
 }
-DECLARE_XBOXKRNL_EXPORT1(VdInitializeEngines, kVideo, kStub);
+DECLARE_XBOXKRNL_EXPORT1(VdInitializeEngines, kVideo, kSketchy);
 
 void VdShutdownEngines_entry() {
   // Ignored for now.
@@ -584,11 +595,10 @@ dword_result_t VdCallGraphicsNotificationRoutines_entry(
 DECLARE_XBOXKRNL_EXPORT2(VdCallGraphicsNotificationRoutines, kVideo,
                          kImplemented, kSketchy);
 
-dword_result_t VdIsHSIOTrainingSucceeded_entry() {
-  // BOOL return value
-  return 1;
-}
-DECLARE_XBOXKRNL_EXPORT1(VdIsHSIOTrainingSucceeded, kVideo, kStub);
+// Kernel 17559 (0x800C8E38): devolve o global 0x8018628C, que
+// VdInitializeEDRAM grava 1 quando o treino da EDRAM dá certo.
+dword_result_t VdIsHSIOTrainingSucceeded_entry() { return 1; }
+DECLARE_XBOXKRNL_EXPORT1(VdIsHSIOTrainingSucceeded, kVideo, kImplemented);
 
 dword_result_t VdPersistDisplay_entry(unknown_t unk0, lpdword_t unk1_ptr) {
   // unk1_ptr needs to be populated with a pointer passed to
@@ -605,15 +615,23 @@ dword_result_t VdPersistDisplay_entry(unknown_t unk0, lpdword_t unk1_ptr) {
 }
 DECLARE_XBOXKRNL_EXPORT2(VdPersistDisplay, kVideo, kImplemented, kSketchy);
 
+// Kernel 17559 (0x800C9088): sempre 0 (0x800C9108); só no primeiro treino
+// manda um comando ao SMC.
 dword_result_t VdRetrainEDRAMWorker_entry(unknown_t unk0) { return 0; }
-DECLARE_XBOXKRNL_EXPORT1(VdRetrainEDRAMWorker, kVideo, kStub);
+DECLARE_XBOXKRNL_EXPORT1(VdRetrainEDRAMWorker, kVideo, kSketchy);
+
+// Kernel 17559 (0x800CBC70): máquina de 8 passos que devolve 1 enquanto há
+// passo a fazer e 0 no fim. Com o treino já feito e sem o bit 2 das flags,
+// devolve 0 na hora (0x800CBCF0..D00) — é o que o D3D vê a cada quadro (a
+// chamada vem do Present, depois do VdSwap). Devolver 1 faria o D3D entrar no
+// laço de comandos sem o kernel avançar.
 
 dword_result_t VdRetrainEDRAM_entry(unknown_t unk0, unknown_t unk1,
                                     unknown_t unk2, unknown_t unk3,
                                     unknown_t unk4, unknown_t unk5) {
   return 0;
 }
-DECLARE_XBOXKRNL_EXPORT1(VdRetrainEDRAM, kVideo, kStub);
+DECLARE_XBOXKRNL_EXPORT1(VdRetrainEDRAM, kVideo, kSketchy);
 
 void VdSwap_entry(
     lpvoid_t buffer_ptr,        // ptr into primary ringbuffer

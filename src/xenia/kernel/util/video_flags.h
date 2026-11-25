@@ -29,6 +29,32 @@ inline uint32_t ComputeVideoFlags(bool cfg_ok, uint32_t cfg, uint32_t width,
   return flags;
 }
 
+// Modos nativamente largos do kernel 17559 (tabela de 10 pares u16 em
+// 0x80044020). VdQueryVideoMode (0x800C6BB0) procura (largura, altura) nela:
+// se está, is_widescreen = 1 e +0x20 = 1 (0x800C6C6C/70); se não,
+// is_widescreen = bit 16 da configuração de vídeo e +0x20 = 3 (0x800C6CA0/A4).
+// (Com o global 0x80183A04 == 0 e largura 704 o kernel procura 720.)
+inline bool IsWideVideoMode(uint32_t width, uint32_t height) {
+  static constexpr uint16_t kWideModes[][2] = {
+      {848, 480},   {1280, 720},  {1280, 768},  {1280, 1470}, {1440, 900},
+      {1680, 1050}, {1920, 540},  {1920, 1080}, {1920, 2205}, {1360, 768}};
+  for (const auto& mode : kWideModes) {
+    if (mode[0] == width && mode[1] == height) {
+      return true;
+    }
+  }
+  return false;
+}
+
+inline uint32_t VideoModeWidescreenFlag(uint32_t width, uint32_t height) {
+  return IsWideVideoMode(width, height) ? 1u : 3u;
+}
+
+inline bool VideoModeIsWidescreen(bool config_widescreen, uint32_t width,
+                                  uint32_t height) {
+  return IsWideVideoMode(width, height) || config_widescreen;
+}
+
 }  // namespace util
 }  // namespace kernel
 }  // namespace xe

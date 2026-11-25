@@ -30,3 +30,29 @@ TEST_CASE("VdQueryVideoFlags: bits da configuração do usuário", "[video]") {
 }
 
 }  // namespace
+
+namespace {
+
+using namespace xe::kernel::util;
+
+TEST_CASE("VdQueryVideoMode: tabela de modos largos do kernel 17559",
+          "[video]") {
+  REQUIRE(IsWideVideoMode(1280, 720));
+  REQUIRE(IsWideVideoMode(1360, 768));
+  REQUIRE(IsWideVideoMode(1920, 1080));
+  REQUIRE_FALSE(IsWideVideoMode(1360, 720));
+  REQUIRE_FALSE(IsWideVideoMode(640, 480));
+  REQUIRE_FALSE(IsWideVideoMode(1024, 768));
+}
+
+TEST_CASE("VdQueryVideoMode: +0x20 e is_widescreen", "[video]") {
+  REQUIRE(VideoModeWidescreenFlag(1280, 720) == 1);
+  REQUIRE(VideoModeWidescreenFlag(1024, 768) == 3);
+  REQUIRE(VideoModeWidescreenFlag(640, 480) == 3);
+  // Modo largo é widescreen mesmo com a configuração desligada.
+  REQUIRE(VideoModeIsWidescreen(false, 1280, 720));
+  REQUIRE_FALSE(VideoModeIsWidescreen(false, 640, 480));
+  REQUIRE(VideoModeIsWidescreen(true, 640, 480));
+}
+
+}  // namespace
