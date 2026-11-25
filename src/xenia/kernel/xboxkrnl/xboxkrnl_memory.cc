@@ -21,6 +21,7 @@
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/checked_round_up.h"
 #include "xenia/kernel/util/l2_lock.h"
+#include "xenia/kernel/util/mm_statistics.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 #include "xenia/kernel/xthread.h"
@@ -645,22 +646,31 @@ dword_result_t xeMmQueryStatistics(
     return X_STATUS_INVALID_PARAMETER;
   }
 
-  const uint32_t size = sizeof(X_MM_QUERY_STATISTICS_RESULT);
-
-  // The 1888 kernel (0x80067BE0) answers STATUS_INVALID_PARAMETER (0xC000000D)
-  // to any other size, not BUFFER_TOO_SMALL.
-  if (stats_ptr->size != size) {
+  // Kernel 17559 (0x80081128): menor que 104 é STATUS_INVALID_PARAMETER; o
+  // campo de tamanho não é regravado, e com 112 ou mais vão também +104/+108
+  // (ver util/mm_statistics.h). O 1888 (0x80067BE0) exigia == 104.
+  const uint32_t caller_size = stats_ptr->size;
+  const util::MmStatisticsLayout layout =
+      util::MmStatisticsLayoutForSize(caller_size);
+  if (!layout.accepted) {
     return X_STATUS_INVALID_PARAMETER;
   }
 
-  // Zero out the struct.
+  // Zera só os 104 bytes da estrutura base e devolve o tamanho do chamador.
   stats_ptr.Zero();
+  stats_ptr->size = caller_size;
+  if (layout.write_extended) {
+    // Semântica dos dois campos extras não lida; sem contadores, ficam 0.
+    auto extra = reinterpret_cast<uint8_t*>(stats_ptr.host_address()) +
+                 util::kMmStatisticsBaseSize;
+    xe::store_and_swap<uint32_t>(extra, 0);
+    xe::store_and_swap<uint32_t>(extra + 4, 0);
+  }
 
   // Set the constants the game is likely asking for.
   // These numbers are mostly guessed. If the game is just checking for
   // memory, this should satisfy it. If it's actually verifying things
   // this won't work :/
-  stats_ptr->size = size;
 
   stats_ptr->total_physical_pages = 0x00020000;  // 512mb / 4kb pages
   stats_ptr->kernel_pages = 0x00000100;          // Previous value 0x300
