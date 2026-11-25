@@ -18,6 +18,7 @@
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/util/xaudio_change_mask.h"
 #include "xenia/kernel/util/xaudio_driver_perf.h"
+#include "xenia/kernel/util/xaudio_speaker_override.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 #include "xenia/xbox.h"
 
@@ -51,11 +52,34 @@ DECLARE_XBOXKRNL_EXPORT1(XAudioGetSpeakerConfig, kAudio, kImplemented);
 // configuração sem o bit 0x40000000. Os efeitos dos bits 31/30 e 0x10000 no
 // driver de áudio não existem aqui.
 dword_result_t XAudioSetSpeakerConfig_entry(dword_t config) {
-  g_speaker_config = config.value() & ~0x40000000u;
+  g_speaker_config = util::SpeakerConfigStored(config.value());
   g_speaker_config_set = true;
   return X_ERROR_SUCCESS;
 }
 DECLARE_XBOXKRNL_EXPORT1(XAudioSetSpeakerConfig, kAudio, kSketchy);
+
+// Kernel 17559 (0x8012D5F0): ver util/xaudio_speaker_override.h. A atual é a
+// mesma variável que o Get lê (aqui, a da configuração do console até um Set).
+dword_result_t XAudioOverrideSpeakerConfig_entry(dword_t config) {
+  uint32_t current = g_speaker_config.load();
+  if (!g_speaker_config_set) {
+    xe::be<uint32_t> console_config = 0;
+    kernel_state()->xconfig()->ReadSetting(
+        XCONFIG_USER_CATEGORY,
+        XCONFIG_USER_CATEGORY_ENTRIES::XCONFIG_USER_AUDIO_FLAGS,
+        &console_config);
+    current = console_config;
+  }
+  uint32_t stored = 0;
+  const uint32_t status =
+      util::SpeakerConfigOverride(current, config.value(), &stored);
+  if (status == 0) {
+    g_speaker_config = stored;
+    g_speaker_config_set = true;
+  }
+  return status;
+}
+DECLARE_XBOXKRNL_EXPORT1(XAudioOverrideSpeakerConfig, kAudio, kSketchy);
 
 // Kernel 17559 (0x8012FCF8 -> 0x8012FA90): zera 48 bytes, preenche contadores
 // do driver conforme o tipo (aqui não existem: ficam 0) e grava em +32 a

@@ -9,6 +9,7 @@
 
 #include "xenia/kernel/xboxkrnl/xboxkrnl_video.h"
 
+#include <atomic>
 #include <cstring>
 #include <mutex>
 
@@ -17,6 +18,7 @@
 #include "xenia/gpu/graphics_system.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/display_info.h"
+#include "xenia/kernel/util/hdcp.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/util/vd_system_command_buffer.h"
 #include "xenia/kernel/util/video_flags.h"
@@ -32,6 +34,7 @@ DEFINE_int32(
 
 // Defined in gpu_flags.cc
 DECLARE_bool(use_50Hz_mode);
+DECLARE_int32(avpack);
 DEFINE_bool(interlaced, false, "Toggles interlaced mode.", "Video");
 
 // TODO: This is stored in XConfig somewhere, probably in video flags.
@@ -443,6 +446,54 @@ void VdSetSystemCommandBufferGpuIdentifierAddress_entry(dword_t address) {
 }
 DECLARE_XBOXKRNL_EXPORT1(VdSetSystemCommandBufferGpuIdentifierAddress, kVideo,
                          kImplemented);
+
+// VdSetStudioRGBMode (kernel 17559, 0x800BCD48): ignora o argumento e grava 1
+// em 0x80170E70+680, lido só por VdGenerateGPUCSCCoefficients (escolhe a
+// tabela de matrizes CSC) e zerado por VdSetCscMatricesOverride, nenhuma das
+// duas presente aqui.
+static std::atomic<uint32_t> video_studio_rgb_mode{0};
+
+void VdSetStudioRGBMode_entry() { video_studio_rgb_mode = 1; }
+DECLARE_XBOXKRNL_EXPORT1(VdSetStudioRGBMode, kVideo, kImplemented);
+
+// VdSetSCMSState (0x800BE470) e VdSetCGMSState (0x800BE4F0), kernel 17559:
+// programam o canal S/PDIF e o encoder de vídeo (proteção de cópia) e não
+// devolvem nada útil. Sem esse hardware, nada a fazer.
+void VdSetSCMSState_entry(dword_t state) {}
+DECLARE_XBOXKRNL_EXPORT1(VdSetSCMSState, kVideo, kSketchy);
+
+void VdSetCGMSState_entry(dword_t state) {}
+DECLARE_XBOXKRNL_EXPORT1(VdSetCGMSState, kVideo, kSketchy);
+
+// Lista de rotinas de aviso do HDCP (ver util/hdcp.h). O kernel só as chama
+// quando o estado do HDCP muda, o que aqui não acontece.
+static std::mutex hdcp_mutex;
+static util::HdcpNotificationList hdcp_notifications;
+
+void VdRegisterHDCPNotification_entry(lpvoid_t notification_ptr,
+                                      dword_t register_it) {
+  if (!notification_ptr) {
+    return;
+  }
+  std::lock_guard<std::mutex> lock(hdcp_mutex);
+  if (register_it) {
+    const int32_t priority = static_cast<int32_t>(
+        xe::load_and_swap<uint32_t>(notification_ptr.as<uint8_t*>() + 8));
+    hdcp_notifications.Register(notification_ptr.guest_address(), priority);
+  } else {
+    hdcp_notifications.Unregister(notification_ptr.guest_address());
+  }
+}
+DECLARE_XBOXKRNL_EXPORT1(VdRegisterHDCPNotification, kVideo, kSketchy);
+
+// A saída HDMI do kernel corresponde aos tipos 4 e 8; aqui vem da opção
+// avpack (4 = HDMI+A, 8 = HDMI), o que é suposto. Sem encoder que responda,
+// ligar o HDCP falha com 4 e os avisos não são disparados.
+dword_result_t VdEnableHDCP_entry(dword_t enable) {
+  const bool hdmi_output = cvars::avpack == 4 || cvars::avpack == 8;
+  return util::HdcpEnableStatus(hdmi_output, enable != 0);
+}
+DECLARE_XBOXKRNL_EXPORT1(VdEnableHDCP, kVideo, kSketchy);
 
 // VdVerifyMEInitCommand
 // r3
