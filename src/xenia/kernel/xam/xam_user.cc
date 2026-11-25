@@ -15,6 +15,7 @@
 #include "xenia/emulator.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/shim_utils.h"
+#include "xenia/kernel/util/xam_tile_request.h"
 #include "xenia/kernel/util/tile_copy.h"
 #include "xenia/kernel/xam/user_profile.h"
 #include "xenia/kernel/xam/user_settings.h"
@@ -1029,66 +1030,65 @@ dword_result_t XamParseGamerTileKey_entry(pointer_t<X_USER_DATA> key_ptr,
 }
 DECLARE_XAM_EXPORT1(XamParseGamerTileKey, kUserProfiles, kImplemented);
 
+// xam 17559 (0x81670CB8): pede o tile ao app 0xFB (mensagem 0xB0032); o
+// retorno segue util/xam_tile_request.h. Aqui o "app" é o rastreador de
+// ícones: sem usuário ou sem buffer a mensagem falha (1627, sem completar o
+// overlapped); tile vazio é sucesso sem dados; o tile é escrito em ARGB linha
+// a linha respeitando stride e altura do buffer.
 dword_result_t XamReadTileToTexture_entry(dword_t tile_type, dword_t title_id,
                                           qword_t tile_id, dword_t user_index,
                                           lpvoid_t buffer_ptr, dword_t stride,
                                           dword_t tile_height,
                                           dword_t overlapped_ptr) {
-  if (!buffer_ptr) {
-    return X_ERROR_INVALID_PARAMETER;
-  }
-
-  size_t buffer_size = size_t(stride) * size_t(tile_height);
+  const bool has_overlapped = overlapped_ptr != 0;
+  auto finish = [&](uint32_t hresult) -> uint32_t {
+    const uint32_t result = util::XamReadTileResult(hresult, has_overlapped);
+    if (result == util::kTileErrorIoPending) {
+      kernel_state()->CompleteOverlappedImmediate(overlapped_ptr,
+                                                  X_ERROR_SUCCESS);
+    }
+    return result;
+  };
 
   auto user = kernel_state()->xam_state()->GetUserProfile(user_index);
-  if (!user) {
-    return X_ERROR_INVALID_PARAMETER;
+  if (!buffer_ptr || !user) {
+    return finish(X_E_FAIL);
   }
 
   std::span<const uint8_t> tile =
       kernel_state()->xam_state()->user_tracker()->GetIcon(
           user->xuid(), title_id, static_cast<XTileType>(tile_type.value()),
           tile_id);
-
   if (tile.empty()) {
-    return X_ERROR_SUCCESS;
+    return finish(X_ERROR_SUCCESS);
   }
 
-  int width, height, channels;
-  unsigned char* imageData =
+  int width = 0, height = 0, channels = 0;
+  unsigned char* image_data =
       stbi_load_from_memory(tile.data(), static_cast<int>(tile.size()), &width,
                             &height, &channels, STBI_rgb_alpha);
+  if (!image_data || width <= 0 || height <= 0) {
+    if (image_data) {
+      stbi_image_free(image_data);
+    }
+    return finish(X_E_FAIL);
+  }
 
-  size_t icon_dimmension_size = width * height;
-  std::fill_n(reinterpret_cast<uint8_t*>(buffer_ptr.host_address()),
-              icon_dimmension_size * sizeof(uint32_t), 0);
-
-  for (int i = 0; i < icon_dimmension_size; i++) {
-    unsigned char* pixel = &imageData[i * sizeof(uint32_t)];
-
-    // RGBA to ARGB. TODO: Find faster method!
-    // RGBA->AGBR
+  const size_t pixel_count = size_t(width) * size_t(height);
+  for (size_t i = 0; i < pixel_count; i++) {
+    unsigned char* pixel = &image_data[i * sizeof(uint32_t)];
+    // RGBA -> ARGB.
     std::swap(pixel[0], pixel[3]);
-    // AGBR->ARBG
     std::swap(pixel[1], pixel[3]);
-    // ARBG->ARGB
     std::swap(pixel[2], pixel[3]);
   }
 
-  memcpy(buffer_ptr, imageData,
-         std::min(buffer_size, static_cast<size_t>(icon_dimmension_size *
-                                                   sizeof(uint32_t))));
-
-  stbi_image_free(imageData);
-
-  if (overlapped_ptr) {
-    kernel_state()->CompleteOverlappedImmediate(overlapped_ptr,
-                                                X_ERROR_SUCCESS);
-    return X_ERROR_IO_PENDING;
-  }
-  return X_ERROR_SUCCESS;
+  util::CopyTileRows(image_data, uint32_t(width), uint32_t(height),
+                     buffer_ptr.as<uint8_t*>(), stride, tile_height);
+  stbi_image_free(image_data);
+  return finish(X_ERROR_SUCCESS);
 }
-DECLARE_XAM_EXPORT1(XamReadTileToTexture, kUserProfiles, kStub);
+DECLARE_XAM_EXPORT1(XamReadTileToTexture, kUserProfiles, kSketchy);
 
 // xam 17559 (0x81670D58) builds the same request as XamReadTileToTexture
 // (0x81670CB8) but sends message 0xB003B instead of 0xB0032 and puts two more
