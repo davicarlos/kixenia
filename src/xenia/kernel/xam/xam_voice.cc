@@ -18,6 +18,8 @@
 #include "xenia/kernel/kinect/kinect_device.h"
 #include "xenia/kernel/nui.h"
 #include "xenia/kernel/util/shim_utils.h"
+#include "xenia/kernel/util/xvoiced_active.h"
+#include "xenia/kernel/xboxkrnl/xboxkrnl_threading.h"
 #include "xenia/kernel/xevent.h"
 #include "xenia/kernel/xam/xam_private.h"
 #include "xenia/xbox.h"
@@ -26,11 +28,15 @@ namespace xe {
 namespace kernel {
 namespace xam {
 
-dword_result_t XamVoiceIsActiveProcess_entry() {
-  // Returning 0 here will short-circuit a bunch of voice stuff.
-  return 0;
+// Ver util/xvoiced_active.h: sem chat de party (XVoicedActivate nunca é
+// chamado aqui), o processo do título é o dono da voz e recebe 1.
+dword_result_t XamVoiceIsActiveProcess_entry(const ppc_context_t& ctx) {
+  return util::XVoicedIsActiveProcess(
+             xboxkrnl::xeKeGetCurrentProcessType(ctx), false)
+             ? 1
+             : 0;
 }
-DECLARE_XAM_EXPORT1(XamVoiceIsActiveProcess, kNone, kStub);
+DECLARE_XAM_EXPORT1(XamVoiceIsActiveProcess, kNone, kSketchy);
 
 dword_result_t XamVoiceCreate_entry(dword_t user_index,
                                     dword_t max_attached_packets,  // 0xF
