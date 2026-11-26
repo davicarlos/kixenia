@@ -22,6 +22,7 @@
 #include "xenia/kernel/guest_scheduler.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/shim_utils.h"
+#include "xenia/kernel/util/socket_params.h"
 #include "xenia/kernel/util/wsa_buffers.h"
 #include "xenia/kernel/util/xnaddr_platform.h"
 #include "xenia/kernel/util/xhttp_args.h"
@@ -1074,6 +1075,15 @@ static void ResolveDnsHost(const std::string& host, XNDNS* dns) {
 dword_result_t NetDll_XNetDnsLookup_entry(dword_t caller, lpstring_t host,
                                           dword_t event_handle,
                                           lpdword_t pdns) {
+  // xam 17559, 0x81756F8C..D0: um evento que não é evento dá 10107
+  // (WSASYSCALLFAILURE) antes da consulta, sem tocar em *pdns.
+  object_ref<XEvent> ev;
+  if (event_handle) {
+    ev = kernel_state()->object_table()->LookupObject<XEvent>(event_handle);
+    if (!ev) {
+      return uint32_t(X_WSAError::X_WSASYSCALLFAILURE);
+    }
+  }
   if (pdns) {
     XNDNS result = {};
     result.status = int32_t(X_WSAError::X_WSAHOST_NOT_FOUND);
@@ -1097,10 +1107,7 @@ dword_result_t NetDll_XNetDnsLookup_entry(dword_t caller, lpstring_t host,
                 sizeof(XNDNS));
     *pdns = dns_guest;
   }
-  if (event_handle) {
-    auto ev =
-        kernel_state()->object_table()->LookupObject<XEvent>(event_handle);
-    assert_not_null(ev);
+  if (ev) {
     ev->Set(0, false);
   }
   return 0;
@@ -1408,10 +1415,17 @@ dword_result_t NetDll_socket_entry(dword_t caller, dword_t af, dword_t type,
   XELOGI("NetDll_socket: af={}, type={}, protocol={}", af.value(), type.value(),
          protocol.value());
 
+  // xam 17559, 0x81747878; ver util/socket_params.h.
+  const auto params = util::NormalizeSocketParams(af, type, protocol);
+  if (params.error) {
+    XThread::SetLastError(params.error);
+    return -1;
+  }
   auto socket = object_ref<XSocket>(new XSocket(kernel_state()));
-  X_STATUS result = socket->Initialize(XSocket::AddressFamily((uint32_t)af),
-                                       XSocket::Type((uint32_t)type),
-                                       XSocket::Protocol((uint32_t)protocol));
+  X_STATUS result =
+      socket->Initialize(XSocket::AddressFamily(params.af),
+                         XSocket::Type(params.type),
+                         XSocket::Protocol(params.protocol));
 
   if (XFAILED(result)) {
     socket->ReleaseHandle();
@@ -1655,9 +1669,9 @@ struct host_set {
   uint32_t count = 0;
   object_ref<XSocket> sockets[64];
 
-  void Load(const x_fd_set* guest_set) {
-    assert_true(guest_set->fd_count < 64);
-    this->count = guest_set->fd_count;
+  // false: um handle do conjunto não é socket (o xam 17559 devolve 10038).
+  bool Load(const x_fd_set* guest_set) {
+    this->count = std::min<uint32_t>(guest_set->fd_count, 64);
     for (uint32_t i = 0; i < this->count; ++i) {
       auto socket_handle = static_cast<X_HANDLE>(guest_set->fd_array[i]);
       if (socket_handle == -1) {
@@ -1667,9 +1681,13 @@ struct host_set {
       // Convert from Xenia -> native
       auto socket =
           kernel_state()->object_table()->LookupObject<XSocket>(socket_handle);
-      assert_not_null(socket);
+      if (!socket) {
+        this->count = i;
+        return false;
+      }
       this->sockets[i] = socket;
     }
+    return true;
   }
 
   void Store(x_fd_set* guest_set) {
@@ -1758,18 +1776,25 @@ int_result_t NetDll_select_entry(dword_t caller, dword_t nfds,
 
   host_set host_readfds(SelectSet::kRead);
   fd_set native_readfds = {0};
-  if (readfds) {
-    host_readfds.Load(readfds);
-  }
   host_set host_writefds(SelectSet::kWrite);
   fd_set native_writefds = {0};
-  if (writefds) {
-    host_writefds.Load(writefds);
-  }
   host_set host_exceptfds(SelectSet::kExcept);
   fd_set native_exceptfds = {0};
-  if (exceptfds) {
-    host_exceptfds.Load(exceptfds);
+  // xam 17559 (0x81745764..B0): a soma dos fd_count dos três conjuntos igual
+  // a 0 dá 10022 na hora, sem esperar o timeout; um handle que não é socket
+  // dá 10038.
+  const uint32_t total = (readfds ? uint32_t(readfds->fd_count) : 0u) +
+                         (writefds ? uint32_t(writefds->fd_count) : 0u) +
+                         (exceptfds ? uint32_t(exceptfds->fd_count) : 0u);
+  if (!total) {
+    XThread::SetLastError(uint32_t(X_WSAError::X_WSAEINVAL));
+    return -1;
+  }
+  if ((readfds && !host_readfds.Load(readfds)) ||
+      (writefds && !host_writefds.Load(writefds)) ||
+      (exceptfds && !host_exceptfds.Load(exceptfds))) {
+    XThread::SetLastError(uint32_t(X_WSAError::X_WSAENOTSOCK));
+    return -1;
   }
   uint32_t native_count = 0;
   // A select with nothing ready empties the sets, so this refills them too.

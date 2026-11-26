@@ -453,6 +453,37 @@ X_STATUS XSocket::Close() {
   return X_STATUS_SUCCESS;
 }
 
+namespace {
+
+// O jogo passa e recebe os valores de opção em big-endian (BOOL de 1 ou 4
+// bytes, DWORD, timeouts em ms e SO_LINGER como duas WORDs); o host quer os
+// tipos dele. Só as opções mapeadas são convertidas.
+enum class HostOptionKind { kRaw, kInt, kTimeout, kLinger, kDontLinger };
+
+HostOptionKind ClassifyHostOption(uint32_t level, uint32_t optname) {
+  if (level == 0xFFFF) {
+    switch (optname) {
+      case 0x0004:  // SO_REUSEADDR
+      case 0x0020:  // SO_BROADCAST
+      case 0x1001:  // SO_SNDBUF
+      case 0x1002:  // SO_RCVBUF
+        return HostOptionKind::kInt;
+      case 0x1005:  // SO_SNDTIMEO
+      case 0x1006:  // SO_RCVTIMEO
+        return HostOptionKind::kTimeout;
+      case 0x0080:  // SO_LINGER
+        return HostOptionKind::kLinger;
+      case ~0x0080u:  // SO_DONTLINGER
+        return HostOptionKind::kDontLinger;
+    }
+  } else if (level == 0x0006 && optname == 0x0001) {  // TCP_NODELAY
+    return HostOptionKind::kInt;
+  }
+  return HostOptionKind::kRaw;
+}
+
+}  // namespace
+
 X_STATUS XSocket::GetOption(uint32_t level, uint32_t optname, void* optval_ptr,
                             uint32_t* optlen) {
   if (system_link_stream_) {
@@ -491,14 +522,76 @@ X_STATUS XSocket::GetOption(uint32_t level, uint32_t optname, void* optval_ptr,
     return X_STATUS_INVALID_HANDLE;
   }
 
+  const HostOptionKind kind = ClassifyHostOption(level, optname);
+  if (kind == HostOptionKind::kRaw) {
+    int ret = getsockopt(native_handle_val, native_level, native_optname,
+                         static_cast<char*>(optval_ptr), &native_optlen);
+    if (ret < 0) {
+      last_error_ = HostSocketError();
+      return X_STATUS_UNSUCCESSFUL;
+    }
+    *optlen = static_cast<uint32_t>(native_optlen);
+    return X_STATUS_SUCCESS;
+  }
+
+  int int_value = 0;
+  linger linger_value = {};
+#if XE_PLATFORM_WIN32
+  DWORD timeout_value = 0;
+#else
+  timeval timeout_value = {};
+#endif
+  void* host_value = &int_value;
+  native_optlen = sizeof(int_value);
+  if (kind == HostOptionKind::kTimeout) {
+    host_value = &timeout_value;
+    native_optlen = sizeof(timeout_value);
+  } else if (kind == HostOptionKind::kLinger ||
+             kind == HostOptionKind::kDontLinger) {
+    native_optname = SO_LINGER;
+    host_value = &linger_value;
+    native_optlen = sizeof(linger_value);
+  }
   int ret = getsockopt(native_handle_val, native_level, native_optname,
-                       static_cast<char*>(optval_ptr), &native_optlen);
+                       static_cast<char*>(host_value), &native_optlen);
   if (ret < 0) {
     last_error_ = HostSocketError();
     return X_STATUS_UNSUCCESSFUL;
   }
 
-  *optlen = static_cast<uint32_t>(native_optlen);
+  switch (kind) {
+    case HostOptionKind::kInt:
+      net::StoreSocketOptionValue(optval_ptr, *optlen,
+                                  static_cast<uint32_t>(int_value));
+      break;
+    case HostOptionKind::kTimeout:
+#if XE_PLATFORM_WIN32
+      net::StoreSocketOptionValue(optval_ptr, *optlen, timeout_value);
+#else
+      net::StoreSocketOptionValue(
+          optval_ptr, *optlen,
+          static_cast<uint32_t>(timeout_value.tv_sec * 1000 +
+                                timeout_value.tv_usec / 1000));
+#endif
+      break;
+    case HostOptionKind::kLinger: {
+      if (*optlen < 4) {
+        last_error_ = uint32_t(X_WSAError::X_WSAEFAULT);
+        return X_STATUS_UNSUCCESSFUL;
+      }
+      auto* words = static_cast<xe::be<uint16_t>*>(optval_ptr);
+      words[0] = static_cast<uint16_t>(linger_value.l_onoff);
+      words[1] = static_cast<uint16_t>(linger_value.l_linger);
+      *optlen = 4;
+      break;
+    }
+    case HostOptionKind::kDontLinger:
+      net::StoreSocketOptionValue(optval_ptr, *optlen,
+                                  linger_value.l_onoff ? 0u : 1u);
+      break;
+    case HostOptionKind::kRaw:
+      break;
+  }
   return X_STATUS_SUCCESS;
 }
 
@@ -562,8 +655,58 @@ X_STATUS XSocket::SetOption(uint32_t level, uint32_t optname, void* optval_ptr,
     return X_STATUS_INVALID_HANDLE;
   }
 
+  const void* host_value = optval_ptr;
+  socklen_t host_len = static_cast<socklen_t>(optlen);
+  int int_value = 0;
+  linger linger_value = {};
+#if XE_PLATFORM_WIN32
+  DWORD timeout_value = 0;
+#else
+  timeval timeout_value = {};
+#endif
+  switch (ClassifyHostOption(level, optname)) {
+    case HostOptionKind::kInt:
+      int_value = static_cast<int>(net::SocketOptionValue(optval_ptr, optlen));
+      host_value = &int_value;
+      host_len = sizeof(int_value);
+      break;
+    case HostOptionKind::kTimeout: {
+      const uint32_t ms = net::SocketOptionValue(optval_ptr, optlen);
+#if XE_PLATFORM_WIN32
+      timeout_value = ms;
+#else
+      timeout_value.tv_sec = ms / 1000;
+      timeout_value.tv_usec = (ms % 1000) * 1000;
+#endif
+      host_value = &timeout_value;
+      host_len = sizeof(timeout_value);
+      break;
+    }
+    case HostOptionKind::kLinger: {
+      if (optlen < 4) {
+        last_error_ = uint32_t(X_WSAError::X_WSAEFAULT);
+        return X_STATUS_UNSUCCESSFUL;
+      }
+      const auto* words = static_cast<const xe::be<uint16_t>*>(optval_ptr);
+      linger_value.l_onoff = words[0];
+      linger_value.l_linger = words[1];
+      host_value = &linger_value;
+      host_len = sizeof(linger_value);
+      break;
+    }
+    case HostOptionKind::kDontLinger:
+      linger_value.l_onoff =
+          net::SocketOptionValue(optval_ptr, optlen) ? 0 : 1;
+      native_optname = SO_LINGER;
+      host_value = &linger_value;
+      host_len = sizeof(linger_value);
+      break;
+    case HostOptionKind::kRaw:
+      break;
+  }
+
   int ret = setsockopt(native_handle_val, native_level, native_optname,
-                       static_cast<char*>(optval_ptr), optlen);
+                       static_cast<const char*>(host_value), host_len);
   if (ret < 0) {
     last_error_ = HostSocketError();
     XELOGE("XSocket::SetOption: failed with error {:08X}", last_error_);
@@ -690,7 +833,8 @@ X_STATUS XSocket::IOControl(uint32_t cmd, uint8_t* arg_ptr) {
       return X_STATUS_UNSUCCESSFUL;
     }
 
-    *reinterpret_cast<uint32_t*>(arg_ptr) = static_cast<uint32_t>(available);
+    // O xam 17559 grava com stw (big-endian).
+    xe::store_and_swap<uint32_t>(arg_ptr, static_cast<uint32_t>(available));
     return X_STATUS_SUCCESS;
   }
 
