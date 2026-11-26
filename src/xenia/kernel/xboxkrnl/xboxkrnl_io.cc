@@ -20,6 +20,7 @@
 #include "xenia/emulator.h"
 #include "xenia/kernel/info/file.h"
 #include "xenia/kernel/kernel_state.h"
+#include "xenia/kernel/util/disk_ioctl.h"
 #include "xenia/kernel/util/fsc_cache_count.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_ob.h"
@@ -833,7 +834,9 @@ struct X_PARTITION_INFO {
 };
 static_assert_size(X_PARTITION_INFO, 0x10);
 
-// todo: this should fill in the io status block and queue the apc
+// Os drivers de disco/partição do kernel 17559 respondem às duas IOCTLs que o
+// XMountUtilityDrive usa; ver util/disk_ioctl.h. O IOSB recebe o status e os
+// bytes gravados. TODO: evento e APC de conclusão.
 dword_result_t NtDeviceIoControlFile_entry(
     dword_t handle, dword_t event_handle, dword_t apc_routine,
     dword_t apc_context, pointer_t<X_IO_STATUS_BLOCK> io_status_block,
@@ -844,29 +847,30 @@ dword_result_t NtDeviceIoControlFile_entry(
   // checks)
   constexpr uint32_t cache_size = 0xFF000;
 
+  auto result = util::DiskIoctlStatus(io_control_code, output_buffer_len);
+  if (result.status == util::kDiskIoctlInvalidDeviceRequest) {
+    XELOGD("NtDeviceIoControlFile(0x{:X}) - unhandled IOCTL!",
+           uint32_t(io_control_code));
+    return result.status;
+  }
+  if (result.status != 0) {
+    return result.status;
+  }
+
   if (io_control_code == X_IOCTL_DISK_GET_DRIVE_GEOMETRY) {
-    if (output_buffer_len < sizeof(X_DRIVE_GEOMETRY)) {
-      assert_always();
-      return X_STATUS_BUFFER_TOO_SMALL;
-    }
     auto buffer = output_buffer.as<X_DRIVE_GEOMETRY*>();
     buffer->sector_count = cache_size / 0x200;
     buffer->sector_size = 0x200;  // 0x200, 0x1000, 0x4000
-  } else if (io_control_code == X_IOCTL_DISK_GET_PARTITION_INFO) {
-    if (output_buffer_len < sizeof(X_PARTITION_INFO)) {
-      assert_always();
-      return X_STATUS_BUFFER_TOO_SMALL;
-    }
+  } else {
     auto buffer = output_buffer.as<X_PARTITION_INFO*>();
     buffer->unk = 0;
     buffer->total_size = cache_size;
-  } else {
-    XELOGD("NtDeviceIoControlFile(0x{:X}) - unhandled IOCTL!",
-           uint32_t(io_control_code));
-    assert_always();
-    return X_STATUS_INVALID_PARAMETER;
   }
 
+  if (io_status_block) {
+    io_status_block->status = X_STATUS_SUCCESS;
+    io_status_block->information = result.information;
+  }
   return X_STATUS_SUCCESS;
 }
 DECLARE_XBOXKRNL_EXPORT1(NtDeviceIoControlFile, kFileSystem, kStub);
