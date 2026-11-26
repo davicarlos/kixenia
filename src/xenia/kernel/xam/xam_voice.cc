@@ -9,6 +9,8 @@
 
 #include <atomic>
 #include <cfloat>
+#include <cstring>
+#include <mutex>
 #include <vector>
 
 #include "xenia/base/memory.h"
@@ -38,14 +40,54 @@ dword_result_t XamVoiceIsActiveProcess_entry(const ppc_context_t& ctx) {
 }
 DECLARE_XAM_EXPORT1(XamVoiceIsActiveProcess, kNone, kSketchy);
 
+// Ver util/xvoiced_active.h (xam 17559, 0x816FC098). O slot do xam é um
+// objeto de 56 bytes na memória dele; aqui um bloco por slot na memória do
+// sistema, reaproveitado, com o mesmo cabeçalho: +4 máximo de pacotes, +8
+// vetor de pacotes (16 bytes cada), +20 = 1. As outras funções de voz só o
+// tratam como um identificador.
 dword_result_t XamVoiceCreate_entry(dword_t user_index,
-                                    dword_t max_attached_packets,  // 0xF
-                                    lpdword_t out_voice_ptr) {
-  // Null out the ptr.
-  out_voice_ptr.Zero();
-  return X_ERROR_ACCESS_DENIED;
+                                    dword_t max_attached_packets,
+                                    lpdword_t out_voice_ptr,
+                                    const ppc_context_t& ctx) {
+  static std::mutex voice_mutex;
+  static uint32_t voice_slots[util::kVoiceSlotCount] = {};
+  const uint32_t slot = util::VoiceSlotIndex(
+      user_index, xboxkrnl::xeKeGetCurrentProcessType(ctx));
+  if (slot >= util::kVoiceSlotCount || !out_voice_ptr) {
+    if (out_voice_ptr) {
+      *out_voice_ptr = 0;
+    }
+    return util::kVoiceErrorOutOfMemory;
+  }
+  std::lock_guard<std::mutex> lock(voice_mutex);
+  auto memory = kernel_state()->memory();
+  uint32_t object = voice_slots[slot];
+  if (!object) {
+    object = kernel_state()->memory()->SystemHeapAlloc(util::kVoiceSlotSize);
+    voice_slots[slot] = object;
+  }
+  uint32_t packets = 0;
+  if (max_attached_packets && max_attached_packets <= 0x0FFFFFFF) {
+    packets = memory->SystemHeapAlloc(max_attached_packets *
+                                      util::kVoicePacketSize);
+  }
+  if (!object || (max_attached_packets && !packets)) {
+    *out_voice_ptr = 0;
+    return util::kVoiceErrorOutOfMemory;
+  }
+  uint8_t* host = memory->TranslateVirtual<uint8_t*>(object);
+  std::memset(host, 0, util::kVoiceSlotSize);
+  xe::store_and_swap<uint32_t>(host + 4, max_attached_packets);
+  xe::store_and_swap<uint32_t>(host + 8, packets);
+  host[20] = 1;
+  if (packets) {
+    std::memset(memory->TranslateVirtual<uint8_t*>(packets), 0,
+                max_attached_packets * util::kVoicePacketSize);
+  }
+  *out_voice_ptr = object;
+  return X_ERROR_SUCCESS;
 }
-DECLARE_XAM_EXPORT1(XamVoiceCreate, kNone, kStub);
+DECLARE_XAM_EXPORT1(XamVoiceCreate, kNone, kSketchy);
 
 dword_result_t XamVoiceClose_entry(lpunknown_t voice_ptr) { return 0; }
 DECLARE_XAM_EXPORT1(XamVoiceClose, kNone, kStub);

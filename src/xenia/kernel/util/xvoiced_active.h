@@ -26,6 +26,20 @@ inline bool XVoicedIsActiveProcess(uint32_t process_type,
   return (process_type != 1) == voiced_activated;
 }
 
+// XamVoiceCreate(usuário, max_pacotes, &voz) (xam 17559, 0x816FC098): usa o
+// slot de 56 bytes usuário + 4 * (tipo do processo != 1) da tabela 0x81AACA28
+// (0x816FC0BC..E8), zera-o, aloca max_pacotes * 16 bytes (max > 0x0FFFFFFF
+// vira falha) e grava o ponteiro do slot em *voz, devolvendo 0; sem memória
+// grava 0 e devolve 0x8007000E (0x816FC140..48). O usuário não é validado.
+constexpr uint32_t kVoiceSlotSize = 56;
+constexpr uint32_t kVoiceSlotCount = 8;
+constexpr uint32_t kVoicePacketSize = 16;
+constexpr uint32_t kVoiceErrorOutOfMemory = 0x8007000E;
+
+inline uint32_t VoiceSlotIndex(uint32_t user_index, uint32_t process_type) {
+  return user_index + (process_type != 1 ? 4u : 0u);
+}
+
 }  // namespace util
 }  // namespace kernel
 }  // namespace xe

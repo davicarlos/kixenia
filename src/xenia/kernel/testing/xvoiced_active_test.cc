@@ -27,4 +27,12 @@ TEST_CASE("XamVoiceIsActiveProcess: party inverte; sistema é o oposto",
   REQUIRE(XVoicedIsActiveProcess(0, true));
 }
 
+TEST_CASE("XamVoiceCreate: slot por usuário e tipo de processo", "[voice]") {
+  using xe::kernel::util::VoiceSlotIndex;
+  REQUIRE(VoiceSlotIndex(0, 1) == 0);
+  REQUIRE(VoiceSlotIndex(3, 1) == 3);
+  REQUIRE(VoiceSlotIndex(0, 2) == 4);
+  REQUIRE(VoiceSlotIndex(3, 0) == 7);
+}
+
 }  // namespace
