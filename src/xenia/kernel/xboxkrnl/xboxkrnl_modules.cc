@@ -12,6 +12,7 @@
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/user_module.h"
 #include "xenia/kernel/util/shim_utils.h"
+#include "xenia/kernel/util/xex_privilege.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_threading.h"
 #include "xenia/xbox.h"
@@ -20,23 +21,19 @@ namespace xe {
 namespace kernel {
 namespace xboxkrnl {
 
+// Kernel 17559, 0x80079688; ver util/xex_privilege.h.
 dword_result_t XexCheckExecutablePrivilege_entry(dword_t privilege) {
-  // BOOL
-  // DWORD Privilege
-
-  // Privilege is bit position in xe_xex2_system_flags enum - so:
-  // Privilege=6 -> 0x00000040 -> XEX_SYSTEM_INSECURE_SOCKETS
-  uint32_t mask = 1 << privilege;
-
   auto module = kernel_state()->GetExecutableModule();
   if (!module) {
     return 0;
   }
 
   uint32_t flags = 0;
-  module->GetOptHeader<uint32_t>(XEX_HEADER_SYSTEM_FLAGS, &flags);
+  module->GetOptHeader<uint32_t>(
+      static_cast<xex2_header_keys>(util::PrivilegeHeaderKey(privilege)),
+      &flags);
 
-  return (flags & mask) > 0;
+  return (flags & util::PrivilegeMask(privilege)) != 0;
 }
 DECLARE_XBOXKRNL_EXPORT1(XexCheckExecutablePrivilege, kModules, kImplemented);
 
@@ -51,8 +48,10 @@ dword_result_t XexGetModuleHandle(std::string module_name,
   }
 
   if (!module) {
+    // Kernel 17559, 0x8007D35C: 0xC0000225 (STATUS_NOT_FOUND); 0x490 é
+    // positivo e passava por sucesso num teste NT_SUCCESS.
     *hmodule_ptr = 0;
-    return X_ERROR_NOT_FOUND;
+    return X_STATUS_NOT_FOUND;
   }
 
   // NOTE: we don't retain the handle for return.
