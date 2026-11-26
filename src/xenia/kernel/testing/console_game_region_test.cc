@@ -33,4 +33,11 @@ TEST_CASE("ExConsoleGameRegion: padrão é todas as regiões", "[region]") {
   REQUIRE(storage[3] == 0);
 }
 
+TEST_CASE("Região do jogo pelo país", "[region]") {
+  REQUIRE(GameRegionForCountry(103) == 0x00FF);  // EUA
+  REQUIRE(GameRegionForCountry(53) == 0x0101);   // Japão
+  REQUIRE(GameRegionForCountry(0) == 0xFFFF);
+  REQUIRE(GameRegionForCountry(250) == 0xFFFF);  // fora da tabela
+}
+
 }  // namespace

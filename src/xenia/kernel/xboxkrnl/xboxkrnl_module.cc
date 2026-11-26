@@ -143,14 +143,19 @@ XboxkrnlModule::XboxkrnlModule(Emulator* emulator, KernelState* kernel_state)
   xe::store_and_swap<uint8_t>(lpXboxHardwareInfo + 4, 0x06);   // cpu count
   // Remaining 11b are zeroes?
 
-  // ExConsoleGameRegion: u16 (kernel 17559 grava com sth), 0xFFFF = todas.
+  // ExConsoleGameRegion: u16 (kernel 17559 grava com sth); ver
+  // util::GameRegionForCountry.
   uint32_t pExConsoleGameRegion =
       memory_->SystemHeapAlloc(util::kConsoleGameRegionStorageSize);
   auto lpExConsoleGameRegion = memory_->TranslateVirtual(pExConsoleGameRegion);
   export_resolver_->SetVariableMapping(
       "xboxkrnl.exe", ordinals::ExConsoleGameRegion, pExConsoleGameRegion);
-  util::WriteConsoleGameRegion(lpExConsoleGameRegion,
-                               util::kConsoleGameRegionAll);
+  util::WriteConsoleGameRegion(
+      lpExConsoleGameRegion,
+      util::GameRegionForCountry(
+          kernel_state->xconfig()->ReadSetting<uint8_t>(
+              XCONFIG_USER_CATEGORY,
+              XCONFIG_USER_CATEGORY_ENTRIES::XCONFIG_USER_COUNTRY)));
 
   // XexExecutableModuleHandle (?**)
   // Games try to dereference this to get a pointer to some module struct.
