@@ -164,3 +164,29 @@ mostrando o aviso no quadro ~100, porque ali a GPU está presa de verdade.
   isso; ela não varia. Isso enfraquece a hipótese de "só azar de tempo" e
   aponta para algo que o jogo passa a fazer aos ~12 s e que no console não
   faria (por exemplo, por um estado que o emulador entrega). Não provado.
+
+## Quem usa o dispositivo e quando (2026-11-26, medido com log_lr_at_instruction)
+
+- Correção: a thread principal chama 0x823C3760 **1610 vezes** a partir do
+  quadro 68 (747 pelo caminho 82454D14 → 82436D14 → … → 824C9E9C → 824C1F40
+  e 863 por 82454D50 → 8243573C → 824642DC → 824AC01C → 82531B6C → 824D2D1C);
+  a thread de renderização não chama essa função.
+- No quadro 0 a thread principal devolve a posse do dispositivo 0x414B1400
+  (Release em 0x82454B60) e a F8000068 (0x824547E8) a toma (0x82454800) e fica
+  com ela; só devolve no fim do seu laço (0x82454B18). Ela é a thread de
+  renderização do jogo inteiro, não só do carregamento.
+- A partir do quadro 59 a thread principal chama Acquire/Release
+  (0x825451C4/0x82545390) em **outros** objetos com o mesmo layout
+  (0x401DF000, 0x401E5100, …), não no dispositivo.
+- A função 0x824C1D88 (que leva a 0x823C3760) pega o dispositivo do global do
+  jogo 0x8356027C (= 0x414B1400), o mesmo que a thread de renderização usa, e
+  escreve constantes nele (+1956..+1964) antes de chamar 0x823C3760.
+- Acquire (0x823CA7B8) só registra o dono em dev+0x2B08 (com uma chamada extra
+  se já houver dono); não bloqueia.
+- O gancho do Present (0x82ADA980) faz bastante trabalho de D3D no próprio
+  dispositivo ([obj+44]) além de liberar o lock da NUI.
+
+Hipótese em teste (não provada): o lock assíncrono da NUI, liberado quando o
+gancho do Present e o callback da GPU chegam, é o que acorda a thread
+principal para atualizar as texturas; se a liberação vem antes de o gancho
+terminar de escrever no ring, as duas escrevem juntas.
