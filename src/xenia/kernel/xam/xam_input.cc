@@ -13,6 +13,7 @@
 #include "xenia/hid/input_system.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/shim_utils.h"
+#include "xenia/kernel/util/user_device_context.h"
 #include "xenia/kernel/util/xinput_caps_plan.h"
 #include "xenia/kernel/xam/xam_private.h"
 #include "xenia/ui/virtual_key.h"
@@ -295,26 +296,20 @@ dword_result_t XamInputGetKeystrokeHud_entry(
 }
 DECLARE_XAM_EXPORT1(XamInputGetKeystrokeHud, kInput, kImplemented);
 
-// xam 17559, 0x816D8A58: com o usuário >= 4 (inclusive XUserIndexAny) ou sem
-// entrada na tabela interna de dispositivos devolve 0x8007048F SEM escrever na
-// saída; com entrada grava o contexto do dispositivo e devolve 0. O conteúdo
-// da tabela é do xam e fica fora da imagem, então o contexto gravado aqui
-// (o índice do usuário, ou MIC_2 para o microfone) é aproximado. Divergência
-// mantida de propósito: XUserIndexAny dá sucesso aqui, o xam real falha.
+// xam 17559, 0x816D8A58; ver util/user_device_context.h. O contexto gravado
+// para o controle (o índice do usuário) é aproximado: o real vem do driver.
 X_HRESULT_result_t XamUserGetDeviceContext_entry(dword_t user_index,
                                                  dword_t device_type,
                                                  lpdword_t out_ptr) {
-  if (kernel_state()->xam_state()->IsUserSignedIn(user_index) ||
-      (user_index & XUserIndexAny) == XUserIndexAny) {
-    if (device_type == X_USER_DEVICE_CLASS::DEVICE_CLASS_MIC &&
-        cvars::allow_mic_initialization) {  // Microphone
-      *out_ptr = X_USER_DEVICE_TYPE::DEVICE_TYPE_MIC_2;
-    } else {
-      *out_ptr = (uint32_t)user_index;
-    }
-    return X_E_SUCCESS;
+  auto result = util::UserDeviceContext(
+      user_index, device_type,
+      user_index < 4 &&
+          kernel_state()->xam_state()->IsUserSignedIn(user_index),
+      cvars::allow_mic_initialization);
+  if (result.write) {
+    *out_ptr = result.context;
   }
-  return X_E_DEVICE_NOT_CONNECTED;
+  return result.status;
 }
 DECLARE_XAM_EXPORT1(XamUserGetDeviceContext, kInput, kSketchy);
 
