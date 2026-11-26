@@ -14,6 +14,7 @@
 namespace {
 
 using xe::kernel::util::DowncaseUnicodeChar;
+using xe::kernel::util::UpcaseUnicodeChar;
 
 TEST_CASE("RtlDowncaseUnicodeChar: tabela do kernel 17559", "[downcase]") {
   REQUIRE(DowncaseUnicodeChar(0x41) == 0x61);
@@ -35,6 +36,23 @@ TEST_CASE("RtlDowncaseUnicodeChar: 673 caracteres mudam", "[downcase]") {
     }
   }
   REQUIRE(changed == 673);
+}
+
+TEST_CASE("RtlUpcaseUnicodeChar: tabela do kernel 17559", "[downcase]") {
+  REQUIRE(UpcaseUnicodeChar(0x61) == 0x41);
+  REQUIRE(UpcaseUnicodeChar(0x41) == 0x41);
+  REQUIRE(UpcaseUnicodeChar(0xE9) == 0xC9);      // é
+  REQUIRE(UpcaseUnicodeChar(0xFF) == 0x178);     // ÿ
+  REQUIRE(UpcaseUnicodeChar(0x3B1) == 0x391);    // α
+  REQUIRE(UpcaseUnicodeChar(0x430) == 0x410);    // а
+  REQUIRE(UpcaseUnicodeChar(0xFF41) == 0xFF21);  // ａ
+  int changed = 0;
+  for (uint32_t c = 0; c < 0x10000; ++c) {
+    if (UpcaseUnicodeChar(static_cast<uint16_t>(c)) != c) {
+      ++changed;
+    }
+  }
+  REQUIRE(changed == 636);
 }
 
 }  // namespace
