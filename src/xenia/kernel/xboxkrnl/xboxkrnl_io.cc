@@ -20,6 +20,7 @@
 #include "xenia/emulator.h"
 #include "xenia/kernel/info/file.h"
 #include "xenia/kernel/kernel_state.h"
+#include "xenia/kernel/user_module.h"
 #include "xenia/kernel/util/disk_ioctl.h"
 #include "xenia/kernel/util/fsc_cache_count.h"
 #include "xenia/kernel/util/shim_utils.h"
@@ -808,9 +809,32 @@ DECLARE_XBOXKRNL_EXPORT1(NtQuerySymbolicLinkObject, kFileSystem, kImplemented);
 static std::mutex fsc_cache_mutex;
 static util::FscCacheCounts fsc_cache_counts;
 
+// Na carga de cada título o kernel 17559 faz FscSetCacheElementCount(1, campo
+// XEX 0x20301 ou 16) (0x8007B17C..9C); aqui isso acontece na primeira consulta
+// depois que o executável muda.
+static void FscApplyTitleDefault(uint32_t current_process_type) {
+  static uint32_t applied_module = 0;
+  auto module = kernel_state()->GetExecutableModule();
+  const uint32_t module_id = module ? module->hmodule_ptr() : 0;
+  if (!module || module_id == applied_module) {
+    return;
+  }
+  applied_module = module_id;
+  uint32_t count = util::kFscDefaultTitleElements;
+  uint32_t field_ptr = 0;
+  if (XSUCCEEDED(module->GetOptHeader(
+          XEX_HEADER_DEFAULT_FILESYSTEM_CACHE_SIZE, &field_ptr)) &&
+      field_ptr) {
+    count = xe::load_and_swap<uint32_t>(
+        kernel_memory()->TranslateVirtual(field_ptr));
+  }
+  fsc_cache_counts.Set(1, current_process_type, count);
+}
+
 dword_result_t FscGetCacheElementCount_entry(dword_t type,
                                              const ppc_context_t& ctx) {
   std::lock_guard<std::mutex> lock(fsc_cache_mutex);
+  FscApplyTitleDefault(xeKeGetCurrentProcessType(ctx));
   return fsc_cache_counts.Get(type, xeKeGetCurrentProcessType(ctx));
 }
 DECLARE_XBOXKRNL_EXPORT1(FscGetCacheElementCount, kFileSystem, kImplemented);
@@ -818,6 +842,7 @@ DECLARE_XBOXKRNL_EXPORT1(FscGetCacheElementCount, kFileSystem, kImplemented);
 dword_result_t FscSetCacheElementCount_entry(dword_t type, dword_t count,
                                              const ppc_context_t& ctx) {
   std::lock_guard<std::mutex> lock(fsc_cache_mutex);
+  FscApplyTitleDefault(xeKeGetCurrentProcessType(ctx));
   return fsc_cache_counts.Set(type, xeKeGetCurrentProcessType(ctx), count);
 }
 DECLARE_XBOXKRNL_EXPORT1(FscSetCacheElementCount, kFileSystem, kImplemented);

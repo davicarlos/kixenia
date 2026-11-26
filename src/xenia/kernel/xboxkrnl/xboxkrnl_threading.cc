@@ -1001,13 +1001,8 @@ dword_result_t NtSetTimerEx_entry(dword_t timer_handle, lpqword_t due_time_ptr,
                                   lpvoid_t routine_ptr /*PTIMERAPCROUTINE*/,
                                   dword_t mode, lpvoid_t routine_arg,
                                   dword_t resume, dword_t period_ms,
-                                  lpdword_t unk_zero) {
+                                  lpvoid_t previous_state_ptr) {
   assert_true(mode == 1);
-  assert_true(!unk_zero);
-
-  if (unk_zero) {
-    XELOGI("NtSetTimerEx: unk_zero is set!");
-  }
 
   uint64_t due_time = *due_time_ptr;
 
@@ -1016,9 +1011,15 @@ dword_result_t NtSetTimerEx_entry(dword_t timer_handle, lpqword_t due_time_ptr,
   auto timer =
       kernel_state()->object_table()->LookupObject<XTimer>(timer_handle);
   if (timer) {
+    // Kernel 17559 (0x8006710C): o 8º argumento é um BOOLEAN que recebe o
+    // estado de sinal anterior do timer.
+    const bool previous_state = timer->IsSignaled();
     result =
         timer->SetTimer(due_time, period_ms, routine_ptr.guest_address(),
                         routine_arg.guest_address(), resume ? true : false);
+    if (previous_state_ptr) {
+      *previous_state_ptr.as<uint8_t*>() = previous_state ? 1 : 0;
+    }
   } else {
     result = X_STATUS_INVALID_HANDLE;
   }

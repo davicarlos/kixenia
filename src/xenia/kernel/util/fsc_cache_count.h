@@ -24,8 +24,13 @@ namespace util {
 // 0xC000000D (0x8006E954, 0x8006E9BC); senão o cache cresce ou encolhe e a
 // contagem fica em +0x14. FscGetCacheElementCount (0x8006E9D0) devolve +0x14,
 // ou 0 sem cache. (A falta de memória ao crescer, 0xC000009A, não ocorre aqui.)
+// Valores iniciais: o boot põe 64 no cache de sistema (0x8006F284) e a carga
+// de cada título põe no de título o campo XEX DEFAULT_FILESYSTEM_CACHE_SIZE
+// (0x20301) ou 16 sem ele (0x8007B17C..9C), pelo próprio Set.
 constexpr uint32_t kFscStatusInvalidParameter = 0xC000000D;
 constexpr uint32_t kFscMaxElements = 1024;
+constexpr uint32_t kFscDefaultTitleElements = 16;
+constexpr uint32_t kFscDefaultSystemElements = 64;
 
 class FscCacheCounts {
  public:
@@ -54,7 +59,7 @@ class FscCacheCounts {
   }
 
  private:
-  uint32_t counts_[2] = {};
+  uint32_t counts_[2] = {kFscDefaultTitleElements, kFscDefaultSystemElements};
 };
 
 }  // namespace util
