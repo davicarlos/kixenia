@@ -142,3 +142,25 @@ quente (897, 899, 900 quadros) e 1 com os caches de módulos e shaders frios
 Adventures e Kinect Sports também rodam sem o aviso. O crash do Dance Central 3
 na thread 0x01000028 acontece igual com e sem o relógio. O Ski Race continua
 mostrando o aviso no quadro ~100, porque ali a GPU está presa de verdade.
+
+## Experimentos de escalonamento (2026-11-26)
+
+- Afinidades pedidas pelo jogo (`KeSetAffinityThread`): a thread de
+  renderização (F8000068, entrada 0x824547E8) vai para a CPU 4 (máscara 0x10);
+  a thread principal não muda a sua e fica na CPU 0. No console as duas também
+  ficam em núcleos diferentes e rodam ao mesmo tempo; a afinidade não as
+  serializa.
+- 0x824C1F40, de onde a thread principal chega ao D3D, é um "parallel for" do
+  sistema de tarefas do jogo: divide o trabalho em blocos numa fila e a thread
+  principal ajuda a processar (0x824C2020) até a fila esvaziar.
+- Ski Race, 45 s cada: padrão 98 quadros (26 "GPU is hung");
+  `--kinect_disabled=true` 101 (14), mas a câmera continuou transmitindo, então
+  não é um teste sem sensor; `--ignore_thread_affinities=false` 106 (26);
+  `--ignore_thread_priorities=true` 93, sem "GPU is hung" nem overflow, com a
+  thread principal parada em outro ponto (lr 0x83130EB0) e a F800003C rodando:
+  outro travamento, no mesmo instante.
+- Nenhuma mudança de escalonamento muda o ponto do travamento (93 a 106
+  quadros, ~12 s). Uma corrida de tempo rara no console deveria variar com
+  isso; ela não varia. Isso enfraquece a hipótese de "só azar de tempo" e
+  aponta para algo que o jogo passa a fazer aos ~12 s e que no console não
+  faria (por exemplo, por um estado que o emulador entrega). Não provado.
