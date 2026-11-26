@@ -15,6 +15,8 @@
 #include "xenia/base/pe_image.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/user_module.h"
+#include "xenia/kernel/util/time_fields.h"
+#include "xenia/kernel/util/unicode_downcase.h"
 #include "xenia/kernel/util/memory_compare.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/util/string_convert.h"
@@ -385,8 +387,9 @@ dword_result_t RtlUnicodeToMultiByteN_entry(pointer_t<uint8_t> destination_ptr,
 DECLARE_XBOXKRNL_EXPORT2(RtlUnicodeToMultiByteN, kNone, kImplemented,
                          kHighFrequency);
 
+// Kernel 17559, 0x80086330; ver util/unicode_downcase.h.
 dword_result_t RtlDowncaseUnicodeChar_entry(word_t unicode_char) {
-  return std::towlower(unicode_char);
+  return util::DowncaseUnicodeChar(unicode_char);
 }
 DECLARE_XBOXKRNL_EXPORT1(RtlDowncaseUnicodeChar, kNone, kImplemented);
 
@@ -699,53 +702,35 @@ struct X_TIME_FIELDS {
 static_assert_size(X_TIME_FIELDS, 16);
 
 // https://docs.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-rtltimetotimefields
+// Kernel 17559, 0x800898E8; ver util/time_fields.h.
 void RtlTimeToTimeFields_entry(lpqword_t time_ptr,
                                pointer_t<X_TIME_FIELDS> time_fields_ptr) {
-  // Use host clock because we don't want scaling to be applied, just conversion
-  using xe::chrono::WinSystemClock;
-  auto tp =
-      WinSystemClock::to_sys(WinSystemClock::from_file_time(time_ptr.value()));
-  auto dp = date::floor<date::days>(tp);
-  auto year_month_day = date::year_month_day{dp};
-  auto weekday = date::weekday{dp};
-  auto time = date::hh_mm_ss{date::floor<std::chrono::milliseconds>(tp - dp)};
-  time_fields_ptr->year = static_cast<int>(year_month_day.year());
-  time_fields_ptr->month = static_cast<unsigned>(year_month_day.month());
-  time_fields_ptr->day = static_cast<unsigned>(year_month_day.day());
-  time_fields_ptr->weekday = weekday.c_encoding();
-  time_fields_ptr->hour = time.hours().count();
-  time_fields_ptr->minute = time.minutes().count();
-  time_fields_ptr->second = static_cast<uint16_t>(time.seconds().count());
-  time_fields_ptr->milliseconds =
-      static_cast<uint16_t>(time.subseconds().count());
+  const auto f = util::TimeToFields(time_ptr.value());
+  time_fields_ptr->year = f.year;
+  time_fields_ptr->month = f.month;
+  time_fields_ptr->day = f.day;
+  time_fields_ptr->hour = f.hour;
+  time_fields_ptr->minute = f.minute;
+  time_fields_ptr->second = f.second;
+  time_fields_ptr->milliseconds = f.milliseconds;
+  time_fields_ptr->weekday = f.weekday;
 }
 DECLARE_XBOXKRNL_EXPORT1(RtlTimeToTimeFields, kNone, kImplemented);
 
 // https://docs.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-rtltimefieldstotime
+// Kernel 17559, 0x80089A58; ver util/time_fields.h.
 dword_result_t RtlTimeFieldsToTime_entry(
     pointer_t<X_TIME_FIELDS> time_fields_ptr, lpqword_t time_ptr) {
-  using xe::chrono::WinSystemClock;
-  if (time_fields_ptr->year < 1601 || time_fields_ptr->month < 1 ||
-      time_fields_ptr->month > 12 || time_fields_ptr->day < 1 ||
-      time_fields_ptr->day > 31 || time_fields_ptr->hour > 23 ||
-      time_fields_ptr->minute > 59 || time_fields_ptr->second > 59 ||
-      time_fields_ptr->milliseconds > 999) {
+  const util::TimeFields f = {
+      time_fields_ptr->year,   time_fields_ptr->month,
+      time_fields_ptr->day,    time_fields_ptr->hour,
+      time_fields_ptr->minute, time_fields_ptr->second,
+      time_fields_ptr->milliseconds, time_fields_ptr->weekday};
+  uint64_t time = 0;
+  if (!util::FieldsToTime(f, time)) {
     return 0;
   }
-  auto year = date::year{time_fields_ptr->year};
-  auto month = date::month{time_fields_ptr->month};
-  auto day = date::day{time_fields_ptr->day};
-  auto year_month_day = date::year_month_day{year, month, day};
-  if (!year_month_day.ok()) {
-    return 0;
-  }
-  auto dp = static_cast<date::sys_days>(year_month_day);
-  std::chrono::system_clock::time_point time = dp;
-  time += std::chrono::hours{time_fields_ptr->hour};
-  time += std::chrono::minutes{time_fields_ptr->minute};
-  time += std::chrono::seconds{time_fields_ptr->second};
-  time += std::chrono::milliseconds{time_fields_ptr->milliseconds};
-  *time_ptr = WinSystemClock::to_file_time(WinSystemClock::from_sys(time));
+  *time_ptr = time;
   return 1;
 }
 DECLARE_XBOXKRNL_EXPORT1(RtlTimeFieldsToTime, kNone, kImplemented);
