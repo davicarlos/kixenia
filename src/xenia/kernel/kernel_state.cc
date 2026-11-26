@@ -1354,6 +1354,12 @@ void KernelState::UpdateKeTimestampBundle() {
   xe::store_and_swap<uint64_t>(&lpKeTimeStampBundle->system_time,
                                Clock::QueryGuestSystemTime());
   xe::store_and_swap<uint32_t>(&lpKeTimeStampBundle->tick_count, uptime_ms);
+  // A mesma interrupção de relógio (kernel 17559, 0x800771A0) soma o tick ao
+  // tempo de execução da thread corrente de cada CPU (KTHREAD+0x58).
+  if (guest_scheduler_ && last_clock_tick_ms_) {
+    guest_scheduler_->ChargeClockTick(last_clock_tick_ms_, uptime_ms);
+  }
+  last_clock_tick_ms_ = uptime_ms;
 }
 
 uint32_t KernelState::GetKeTimestampBundle() {

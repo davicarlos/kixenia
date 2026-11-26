@@ -19,6 +19,7 @@
 #endif
 
 #include "xenia/base/assert.h"
+#include "xenia/kernel/util/kthread_run_time.h"
 #include "xenia/base/clock.h"
 #include "xenia/base/logging.h"
 #include "xenia/base/math.h"
@@ -1219,6 +1220,23 @@ void GuestScheduler::IoPoolWorkerLoop() {
     RunBlockingCall(call);
     lock.lock();
     --io_pool_busy_;
+  }
+}
+
+void GuestScheduler::ChargeClockTick(uint32_t last_tick_ms,
+                                     uint32_t now_tick_ms) {
+  if (now_tick_ms == last_tick_ms) {
+    return;
+  }
+  std::lock_guard<std::mutex> lock(lock_);
+  for (auto& cpu : cpus_) {
+    XThread* thread = cpu.current_thread;
+    if (!thread || !thread->guest_object()) {
+      continue;
+    }
+    auto* kthread = thread->guest_object<X_KTHREAD>();
+    kthread->run_time_ticks = util::ChargeRunTimeTicks(
+        kthread->run_time_ticks, last_tick_ms, now_tick_ms);
   }
 }
 

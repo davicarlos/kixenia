@@ -83,6 +83,10 @@ class GuestScheduler {
   // backoff remains a backstop so a missed wake only adds latency.
   void WakeAll();
 
+  // Interrupção de relógio: soma |delta_ms| ao tempo de execução
+  // (KTHREAD+0x58) da thread que está rodando em cada CPU.
+  void ChargeClockTick(uint32_t last_tick_ms, uint32_t now_tick_ms);
+
   // Targeted WakeAll: pokes only the CPUs hosting a blocked waiter of
   // |object|. Untracked waits (9+ object sets) poll on the backoff cadence,
   // which remains the backstop throughout.

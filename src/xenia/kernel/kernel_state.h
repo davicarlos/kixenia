@@ -419,6 +419,8 @@ class KernelState {
   vfs::VirtualFileSystem* file_system_;
   std::unique_ptr<xam::XamState> xam_state_;
   std::unique_ptr<GuestScheduler> guest_scheduler_;
+  // Último tick do relógio (ms) somado ao tempo de execução das threads.
+  uint32_t last_clock_tick_ms_ = 0;
   // Pooled completion events for RunBlockingIo so a request creates no kernel
   // object.
   std::mutex io_event_lock_;

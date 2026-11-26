@@ -269,7 +269,8 @@ struct X_KTHREAD {
       mutants_list;                  // 0x10
   X_KTIMER wait_timeout_timer;       // 0x18
   X_KWAIT_BLOCK wait_timeout_block;  // 0x40
-  uint8_t unk_58[0x4];               // 0x58
+  // Tempo de execução em ticks de 1 ms (ver util/kthread_run_time.h).
+  xe::be<uint32_t> run_time_ticks;   // 0x58
   xe::be<uint32_t> stack_base;       // 0x5C
   xe::be<uint32_t> stack_limit;      // 0x60
   xe::be<uint32_t> stack_kernel;     // 0x64

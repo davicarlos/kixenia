@@ -129,10 +129,16 @@ achar por que as threads acordam juntas no emulador e não no console.
 
 ## O relógio de execução (KTHREAD+0x58)
 
-No kernel 17559 a interrupção de relógio soma 1 por ms em `KTHREAD+0x58` da
-thread que está rodando em cada CPU (0x80077218, 0x8007727C..84). O emulador
-nunca mexe nesse campo. Ligá-lo (stash "relogio KTHREAD+0x58") é fiel ao
-kernel, mas faz o detector acima disparar também quando a GPU emulada só
-demora mais que a do console: o 007 Blood Stone passou de ~900 para 69..111
-quadros. Fica de fora até a GPU não atrasar a esse ponto ou até haver um
-jeito de não disparar o falso positivo.
+No kernel 17559 a interrupção de relógio soma 1 por ms (o tempo do sistema
+anda 10000 × 100 ns por interrupção) em `KTHREAD+0x58` da thread que está
+rodando em cada CPU (0x80077218, 0x8007727C..84); a thread ociosa (KPCR+768)
+não é cobrada (0x80077274). O emulador agora faz o mesmo
+(`GuestScheduler::ChargeClockTick`).
+
+Uma medição anterior viu o 007 Blood Stone cair de ~900 para 69..111 quadros
+com o relógio ligado. Ela não se repetiu: com o relógio, 3 rodadas com cache
+quente (897, 899, 900 quadros) e 1 com os caches de módulos e shaders frios
+(878), todas sem "GPU is hung". Gears of Wars 3, Just Dance 2019, Kinect
+Adventures e Kinect Sports também rodam sem o aviso. O crash do Dance Central 3
+na thread 0x01000028 acontece igual com e sem o relógio. O Ski Race continua
+mostrando o aviso no quadro ~100, porque ali a GPU está presa de verdade.
