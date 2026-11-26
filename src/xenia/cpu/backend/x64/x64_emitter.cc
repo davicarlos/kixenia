@@ -1309,6 +1309,10 @@ void X64Emitter::CallIndirect(const hir::Instr* instr,
 
 uint64_t UndefinedCallExtern(void* raw_context, uint64_t function_ptr) {
   auto function = reinterpret_cast<Function*>(function_ptr);
+  // O retorno do convidado é o r3 do contexto: os exports implementados o
+  // gravam ali, e o rax desta função não chega ao convidado. Sem isto o jogo
+  // recebia de volta o próprio primeiro argumento, e não o 0 que o log promete.
+  reinterpret_cast<ppc::PPCContext_s*>(raw_context)->r[3] = 0;
   if (!cvars::ignore_undefined_externs) {
     xe::FatalError(fmt::format("undefined extern call to {:08X} {}",
                                function->address(), function->name().c_str()));
