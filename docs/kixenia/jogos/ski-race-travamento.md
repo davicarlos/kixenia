@@ -221,3 +221,34 @@ terminar de escrever no ring, as duas escrevem juntas.
 Causa provável (medida, não corrigida): o vídeo XMV toca mais devagar que o
 tempo real no emulador. Próximo passo: descobrir o que a GPU espera em cada
 Present durante o vídeo.
+
+## Causa: o carregamento termina cedo demais (2026-11-26, medido)
+
+- Tempos medidos na mesma rodada (relativos ao início do convidado): o vídeo
+  de abertura começa em 0,15 a 0,19 s; a thread principal termina de carregar
+  (0x82473C58 passa a perguntar pela thread de vídeo) em 2,18 a 2,30 s e
+  começa a usar o D3D em **4,18 a 4,19 s**, com ou sem
+  `--guest_display_refresh_cap`. O vídeo dura 5,33 s.
+- O vídeo anda um quadro por decode e não é lento: sem limite de taxa ele
+  apresenta ~37 quadros/s (150 quadros até travar), mais que os 30 do arquivo.
+  O laço de reprodução só termina no fim do arquivo (0x16660026) ou se o
+  jogador apertar A/Start (0x82720150 → `+88` → flag `+12` do reprodutor).
+- **Experimento:** atraso artificial em cada `NtReadFile` (patch temporário,
+  `ab-teste/ski/kxdbg-io-delay.patch`), 45 s cada:
+
+  | Atraso por leitura | Quadros | "GPU is hung" |
+  |---|---|---|
+  | 0 | 111 | 24 |
+  | 2 ms | 133 | 24 |
+  | 5 ms | **1031** | 0 |
+  | 10 ms | **881** | 0 |
+
+  Com leitura mais lenta o carregamento termina depois do vídeo e o jogo segue.
+
+**Conclusão:** o jogo supõe que o vídeo de abertura já acabou quando ele termina
+de carregar. No emulador, os arquivos vêm do disco do host e o carregamento
+acaba ~3 s antes do que precisaria; a thread principal passa a usar o
+dispositivo do D3D enquanto a de vídeo ainda o usa, e o ring da GPU se
+corrompe. Não é um defeito de sincronização do emulador; é a velocidade de E/S
+diferente da do console. Uma correção teria de simular a latência de leitura
+do armazenamento do console (decisão de projeto, não feita).
