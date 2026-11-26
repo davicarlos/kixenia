@@ -18,7 +18,7 @@ namespace util {
 
 // XamVoiceIsActiveProcess (xam 17559 0x816FB4D0) só salta para
 // XVoicedIsActiveProcess do kernel (17559 0x80101DE8): devolve
-// (tipo do processo atual != 1) == G, onde G (byte em 0x80188048, 0 na imagem)
+// (tipo do processo atual != 1) == G, onde G (dword em 0x80188048, 0 na imagem)
 // só é gravado por XVoicedActivate (0x80101DC8), que o xam chama no chat de
 // sistema/party. Sem party, um título (tipo 1) recebe 1.
 inline bool XVoicedIsActiveProcess(uint32_t process_type,
@@ -41,7 +41,7 @@ inline uint32_t VoiceSlotIndex(uint32_t user_index, uint32_t process_type) {
 }
 
 // O kernel 17559 só reconhece o dispositivo de voz do slot (+0) pelos nibbles
-// altos 1, 2, 4, 7 e 9 (XVoicedHeadsetPresent 0x80101C98..CD4,
+// altos 1, 2, 4, 7 e 9 (XVoicedHeadsetPresent 0x80101C50..8C,
 // XVoicedSubmitPacket 0x80102068..A0).
 inline bool VoiceDeviceKnown(uint32_t device) {
   switch (device >> 28) {
