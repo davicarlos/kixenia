@@ -50,23 +50,38 @@ dword_result_t XMsgInProcessCall_entry(dword_t app, dword_t message,
                                        dword_t arg1, dword_t arg2) {
   auto result = kernel_state()->app_manager()->DispatchMessageSync(app, message,
                                                                    arg1, arg2);
-  if (result == X_ERROR_NOT_FOUND) {
+  if (result == X_E_NOTFOUND) {
     LogUndefinedAppMessage("XMsgInProcessCall", app, message, arg1, arg2);
   }
   return result;
 }
 DECLARE_XAM_EXPORT1(XMsgInProcessCall, kNone, kImplemented);
 
+// xam 17559, 0x816A2FF8: copia a mensagem, agenda o tratador e devolve só o
+// status do agendamento (0); o resultado do tratador é descartado e ele não
+// escreve no buffer do jogo. App inexistente dá 0x80070057 (0x816A3088..98).
 dword_result_t XMsgSystemProcessCall_entry(dword_t app, dword_t message,
                                            dword_t buffer,
                                            dword_t buffer_length) {
-  auto result = kernel_state()->app_manager()->DispatchMessageAsync(
-      app, message, buffer, buffer_length);
-  if (result == X_ERROR_NOT_FOUND) {
+  auto memory = kernel_memory();
+  uint32_t copy_ptr = memory->SystemHeapAlloc(std::max<uint32_t>(
+      buffer_length, 1u));
+  if (!copy_ptr) {
+    return X_HRESULT_FROM_WIN32(X_ERROR_NOT_ENOUGH_MEMORY);
+  }
+  if (buffer && buffer_length) {
+    std::memcpy(memory->TranslateVirtual(copy_ptr),
+                memory->TranslateVirtual(buffer), buffer_length);
+  }
+  auto result = kernel_state()->app_manager()->DispatchMessageSync(
+      app, message, copy_ptr, buffer_length);
+  memory->SystemHeapFree(copy_ptr);
+  if (result == X_E_NOTFOUND) {
     LogUndefinedAppMessage("XMsgSystemProcessCall", app, message, buffer,
                            buffer_length);
+    return X_E_INVALIDARG;
   }
-  return result;
+  return X_E_SUCCESS;
 }
 DECLARE_XAM_EXPORT1(XMsgSystemProcessCall, kNone, kImplemented);
 
@@ -109,17 +124,18 @@ dword_result_t XMsgStartIORequest_entry(
 }
 DECLARE_XAM_EXPORT1(XMsgStartIORequest, kNone, kImplemented);
 
+// xam 17559, 0x816A26F8: cancela a tarefa e, com esperar, faz laço de
+// RtlSleep(10) enquanto InternalLow vale 997; devolve 0. Esperar o evento
+// travava quando ele já tinha sido consumido (reset automático).
 dword_result_t XMsgCancelIORequest_entry(
     pointer_t<XAM_OVERLAPPED> overlapped_ptr, dword_t wait) {
-  X_HANDLE event_handle = XOverlappedGetEvent(overlapped_ptr);
-  if (event_handle && wait) {
-    auto ev =
-        kernel_state()->object_table()->LookupObject<XEvent>(event_handle);
-    if (ev) {
-      ev->Wait(0, 0, true, nullptr);
+  if (wait && overlapped_ptr) {
+    XThread* thread = XThread::GetCurrentThread();
+    while (XOverlappedGetResult(overlapped_ptr) == X_ERROR_IO_PENDING) {
+      // 10 ms relativos, em unidades de 100 ns.
+      thread->Delay(0, 0, static_cast<uint64_t>(-100000LL));
     }
   }
-
   return 0;
 }
 DECLARE_XAM_EXPORT1(XMsgCancelIORequest, kNone, kImplemented);
