@@ -35,4 +35,15 @@ TEST_CASE("XamVoiceCreate: slot por usuário e tipo de processo", "[voice]") {
   REQUIRE(VoiceSlotIndex(3, 0) == 7);
 }
 
+TEST_CASE("XamVoiceSubmitPacket: sem headset devolve 0xD000009D", "[voice]") {
+  using namespace xe::kernel::util;
+  REQUIRE(VoiceSubmitStatus(0, false, true) == 0xD000009D);
+  REQUIRE(VoiceSubmitStatus(0x90000001, false, false) == 0xD000009D);
+  REQUIRE(VoiceSubmitStatus(0x30000000, true, false) == 0xD000009D);
+  REQUIRE(VoiceSubmitStatus(0x90000001, true, true) == 0x800700AA);
+  REQUIRE(VoiceSubmitStatus(0x70000000, true, false) == 0);
+  REQUIRE_FALSE(VoiceDeviceKnown(0x30000000));
+  REQUIRE(VoiceDeviceKnown(0x10000000));
+}
+
 }  // namespace

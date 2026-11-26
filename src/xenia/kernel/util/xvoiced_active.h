@@ -40,6 +40,33 @@ inline uint32_t VoiceSlotIndex(uint32_t user_index, uint32_t process_type) {
   return user_index + (process_type != 1 ? 4u : 0u);
 }
 
+// O kernel 17559 só reconhece o dispositivo de voz do slot (+0) pelos nibbles
+// altos 1, 2, 4, 7 e 9 (XVoicedHeadsetPresent 0x80101C98..CD4,
+// XVoicedSubmitPacket 0x80102068..A0).
+inline bool VoiceDeviceKnown(uint32_t device) {
+  switch (device >> 28) {
+    case 1: case 2: case 4: case 7: case 9:
+      return true;
+    default:
+      return false;
+  }
+}
+
+// XamVoiceSubmitPacket -> XVoicedSubmitPacket (kernel 0x80102048): sem
+// dispositivo reconhecido ou pronto devolve 0xD000009D (0x8010221C) sem tocar
+// no pacote; com dispositivo e sem nó livre, 0x800700AA (0x801021AC); senão
+// enfileira e devolve 0.
+constexpr uint32_t kVoiceDeviceNotConnected = 0xD000009D;
+constexpr uint32_t kVoiceErrorBusy = 0x800700AA;
+
+inline uint32_t VoiceSubmitStatus(uint32_t device, bool device_ready,
+                                  bool free_list_empty) {
+  if (!VoiceDeviceKnown(device) || !device_ready) {
+    return kVoiceDeviceNotConnected;
+  }
+  return free_list_empty ? kVoiceErrorBusy : 0;
+}
+
 }  // namespace util
 }  // namespace kernel
 }  // namespace xe

@@ -76,7 +76,12 @@ dword_result_t XamVoiceCreate_entry(dword_t user_index,
     return util::kVoiceErrorOutOfMemory;
   }
   uint8_t* host = memory->TranslateVirtual<uint8_t*>(object);
+  // +0 (dispositivo do slot) é preservado; o resto é zerado (0x816FC0E4..F0).
+  const uint32_t device = xe::load_and_swap<uint32_t>(host);
   std::memset(host, 0, util::kVoiceSlotSize);
+  xe::store_and_swap<uint32_t>(host, device);
+  xe::store_and_swap<uint32_t>(host + 28, object + 28);
+  xe::store_and_swap<uint32_t>(host + 32, object + 28);
   xe::store_and_swap<uint32_t>(host + 4, max_attached_packets);
   xe::store_and_swap<uint32_t>(host + 8, packets);
   host[20] = 1;
@@ -89,18 +94,40 @@ dword_result_t XamVoiceCreate_entry(dword_t user_index,
 }
 DECLARE_XAM_EXPORT1(XamVoiceCreate, kNone, kSketchy);
 
-dword_result_t XamVoiceClose_entry(lpunknown_t voice_ptr) { return 0; }
-DECLARE_XAM_EXPORT1(XamVoiceClose, kNone, kStub);
-
-dword_result_t XamVoiceHeadsetPresent_entry(lpunknown_t voice_ptr) { return 0; }
-DECLARE_XAM_EXPORT1(XamVoiceHeadsetPresent, kNone, kStub);
-
-dword_result_t XamVoiceSubmitPacket_entry(lpdword_t unk1, dword_t unk2,
-                                          lpdword_t unk3) {
-  // also may return 0xD000009D
-  return 0x800700AA;
+// xam 17559 (0x816FC1C8): zera os qwords +40/+48; se há vetor de pacotes em
+// +8, fecha o dispositivo (sem efeito aqui), libera o vetor e zera +8 e +4.
+// Devolve sempre 1 (0x816FC20C).
+dword_result_t XamVoiceClose_entry(lpvoid_t voice_ptr) {
+  if (!voice_ptr) {
+    return 1;
+  }
+  uint8_t* host = voice_ptr.as<uint8_t*>();
+  std::memset(host + 40, 0, 16);
+  const uint32_t packets = xe::load_and_swap<uint32_t>(host + 8);
+  if (packets) {
+    kernel_state()->memory()->SystemHeapFree(packets);
+    xe::store_and_swap<uint32_t>(host + 8, 0);
+    xe::store_and_swap<uint32_t>(host + 4, 0);
+  }
+  return 1;
 }
-DECLARE_XAM_EXPORT1(XamVoiceSubmitPacket, kNone, kStub);
+DECLARE_XAM_EXPORT1(XamVoiceClose, kNone, kSketchy);
+
+// xam 0x816FB418 -> XVoicedHeadsetPresent (kernel 0x80101C40): só o
+// dispositivo do slot (+0) importa; sem dispositivo reconhecido, 0. Não há
+// headset emulado.
+dword_result_t XamVoiceHeadsetPresent_entry(lpvoid_t voice_ptr) { return 0; }
+DECLARE_XAM_EXPORT1(XamVoiceHeadsetPresent, kNone, kSketchy);
+
+// xam 0x816FB498 -> XVoicedSubmitPacket(slot, flag, pacote): ver
+// util/xvoiced_active.h. Sem headset devolve 0xD000009D sem tocar no pacote.
+dword_result_t XamVoiceSubmitPacket_entry(lpvoid_t voice_ptr, dword_t flag,
+                                          lpvoid_t packet_ptr) {
+  const uint32_t device =
+      voice_ptr ? xe::load_and_swap<uint32_t>(voice_ptr.as<uint8_t*>()) : 0;
+  return util::VoiceSubmitStatus(device, false, true);
+}
+DECLARE_XAM_EXPORT1(XamVoiceSubmitPacket, kNone, kSketchy);
 
 // 2 without the Kinect's microphone array (0x816FBBE8).
 dword_result_t XamVoiceGetMicArrayStatus_entry() {
