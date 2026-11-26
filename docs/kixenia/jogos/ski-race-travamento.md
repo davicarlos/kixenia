@@ -98,16 +98,34 @@ Cada rodada trava de um jeito, sempre depois de um buffer mal formado:
   Present a cada quadro. Não foi achada espera que a pare enquanto a thread
   principal mexe no D3D.
 
+## Medições de tempo e de posse (patches em ab-teste/ski)
+
+- Present: mediana de 49 ms por quadro, 90% do tempo da thread de
+  renderização. Quase tudo é espera pela GPU antes do gancho; o gancho da NUI
+  leva 0,03 ms.
+- O travamento acontece aos ~12 s de jogo em qualquer velocidade: com
+  `guest_display_refresh_cap` ligado para por volta do quadro 105, desligado
+  por volta do 155. O gatilho é a thread principal começar a liberar texturas
+  nesse ponto, não o número de quadros.
+- Em vários quadros a thread principal chama 0x823C3760 de 0,002 a 0,05 ms
+  depois do gancho da NUI. As duas threads escrevem no cursor quase juntas.
+- Posse lida em `dev+0x2B08` a cada chamada: as 81 chamadas de 0x823C3760 da
+  thread principal (id 6) no dispositivo 0x414B1400 acontecem com o dono
+  registrado igual à thread de renderização (id E). O id em `KTHREAD+0x14C`
+  está certo nas duas threads.
+- O jogo sabe usar a posse: em 0x824385FC ele gira até
+  `QueryThreadOwnership == GetCurrentThreadId` e em 0x8245A454 escolhe o
+  caminho conforme a posse. Os caminhos 0x824C1F40 e 0x824D2D18 (liberação de
+  textura na atualização do jogo) não fazem essa verificação.
+
 ## Hipótese atual
 
-Parece uma corrida do próprio jogo: a thread principal libera recursos no
-dispositivo enquanto a de renderização está no Present. No emulador a janela
-fica bem maior, porque o Present passa muito tempo no gancho da NUI. Não
-achei nenhum mecanismo que o emulador esteja quebrando. Para confirmar seria
-preciso medir quanto tempo o Present (e o gancho 0x82ADB000) leva no
-emulador e quanto levaria no console, ou achar uma exclusão escondida no D3D
-(por exemplo o bit 0x10 de `dev+11069`, limpo em 0x823C9F60 antes do
-gancho).
+O jogo chama o D3D a partir da thread principal sem ser dono do dispositivo,
+e com isso escreve no mesmo cursor que a thread de renderização. Pelo que foi
+medido, a corrida é do próprio jogo. No console ela pode ser rara por questão
+de tempo; aqui as duas threads acordam juntas logo depois da espera pela GPU.
+Não foi achado nada que o emulador faça errado. Uma correção fiel exigiria
+achar por que as threads acordam juntas no emulador e não no console.
 
 ## O relógio de execução (KTHREAD+0x58)
 
