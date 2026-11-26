@@ -20,6 +20,7 @@
 #include "xenia/kernel/guest_scheduler.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/title_id_utils.h"
+#include "xenia/kernel/util/device_selector_flags.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xam/content_manager.h"
 #include "xenia/kernel/xam/xam_nui.h"
@@ -571,7 +572,7 @@ dword_result_t XamShowDeviceSelectorUI_entry(
   }
 
   if ((user_index >= XUserMaxUserCount && user_index != XUserIndexAny) ||
-      (content_flags & 0x83F00008) != 0 || !device_id_ptr) {
+      !util::DeviceSelectorFlagsValid(content_flags) || !device_id_ptr) {
     XOverlappedSetExtendedError(overlapped, X_ERROR_INVALID_PARAMETER);
     return X_ERROR_INVALID_PARAMETER;
   }
