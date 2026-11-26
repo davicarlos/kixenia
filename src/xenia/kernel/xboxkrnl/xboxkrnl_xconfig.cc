@@ -10,6 +10,7 @@
 #include "xenia/base/logging.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/shim_utils.h"
+#include "xenia/kernel/util/xconfig_get_plan.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 #include "xenia/kernel/xconfig.h"
 #include "xenia/xbox.h"
@@ -41,20 +42,25 @@ X_STATUS xeExGetXConfigSetting(X_CONFIG_CATEGORY category,
   return X_STATUS_SUCCESS;
 }
 
+// kernel 17559, 0x80065700; ver util/xconfig_get_plan.h.
 dword_result_t ExGetXConfigSetting_entry(word_t category, word_t setting,
                                          lpvoid_t buffer_ptr,
                                          word_t buffer_size,
                                          lpword_t required_size_ptr) {
-  uint16_t required_size = 0;
-  X_STATUS result =
-      xeExGetXConfigSetting(static_cast<X_CONFIG_CATEGORY>(category.value()),
-                            setting, buffer_ptr, buffer_size, &required_size);
-
-  if (required_size_ptr) {
-    *required_size_ptr = required_size;
+  auto xconfig = kernel_state()->xconfig();
+  const auto cat = static_cast<X_CONFIG_CATEGORY>(category.value());
+  const uint16_t setting_size =
+      static_cast<uint16_t>(xconfig->GetSettingSize(cat, setting));
+  const auto plan = util::PlanXConfigGet(
+      category, static_cast<bool>(buffer_ptr), buffer_size,
+      static_cast<bool>(required_size_ptr), setting_size);
+  if (plan.write_required) {
+    *required_size_ptr = setting_size;
   }
-
-  return result;
+  if (plan.copy && buffer_ptr) {
+    xconfig->ReadSetting(cat, setting, buffer_ptr);
+  }
+  return plan.status;
 }
 DECLARE_XBOXKRNL_EXPORT1(ExGetXConfigSetting, kModules, kImplemented);
 
