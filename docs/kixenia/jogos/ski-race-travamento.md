@@ -79,15 +79,35 @@ Cada rodada trava de um jeito, sempre depois de um buffer mal formado:
   entra nela. Ela não impede as duas de mexer no cursor `dev+48` juntas, e o
   resultado é exatamente o segmento com comandos sobrepostos.
 
+## Posse do dispositivo e fluxo das threads
+
+- O D3D do jogo guarda o dono do dispositivo em `dev+0x2B08`:
+  0x823CA7B8 grava o id da thread (KTHREAD+332), 0x823CA7F8 zera e
+  0x823CA808 consulta. É só contabilidade: não bloqueia nem confere nas
+  chamadas.
+- No quadro 0 a thread principal libera a posse (0x82454B60) e a de
+  renderização a pega (0x82454800). Depois disso a thread principal não
+  volta a pegá-la, mas no quadro ~104 chama 0x823C3760 (desvincula a textura
+  e emite flush de coerência) a partir da atualização do jogo
+  (0x82454DA0 → 0x82436D14 → … → 0x824C9E08 → 0x824C1F40).
+- No quadro 63 a thread principal cria 9 objetos pela rotina 0x823CA5B8,
+  cada um com uma thread própria (0x82545310); eles também usam o campo de
+  posse. Ainda não foi visto se isso tem relação com o travamento.
+- O laço da thread de renderização (0x824547E8) toca um vídeo/decodificador
+  por interface COM (0x824960B8, status 0x16660026/0x166600E8) e chama o
+  Present a cada quadro. Não foi achada espera que a pare enquanto a thread
+  principal mexe no D3D.
+
 ## Hipótese atual
 
-Não é corrida da GPU emulada: duas threads do guest escrevem no mesmo cursor
-do D3D. Falta saber o que, no console, impede isso. Talvez a thread de
-renderização devesse estar parada nesse momento (espera ou suspensão que o
-emulador não respeita), ou o jogo conte com o tempo do console. Próximo
-passo: ver em que a thread de renderização deveria estar bloqueada quando a
-thread principal começa a carregar (quadro ~103: KeResetEvent em 4 eventos,
-NtCreateEvent, nova seção crítica).
+Parece uma corrida do próprio jogo: a thread principal libera recursos no
+dispositivo enquanto a de renderização está no Present. No emulador a janela
+fica bem maior, porque o Present passa muito tempo no gancho da NUI. Não
+achei nenhum mecanismo que o emulador esteja quebrando. Para confirmar seria
+preciso medir quanto tempo o Present (e o gancho 0x82ADB000) leva no
+emulador e quanto levaria no console, ou achar uma exclusão escondida no D3D
+(por exemplo o bit 0x10 de `dev+11069`, limpo em 0x823C9F60 antes do
+gancho).
 
 ## O relógio de execução (KTHREAD+0x58)
 
