@@ -190,3 +190,34 @@ Hipótese em teste (não provada): o lock assíncrono da NUI, liberado quando o
 gancho do Present e o callback da GPU chegam, é o que acorda a thread
 principal para atualizar as texturas; se a liberação vem antes de o gancho
 terminar de escrever no ring, as duas escrevem juntas.
+
+## O vídeo de abertura não termina a tempo (2026-11-26)
+
+- A F8000068 é a thread de **vídeo de carregamento** (objeto 0x8351F918): toma
+  a posse do dispositivo, toca vídeos XMV pedidos pela thread principal e, no
+  fim, grava `+80 = 1` ("terminei"), espera `+56`, devolve a posse
+  (0x82454B18) e sinaliza `+40`. A thread principal (0x82473C58, todo quadro a
+  partir do ~58) só para a F8000068 e toma a posse (0x82453E90) depois de ver
+  `+80`; até lá ela segue chamando a função de quadro 0x82454C80, que passa a
+  usar o D3D aos ~12 s.
+- Os 108 Presents até o travamento vêm todos de 0x824960B8 (chamada em
+  0x8245496C): o laço **bloqueante** de reprodução, que apresenta quadro a
+  quadro e só sai quando o decodificador devolve 0x16660026 (fim) ou erro;
+  0x166600E8 = quadro ainda não pronto.
+- Lendo a memória: o 1º vídeo começa no quadro 1; aos 5,3 s a principal pede o
+  seguinte (`+60 = 0x41252090`, `+64 = 0x73AED` = 473.837 bytes = tamanho de
+  `AM\Movies\XMV\360FAAC7`, `+68 = F800006C`); `+80` fica 0 até o travamento.
+- Os três vídeos (`AM\Movies\XMV\360FAAC7`, `364D8C19`, `369677BB`, em ASF)
+  duram 5,33 s, 4,91 s e 4,91 s (objeto File Properties, PlayDuration −
+  Preroll).
+- No emulador a reprodução anda a ~9 quadros/s (Present de ~49 ms, quase todo
+  esperando a GPU): um vídeo de ~5 s não termina em 12 s. A thread principal,
+  que segue o relógio, começa a usar o D3D enquanto a F8000068 ainda toca o 1º
+  vídeo, e daí vem a escrita simultânea no ring.
+- `--readback_resolve=false`, com e sem `--guest_display_refresh_cap=false`:
+  89 a 132 quadros, trava igual. O que deixa o Present lento ainda não foi
+  achado.
+
+Causa provável (medida, não corrigida): o vídeo XMV toca mais devagar que o
+tempo real no emulador. Próximo passo: descobrir o que a GPU espera em cada
+Present durante o vídeo.
