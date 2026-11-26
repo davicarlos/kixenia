@@ -584,6 +584,13 @@ Das 46 funções que chamam o sistema, **46 são o runtime NUI embutido** (a bib
 - Importações do Kinect ausentes ou stub: `XAudioGetVoiceCategoryVolume`.
 - Aproximadas e chamadas em execução: `XamCacheOpenFile`, `XamCacheReset`.
 
+## Crash intermitente (2026-11-26)
+
+Numa varredura houve 1 crash sem log guardado. Depois disso, 18 execuções sem
+crash: 7 anteriores, 8 de 45 s (937 a 1021 quadros) e 3 de 3 min (~4600
+quadros cada), no binário com os commits até 781b4e221. Sem um crash dump não
+há o que investigar; se reaparecer, guardar o `xenia.log` da execução.
+
 ## Arquivos da análise
 
 - Dados: `~/Kixenia/kinect-sdk-re/games/decompilado/yourshapfitn/` (`yourshapfitn.img`, `yourshapfitn_imports.json`, `yourshapfitn_kinect.json`, `yourshapfitn_fngraph.json`, `c_full/<endereço>.c`: 88 funções).
