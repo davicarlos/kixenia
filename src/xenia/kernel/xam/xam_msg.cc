@@ -13,6 +13,7 @@
 
 #include "xenia/base/logging.h"
 #include "xenia/kernel/kernel_state.h"
+#include "xenia/kernel/util/overlapped_result.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xam/xam_private.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_error.h"
@@ -132,34 +133,33 @@ dword_result_t XMsgCompleteIORequest_entry(
 }
 DECLARE_XAM_EXPORT2(XMsgCompleteIORequest, kNone, kImplemented, kSketchy);
 
+// xam 17559, 0x816A2898; ver util/overlapped_result.h. Depois da espera
+// devolve o resultado da operação relido do overlapped, não o da espera.
 dword_result_t XamGetOverlappedResult_entry(
     pointer_t<XAM_OVERLAPPED> overlapped_ptr, lpdword_t length_ptr,
     dword_t wait) {
-  uint32_t result = X_STATUS_SUCCESS;
-
-  if (overlapped_ptr->result != X_ERROR_IO_PENDING) {
-    result = overlapped_ptr->result;
-  } else if (wait && overlapped_ptr->event) {
-    auto ev = kernel_state()->object_table()->LookupObject<XEvent>(
-        overlapped_ptr->event);
-    result = ev->Wait(3, 1, 0, nullptr);
-  } else {
-    result = X_STATUS_TIMEOUT;
-  }
-
-  if (result == X_STATUS_TIMEOUT) {
-    return X_ERROR_IO_INCOMPLETE;
-  }
-
-  if (XFAILED(result)) {
-    return XThread::GetLastError();
+  switch (util::OverlappedResultStep(overlapped_ptr->result, wait != 0,
+                                     overlapped_ptr->event)) {
+    case util::OverlappedStep::kIncomplete:
+      return util::kOverlappedIncomplete;
+    case util::OverlappedStep::kWait: {
+      auto ev = kernel_state()->object_table()->LookupObject<XEvent>(
+          overlapped_ptr->event);
+      uint32_t status = ev ? ev->Wait(3, 1, 1, nullptr)
+                           : uint32_t(X_STATUS_INVALID_HANDLE);
+      if (!util::OverlappedWaitSucceeded(status)) {
+        return xboxkrnl::xeRtlNtStatusToDosError(status);
+      }
+      break;
+    }
+    case util::OverlappedStep::kFinish:
+      break;
   }
 
   if (length_ptr) {
     *length_ptr = overlapped_ptr->length;
   }
-
-  return result;
+  return static_cast<uint32_t>(overlapped_ptr->result);
 }
 DECLARE_XAM_EXPORT2(XamGetOverlappedResult, kNone, kImplemented, kSketchy);
 
