@@ -12,6 +12,7 @@
 #include "xenia/base/logging.h"
 #include "xenia/emulator.h"
 #include "xenia/kernel/user_module.h"
+#include "xenia/kernel/util/console_game_region.h"
 #include "xenia/kernel/xboxkrnl/cert_monitor.h"
 #include "xenia/kernel/xboxkrnl/debug_monitor.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_memory.h"
@@ -142,13 +143,14 @@ XboxkrnlModule::XboxkrnlModule(Emulator* emulator, KernelState* kernel_state)
   xe::store_and_swap<uint8_t>(lpXboxHardwareInfo + 4, 0x06);   // cpu count
   // Remaining 11b are zeroes?
 
-  // ExConsoleGameRegion, probably same values as keyvault region uses?
-  // Just return all 0xFF, should satisfy anything that checks it
-  uint32_t pExConsoleGameRegion = memory_->SystemHeapAlloc(4);
+  // ExConsoleGameRegion: u16 (kernel 17559 grava com sth), 0xFFFF = todas.
+  uint32_t pExConsoleGameRegion =
+      memory_->SystemHeapAlloc(util::kConsoleGameRegionStorageSize);
   auto lpExConsoleGameRegion = memory_->TranslateVirtual(pExConsoleGameRegion);
   export_resolver_->SetVariableMapping(
       "xboxkrnl.exe", ordinals::ExConsoleGameRegion, pExConsoleGameRegion);
-  xe::store<uint32_t>(lpExConsoleGameRegion, 0xFFFFFFFF);
+  util::WriteConsoleGameRegion(lpExConsoleGameRegion,
+                               util::kConsoleGameRegionAll);
 
   // XexExecutableModuleHandle (?**)
   // Games try to dereference this to get a pointer to some module struct.
