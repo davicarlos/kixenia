@@ -13,6 +13,7 @@
 #include <array>
 #include <memory>
 
+#include "xenia/kernel/util/extra_av_codecs.h"
 #include "xenia/kernel/xam/achievement_manager.h"
 #include "xenia/kernel/xam/app_manager.h"
 #include "xenia/kernel/xam/content_manager.h"
@@ -71,8 +72,8 @@ class XamState {
   uint32_t GetIptvNameAddress() const { return iptv_name_address_; }
 
   X_DASH_APP_INFO dash_app_info_ = {};
-  uint32_t dash_backstack_nodes_count_ = 0;
-  X_DASH_BACKSTACK_DATA dash_backstack_data_[2] = {};
+  util::ExtraAVCodecsState extra_av_codecs_;
+  util::ExtraAVCodecsState extra_av_codecs2_;
   uint32_t content_register_callback = 0;
 
   std::atomic<bool> is_xam_dialog_present_ = false;

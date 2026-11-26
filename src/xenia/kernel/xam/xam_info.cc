@@ -8,6 +8,7 @@
  */
 
 #include <atomic>
+#include <mutex>
 #include <thread>
 
 #include "xenia/base/clock.h"
@@ -21,6 +22,7 @@
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/title_id_utils.h"
 #include "xenia/kernel/user_module.h"
+#include "xenia/kernel/util/extra_av_codecs.h"
 #include "xenia/kernel/util/last_action_press.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xam/xam.h"
@@ -1084,21 +1086,50 @@ void XamGetActiveDashAppInfo_entry(pointer_t<X_DASH_APP_INFO> dash_app) {
 }
 DECLARE_XAM_EXPORT1(XamGetActiveDashAppInfo, kNone, kImplemented);
 
-dword_result_t XamGetDashBackstackData_entry(
-    pointer_t<X_DASH_BACKSTACK_DATA> backstack_data, lpdword_t count) {
-  auto xam_state_ = kernel_state()->xam_state();
-  uint32_t total = xam_state_->dash_backstack_nodes_count_;
-  if (total) {
-    if (*count <= total) {
-      total = *count;
-    }
-    std::memcpy(backstack_data, &xam_state_->dash_backstack_data_,
-                sizeof(X_DASH_BACKSTACK_DATA) * total);
-    xam_state_->dash_backstack_nodes_count_ = 0;
+// O emulador não tem o cache Xdf de downloads do sistema, então a carga do
+// XEX de codecs falha como no console sem o arquivo: 0x80070490 com *out = 0.
+// O Just Dance Disney Party guarda esse HRESULT e, negativo, não cria o
+// tocador de vídeo.
+static uint32_t LoadExtraAVCodecsCommon(util::ExtraAVCodecsState& state,
+                                        lpdword_t out) {
+  static std::mutex mutex;
+  std::lock_guard<std::mutex> lock(mutex);
+  uint32_t value = 0;
+  uint32_t result = util::LoadExtraAVCodecs(
+      state, out ? &value : nullptr, [](uint32_t*) { return X_E_NOTFOUND; },
+      [](uint32_t, uint32_t*) { return X_STATUS_PROCEDURE_NOT_FOUND; },
+      [](uint32_t) {});
+  if (out) {
+    *out = value;
   }
-  return X_ERROR_SUCCESS;
+  return result;
 }
-DECLARE_XAM_EXPORT1(XamGetDashBackstackData, kNone, kImplemented);
+
+static void UnloadExtraAVCodecsCommon(util::ExtraAVCodecsState& state) {
+  util::UnloadExtraAVCodecs(state, [](uint32_t) {});
+}
+
+dword_result_t XamLoadExtraAVCodecs_entry(lpdword_t out) {
+  return LoadExtraAVCodecsCommon(
+      kernel_state()->xam_state()->extra_av_codecs_, out);
+}
+DECLARE_XAM_EXPORT1(XamLoadExtraAVCodecs, kNone, kImplemented);
+
+void XamUnloadExtraAVCodecs_entry() {
+  UnloadExtraAVCodecsCommon(kernel_state()->xam_state()->extra_av_codecs_);
+}
+DECLARE_XAM_EXPORT1(XamUnloadExtraAVCodecs, kNone, kImplemented);
+
+dword_result_t XamLoadExtraAVCodecs2_entry(lpdword_t out) {
+  return LoadExtraAVCodecsCommon(
+      kernel_state()->xam_state()->extra_av_codecs2_, out);
+}
+DECLARE_XAM_EXPORT1(XamLoadExtraAVCodecs2, kNone, kImplemented);
+
+void XamUnloadExtraAVCodecs2_entry() {
+  UnloadExtraAVCodecsCommon(kernel_state()->xam_state()->extra_av_codecs2_);
+}
+DECLARE_XAM_EXPORT1(XamUnloadExtraAVCodecs2, kNone, kImplemented);
 
 void XampWebInstrumentationSetProfileCounts_entry(dword_t live_profiles,
                                                   dword_t local_profiles,
