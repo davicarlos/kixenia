@@ -64,15 +64,30 @@ Cada rodada trava de um jeito, sempre depois de um buffer mal formado:
   reservado antes, reivindicado com `ldarx/stdcx.` de 64 bits em `r28`;
   também há a variante 0x823CE060..0x823CE0F4.
 
+## Duas threads no mesmo dispositivo D3D (medido com --log_lr_at_instruction)
+
+- O bloco de coerência truncado é emitido por 0x823C2AF8 (11 palavras, sem
+  checar espaço se `dev+48 <= dev+56`), chamado de 0x823C3760, que zera o
+  binding de textura e escreve no cursor `dev+48`.
+- A partir do quadro ~104 a thread principal (`01000028`, saída de `main`)
+  chama 0x823C3760 várias vezes por quadro no dispositivo 0x414B1400. A thread
+  de renderização (`F8000068`, entrada 0x824547E8) está ao mesmo tempo dentro
+  do Present (0x823C9760), rodando o gancho da NUI. As chamadas aparecem
+  intercaladas no log.
+- A thread principal protege essas chamadas com uma seção crítica do objeto
+  (`obj+836`, entrada em 0x824C9E38), mas a thread de renderização nunca
+  entra nela. Ela não impede as duas de mexer no cursor `dev+48` juntas, e o
+  resultado é exatamente o segmento com comandos sobrepostos.
+
 ## Hipótese atual
 
-O espaço reservado para o bloco de coerência é preenchido depois e maior do
-que o reservado, ou com o ponteiro já ultrapassado pela inserção da NUI. Pode
-ser corrida real do guest que o console não expõe, ou a CPU emulada errando
-algo nessa reivindicação atômica (`ldarx/stdcx.` 64 bits com
-`mfmsr/mtmsrd`). Próximo passo: achar quem reserva esse espaço e de quantas
-palavras, e registrar na CPU os acessos a 0x823CDFA8 com o valor de `r28`
-e de `r9`.
+Não é corrida da GPU emulada: duas threads do guest escrevem no mesmo cursor
+do D3D. Falta saber o que, no console, impede isso. Talvez a thread de
+renderização devesse estar parada nesse momento (espera ou suspensão que o
+emulador não respeita), ou o jogo conte com o tempo do console. Próximo
+passo: ver em que a thread de renderização deveria estar bloqueada quando a
+thread principal começa a carregar (quadro ~103: KeResetEvent em 4 eventos,
+NtCreateEvent, nova seção crítica).
 
 ## O relógio de execução (KTHREAD+0x58)
 
