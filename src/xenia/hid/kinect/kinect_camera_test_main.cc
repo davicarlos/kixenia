@@ -303,10 +303,11 @@ int kinect_camera_test_main(const std::vector<std::string>& args) {
   fmt::print(
       "Camera open. Calibration: emitter distance {:.4f}, rcmos distance "
       "{:.4f}, reference distance {:.4f}, reference pixel size {:.6f}, "
-      "const shift {}\n",
+      "const shift {}, depth correction scale {:.6f} offset {:.4f}\n",
       calibration.dcmos_emitter_distance, calibration.dcmos_rcmos_distance,
       calibration.reference_distance, calibration.reference_pixel_size,
-      calibration.const_shift);
+      calibration.const_shift, calibration.depth_scale,
+      calibration.depth_offset);
 
   if (!cvars::record_dir.empty()) {
     if (!WriteRecordingCalibration(cvars::record_dir, calibration)) {

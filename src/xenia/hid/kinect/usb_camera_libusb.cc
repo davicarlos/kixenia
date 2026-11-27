@@ -558,6 +558,19 @@ class UsbCameraLibusb : public UsbCamera {
       return false;
     }
     std::memcpy(&calibration_.const_shift, reply + 2, 2);
+
+    // After the prefix, 4 bytes the console doesn't use, then the scale and
+    // the offset as little-endian floats. Optional: without them the table is
+    // built as the kernel does for values it doesn't trust.
+    const uint16_t correction_payload[5] = {0xC0, 0, 1, 30, 0};
+    length = SendCommand(kCommandReadAlgorithmParameters, correction_payload,
+                         sizeof(correction_payload), reply, sizeof(reply));
+    if (length >= 2 + 12) {
+      std::memcpy(&calibration_.depth_scale, reply + 6, 4);
+      std::memcpy(&calibration_.depth_offset, reply + 10, 4);
+    } else {
+      XELOGW("Kinect: depth correction not read ({}), using 1 and 0", length);
+    }
     return true;
   }
 

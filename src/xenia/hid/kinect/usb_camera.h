@@ -31,6 +31,11 @@ struct UsbCameraCalibration {
   float reference_distance = 0.0f;
   float reference_pixel_size = 0.0f;
   uint16_t const_shift = 0;
+  // The sensor's own depth correction, mm' = (mm - offset) / scale: algorithm
+  // parameter 0xC0, which the console's kernel reads right after const_shift
+  // (17559, 0x801520AC and 0x80151D5C). 1 and 0 when it can't be read.
+  float depth_scale = 1.0f;
+  float depth_offset = 0.0f;
 };
 
 // A Kinect for Xbox 360 camera streaming 640x480 11-bit packed depth and

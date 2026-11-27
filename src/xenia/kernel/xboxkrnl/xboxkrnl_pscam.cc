@@ -68,6 +68,9 @@ enum class PsCamCode : uint32_t {
   kUnknown33 = 33,
   kSetColorSettings = 35,
   kGetColorSettings = 36,
+  // The sensor's depth correction: scale at +0x04, offset at +0x08
+  // (0x8014CE34).
+  kSensorDepthCorrection = 41,
   // The depth calibration the sensor runs with: two words from +0x04
   // (XamNuiGetLoadedDepthCalibration, 0x817FCB40).
   kLoadedDepthCalibration = 44,
@@ -629,6 +632,18 @@ class CameraService {
         settings.measured = 0;
         return X_STATUS_SUCCESS;
       }
+      case PsCamCode::kSensorDepthCorrection: {
+        // As the kernel keeps them: a scale outside 0.5 to 1.5 reads as 1
+        // with no offset.
+        const auto& calibration = device_->camera()->calibration();
+        float scale = calibration.depth_scale;
+        float offset = calibration.depth_offset;
+        util::DepthTableSaneScale(scale, offset);
+        auto words = Guest<xe::be<float>>(request_ptr);
+        words[1] = scale;
+        words[2] = offset;
+        return X_STATUS_SUCCESS;
+      }
       case PsCamCode::kLoadedDepthCalibration: {
         auto words = Guest<xe::be<uint32_t>>(request_ptr);
         const auto calibration =
@@ -675,8 +690,8 @@ class CameraService {
     params.reference_distance = calibration.reference_distance;
     params.reference_pixel_size = calibration.reference_pixel_size;
     params.const_shift = calibration.const_shift;
-    // The sensor's own correction isn't read from the camera yet; 1 and 0 is
-    // what the kernel takes for a value it doesn't trust.
+    params.sensor_scale = calibration.depth_scale;
+    params.sensor_offset = calibration.depth_offset;
     const auto field = kernel_state_->nui()->GetLoadedDepthCalibration();
     params.field_scale = std::bit_cast<float>(field[0]);
     params.field_offset = std::bit_cast<float>(field[1]);
