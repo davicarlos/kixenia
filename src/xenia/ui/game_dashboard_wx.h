@@ -53,6 +53,10 @@ class GameDashboard : public wxWindow {
     wxString last_played;
     // Empty when the title has no achievements recorded.
     wxString achievements;
+    // "earned / possible" avatar awards, empty when the title has none
+    // recorded, and the names of those earned.
+    wxString avatar_awards;
+    wxString avatar_award_names;
     // The library's 64x64 title art, used when there is no cover.
     std::filesystem::path icon_path;
   };

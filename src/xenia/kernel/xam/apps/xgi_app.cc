@@ -10,7 +10,20 @@
 #include "xenia/kernel/xam/apps/xgi_app.h"
 #include "xenia/kernel/xsession.h"
 
+#include <filesystem>
+#include <fstream>
+#include <set>
+#include <vector>
+
+#include "third_party/fmt/include/fmt/format.h"
 #include "xenia/base/logging.h"
+#include "xenia/kernel/kernel_state.h"
+#include "xenia/kernel/xam/content_manager.h"
+#include "xenia/kernel/xam/user_tracker.h"
+#include "xenia/kernel/xam/xam_state.h"
+#include "xenia/vfs/devices/host_path_entry.h"
+#include "xenia/vfs/devices/xcontent_container_device.h"
+#include "xenia/vfs/file.h"
 
 namespace xe {
 namespace kernel {
@@ -47,6 +60,134 @@ struct XGI_AWARD_AVATAR_ASSETS {
   xe::be<uint32_t> assets_ptr;  // X_USER_AVATAR_ASSET*
 };
 static_assert_size(XGI_AWARD_AVATAR_ASSETS, 0x8);
+
+namespace {
+
+bool ReadWholeEntry(vfs::Entry* entry, std::vector<uint8_t>* out) {
+  vfs::File* file = nullptr;
+  if (entry->Open(vfs::FileAccess::kFileReadData, &file) != X_STATUS_SUCCESS) {
+    return false;
+  }
+  out->resize(entry->size());
+  size_t read = 0;
+  const X_STATUS status = file->ReadSync(*out, 0, &read);
+  file->Destroy();
+  return status == X_STATUS_SUCCESS && read == out->size();
+}
+
+// The title's AvatarAwards package (on the disc, else in the title update) as
+// a host file, copied out first when it is inside an image.
+std::filesystem::path FindAvatarAwardsPackage(KernelState* kernel_state,
+                                              const char* root) {
+  auto entry = kernel_state->file_system()->ResolvePath(
+      fmt::format("{}:\\AvatarAwards", root));
+  if (!entry || (entry->attributes() & vfs::kFileAttributeDirectory)) {
+    return {};
+  }
+  if (auto host_entry = dynamic_cast<vfs::HostPathEntry*>(entry)) {
+    return host_entry->host_path();
+  }
+  std::vector<uint8_t> data;
+  if (!ReadWholeEntry(entry, &data)) {
+    return {};
+  }
+  const std::filesystem::path copy =
+      std::filesystem::temp_directory_path() /
+      fmt::format("xenia-avatar-awards-{}-{:08X}", root,
+                  kernel_state->title_id());
+  std::ofstream out(copy, std::ios::binary | std::ios::trunc);
+  out.write(reinterpret_cast<const char*>(data.data()), data.size());
+  return out.good() ? copy : std::filesystem::path();
+}
+
+// Installs an earned avatar award's item, as xam 17559 does (0x81909D30,
+// 0x819080E0): the title's AvatarAwards package holds one package per award,
+// named after the asset id as a GUID with ".acp", which already is the avatar
+// item (content type 0x9000). It is copied whole into the content storage,
+// named after the same 16 bytes as %016X%016X, under the asset's title and no
+// xuid, where avatar assets are looked up.
+void InstallAvatarAward(KernelState* kernel_state,
+                        const AvatarAwardTableEntry* award) {
+  const uint8_t* id = award->asset_id;
+  auto* content = kernel_state->content_manager();
+  if (!content) {
+    return;
+  }
+  XCONTENT_AGGREGATE_DATA data;
+  std::memset(&data, 0, sizeof(data));
+  data.device_id = 1;
+  data.content_type = XContentType::kAvatarItem;
+  std::string name;
+  for (int i = 0; i < 16; ++i) {
+    name += fmt::format("{:02X}", id[i]);
+  }
+  data.set_file_name(name);
+  data.set_display_name(u"");
+  data.xuid = 0;
+  data.title_id = xe::load_and_swap<uint32_t>(id + 12);
+  std::filesystem::path target;
+  if (!content->GetPackageTargetPath(0, data, &target)) {
+    return;
+  }
+  if (std::filesystem::exists(target)) {
+    return;
+  }
+
+  const std::string acp = fmt::format(
+      "{:02x}{:02x}{:02x}{:02x}-{:02x}{:02x}-{:02x}{:02x}-{:02x}{:02x}-"
+      "{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}.acp",
+      id[0], id[1], id[2], id[3], id[4], id[5], id[6], id[7], id[8], id[9],
+      id[10], id[11], id[12], id[13], id[14], id[15]);
+  for (const char* root : {"game", "update"}) {
+    const auto package = FindAvatarAwardsPackage(kernel_state, root);
+    if (package.empty()) {
+      continue;
+    }
+    std::unique_ptr<vfs::Device> device =
+        vfs::XContentContainerDevice::CreateContentDevice("", package);
+    if (!device || !device->Initialize()) {
+      continue;
+    }
+    vfs::Entry* item = device->ResolvePath(acp);
+    std::vector<uint8_t> bytes;
+    if (!item || !ReadWholeEntry(item, &bytes)) {
+      continue;
+    }
+    std::error_code ec;
+    std::filesystem::create_directories(target.parent_path(), ec);
+    std::ofstream out(target, std::ios::binary | std::ios::trunc);
+    out.write(reinterpret_cast<const char*>(bytes.data()), bytes.size());
+    if (out.good()) {
+      XELOGI("Avatar award: installed {} ({} bytes)", acp, bytes.size());
+    } else {
+      XELOGE("Avatar award: could not write {}", acp);
+    }
+    return;
+  }
+  XELOGW("Avatar award: {} is not in the title's AvatarAwards", acp);
+}
+
+}  // namespace
+
+void AwardAvatarAssets(
+    KernelState* kernel_state,
+    const std::vector<std::pair<uint32_t, uint32_t>>& awards) {
+  auto* tracker = kernel_state->xam_state()->user_tracker();
+  std::set<uint32_t> awarded;
+  for (const auto& [user_index, award_id] : awards) {
+    const auto user = kernel_state->xam_state()->GetUserProfile(user_index);
+    if (!user) {
+      continue;
+    }
+    tracker->AwardAvatarAsset(user->xuid(), award_id);
+    awarded.insert(award_id);
+  }
+  for (const uint32_t award_id : awarded) {
+    for (const auto* award : tracker->GetAvatarAwardDefinitions(award_id)) {
+      InstallAvatarAward(kernel_state, award);
+    }
+  }
+}
 
 struct XGI_XUSER_GET_PROPERTY {
   xe::be<uint32_t> user_index;
@@ -431,17 +572,20 @@ X_HRESULT XgiApp::DispatchMessageSync(uint32_t message, uint32_t buffer_ptr,
           memory_->TranslateVirtual<X_USER_AVATAR_ASSET*>(
               award_avatar_assets->assets_ptr);
 
+      // xam 17559 (0x8190A3E8): every user index is checked first, then
+      // each user's profile records the award, then the items are installed
+      // once.
       for (uint32_t i = 0; i < award_avatar_assets->num_assets; i++) {
-        const X_USER_AVATAR_ASSET& avatar_asset = avatar_assets[i];
-
-        const auto user =
-            kernel_state_->xam_state()->GetUserProfile(avatar_asset.user_index);
-
-        if (user) {
-          XELOGI("Player: {} Unlocked Avatar Award Asset ID: {}", user->name(),
-                 avatar_asset.award_id.get());
+        if (avatar_assets[i].user_index >= 4) {
+          return X_E_NOTFOUND;
         }
       }
+      std::vector<std::pair<uint32_t, uint32_t>> awards;
+      for (uint32_t i = 0; i < award_avatar_assets->num_assets; i++) {
+        awards.emplace_back(avatar_assets[i].user_index,
+                            avatar_assets[i].award_id);
+      }
+      AwardAvatarAssets(kernel_state_, awards);
 
       return X_E_SUCCESS;
     }

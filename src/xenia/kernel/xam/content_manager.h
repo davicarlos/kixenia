@@ -260,6 +260,13 @@ class ContentManager {
   bool GetPackageHostPath(const uint64_t xuid,
                           const XCONTENT_AGGREGATE_DATA& data,
                           std::filesystem::path* out);
+  // Where the package |data| names is or would be put on the host. False
+  // when its file name is refused.
+  bool GetPackageTargetPath(const uint64_t xuid,
+                            const XCONTENT_AGGREGATE_DATA& data,
+                            std::filesystem::path* out) {
+    return ResolvePackagePath(xuid, data, *out) == X_ERROR_SUCCESS;
+  }
   X_RESULT WriteContentHeaderFile(const uint64_t xuid,
                                   XCONTENT_AGGREGATE_DATA data);
   X_RESULT ReadContentHeaderFile(const std::filesystem::path& package_path,

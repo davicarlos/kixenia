@@ -220,6 +220,32 @@ class UserProfile {
     return stats;
   }
 
+  // The title's avatar awards as its GPD records them: how many it has, and
+  // the names of those earned.
+  struct TitleAvatarAwards {
+    uint32_t possible = 0;
+    std::vector<std::string> earned;
+  };
+
+  TitleAvatarAwards GetTitleAvatarAwards(uint32_t title_id) const {
+    TitleAvatarAwards awards;
+    auto it = games_gpd_.find(title_id);
+    if (it == games_gpd_.end() || !it->second.IsValid()) {
+      return awards;
+    }
+    // The getters only read; they aren't const because they hand out
+    // pointers into the entries.
+    auto& title_gpd = const_cast<GpdInfoTitle&>(it->second);
+    for (const uint32_t id : title_gpd.GetAvatarAwardIds()) {
+      ++awards.possible;
+      const auto* entry = title_gpd.GetAvatarAwardEntry(id);
+      if (entry && entry->is_earned()) {
+        awards.earned.push_back(xe::to_utf8(title_gpd.GetAvatarAwardName(id)));
+      }
+    }
+    return awards;
+  }
+
   friend class UserTracker;
   friend class GpdAchievementBackend;
   friend class ProfileManager;

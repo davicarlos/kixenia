@@ -135,3 +135,59 @@ O manifesto do teste (Kinect Sports, avatar aleatório) tinha o corpo masculino
 Isso confirma o caminho completo no jogo: busca no conteúdo 0x9000, leitura do
 pacote, STRB válido e forma aplicada ao corpo certo. A imagem na tela não foi
 conferida.
+
+## Prêmios de avatar: do jogo ao perfil (27/11)
+
+Lido no xam 17559 e conferido nos SPAs do Kinect Adventures (4D5308ED), Kinect
+Rush e Sonic Generations.
+
+- **O pedido:** `XUserAwardAvatarAssets` é código do título. Ele manda ao app
+  0xFB a mensagem `0xB0071` com `{contagem, ptr}` de pares
+  `{índice do usuário, id do prêmio}`. O tratador é 0x8190A3E8: confere os
+  índices (< 4, senão 0x80070490), grava cada perfil (0x819121D0) e instala os
+  itens uma vez (0x81909D30).
+- **A definição** vem da seção **XGAA** do SPA (versão 1), com entradas de
+  0x24 bytes:
+  - o ID do asset (16 bytes);
+  - os ids de texto do nome, da descrição de ganho e da de não ganho;
+  - 2 bytes reservados;
+  - o id do prêmio (u32);
+  - flags (0x8 = visível antes de ganhar);
+  - o id da imagem.
+
+  O tipo de corpo é o nibble baixo do byte 7 do ID: 1 masculino, 2 feminino,
+  3 os dois. O Sonic define o mesmo id duas vezes, uma por corpo.
+- **O perfil:**
+  - O prêmio fica na **seção 6 do GPD do título** (o `AvatarAssetTracker` do
+    xam, método 23), com a chave no id do prêmio.
+  - O registro de título do GPD do dashboard soma 1 nos ganhos de todos (+0x16)
+    e, conforme o corpo, nos masculinos (+0x18) ou femininos (+0x1A). Também
+    liga o bit 0x10 das flags.
+- **O item:** o pacote `AvatarAwards` do jogo (STFS) tem um `<GUID>.acp` por
+  prêmio, com o nome formado pelo próprio ID. O `.acp` já é o pacote 0x9000 e é
+  copiado inteiro para `content/0000000000000000/<título>/00009000/<ID em 32
+  hex>`, que é onde o `FindInstalledAsset` procura.
+
+**No Kixenia:**
+- `SpaInfo` lê a XGAA, e o `UserTracker::AwardAvatarAsset` grava o prêmio e os
+  contadores.
+- `apps::AwardAvatarAssets` instala o item.
+- Os prêmios "possíveis" (todos, masculinos e femininos, contados por id) são
+  preenchidos a partir da XGAA.
+- O painel mostra "ganhos / possíveis" e os nomes dos prêmios ganhos no verso
+  da capa.
+
+**Testes:**
+- Foi testado no Kinect Adventures, com um perfil de teste fora do perfil do
+  usuário e o prêmio 2 dado à força:
+  - o GPD ficou com o prêmio ganho e os outros 9 por ganhar;
+  - os contadores ficaram em 1/10, masculino 1/5 e feminino 0/5;
+  - o `.acp` de 81920 bytes foi instalado.
+- Não foi testado um jogo concedendo o prêmio por conta própria.
+
+**Ainda não lido:**
+- o layout da entrada da seção 6 escrita pelo xam (0x8192A338); o Kixenia usa o
+  layout que as ferramentas de perfil leem;
+- de onde o xam tira os "possíveis";
+- os itens de 52 bytes da enumeração `0xB0070`
+  (`XamUserCreateAvatarAssetEnumerator` continua ausente).

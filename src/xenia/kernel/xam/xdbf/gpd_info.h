@@ -31,7 +31,9 @@ enum class GpdSection : uint16_t {
   kSetting = 0x3,
   kTitle = 0x4,  // Dashboard Gpd exclusive
   kString = 0x5,
-  kProtectedAchievement = 0x6,  // GFWL only
+  // Avatar awards in a title's GPD: xam 17559's AvatarAssetTracker (vtable
+  // 0x8162F590) names this section (method 23, 0x8192C8D0).
+  kAvatarAward = 0x6,
 };
 
 enum class AchievementTypeFlags : uint32_t {
@@ -78,6 +80,27 @@ struct X_XDBF_GPD_ACHIEVEMENT {
   }
 };
 static_assert_size(X_XDBF_GPD_ACHIEVEMENT, 0x1C);
+
+// An avatar award in the title's GPD, keyed by the award's id. The layout is
+// the one profile tools read; the strings follow as in an achievement.
+struct X_XDBF_GPD_AVATAR_AWARD {
+  xe::be<uint32_t> struct_size;
+  uint8_t asset_id[16];  // as in the SPA: mask, index, body type, title id
+  xe::be<uint32_t> image_id;
+  xe::be<uint32_t> flags;  // AchievementFlags
+  xe::be<uint64_t> unlock_time;
+  xe::be<uint32_t> subcategory;
+  xe::be<uint32_t> colorizable;
+  // wchar_t* name;
+  // wchar_t* unlocked_description;
+  // wchar_t* locked_description;
+
+  bool is_earned() const {
+    return flags & static_cast<uint32_t>(AchievementFlags::kAchieved);
+  }
+  uint8_t body_type() const { return asset_id[7] & 0xF; }
+};
+static_assert_size(X_XDBF_GPD_AVATAR_AWARD, 0x2C);
 
 struct X_XDBF_GPD_TITLE_PLAYED {
   xe::be<uint32_t> title_id;

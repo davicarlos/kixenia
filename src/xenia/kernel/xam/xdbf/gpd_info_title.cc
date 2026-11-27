@@ -27,17 +27,23 @@ X_XDBF_GPD_ACHIEVEMENT* GpdInfoTitle::GetAchievementEntry(const uint32_t id) {
 // The strings sit one after another past the header, each one terminated
 std::u16string GpdInfoTitle::GetAchievementString(const uint32_t id,
                                                   uint32_t index) {
-  const Entry* entry =
-      GetEntry(static_cast<uint16_t>(GpdSection::kAchievement), id);
+  return GetEntryString(GpdSection::kAchievement,
+                        sizeof(X_XDBF_GPD_ACHIEVEMENT), id, index);
+}
 
-  if (!entry || entry->data.size() < sizeof(X_XDBF_GPD_ACHIEVEMENT)) {
+std::u16string GpdInfoTitle::GetEntryString(GpdSection section,
+                                            size_t header_size,
+                                            const uint32_t id,
+                                            uint32_t index) {
+  const Entry* entry = GetEntry(static_cast<uint16_t>(section), id);
+
+  if (!entry || entry->data.size() < header_size) {
     return std::u16string();
   }
 
   std::u16string_view strings(
-      reinterpret_cast<const char16_t*>(entry->data.data() +
-                                        sizeof(X_XDBF_GPD_ACHIEVEMENT)),
-      (entry->data.size() - sizeof(X_XDBF_GPD_ACHIEVEMENT)) / sizeof(char16_t));
+      reinterpret_cast<const char16_t*>(entry->data.data() + header_size),
+      (entry->data.size() - header_size) / sizeof(char16_t));
 
   for (uint32_t i = 0; i < index; ++i) {
     const size_t terminator = strings.find(u'\0');
@@ -130,6 +136,69 @@ void GpdInfoTitle::AddAchievement(const AchievementDetails* header) {
                                         header->unachieved.length() + 1);
 
   UpsertEntry(&new_entry);
+}
+
+void GpdInfoTitle::AddAvatarAward(const AvatarAwardTableEntry* award,
+                                  const std::u16string& name,
+                                  const std::u16string& description,
+                                  const std::u16string& unachieved) {
+  if (GetEntry(static_cast<uint16_t>(GpdSection::kAvatarAward), award->id)) {
+    return;
+  }
+
+  X_XDBF_GPD_AVATAR_AWARD info = {};
+  info.struct_size = sizeof(X_XDBF_GPD_AVATAR_AWARD);
+  memcpy(info.asset_id, award->asset_id, sizeof(info.asset_id));
+  info.image_id = award->image_id;
+  info.flags = award->flags;
+  info.unlock_time = 0;
+
+  const uint32_t entry_size = static_cast<uint32_t>(
+      sizeof(X_XDBF_GPD_AVATAR_AWARD) + string_util::size_in_bytes(name) +
+      string_util::size_in_bytes(description) +
+      string_util::size_in_bytes(unachieved));
+  Entry new_entry(award->id, static_cast<uint16_t>(GpdSection::kAvatarAward),
+                  entry_size);
+
+  uint8_t* write_ptr = new_entry.data.data();
+  memcpy(write_ptr, &info, sizeof(info));
+  write_ptr += sizeof(info);
+  for (const std::u16string* text : {&name, &description, &unachieved}) {
+    string_util::copy_and_swap_truncating(
+        reinterpret_cast<char16_t*>(write_ptr), *text, text->length() + 1);
+    write_ptr += string_util::size_in_bytes(*text);
+  }
+
+  UpsertEntry(&new_entry);
+}
+
+X_XDBF_GPD_AVATAR_AWARD* GpdInfoTitle::GetAvatarAwardEntry(const uint32_t id) {
+  Entry* entry = GetEntry(static_cast<uint16_t>(GpdSection::kAvatarAward), id);
+  if (!entry || entry->data.size() < sizeof(X_XDBF_GPD_AVATAR_AWARD)) {
+    return nullptr;
+  }
+  return reinterpret_cast<X_XDBF_GPD_AVATAR_AWARD*>(entry->data.data());
+}
+
+std::vector<uint32_t> GpdInfoTitle::GetAvatarAwardIds() const {
+  std::vector<uint32_t> ids;
+  for (const auto& entry : entries_) {
+    if (!IsSyncEntry(&entry) &&
+        IsEntryOfSection(&entry, GpdSection::kAvatarAward)) {
+      ids.push_back(static_cast<uint32_t>(entry.info.id));
+    }
+  }
+  return ids;
+}
+
+std::u16string GpdInfoTitle::GetAvatarAwardName(const uint32_t id) {
+  return GetEntryString(GpdSection::kAvatarAward,
+                        sizeof(X_XDBF_GPD_AVATAR_AWARD), id, 0);
+}
+
+std::u16string GpdInfoTitle::GetAvatarAwardDescription(const uint32_t id) {
+  return GetEntryString(GpdSection::kAvatarAward,
+                        sizeof(X_XDBF_GPD_AVATAR_AWARD), id, 1);
 }
 
 uint32_t GpdInfoTitle::GetTotalGamerscore() const {

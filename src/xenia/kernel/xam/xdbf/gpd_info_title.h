@@ -43,6 +43,18 @@ class GpdInfoTitle : public GpdInfo {
   std::u16string GetAchievementDescription(const uint32_t id);
   std::u16string GetAchievementUnachievedDescription(const uint32_t id);
 
+  // Avatar awards (section 6). AddAvatarAward adds an unearned entry for an
+  // award the title defines, if there is none yet; the strings are the
+  // award's name and its earned and unearned descriptions.
+  void AddAvatarAward(const AvatarAwardTableEntry* award,
+                      const std::u16string& name,
+                      const std::u16string& description,
+                      const std::u16string& unachieved);
+  X_XDBF_GPD_AVATAR_AWARD* GetAvatarAwardEntry(const uint32_t id);
+  std::vector<uint32_t> GetAvatarAwardIds() const;
+  std::u16string GetAvatarAwardName(const uint32_t id);
+  std::u16string GetAvatarAwardDescription(const uint32_t id);
+
   uint32_t GetTotalGamerscore() const;
   uint32_t GetGamerscore() const;
   uint32_t GetAchievementCount() const;
@@ -50,6 +62,8 @@ class GpdInfoTitle : public GpdInfo {
 
  private:
   std::u16string GetAchievementString(const uint32_t id, uint32_t index);
+  std::u16string GetEntryString(GpdSection section, size_t header_size,
+                                const uint32_t id, uint32_t index);
 };
 
 }  // namespace xam

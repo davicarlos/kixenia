@@ -18,6 +18,7 @@
 
 #include "xenia/kernel/xam/user_profile.h"
 #include "xenia/kernel/xam/user_settings.h"
+#include "xenia/kernel/xam/xdbf/spa_info.h"
 
 namespace xe {
 namespace kernel {
@@ -58,6 +59,15 @@ class UserTracker {
 
   // User related methods
   bool UnlockAchievement(uint64_t xuid, uint32_t achievement_id);
+  // Marks the running title's avatar award |award_id| earned in the user's
+  // title GPD and counts it in the dashboard GPD's title record (all, and
+  // masculine/feminine by the award's body types), as xam 17559 does for
+  // XUserAwardAvatarAssets (0x819121D0, counters 0x81921130). False when the
+  // award is unknown or was already earned.
+  bool AwardAvatarAsset(uint64_t xuid, uint32_t award_id);
+  // The definitions of the running title's avatar award |award_id|.
+  std::vector<const AvatarAwardTableEntry*> GetAvatarAwardDefinitions(
+      uint32_t award_id) const;
   void RefreshTitleSummary(uint64_t xuid, uint32_t title_id);
 
   // Context

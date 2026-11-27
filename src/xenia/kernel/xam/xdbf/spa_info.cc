@@ -9,7 +9,10 @@
 
 #include "xenia/kernel/xam/xdbf/spa_info.h"
 
+#include <algorithm>
 #include <tuple>
+
+#include "xenia/base/logging.h"
 
 namespace xe {
 namespace kernel {
@@ -24,6 +27,7 @@ SpaInfo::SpaInfo(const std::span<uint8_t> buffer) : XdbfFile(buffer) {
 void SpaInfo::Load() {
   LoadLanguageData();
   LoadAchievements();
+  LoadAvatarAwards();
   LoadProperties();
   LoadContexts();
   LoadPresenceModes();
@@ -102,6 +106,42 @@ void SpaInfo::LoadAchievements() {
   for (uint32_t i = 0; i < section_header->count; i++) {
     achievements_.push_back(&ptr[i]);
   }
+}
+
+void SpaInfo::LoadAvatarAwards() {
+  auto section =
+      GetEntry(static_cast<uint16_t>(SpaSection::kMetadata), kXdbfIdXgaa);
+  if (!section || section->data.size() < sizeof(XdbfSectionHeaderEx)) {
+    return;
+  }
+
+  auto section_header =
+      reinterpret_cast<const XdbfSectionHeaderEx*>(section->data.data());
+  if (section_header->magic != kXdbfSignatureXgaa ||
+      section_header->version != 1) {
+    XELOGW("SPA: avatar award table of an unknown version");
+    return;
+  }
+
+  const size_t room = (section->data.size() - sizeof(XdbfSectionHeaderEx)) /
+                      sizeof(AvatarAwardTableEntry);
+  const size_t count = std::min<size_t>(section_header->count, room);
+  auto ptr = reinterpret_cast<const AvatarAwardTableEntry*>(
+      section->data.data() + sizeof(XdbfSectionHeaderEx));
+  for (size_t i = 0; i < count; i++) {
+    avatar_awards_.push_back(&ptr[i]);
+  }
+}
+
+std::vector<const AvatarAwardTableEntry*> SpaInfo::GetAvatarAwards(
+    uint32_t id) const {
+  std::vector<const AvatarAwardTableEntry*> found;
+  for (const auto* award : avatar_awards_) {
+    if (award->id == id) {
+      found.push_back(award);
+    }
+  }
+  return found;
 }
 
 void SpaInfo::LoadProperties() {

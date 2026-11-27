@@ -816,6 +816,9 @@ void GameDashboard::DrawCardBack(wxGraphicsContext* gc, Slot& slot,
   if (!item.achievements.empty()) {
     facts.emplace_back(_("Achievements"), item.achievements);
   }
+  if (!item.avatar_awards.empty()) {
+    facts.emplace_back(_("Avatar awards"), item.avatar_awards);
+  }
 
   y = std::max(ty, y + thumb_h) + unit * 0.8;
   const double col_w = (right - x) / 2;
@@ -837,6 +840,19 @@ void GameDashboard::DrawCardBack(wxGraphicsContext* gc, Slot& slot,
   }
   if (!facts.empty()) {
     y += unit * 2.8;
+  }
+  // The avatar awards earned, by name, on up to two lines.
+  if (!item.avatar_award_names.empty() && y + unit * 3 < bottom) {
+    gc->SetFont(MakeFont(unit * 0.8, true), WithAlpha(accent, 230));
+    gc->DrawText(_("Avatar awards earned").Upper(), x, y);
+    y += unit * 1.0;
+    gc->SetFont(MakeFont(unit * 0.9, false), kText);
+    for (const auto& line :
+         WrapText(gc, item.avatar_award_names, right - x, 2)) {
+      gc->DrawText(line, x, y);
+      y += unit * 1.15;
+    }
+    y += unit * 0.6;
   }
 
   // Description fills what is left; the note and hints keep the bottom.

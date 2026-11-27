@@ -393,6 +393,25 @@ void GameListPanel::LoadTimestampsFromProfiles() {
         }
         break;
       }
+      // Avatar awards: the title GPD lists them by name once the title has
+      // run here; the dashboard record has the counts from anywhere.
+      const auto awards = profile->GetTitleAvatarAwards(entry.title_id);
+      uint32_t possible = awards.possible;
+      uint32_t earned = uint32_t(awards.earned.size());
+      for (const auto& info : title_infos) {
+        if (info->title_id == entry.title_id) {
+          possible = std::max<uint32_t>(possible,
+                                        info->all_avatar_awards.possible);
+          earned = std::max<uint32_t>(earned, info->all_avatar_awards.earned);
+          break;
+        }
+      }
+      if (possible > entry.avatar_awards_possible ||
+          earned > entry.avatar_awards_earned) {
+        entry.avatar_awards_possible = possible;
+        entry.avatar_awards_earned = earned;
+        entry.avatar_award_names = awards.earned;
+      }
       auto stats = profile->GetTitleAchievementStats(entry.title_id);
       if (stats.achievements_total > entry.achievements_total) {
         entry.achievements_total = stats.achievements_total;
@@ -836,6 +855,16 @@ void GameListPanel::PopulateDashboard() {
                        e.achievements_unlocked,
                            e.achievements_total, e.gamerscore_earned,
                            e.gamerscore_total);
+    }
+    if (e.avatar_awards_possible > 0) {
+      item.avatar_awards = wxString::Format(
+          "%u / %u", e.avatar_awards_earned, e.avatar_awards_possible);
+      for (const auto& name : e.avatar_award_names) {
+        if (!item.avatar_award_names.empty()) {
+          item.avatar_award_names += wxString::FromUTF8(" \xc2\xb7 ");
+        }
+        item.avatar_award_names += wxString::FromUTF8(name);
+      }
     }
     if (library) {
       item.icon_path = library->IconPath(e.key());

@@ -242,6 +242,28 @@ struct AchievementTableEntry {
   xe::be<uint32_t> unk20;
 };
 static_assert_size(AchievementTableEntry, 0x24);
+
+// One avatar award the title can give (the XGAA section, version 1). Read on
+// the SPAs of Kinect Adventures, Kinect Rush and Sonic Generations; xam 17559
+// loads the section next to XACH (0x8190DEE0) and finds an award by |id|
+// (0x8192B398). A title may list the same id twice, once per body type.
+struct AvatarAwardTableEntry {
+  // The asset's id: the part mask, then index and body type (the low nibble
+  // of byte 7: 1 masculine, 2 feminine, 3 both), and the title id in the last
+  // four bytes. The award's package in the title's AvatarAwards is named
+  // after it, and so is the installed 0x9000 content.
+  uint8_t asset_id[16];
+  xe::be<uint16_t> label_id;
+  xe::be<uint16_t> description_id;
+  xe::be<uint16_t> unachieved_id;
+  xe::be<uint16_t> unk16;
+  xe::be<uint32_t> id;
+  xe::be<uint32_t> flags;  // 0x8: shown before it is earned, as in XACH
+  xe::be<uint32_t> image_id;
+
+  uint8_t body_type() const { return asset_id[7] & 0xF; }
+};
+static_assert_size(AvatarAwardTableEntry, 0x24);
 #pragma pack(pop)
 
 class SpaInfo : public XdbfFile {
@@ -283,6 +305,12 @@ class SpaInfo : public XdbfFile {
 
   std::vector<const AchievementTableEntry*> GetAchievements() const {
     return achievements_;
+  }
+
+  // Every definition of the avatar award |id| (one per body type).
+  std::vector<const AvatarAwardTableEntry*> GetAvatarAwards(uint32_t id) const;
+  std::vector<const AvatarAwardTableEntry*> GetAvatarAwards() const {
+    return avatar_awards_;
   }
 
   std::vector<const XdbfContextTableEntry*> GetContexts() const {
@@ -327,6 +355,7 @@ class SpaInfo : public XdbfFile {
   // SPA is Read-Only so it's reasonable to make it readonly.
   std::vector<const AchievementTableEntry*> achievements_;
   std::vector<const XdbfContextTableEntry*> contexts_;
+  std::vector<const AvatarAwardTableEntry*> avatar_awards_;
   std::vector<const XdbfPropertyTableEntry*> properties_;
   std::vector<ViewTable> stats_views_;
   PresenceTableEntry presence_;
@@ -338,6 +367,7 @@ class SpaInfo : public XdbfFile {
 
   void LoadTitleInformation();
   void LoadAchievements();
+  void LoadAvatarAwards();
 
   void LoadLanguageData();
 

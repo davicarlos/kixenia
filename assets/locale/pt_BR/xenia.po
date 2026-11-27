@@ -2017,3 +2017,9 @@ msgstr "Rosto"
 
 msgid "Clothes"
 msgstr "Roupas"
+
+msgid "Avatar awards"
+msgstr "Prêmios de avatar"
+
+msgid "Avatar awards earned"
+msgstr "Prêmios de avatar ganhos"
