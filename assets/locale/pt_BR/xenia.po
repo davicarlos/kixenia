@@ -1921,3 +1921,33 @@ msgstr "Ano"
 
 msgid "Drag to turn"
 msgstr "Arraste para girar"
+
+msgid "Height"
+msgstr "Altura"
+
+msgid "Weight"
+msgstr "Peso"
+
+msgid "Eyebrows"
+msgstr "Sobrancelhas"
+
+msgid "Nose"
+msgstr "Nariz"
+
+msgid "Soft"
+msgstr "Suaves"
+
+msgid "Thick"
+msgstr "Grossas"
+
+msgid "Arched"
+msgstr "Arqueadas"
+
+msgid "Thin"
+msgstr "Finas"
+
+msgid "Button"
+msgstr "Pequeno"
+
+msgid "Round nose"
+msgstr "Redondo"

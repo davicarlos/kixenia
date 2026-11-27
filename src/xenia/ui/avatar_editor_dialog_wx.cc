@@ -9,16 +9,22 @@
 
 #include "xenia/ui/avatar_editor_dialog_wx.h"
 
+#include <chrono>
+#include <cmath>
+#include <functional>
 #include <memory>
+#include <vector>
 
 #include <wx/timer.h>
 
 #include <wx/button.h>
 #include <wx/choice.h>
 #include <wx/clrpicker.h>
+#include <wx/dcclient.h>
 #include <wx/dcbuffer.h>
 #include <wx/graphics.h>
 #include <wx/sizer.h>
+#include <wx/slider.h>
 #include <wx/stattext.h>
 
 namespace xe {
@@ -54,7 +60,7 @@ class AvatarPreview : public wxWindow {
       const double pad = size.y * 0.05;
       DrawAvatar(gc.get(),
                  wxRect2DDouble(pad, pad, size.x - 2 * pad, size.y - 2 * pad),
-                 *style_, 0.0, yaw_);
+                 *style_, Seconds(), yaw_);
     });
     Bind(wxEVT_SIZE, [this](wxSizeEvent& e) {
       Refresh();
@@ -78,17 +84,24 @@ class AvatarPreview : public wxWindow {
       Refresh(false);
     });
     Bind(wxEVT_TIMER, [this](wxTimerEvent&) {
-      // Auto-turn, except while dragging and for a moment after.
+      // Auto-turn, except while dragging and for a moment after. The figure
+      // breathes and looks around all the while.
       if (!dragging_ && ++idle_ticks_ > 40) {
         yaw_ += 0.02;
-        Refresh(false);
       }
+      Refresh(false);
     });
     timer_.Start(33);
   }
   ~AvatarPreview() override { timer_.Stop(); }
 
  private:
+  double Seconds() const {
+    return std::chrono::duration<double>(std::chrono::steady_clock::now() -
+                                         start_)
+        .count();
+  }
+
   void EndDrag() {
     if (HasCapture()) {
       ReleaseMouse();
@@ -102,6 +115,34 @@ class AvatarPreview : public wxWindow {
   int drag_x_ = 0;
   bool dragging_ = false;
   int idle_ticks_ = 100;
+  std::chrono::steady_clock::time_point start_ =
+      std::chrono::steady_clock::now();
+};
+
+// A small clickable colour sample that sets a picker.
+class Swatch : public wxWindow {
+ public:
+  Swatch(wxWindow* parent, const wxColour& colour,
+         std::function<void(const wxColour&)> on_pick)
+      : wxWindow(parent, wxID_ANY, wxDefaultPosition,
+                 parent->FromDIP(wxSize(16, 16))),
+        colour_(colour) {
+    SetBackgroundStyle(wxBG_STYLE_PAINT);
+    SetCursor(wxCursor(wxCURSOR_HAND));
+    SetToolTip(colour.GetAsString(wxC2S_HTML_SYNTAX));
+    Bind(wxEVT_PAINT, [this](wxPaintEvent&) {
+      wxPaintDC dc(this);
+      std::unique_ptr<wxGraphicsContext> gc(wxGraphicsContext::Create(dc));
+      const wxSize s = GetClientSize();
+      gc->SetPen(wxPen(wxColour(0, 0, 0, 90)));
+      gc->SetBrush(wxBrush(colour_));
+      gc->DrawEllipse(1, 1, s.x - 2, s.y - 2);
+    });
+    Bind(wxEVT_LEFT_UP, [this, on_pick](wxMouseEvent&) { on_pick(colour_); });
+  }
+
+ private:
+  wxColour colour_;
 };
 
 wxChoice* MakeChoice(wxWindow* parent, std::initializer_list<wxString> items) {
@@ -130,6 +171,9 @@ AvatarEditorDialog::AvatarEditorDialog(wxWindow* parent,
   hair_ = MakeChoice(this, {_("Short"), _("Spiky"), _("Long"), _("Bun"),
                             _("Curly"), _("Bald")});
   eyes_ = MakeChoice(this, {_("Round"), _("Happy"), _("Sleepy")});
+  brows_ =
+      MakeChoice(this, {_("Soft"), _("Thick"), _("Arched"), _("Thin")});
+  nose_ = MakeChoice(this, {_("Button"), _("Round nose"), _("Long")});
   mouth_ = MakeChoice(this, {_("Smile"), _("Grin"), _("Neutral")});
   top_ = MakeChoice(this,
                     {_("T-shirt"), _("Hoodie"), _("Jacket"), _("Striped")});
@@ -147,6 +191,28 @@ AvatarEditorDialog::AvatarEditorDialog(wxWindow* parent,
   shoe_colour_ = picker();
   accessory_colour_ = picker();
 
+  // -10..10 maps to -1..1.
+  height_ = new wxSlider(this, wxID_ANY, 0, -10, 10);
+  weight_ = new wxSlider(this, wxID_ANY, 0, -10, 10);
+
+  // A picker with a row of suggested colours under it.
+  auto with_palette = [this](wxColourPickerCtrl* p,
+                             const std::vector<wxColour>& palette) {
+    auto* box = new wxBoxSizer(wxVERTICAL);
+    box->Add(p, wxSizerFlags().Expand());
+    auto* swatches = new wxBoxSizer(wxHORIZONTAL);
+    for (const wxColour& c : palette) {
+      swatches->Add(new Swatch(this, c,
+                               [this, p](const wxColour& picked) {
+                                 p->SetColour(picked);
+                                 OnChanged();
+                               }),
+                    wxSizerFlags().Border(wxRIGHT, FromDIP(2)));
+    }
+    box->Add(swatches, wxSizerFlags().Border(wxTOP, FromDIP(3)));
+    return box;
+  };
+
   auto* grid = new wxFlexGridSizer(2, FromDIP(6), FromDIP(10));
   grid->AddGrowableCol(1);
   auto row = [&](const wxString& label, wxWindow* ctrl) {
@@ -154,12 +220,21 @@ AvatarEditorDialog::AvatarEditorDialog(wxWindow* parent,
               wxSizerFlags().CenterVertical());
     grid->Add(ctrl, wxSizerFlags().Expand());
   };
+  auto row_sizer = [&](const wxString& label, wxSizer* sizer) {
+    grid->Add(new wxStaticText(this, wxID_ANY, label),
+              wxSizerFlags().Border(wxTOP, FromDIP(4)));
+    grid->Add(sizer, wxSizerFlags().Expand());
+  };
   row(_("Body"), body_);
-  row(_("Skin"), skin_);
+  row(_("Height"), height_);
+  row(_("Weight"), weight_);
+  row_sizer(_("Skin"), with_palette(skin_, AvatarSkinPalette()));
   row(_("Hair"), hair_);
-  row(_("Hair colour"), hair_colour_);
+  row_sizer(_("Hair colour"), with_palette(hair_colour_, AvatarHairPalette()));
   row(_("Eyes"), eyes_);
-  row(_("Eye colour"), eye_colour_);
+  row_sizer(_("Eye colour"), with_palette(eye_colour_, AvatarEyePalette()));
+  row(_("Eyebrows"), brows_);
+  row(_("Nose"), nose_);
   row(_("Mouth"), mouth_);
   row(_("Top"), top_);
   row(_("Top colour"), top_colour_);
@@ -190,8 +265,12 @@ AvatarEditorDialog::AvatarEditorDialog(wxWindow* parent,
                                             FromDIP(12)));
   SetSizerAndFit(outer);
 
-  for (wxChoice* c : {body_, hair_, eyes_, mouth_, top_, accessory_}) {
+  for (wxChoice* c :
+       {body_, hair_, eyes_, brows_, nose_, mouth_, top_, accessory_}) {
     c->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) { OnChanged(); });
+  }
+  for (wxSlider* slider : {height_, weight_}) {
+    slider->Bind(wxEVT_SLIDER, [this](wxCommandEvent&) { OnChanged(); });
   }
   for (wxColourPickerCtrl* p :
        {skin_, hair_colour_, eye_colour_, top_colour_, bottom_colour_,
@@ -218,6 +297,10 @@ void AvatarEditorDialog::SyncControls() {
   body_->SetSelection(int(style_.body));
   hair_->SetSelection(int(style_.hair));
   eyes_->SetSelection(int(style_.eyes));
+  brows_->SetSelection(int(style_.brows));
+  nose_->SetSelection(int(style_.nose));
+  height_->SetValue(int(std::lround(style_.height * 10)));
+  weight_->SetValue(int(std::lround(style_.weight * 10)));
   mouth_->SetSelection(int(style_.mouth));
   top_->SetSelection(int(style_.top));
   accessory_->SetSelection(int(style_.accessory));
@@ -234,6 +317,10 @@ void AvatarEditorDialog::OnChanged() {
   style_.body = AvatarStyle::Body(body_->GetSelection());
   style_.hair = AvatarStyle::Hair(hair_->GetSelection());
   style_.eyes = AvatarStyle::Eyes(eyes_->GetSelection());
+  style_.brows = AvatarStyle::Brows(brows_->GetSelection());
+  style_.nose = AvatarStyle::Nose(nose_->GetSelection());
+  style_.height = height_->GetValue() / 10.0;
+  style_.weight = weight_->GetValue() / 10.0;
   style_.mouth = AvatarStyle::Mouth(mouth_->GetSelection());
   style_.top = AvatarStyle::Top(top_->GetSelection());
   style_.accessory = AvatarStyle::Accessory(accessory_->GetSelection());

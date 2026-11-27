@@ -489,6 +489,9 @@ void GameDashboard::OnTimer() {
       0.1, std::chrono::duration<double>(now - last_tick_).count());
   last_tick_ = now;
   clock_ += dt;
+  // The avatar waves while the pointer is on it.
+  const double wave_target = avatar_hover_ ? 1.0 : 0.0;
+  wave_ += std::clamp(wave_target - wave_, -dt * 3.0, dt * 3.0);
 
   if (!IsShownOnScreen()) {
     timer_.Start(250);
@@ -968,7 +971,7 @@ void GameDashboard::DrawPlayer(wxGraphicsContext* gc) const {
 
   // A gentle sway towards the carousel and back.
   DrawAvatar(gc, wxRect2DDouble(r.x, r.y, r.width, r.height), avatar_,
-             std::sin(clock_ * 2.2), 0.45 + 0.35 * std::sin(clock_ * 0.6));
+             clock_, 0.45 + 0.35 * std::sin(clock_ * 0.6), wave_);
 
   // Name plate over the head.
   const wxString name = player_name_.empty() ? _("Player") : player_name_;

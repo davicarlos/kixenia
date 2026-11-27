@@ -12,6 +12,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <vector>
 
 #include <wx/colour.h>
 #include <wx/gdicmn.h>
@@ -22,11 +23,13 @@ class wxGraphicsContext;
 namespace xe {
 namespace ui {
 
-// The dashboard's own player figure: an original 3D character built from
-// procedural shapes (ellipsoids, tubes, tori) picked by a handful of choices,
-// and drawn by a small software rasterizer. It has nothing to do with the
-// console's avatar system (XamAvatar*) or its assets, and it never touches
-// the profile's avatar manifest.
+// The dashboard's own player figure: an original, cartoon-proportioned 3D
+// character assembled from parts (body, head, face, hair, clothes,
+// accessories), each a procedural mesh with procedurally painted textures,
+// posed by a small skeleton and drawn by a software rasterizer. All of its
+// geometry, textures, colours and motion are generated here. It has nothing to
+// do with the console's avatar system (XamAvatar*) or its assets, and it never
+// touches the profile's avatar manifest.
 struct AvatarStyle {
   enum class Body : uint8_t { kSlim, kRegular, kBroad, kCount };
   enum class Hair : uint8_t {
@@ -39,6 +42,8 @@ struct AvatarStyle {
     kCount
   };
   enum class Eyes : uint8_t { kRound, kHappy, kSleepy, kCount };
+  enum class Brows : uint8_t { kSoft, kThick, kArched, kThin, kCount };
+  enum class Nose : uint8_t { kButton, kRound, kLong, kCount };
   enum class Mouth : uint8_t { kSmile, kGrin, kNeutral, kCount };
   enum class Top : uint8_t { kTee, kHoodie, kJacket, kStriped, kCount };
   enum class Accessory : uint8_t {
@@ -52,9 +57,15 @@ struct AvatarStyle {
   Body body = Body::kRegular;
   Hair hair = Hair::kShort;
   Eyes eyes = Eyes::kRound;
+  Brows brows = Brows::kSoft;
+  Nose nose = Nose::kButton;
   Mouth mouth = Mouth::kSmile;
   Top top = Top::kHoodie;
   Accessory accessory = Accessory::kNone;
+
+  // Both in [-1, 1], 0 being the average figure.
+  double height = 0.0;
+  double weight = 0.0;
 
   wxColour skin{0xE0, 0xAC, 0x83};
   wxColour hair_colour{0x3B, 0x2A, 0x20};
@@ -71,15 +82,23 @@ struct AvatarStyle {
   bool operator!=(const AvatarStyle& other) const { return !(*this == other); }
 };
 
-// Renders the full figure fitted and centred in `rect`, feet on its bottom
-// edge. `bob` in [-1, 1] lifts the body slightly, for an idle animation;
-// `yaw` turns it about the vertical axis, in radians (0 faces the viewer).
-// `rect` is in device pixels: the figure is rasterized at that size.
+// Suggested colours for the editor's swatches; any colour is still allowed.
+const std::vector<wxColour>& AvatarSkinPalette();
+const std::vector<wxColour>& AvatarHairPalette();
+const std::vector<wxColour>& AvatarEyePalette();
+
+// Renders the full figure fitted and centred in `rect`, feet near its bottom
+// edge. `time` (seconds) drives the idle motion, `yaw` turns the figure about
+// the vertical axis in radians (0 faces the viewer), and `wave` in [0, 1]
+// blends in a wave of the hand. `rect` is in device pixels: the figure is
+// rasterized at that size.
 void DrawAvatar(wxGraphicsContext* gc, const wxRect2DDouble& rect,
-                const AvatarStyle& style, double bob = 0.0, double yaw = 0.0);
+                const AvatarStyle& style, double time = 0.0, double yaw = 0.0,
+                double wave = 0.0);
 
 // avatar.toml per profile under <storage_root>/kixenia/avatars/<xuid>.toml.
-// A missing or unreadable file yields the default style.
+// A missing or unreadable file yields the default style; keys a file lacks
+// keep their defaults, so files from earlier versions still load.
 std::filesystem::path AvatarStylePath(const std::filesystem::path& storage_root,
                                       uint64_t xuid);
 AvatarStyle LoadAvatarStyle(const std::filesystem::path& path);

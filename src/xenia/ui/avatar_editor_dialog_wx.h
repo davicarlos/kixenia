@@ -18,6 +18,7 @@
 
 class wxChoice;
 class wxColourPickerCtrl;
+class wxSlider;
 class wxWindow;
 
 namespace xe {
@@ -43,9 +44,13 @@ class AvatarEditorDialog : public wxDialog {
   wxChoice* body_ = nullptr;
   wxChoice* hair_ = nullptr;
   wxChoice* eyes_ = nullptr;
+  wxChoice* brows_ = nullptr;
+  wxChoice* nose_ = nullptr;
   wxChoice* mouth_ = nullptr;
   wxChoice* top_ = nullptr;
   wxChoice* accessory_ = nullptr;
+  wxSlider* height_ = nullptr;
+  wxSlider* weight_ = nullptr;
 
   wxColourPickerCtrl* skin_ = nullptr;
   wxColourPickerCtrl* hair_colour_ = nullptr;

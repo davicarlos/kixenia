@@ -146,6 +146,8 @@ class GameDashboard : public wxWindow {
   wxString player_name_;
   AvatarStyle avatar_;
   bool avatar_hover_ = false;
+  // 0..1, eased towards 1 while the pointer is over the avatar.
+  double wave_ = 0.0;
   int hover_card_ = -1;
 
   wxTimer timer_;
