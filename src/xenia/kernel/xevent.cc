@@ -179,11 +179,19 @@ void XEvent::CooperativeWaitEnd(XThread* thread) {
 bool XEvent::CooperativeMayAcquire(XThread* thread) {
   return manual_reset_ || waiters_.MayAcquire(thread);
 }
+// Kernel 17559, NtQueryEvent (0x80066260): the KEVENT's Header.Type byte and
+// SignalState word. The guest header is the event's state here; the host
+// event cannot be queried on every platform.
 void XEvent::Query(uint32_t* out_type, uint32_t* out_state) {
-  auto [type, state] = event_->Query();
-
-  *out_type = type;
-  *out_state = state;
+  std::lock_guard<std::mutex> lock(state_lock_);
+  if (guest_object()) {
+    auto* kevent = memory()->TranslateVirtual<X_KEVENT*>(guest_object());
+    *out_type = static_cast<uint32_t>(kevent->header.type);
+    *out_state = kevent->header.signal_state;
+    return;
+  }
+  *out_type = manual_reset_ ? 0 : 1;
+  *out_state = host_signaled_ ? 1 : 0;
 }
 void XEvent::Clear() { Reset(); }
 

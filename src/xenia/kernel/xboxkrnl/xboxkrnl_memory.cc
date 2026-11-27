@@ -20,6 +20,7 @@
 #include "xenia/cpu/xex_module.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/checked_round_up.h"
+#include "xenia/kernel/util/encrypted_memory_free.h"
 #include "xenia/kernel/util/l2_lock.h"
 #include "xenia/kernel/util/mm_statistics.h"
 #include "xenia/kernel/util/shim_utils.h"
@@ -454,24 +455,26 @@ dword_result_t NtAllocateEncryptedMemory_entry(dword_t unk, dword_t region_size,
 }
 DECLARE_XBOXKRNL_EXPORT1(NtAllocateEncryptedMemory, kMemory, kImplemented);
 
-dword_result_t NtFreeEncryptedMemory_entry(dword_t region_type,
-                                           lpdword_t base_address_ptr) {
-  if (!base_address_ptr) {
-    return X_STATUS_INVALID_PARAMETER;
+// The address comes by value (kernel 17559, 0x80082FD8).
+dword_result_t NtFreeEncryptedMemory_entry(dword_t process_type,
+                                           dword_t base_address) {
+  auto heap = kernel_memory()->LookupHeap(util::kEncryptedMemoryBase);
+  bool allocated = false;
+  uint32_t allocation_base = 0;
+  if (heap && base_address >= util::kEncryptedMemoryBase &&
+      base_address < util::kEncryptedMemoryEnd) {
+    HeapAllocationInfo info;
+    if (heap->QueryRegionInfo(base_address, &info)) {
+      allocated = (info.state & kMemoryAllocationCommit) != 0;
+      allocation_base = info.allocation_base;
+    }
   }
-
-  auto heap = kernel_state()->memory()->LookupHeap(0x80000000);
-  const uint32_t encrypt_address =
-      heap->heap_base() + heap->page_size() * base_address_ptr.value();
-
-  auto encrypt_heap = kernel_state()->memory()->LookupHeap(encrypt_address);
-
-  if (encrypt_heap->heap_type() != HeapType::kGuestXex) {
-    return X_STATUS_INVALID_PARAMETER;
+  const uint32_t status = util::EncryptedMemoryFreeStatus(
+      process_type, base_address, allocated, allocation_base);
+  if (status) {
+    return status;
   }
-
-  kernel_state()->memory()->SystemHeapFree(encrypt_address);
-
+  heap->Release(allocation_base);
   return X_STATUS_SUCCESS;
 }
 DECLARE_XBOXKRNL_EXPORT1(NtFreeEncryptedMemory, kMemory, kImplemented);

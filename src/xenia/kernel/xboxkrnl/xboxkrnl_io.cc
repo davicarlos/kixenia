@@ -42,9 +42,10 @@ namespace xe {
 namespace kernel {
 namespace xboxkrnl {
 
-// Bit 0 only picks the APC mode, see QueueIoApc.
-static bool QueuesApc(uint32_t apc_routine, uint32_t apc_context) {
-  return (apc_routine & ~1u) && apc_context;
+// Bit 0 only picks the APC mode, see QueueIoApc. The console queues the
+// routine whatever the context is; NULL is a valid context.
+static bool QueuesApc(uint32_t apc_routine) {
+  return (apc_routine & ~1u) != 0;
 }
 
 // The console queues an I/O completion routine as a kernel APC, which runs
@@ -139,7 +140,7 @@ static X_STATUS SubmitRequest(const object_ref<XFile>& file,
     if (status_block) {
       WriteIoStatus(status_block, status, bytes);
     }
-    if (QueuesApc(apc_routine, apc_context)) {
+    if (QueuesApc(apc_routine)) {
       QueueIoApc(thread.get(), apc_routine, apc_context, status_block_address);
     }
     file->NotifyCompletion(status, bytes, apc_context);
@@ -737,16 +738,26 @@ dword_result_t NtQueryDirectoryFile_entry(
 DECLARE_XBOXKRNL_EXPORT1(NtQueryDirectoryFile, kFileSystem, kImplemented);
 
 dword_result_t NtFlushBuffersFile_entry(
-    dword_t file_handle, pointer_t<X_IO_STATUS_BLOCK> io_status_block_ptr) {
+    dword_t file_handle, pointer_t<X_IO_STATUS_BLOCK> io_status_block_ptr,
+    const ppc_context_t& context) {
   auto file = kernel_state()->object_table()->LookupObject<XFile>(file_handle);
   if (!file) {
     return X_STATUS_INVALID_HANDLE;
   }
-  // Writes reach the host as they run. On an async handle the flush queues
-  // behind the handle's pending requests, so it completes after them.
+  // Kernel 17559 (0x8006D348) returns only once the flush is done, on either
+  // kind of handle: an async one waits on a local event and copies the result
+  // into the caller's IOSB, so the call never returns STATUS_PENDING. Writes
+  // reach the host as they run; on an async handle the flush first waits for
+  // this thread's requests still queued on it.
+  if (!file->is_synchronous()) {
+    XThread* thread = XThread::GetCurrentThread();
+    while (file->HasPostedIo(thread)) {
+      uint64_t interval = uint64_t(-100000);
+      KeDelayExecutionThread(0, false, &interval, context);
+    }
+  }
   return SubmitRequest(file, nullptr, 0, 0, io_status_block_ptr,
-                       io_status_block_ptr.guest_address(),
-                       !file->is_synchronous(),
+                       io_status_block_ptr.guest_address(), false,
                        [](uint32_t*) { return X_STATUS_SUCCESS; });
 }
 DECLARE_XBOXKRNL_EXPORT1(NtFlushBuffersFile, kFileSystem, kImplemented);
