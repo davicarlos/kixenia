@@ -23,6 +23,7 @@
 
 #include "third_party/stb/stb_image.h"
 #include "xenia/base/filesystem.h"
+#include "xenia/ui/console_avatar_wx.h"
 #include "xenia/ui/icon_decode.h"
 
 namespace xe {
@@ -304,6 +305,13 @@ void GameDashboard::SetFlipped(bool flipped) {
 void GameDashboard::SetPlayer(const wxString& name, const AvatarStyle& style) {
   player_name_ = name;
   avatar_ = style;
+  Refresh(false);
+}
+
+void GameDashboard::SetConsoleAvatar(
+    std::shared_ptr<const ConsoleAvatarModel> model) {
+  console_avatar_ = std::move(model);
+  console_frame_clock_ = -1;
   Refresh(false);
 }
 
@@ -986,8 +994,35 @@ void GameDashboard::DrawPlayer(wxGraphicsContext* gc) const {
                   r.width * 0.5);
 
   // A gentle sway towards the carousel and back.
-  DrawAvatar(gc, wxRect2DDouble(r.x, r.y, r.width, r.height), avatar_,
-             clock_, 0.45 + 0.35 * std::sin(clock_ * 0.6), wave_);
+  const double yaw = 0.45 + 0.35 * std::sin(clock_ * 0.6);
+  if (console_avatar_) {
+    // About 20 frames a second is enough for the idle motion, and keeps the
+    // carousel smooth.
+    const wxSize size(std::max(4, r.width), std::max(4, r.height));
+    if (console_frame_clock_ < 0 || size != console_frame_size_ ||
+        clock_ - console_frame_clock_ > 0.05) {
+      double ground = 0, scale = 1;
+      const wxImage image = RenderConsoleAvatar(
+          *console_avatar_, size.x, size.y, clock_, yaw, wave_, &ground,
+          &scale);
+      console_frame_ = wxBitmap(image);
+      console_frame_size_ = size;
+      console_frame_clock_ = clock_;
+      console_ground_ = ground;
+      console_scale_ = scale;
+    }
+    const double gy = r.y + console_ground_;
+    const double k = console_scale_;
+    gc->SetPen(*wxTRANSPARENT_PEN);
+    gc->SetBrush(gc->CreateRadialGradientBrush(cx, gy, cx, gy, k * 0.3,
+                                               wxColour(0, 0, 0, 110),
+                                               wxColour(0, 0, 0, 0)));
+    gc->DrawEllipse(cx - k * 0.3, gy - k * 0.06, k * 0.6, k * 0.12);
+    gc->DrawBitmap(console_frame_, r.x, r.y, r.width, r.height);
+  } else {
+    DrawAvatar(gc, wxRect2DDouble(r.x, r.y, r.width, r.height), avatar_,
+               clock_, yaw, wave_);
+  }
 
   // Name plate over the head.
   const wxString name = player_name_.empty() ? _("Player") : player_name_;
@@ -1009,7 +1044,9 @@ void GameDashboard::DrawPlayer(wxGraphicsContext* gc) const {
   gc->DrawRoundedRectangle(px, py, plate_w, plate_h, plate_h / 2);
   gc->DrawText(name, px + fh * 0.7, py + fh * 0.25);
 
-  if (avatar_hover_) {
+  // The console avatar is the profile's; the dashboard's editor only
+  // changes its own figure.
+  if (avatar_hover_ && !console_avatar_) {
     const wxString hint = _("Click to customize");
     gc->SetFont(MakeFont(fh * 0.8, false), kTextDim);
     double hw = 0, hh = 0;
@@ -1044,7 +1081,8 @@ void GameDashboard::OnMouse(wxMouseEvent& event) {
   }
   SetFocus();
   if (on_avatar) {
-    if (event.GetEventType() == wxEVT_LEFT_DOWN && avatar_clicked_cb_) {
+    if (event.GetEventType() == wxEVT_LEFT_DOWN && avatar_clicked_cb_ &&
+        !console_avatar_) {
       // Opening a modal dialog from inside a mouse handler confuses GTK's
       // grab; let the click finish first.
       CallAfter([this]() {
@@ -1119,7 +1157,7 @@ void GameDashboard::OnKeyDown(wxKeyEvent& event) {
       }
       break;
     case 'X':
-      if (avatar_clicked_cb_) {
+      if (avatar_clicked_cb_ && !console_avatar_) {
         avatar_clicked_cb_();
       }
       break;

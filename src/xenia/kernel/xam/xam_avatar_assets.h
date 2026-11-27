@@ -10,7 +10,9 @@
 #ifndef XENIA_KERNEL_XAM_XAM_AVATAR_ASSETS_H_
 #define XENIA_KERNEL_XAM_XAM_AVATAR_ASSETS_H_
 
+#include <array>
 #include <cstdint>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -108,6 +110,67 @@ X_HRESULT LoadAnimation(const uint8_t* id, uint32_t output_ptr);
 X_HRESULT GetAssets(const uint8_t* manifest, uint16_t component_mask,
                     uint32_t flags, uint32_t result_buffer_ptr,
                     uint32_t gpu_resource_buffer_ptr);
+
+// The avatar of a manifest built on the host, for the emulator's own UI: the
+// same components XamAvatarGetAssets gives a title, read back out of the
+// buffers into plain arrays.
+struct HostAvatarMesh {
+  uint32_t component = 0;  // index into HostAvatar::components
+  uint32_t vertex_type = 0;
+  // Per vertex: position, unit normal and the texture coordinate sets
+  // (vertex_type of them, up to 7).
+  std::vector<std::array<float, 3>> positions;
+  std::vector<std::array<float, 3>> normals;
+  std::vector<std::array<float, 14>> uvs;
+  // The raw packed fields at +0x10, +0x14 and +0x18 of each vertex.
+  std::vector<std::array<uint32_t, 3>> packed;
+  std::vector<uint16_t> indices;
+  struct Subset {
+    uint32_t type = 0;
+    uint32_t id = 0;
+    uint16_t a = 0, b = 0;
+    uint32_t c = 0;
+    std::array<float, 4> color = {};
+  };
+  std::vector<Subset> subsets;
+};
+struct HostAvatarTexture {
+  uint32_t format = 0;
+  uint32_t width = 0, height = 0;
+  uint32_t slices = 0, slice_size = 0;
+  // The texture as the GPU buffer holds it (DXT blocks, maybe tiled).
+  std::vector<uint8_t> data;
+  // The first slice decoded, width * height RGBA bytes; empty when the
+  // format isn't one the pack uses.
+  std::vector<uint8_t> rgba;
+};
+struct HostAvatarComponent {
+  uint16_t mask = 0;
+  std::array<uint8_t, 16> id = {};
+  std::vector<HostAvatarTexture> textures;
+};
+// A bone of the stock skeleton in model space (the coordinates the meshes
+// are in): |rest| as the meshes are modelled, |posed| with the manifest's
+// height and weight applied, which is what moves the meshes.
+struct HostAvatarBone {
+  uint32_t parent = 0xFF;
+  std::array<float, 3> rest_position = {};
+  std::array<float, 4> rest_rotation = {0, 0, 0, 1};
+  std::array<float, 3> position = {};
+  std::array<float, 4> rotation = {0, 0, 0, 1};
+  std::array<float, 3> scale = {1, 1, 1};
+};
+struct HostAvatar {
+  std::vector<HostAvatarComponent> components;
+  std::vector<HostAvatarMesh> meshes;
+  std::vector<HostAvatarBone> bones;
+};
+
+// Builds every component of |manifest| into |out| through guest memory the
+// way GetAssets fills a title's buffers. Needs the AvatarAssetPack: the
+// running title's, avatar_asset_package, or |fallback_package|.
+bool BuildHostAvatar(const uint8_t* manifest, HostAvatar* out,
+                     const std::filesystem::path& fallback_package = {});
 
 }  // namespace avatar
 }  // namespace xam

@@ -42,10 +42,12 @@
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/xam/profile_manager.h"
 #include "xenia/kernel/xam/user_profile.h"
+#include "xenia/kernel/xam/xam_avatar_assets.h"
 #include "xenia/kernel/xam/xam_state.h"
 #include "xenia/kernel/xam/xdbf/gpd_info_profile.h"
 #include "xenia/ui/avatar_editor_dialog_wx.h"
 #include "xenia/ui/compat_display_wx.h"
+#include "xenia/ui/console_avatar_wx.h"
 #include "xenia/ui/icon_decode.h"
 
 // <windows.h> renames GetCharWidth to GetCharWidthW, which hides wxDC's.
@@ -329,6 +331,7 @@ void GameListPanel::Reload() {
   LoadTimestampsFromProfiles();
   Repopulate();
   UpdateSearchPlaceholder();
+  RefreshConsoleAvatar();
   reveal_list();
 }
 
@@ -898,6 +901,67 @@ void GameListPanel::RefreshPlayer() {
   }
   avatar_ = ui::LoadAvatarStyle(AvatarPath());
   dashboard_->SetPlayer(player_name_, avatar_);
+}
+
+void GameListPanel::RefreshConsoleAvatar() {
+  namespace avatar = kernel::xam::avatar;
+  auto* emulator = emulator_window_ ? emulator_window_->emulator() : nullptr;
+  auto* kernel_state = emulator ? emulator->kernel_state() : nullptr;
+  auto* xam_state = kernel_state ? kernel_state->xam_state() : nullptr;
+  // The avatar is built in guest memory; leave it alone while a title runs.
+  if (!xam_state || emulator->is_title_open()) {
+    return;
+  }
+  std::vector<uint8_t> manifest;
+  if (auto* profiles = xam_state->profile_manager()) {
+    if (auto* profile = profiles->GetProfile(uint8_t(0))) {
+      manifest = profile->GetAvatarManifest();
+    }
+  }
+  if (manifest.size() < avatar::kManifestSize) {
+    // A profile without an avatar gets one when a title asks for it (a
+    // random one, kept in the profile). Until then show a random one, kept
+    // for this session, without writing the profile.
+    if (console_manifest_.size() == avatar::kManifestSize) {
+      manifest = console_manifest_;
+    } else {
+      manifest.assign(avatar::kManifestSize, 0);
+      if (!avatar::RandomManifests(manifest.data(), 1, 3)) {
+        return;
+      }
+    }
+  }
+  manifest.resize(avatar::kManifestSize);
+  if (manifest == console_manifest_) {
+    return;
+  }
+
+  // The system's asset pack ships with Kinect titles (and avatar
+  // titles); take the first one next to a game in the library.
+  std::filesystem::path package;
+  if (auto* library = emulator_window_->game_library()) {
+    std::error_code ec;
+    for (const auto& game : library->entries()) {
+      for (const auto& path : game.paths) {
+        const auto candidate = path.path.parent_path() / "AvatarAssetPack";
+        if (std::filesystem::is_regular_file(candidate, ec)) {
+          package = candidate;
+          break;
+        }
+      }
+      if (!package.empty()) {
+        break;
+      }
+    }
+  }
+  avatar::HostAvatar host;
+  if (!avatar::BuildHostAvatar(manifest.data(), &host, package)) {
+    XELOGW("Dashboard: no console avatar (no AvatarAssetPack found)");
+    dashboard_->SetConsoleAvatar(nullptr);
+    return;
+  }
+  console_manifest_ = manifest;
+  dashboard_->SetConsoleAvatar(ui::PrepareConsoleAvatar(host));
 }
 
 std::filesystem::path GameListPanel::AvatarPath() const {

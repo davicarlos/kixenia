@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <vector>
 
@@ -30,6 +31,8 @@ class wxGraphicsContext;
 
 namespace xe {
 namespace ui {
+
+class ConsoleAvatarModel;
 
 // Full-window game library in the style of a console dashboard: a carousel of
 // box covers, the selected one in front, which turns over to show the game's
@@ -76,6 +79,9 @@ class GameDashboard : public wxWindow {
   void SetFlipped(bool flipped);
 
   void SetPlayer(const wxString& name, const AvatarStyle& style);
+  // The profile's console avatar, drawn in place of the dashboard's own
+  // figure while set.
+  void SetConsoleAvatar(std::shared_ptr<const ConsoleAvatarModel> model);
 
   void SetSelectionChangedCallback(std::function<void()> cb) {
     selection_changed_cb_ = std::move(cb);
@@ -149,6 +155,13 @@ class GameDashboard : public wxWindow {
 
   wxString player_name_;
   AvatarStyle avatar_;
+  std::shared_ptr<const ConsoleAvatarModel> console_avatar_;
+  // The console avatar takes longer to draw than a frame, so it is drawn
+  // at a lower rate and the last image reused in between.
+  mutable wxBitmap console_frame_;
+  mutable wxSize console_frame_size_;
+  mutable double console_frame_clock_ = -1;
+  mutable double console_ground_ = 0, console_scale_ = 1;
   bool avatar_hover_ = false;
   // 0..1, eased towards 1 while the pointer is over the avatar.
   double wave_ = 0.0;

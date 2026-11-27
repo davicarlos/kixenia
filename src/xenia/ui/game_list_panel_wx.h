@@ -141,6 +141,9 @@ class GameListPanel : public wxPanel {
   void PopulateDashboard();
   // Reads the player in slot 0 and their saved avatar.
   void RefreshPlayer();
+  // Builds the profile's console avatar for the dashboard, from its
+  // manifest and an AvatarAssetPack found next to a game in the library.
+  void RefreshConsoleAvatar();
   std::filesystem::path AvatarPath() const;
 
   EmulatorWindow* emulator_window_;
@@ -158,6 +161,9 @@ class GameListPanel : public wxPanel {
   uint64_t player_xuid_ = 0;
   wxString player_name_;
   ui::AvatarStyle avatar_;
+  // The manifest the console avatar was last built from, to build it again
+  // only when it changes.
+  std::vector<uint8_t> console_manifest_;
   wxPanel* loading_panel_ = nullptr;
   // The pane's share of the width. Kept as a fraction rather than a pixel
   // count so folding it away, or resizing the window while it is folded,

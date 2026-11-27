@@ -347,6 +347,8 @@ uint32_t PackDataSize(const uint8_t* entry) {
 
 // A host file to open the package from: the configured system package, or
 // the title's AvatarAssetPack, copied out first when it's inside a disc image.
+std::filesystem::path fallback_package;
+
 std::filesystem::path FindPackageFile() {
   if (!cvars::avatar_asset_package.empty()) {
     return cvars::avatar_asset_package;
@@ -354,7 +356,7 @@ std::filesystem::path FindPackageFile() {
   auto entry =
       kernel_state()->file_system()->ResolvePath("game:\\AvatarAssetPack");
   if (!entry) {
-    return {};
+    return fallback_package;
   }
   if (auto host_entry = dynamic_cast<vfs::HostPathEntry*>(entry)) {
     return host_entry->host_path();
@@ -383,8 +385,10 @@ bool LoadAssetPack() {
   if (asset_pack.loaded) {
     return !asset_pack.toc.empty();
   }
-  asset_pack.loaded = true;
   std::filesystem::path package = FindPackageFile();
+  // Without a package yet, try again on the next call: a title or the
+  // emulator's UI may name one later.
+  asset_pack.loaded = !package.empty();
   if (package.empty()) {
     XELOGW(
         "Avatar: no avatar asset package (set avatar_asset_package or use a "
@@ -2681,6 +2685,281 @@ X_HRESULT GetAssets(const uint8_t* manifest, uint16_t component_mask,
     }
   }
   return built ? X_E_SUCCESS : X_E_FAIL;
+}
+
+namespace {
+// IEEE 754 binary16, which the vertices' texture coordinates are.
+float HalfToFloat(uint16_t h) {
+  const uint32_t sign = uint32_t(h & 0x8000) << 16;
+  uint32_t exponent = (h >> 10) & 0x1F;
+  uint32_t mantissa = h & 0x3FF;
+  uint32_t bits;
+  if (!exponent) {
+    if (!mantissa) {
+      bits = sign;
+    } else {
+      exponent = 127 - 14;
+      while (!(mantissa & 0x400)) {
+        mantissa <<= 1;
+        --exponent;
+      }
+      bits = sign | (exponent << 23) | ((mantissa & 0x3FF) << 13);
+    }
+  } else if (exponent == 31) {
+    bits = sign | 0x7F800000 | (mantissa << 13);
+  } else {
+    bits = sign | ((exponent + 127 - 15) << 23) | (mantissa << 13);
+  }
+  float f;
+  std::memcpy(&f, &bits, 4);
+  return f;
+}
+// The texture's first slice as RGBA. The format word is the Xenos fetch
+// constant's: the format in bits 0-5 (0x12 DXT1, 0x14 DXT4/5), the endian
+// swap in bits 6-7 (1: bytes swapped in 16 bit words) and tiled in bit 8.
+// Rows are padded to 32 blocks, as FillTexture lays them out.
+void DecodeHostTexture(HostAvatarTexture* t) {
+  const uint32_t format = t->format & 0x3F;
+  if ((format != 0x12 && format != 0x14) || !t->width || !t->height) {
+    return;
+  }
+  const bool swap = ((t->format >> 6) & 3) == 1;
+  const bool tiled = (t->format >> 8) & 1;
+  const uint32_t block_bytes = format == 0x12 ? 8 : 16;
+  const uint32_t blocks_wide = (t->width + 3) / 4;
+  const uint32_t blocks_high = (t->height + 3) / 4;
+  const uint32_t pitch_blocks = xe::align(blocks_wide, 32u);
+  t->rgba.assign(size_t(t->width) * t->height * 4, 0);
+  auto color565 = [](uint16_t c, uint8_t* out) {
+    out[0] = uint8_t(((c >> 11) & 31) * 255 / 31);
+    out[1] = uint8_t(((c >> 5) & 63) * 255 / 63);
+    out[2] = uint8_t((c & 31) * 255 / 31);
+  };
+  for (uint32_t by = 0; by < blocks_high; ++by) {
+    for (uint32_t bx = 0; bx < blocks_wide; ++bx) {
+      const int64_t offset =
+          tiled ? gpu::texture_address::Tiled2D(int32_t(bx), int32_t(by),
+                                                pitch_blocks,
+                                                block_bytes == 8 ? 3 : 4)
+                : int64_t(by * pitch_blocks + bx) * block_bytes;
+      if (offset < 0 || size_t(offset) + block_bytes > t->data.size()) {
+        continue;
+      }
+      uint8_t block[16];
+      std::memcpy(block, t->data.data() + offset, block_bytes);
+      if (swap) {
+        for (uint32_t i = 0; i < block_bytes; i += 2) {
+          std::swap(block[i], block[i + 1]);
+        }
+      }
+      // Little endian DXT from here.
+      const uint8_t* color = block + (block_bytes == 16 ? 8 : 0);
+      const uint16_t c0 = uint16_t(color[0] | color[1] << 8);
+      const uint16_t c1 = uint16_t(color[2] | color[3] << 8);
+      uint8_t palette[4][4];
+      color565(c0, palette[0]);
+      color565(c1, palette[1]);
+      for (int i = 0; i < 3; ++i) {
+        if (c0 > c1 || block_bytes == 16) {
+          palette[2][i] = uint8_t((2 * palette[0][i] + palette[1][i]) / 3);
+          palette[3][i] = uint8_t((palette[0][i] + 2 * palette[1][i]) / 3);
+        } else {
+          palette[2][i] = uint8_t((palette[0][i] + palette[1][i]) / 2);
+          palette[3][i] = 0;
+        }
+      }
+      palette[0][3] = palette[1][3] = palette[2][3] = 255;
+      palette[3][3] = (c0 > c1 || block_bytes == 16) ? 255 : 0;
+      const uint32_t bits =
+          uint32_t(color[4] | color[5] << 8 | color[6] << 16 | color[7] << 24);
+      uint8_t alpha[16];
+      if (block_bytes == 16) {
+        const uint8_t a0 = block[0], a1 = block[1];
+        uint8_t table[8] = {a0, a1};
+        for (int i = 2; i < 8; ++i) {
+          table[i] = a0 > a1 ? uint8_t(((8 - i) * a0 + (i - 1) * a1) / 7)
+                   : i < 6   ? uint8_t(((6 - i) * a0 + (i - 1) * a1) / 5)
+                   : i == 6  ? 0
+                             : 255;
+        }
+        uint64_t abits = 0;
+        for (int i = 0; i < 6; ++i) {
+          abits |= uint64_t(block[2 + i]) << (8 * i);
+        }
+        for (int i = 0; i < 16; ++i) {
+          alpha[i] = table[(abits >> (3 * i)) & 7];
+        }
+      }
+      for (uint32_t i = 0; i < 16; ++i) {
+        const uint32_t x = bx * 4 + (i & 3), y = by * 4 + (i >> 2);
+        if (x >= t->width || y >= t->height) {
+          continue;
+        }
+        uint8_t* out = &t->rgba[(size_t(y) * t->width + x) * 4];
+        std::memcpy(out, palette[(bits >> (2 * i)) & 3], 4);
+        if (block_bytes == 16) {
+          out[3] = alpha[i];
+        }
+      }
+    }
+  }
+}
+
+}  // namespace
+
+bool BuildHostAvatar(const uint8_t* manifest, HostAvatar* out,
+                     const std::filesystem::path& package) {
+  if (!package.empty() && fallback_package.empty()) {
+    fallback_package = package;
+  }
+  auto* memory = kernel_state()->memory();
+  constexpr uint16_t kAllComponents = 0x1FFF & ~kBodyComponent;
+  uint32_t result_size = 0, gpu_size = 0;
+  GetAssetsResultSize(kAllComponents, &result_size, &gpu_size);
+  const uint32_t result = memory->SystemHeapAlloc(result_size, 0x10);
+  const uint32_t gpu = memory->SystemHeapAlloc(gpu_size, 0x1000);
+  bool ok = false;
+  if (result && gpu) {
+    std::array<uint8_t, kManifestSize> copy;
+    std::memcpy(copy.data(), manifest, copy.size());
+    ok = XSUCCEEDED(GetAssets(copy.data(), kAllComponents, 0, result, gpu));
+  }
+  if (ok) {
+    *out = {};
+    const uint8_t* header = TranslateVirtual(result);
+    const uint32_t built = load_be32(header + 0x8);
+    const uint8_t* records = TranslateVirtual(load_be32(header + 0xC));
+    const uint8_t* components = TranslateVirtual(load_be32(header + 0x10));
+    for (uint32_t c = 0; c < built && c < kMaxParts; ++c) {
+      const uint8_t* component = components + c * kComponentSize;
+      HostAvatarComponent host_component;
+      std::memcpy(host_component.id.data(), records + c * kPartRecordSize,
+                  16);
+      host_component.mask = xe::load_and_swap<uint16_t>(
+          records + c * kPartRecordSize + 0x10);
+      const uint32_t mesh_count = load_be32(component + 0x14);
+      const uint32_t texture_count = load_be32(component + 0x18);
+      const uint8_t* mesh_records = TranslateVirtual(load_be32(component + 0x2C));
+      const uint8_t* texture_records =
+          TranslateVirtual(load_be32(component + 0x30));
+      for (uint32_t t = 0; t < texture_count; ++t) {
+        const uint8_t* record = texture_records + t * kTextureRecordSize;
+        HostAvatarTexture texture;
+        texture.format = load_be32(record + 0x00);
+        texture.width = load_be32(record + 0x04);
+        texture.height = load_be32(record + 0x08);
+        texture.slice_size = load_be32(record + 0x14);
+        texture.slices = load_be32(record + 0x20);
+        const uint32_t size = load_be32(record + 0x0C);
+        const uint32_t data = load_be32(record + 0x24);
+        if (data && size) {
+          const uint8_t* bytes = TranslateVirtual(data);
+          texture.data.assign(bytes, bytes + size);
+          DecodeHostTexture(&texture);
+        }
+        host_component.textures.push_back(std::move(texture));
+      }
+      for (uint32_t m = 0; m < mesh_count; ++m) {
+        const uint8_t* record = mesh_records + m * kMeshRecordSize;
+        HostAvatarMesh mesh;
+        mesh.component = uint32_t(out->components.size());
+        const uint32_t triangles = load_be32(record + 0x1E4);
+        const uint32_t vertex_count = load_be32(record + 0x1E8);
+        mesh.vertex_type = load_be32(record + 0x1EC);
+        const uint32_t stride = load_be32(record + 0x1F0);
+        const uint8_t* vertices = TranslateVirtual(load_be32(record + 0x1F8));
+        const uint8_t* indices = TranslateVirtual(load_be32(record + 0x1FC));
+        for (uint32_t s = 0; s < kMeshMaxSubsets; ++s) {
+          const uint8_t* subset = record + 4 + s * 0x18;
+          HostAvatarMesh::Subset host_subset;
+          host_subset.type = load_be32(subset);
+          host_subset.id = load_be32(subset + 4);
+          if (!host_subset.type && !host_subset.id) {
+            continue;
+          }
+          if (host_subset.type == 1) {
+            host_subset.a = xe::load_and_swap<uint16_t>(subset + 8);
+            host_subset.b = xe::load_and_swap<uint16_t>(subset + 0xA);
+            host_subset.c = load_be32(subset + 0xC);
+          } else {
+            for (uint32_t i = 0; i < 4; ++i) {
+              host_subset.color[i] =
+                  xe::load_and_swap<float>(subset + 8 + i * 4);
+            }
+          }
+          mesh.subsets.push_back(host_subset);
+        }
+        for (uint32_t v = 0; v < vertex_count; ++v) {
+          const uint8_t* vertex = vertices + size_t(v) * stride;
+          mesh.positions.push_back({xe::load_and_swap<float>(vertex),
+                                    xe::load_and_swap<float>(vertex + 4),
+                                    xe::load_and_swap<float>(vertex + 8)});
+          // 11:11:10 signed normalized, z in the top 10 bits.
+          const uint32_t n = load_be32(vertex + 0xC);
+          auto snorm = [](uint32_t value, uint32_t bits) {
+            const int32_t shift = 32 - int32_t(bits);
+            const int32_t v = int32_t(value << shift) >> shift;
+            return std::max(-1.0f, float(v) / float((1 << (bits - 1)) - 1));
+          };
+          mesh.normals.push_back({snorm(n & 0x7FF, 11),
+                                  snorm((n >> 11) & 0x7FF, 11),
+                                  snorm(n >> 22, 10)});
+          mesh.packed.push_back({load_be32(vertex + 0x10),
+                                 load_be32(vertex + 0x14),
+                                 load_be32(vertex + 0x18)});
+          std::array<float, 14> uv = {};
+          for (uint32_t i = 0; i < 2 * mesh.vertex_type && i < 14; ++i) {
+            uv[i] = HalfToFloat(
+                xe::load_and_swap<uint16_t>(vertex + 0x1C + i * 2));
+          }
+          mesh.uvs.push_back(uv);
+        }
+        for (uint32_t i = 0; i < triangles * 3; ++i) {
+          mesh.indices.push_back(xe::load_and_swap<uint16_t>(indices + i * 2));
+        }
+        out->meshes.push_back(std::move(mesh));
+      }
+      out->components.push_back(std::move(host_component));
+    }
+    // The skeleton GetAssets gave (scaled by height and weight) and the
+    // stock one the meshes are modelled on.
+    std::vector<Bone> rest;
+    if (ReadStockSkeleton(&rest)) {
+      LinkBones(rest);
+      LocalizeBones(rest);
+    }
+    const uint8_t* skeleton = TranslateVirtual(load_be32(header + 0x0));
+    const uint32_t bone_count = load_be32(skeleton);
+    const uint8_t* bones = TranslateVirtual(load_be32(skeleton + 4));
+    for (uint32_t i = 0; i < bone_count && i < 128; ++i) {
+      const uint8_t* bone = bones + i * kBoneSize;
+      HostAvatarBone host_bone;
+      host_bone.parent = load_be32(bone);
+      for (uint32_t k = 0; k < 4; ++k) {
+        if (k < 3) {
+          host_bone.position[k] = xe::load_and_swap<float>(bone + 0x10 + k * 4);
+          host_bone.scale[k] = xe::load_and_swap<float>(bone + 0x50 + k * 4);
+        }
+        host_bone.rotation[k] = xe::load_and_swap<float>(bone + 0x20 + k * 4);
+      }
+      if (i < rest.size()) {
+        for (uint32_t k = 0; k < 4; ++k) {
+          if (k < 3) {
+            host_bone.rest_position[k] = rest[i].position[k];
+          }
+          host_bone.rest_rotation[k] = rest[i].rotation[k];
+        }
+      }
+      out->bones.push_back(host_bone);
+    }
+  }
+  if (result) {
+    memory->SystemHeapFree(result);
+  }
+  if (gpu) {
+    memory->SystemHeapFree(gpu);
+  }
+  return ok && !out->meshes.empty();
 }
 
 }  // namespace avatar

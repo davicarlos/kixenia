@@ -220,6 +220,15 @@ class UserProfile {
     return stats;
   }
 
+  // The profile's avatar manifest (the dashboard's
+  // XPROFILE_GAMERCARD_AVATAR_INFO_1 setting), empty when it has none.
+  std::vector<uint8_t> GetAvatarManifest() const {
+    auto& gpd = const_cast<GpdInfoProfile&>(dashboard_gpd_);
+    constexpr uint32_t kAvatarInfo1 = 0x63E80044;
+    const auto data = gpd.GetSettingData(kAvatarInfo1);
+    return std::vector<uint8_t>(data.begin(), data.end());
+  }
+
   // The title's avatar awards as its GPD records them: how many it has, and
   // the names of those earned.
   struct TitleAvatarAwards {
