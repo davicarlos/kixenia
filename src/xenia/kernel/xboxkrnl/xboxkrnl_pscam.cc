@@ -20,6 +20,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <bit>
 #include <cmath>
 #include <cstring>
 #include <deque>
@@ -36,6 +37,7 @@
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/kinect/kinect_device.h"
 #include "xenia/kernel/nui.h"
+#include "xenia/kernel/util/depth_table.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 #include "xenia/kernel/xthread.h"
@@ -97,16 +99,12 @@ constexpr uint32_t kFramePeriodMicroseconds = 33333;
 // packed (0x67200 bytes) and mark it so (4D53090F at 0x82F4C2B0).
 constexpr uint32_t kDepthFrameBytes = kFrameWidth * kFrameHeight * 2;
 constexpr uint32_t kColorFrameBytes = kFrameWidth * kFrameHeight;
-// The 11-bit raw depth, and the value the sensor sends for no depth.
-constexpr uint32_t kDepthTableEntries = 0x2000;
+// The raw depth the sensor sends for no depth.
 constexpr uint16_t kNoDepthRaw = 0x7FF;
 
 // libfreenect's registration constants (src/registration.c).
 constexpr uint16_t kShiftToDepthPixelConst = 10;
 constexpr double kShiftToDepthConstOffset = 0.375;
-constexpr double kParameterCoefficient = 4.0;
-constexpr double kShiftScale = 10.0;
-constexpr double kMaxDepthMillimetres = 10000.0;
 
 struct X_PSCAM_REQUEST {
   xe::be<uint32_t> code;
@@ -666,31 +664,26 @@ class CameraService {
   X_STATUS WriteDepthTable(uint32_t request_ptr) {
     auto request = Guest<X_PSCAM_DEPTH_TABLE_REQUEST>(request_ptr);
     const uint32_t table_ptr = request->table_ptr;
-    if (request->entry_count != kDepthTableEntries ||
-        !IsGuestRange(table_ptr, kDepthTableEntries * sizeof(uint16_t))) {
+    if (!table_ptr || request->entry_count != util::kDepthTableEntries ||
+        !IsGuestRange(table_ptr,
+                      util::kDepthTableEntries * sizeof(uint16_t))) {
       return X_STATUS_INVALID_PARAMETER;
     }
     const auto& calibration = device_->camera()->calibration();
+    util::DepthTableParams params;
+    params.dcmos_emitter_distance = calibration.dcmos_emitter_distance;
+    params.reference_distance = calibration.reference_distance;
+    params.reference_pixel_size = calibration.reference_pixel_size;
+    params.const_shift = calibration.const_shift;
+    // The sensor's own correction isn't read from the camera yet; 1 and 0 is
+    // what the kernel takes for a value it doesn't trust.
+    const auto field = kernel_state_->nui()->GetLoadedDepthCalibration();
+    params.field_scale = std::bit_cast<float>(field[0]);
+    params.field_offset = std::bit_cast<float>(field[1]);
+    const auto values = util::BuildDepthTable(params);
     auto table = Guest<xe::be<uint16_t>>(table_ptr);
-    for (uint32_t raw = 0; raw < kDepthTableEntries; ++raw) {
-      uint16_t millimeters = 0;
-      // Raw 0 is no depth, as frames give it (see UnpackDepth).
-      if (raw != 0 && raw < kNoDepthRaw) {
-        // libfreenect's freenect_raw_to_mm.
-        const double fixed_ref_x =
-            (raw - kParameterCoefficient * calibration.const_shift) /
-                kParameterCoefficient -
-            kShiftToDepthConstOffset;
-        const double metric = fixed_ref_x * calibration.reference_pixel_size;
-        const double value =
-            kShiftScale * (metric * calibration.reference_distance /
-                               (calibration.dcmos_emitter_distance - metric) +
-                           calibration.reference_distance);
-        if (value > 0 && value < kMaxDepthMillimetres) {
-          millimeters = uint16_t(value);
-        }
-      }
-      table[raw] = millimeters;
+    for (uint32_t raw = 0; raw < util::kDepthTableEntries; ++raw) {
+      table[raw] = values[raw];
     }
     return X_STATUS_SUCCESS;
   }
