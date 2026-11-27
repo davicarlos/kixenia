@@ -473,14 +473,25 @@ dword_result_t ObReferenceObjectByName_entry(pointer_t<X_ANSI_STRING> name,
                                              lpvoid_t parse_context,
                                              lpdword_t out_object_ptr,
                                              const ppc_context_t& ctx) {
+  // Kernel 17559 (0x8008A3E0) clears *object first and reads the name by
+  // the ANSI_STRING's length.
+  if (out_object_ptr) {
+    *out_object_ptr = 0;
+  }
   X_HANDLE handle = X_INVALID_HANDLE_VALUE;
-
-  char* name_str = ctx.TranslateVirtual<char*>(name->pointer);
+  const std::string_view name_str(
+      ctx.TranslateVirtual<const char*>(name->pointer), name->length);
   X_STATUS result =
       kernel_state()->object_table()->GetObjectByName(name_str, &handle);
   if (XSUCCEEDED(result)) {
-    return ObReferenceObjectByHandle_entry(handle, object_type_ptr,
-                                           out_object_ptr);
+    result = ObReferenceObjectByHandle_entry(handle, object_type_ptr,
+                                             out_object_ptr);
+    // GetObjectByName took a reference too; the caller drops only the one
+    // ObReferenceObjectByHandle gave.
+    if (auto object =
+            kernel_state()->object_table()->LookupObject<XObject>(handle)) {
+      object->ReleaseHandle();
+    }
   }
 
   return result;

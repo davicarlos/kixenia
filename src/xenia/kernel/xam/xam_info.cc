@@ -301,15 +301,30 @@ dword_result_t XamGetCachedTitleName_entry(dword_t title_id,
     return X_ERROR_INVALID_PARAMETER;
   }
 
-  assert_false(title_id != kernel_state()->title_id());
+  // xam 17559 (0x816A3A80) answers ERROR_IO_PENDING (997) for a title not
+  // in its cache yet; only the running title's name is known here.
+  if (title_id != kernel_state()->title_id()) {
+    if (title_name_ptr) {
+      *title_name_ptr = 0;
+    }
+    if (title_name_length_ptr) {
+      *title_name_length_ptr = 0;
+    }
+    return X_ERROR_IO_PENDING;
+  }
 
   std::u16string title_name = xe::to_utf16(
       kernel_state()->emulator()->game_info_database()->GetTitleName());
 
-  xe::string_util::copy_and_swap_truncating(title_name_ptr, title_name,
-                                            title_name.size() + 1);
-
-  *title_name_length_ptr = title_name.size() + 1;
+  // At most min(*length, 23) characters with the terminator (0x816A35DC).
+  const uint32_t limit =
+      std::min<uint32_t>(title_name_length_ptr ? uint32_t(*title_name_length_ptr) : 0u,
+                         23);
+  const size_t copied = xe::string_util::copy_and_swap_truncating(
+      title_name_ptr, title_name, limit);
+  if (title_name_length_ptr) {
+    *title_name_length_ptr = limit ? uint32_t(copied + 1) : 0;
+  }
 
   return X_ERROR_SUCCESS;
 }

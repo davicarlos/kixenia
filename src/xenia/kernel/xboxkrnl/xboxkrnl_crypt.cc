@@ -13,6 +13,7 @@
 #include <mutex>
 #include <random>
 #include <tuple>
+#include <vector>
 
 #include "xenia/base/logging.h"
 #include "xenia/base/platform.h"
@@ -842,8 +843,11 @@ bool XeKeysHmacSha(uint32_t key_num, const uint8_t* inp_1, uint32_t inp_1_size,
   if (key_num != 0x19) {
     return false;
   }
+  // Kernel 17559 never copies the third input (dispatcher 0x80108690 skips
+  // block 4) but sends its size (0x8010889C): its bytes count as zeros.
+  std::vector<uint8_t> zeros(inp_3 ? inp_3_size : 0);
   XeCryptHmacSha(key19, sizeof(key19), inp_1, inp_1_size, inp_2, inp_2_size,
-                 inp_3, inp_3_size, out, out_size);
+                 zeros.data(), uint32_t(zeros.size()), out, out_size);
   return true;
 }
 
@@ -924,8 +928,11 @@ dword_result_t XeKeysHmacShaUsingKey_entry(lpvoid_t obscured_key,
   XeCryptAesKey_entry(&aes, (uint8_t*)xe_key_obfuscation_key);
   XeCryptAesEcb_entry(&aes, obscured_key, key, 0);
 
-  XeCryptHmacSha_entry(key, 0x10, inp_1, inp_1_size, inp_2, inp_2_size, inp_3,
-                       inp_3_size, out, out_size);
+  // As XeKeysHmacSha: the third input's bytes count as zeros.
+  std::vector<uint8_t> zeros(inp_3 ? uint32_t(inp_3_size) : 0);
+  XeCryptHmacSha(key, 0x10, inp_1.as<uint8_t*>(), inp_1_size,
+                 inp_2.as<uint8_t*>(), inp_2_size, zeros.data(),
+                 uint32_t(zeros.size()), out.as<uint8_t*>(), out_size);
   return X_STATUS_SUCCESS;
 }
 DECLARE_XBOXKRNL_EXPORT1(XeKeysHmacShaUsingKey, kNone, kImplemented);

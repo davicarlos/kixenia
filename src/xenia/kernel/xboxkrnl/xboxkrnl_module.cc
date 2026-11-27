@@ -139,7 +139,10 @@ XboxkrnlModule::XboxkrnlModule(Emulator* emulator, KernelState* kernel_state)
   auto lpXboxHardwareInfo = memory_->TranslateVirtual(pXboxHardwareInfo);
   export_resolver_->SetVariableMapping(
       "xboxkrnl.exe", ordinals::XboxHardwareInfo, pXboxHardwareInfo);
-  xe::store_and_swap<uint32_t>(lpXboxHardwareInfo + 0, 0x20);  // flags
+  // Kernel 17559: the image holds 0x803 (0x80170000) and boot ORs in 0x20
+  // (0x8015E0E4). Other bits (0x8, 0x8000, 0x20000, 0x800 on or off) depend on
+  // the hardware found at boot and are left as in the image.
+  xe::store_and_swap<uint32_t>(lpXboxHardwareInfo + 0, 0x823);  // flags
   xe::store_and_swap<uint8_t>(lpXboxHardwareInfo + 4, 0x06);   // cpu count
   // Remaining 11b are zeroes?
 

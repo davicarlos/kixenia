@@ -12,9 +12,11 @@
 #include <cctype>
 #include <chrono>
 #include <cstring>
+#include <mutex>
 #include <span>
 #include <string>
 #include <string_view>
+#include <unordered_set>
 #include <vector>
 
 #include "xenia/base/logging.h"
@@ -113,6 +115,21 @@ struct Xsockaddr_t {
   char sa_data[14];
 };
 static_assert_size(XNQOS, 0x20);
+
+// The XNQOS blocks this xam handed out. xam 17559 (0x8175A138) frees only one
+// on its list and answers WSAEINVAL (10022) for any other pointer.
+static std::mutex qos_allocations_lock;
+static std::unordered_set<uint32_t> qos_allocations;
+static void TrackQos(uint32_t qos_guest) {
+  if (qos_guest) {
+    std::lock_guard<std::mutex> lock(qos_allocations_lock);
+    qos_allocations.insert(qos_guest);
+  }
+}
+static bool UntrackQos(uint32_t qos_guest) {
+  std::lock_guard<std::mutex> lock(qos_allocations_lock);
+  return qos_allocations.erase(qos_guest) != 0;
+}
 
 struct X_WSADATA {
   xe::be<uint16_t> version;
@@ -1032,9 +1049,8 @@ dword_result_t NetDll_XNetGetSystemLinkPort_entry(dword_t caller,
   if (!CrossPlatformTitle(kernel_state())) {
     return net::kWsaAccessDenied;
   }
-  if (!SystemLinkEnabled()) {
-    return uint32_t(X_WSAError::X_WSANOTINITIALISED);
-  }
+  // xam 17559 (0x81740D98) only checks the privilege and always gives the
+  // port, whether or not the network is up.
   if (!port) {
     return uint32_t(X_WSAError::X_WSAEFAULT);
   }
@@ -1173,6 +1189,7 @@ dword_result_t NetDll_XNetQosServiceLookup_entry(dword_t caller, dword_t flags,
   // Set pqos as some games will try accessing it despite non-successful result
   if (pqos) {
     auto qos_guest = kernel_memory()->SystemHeapAlloc(sizeof(XNQOS));
+    TrackQos(qos_guest);
     auto qos = kernel_memory()->TranslateVirtual<XNQOS*>(qos_guest);
     qos->count = qos->count_pending = 0;
     *pqos = qos_guest;
@@ -1228,6 +1245,7 @@ dword_result_t NetDll_XNetQosLookup_entry(
   if (!qos_guest) {
     return net::kWsaNoBuffers;
   }
+  TrackQos(qos_guest);
   auto qos = memory->TranslateVirtual<XNQOS*>(qos_guest);
   std::memset(qos, 0, size);
   qos->count = count;
@@ -1291,8 +1309,8 @@ DECLARE_XAM_EXPORT1(NetDll_XNetQosLookup, kNetworking, kImplemented);
 
 dword_result_t NetDll_XNetQosRelease_entry(dword_t caller,
                                            pointer_t<XNQOS> qos) {
-  if (!qos) {
-    return X_STATUS_INVALID_PARAMETER;
+  if (!qos || !UntrackQos(qos.guest_address())) {
+    return net::kWsaInvalid;
   }
   if (auto link = GetSystemLink(kernel_state())) {
     link->CancelQos(qos.guest_address());
@@ -2040,16 +2058,23 @@ dword_result_t NetDll_WSAEventSelect_entry(dword_t caller,
     return -1;
   }
 
+  // xam 17559 (0x81743D40): the events are masked with 0x3B; with any left,
+  // a null or bad event is WSASYSCALLFAILURE (10107) and the event is reset as
+  // it is armed, on every kind of socket. With none, the socket lets go.
+  const uint32_t mask = network_events & 0x3B;
   object_ref<XEvent> ev;
-  if (event_handle) {
-    ev = kernel_state()->object_table()->LookupObject<XEvent>(event_handle);
+  if (mask) {
+    if (event_handle) {
+      ev = kernel_state()->object_table()->LookupObject<XEvent>(event_handle);
+    }
     if (!ev) {
-      XThread::SetLastError(uint32_t(X_WSAError::X_WSAENOTSOCK));
+      XThread::SetLastError(10107);  // WSASYSCALLFAILURE
       return -1;
     }
+    ev->Reset();
   }
 
-  int ret = socket->WSAEventSelect(std::move(ev), network_events);
+  int ret = socket->WSAEventSelect(std::move(ev), mask);
   if (ret < 0) {
     XThread::SetLastError(socket->GetLastWSAError());
   }
@@ -2084,7 +2109,10 @@ static int GetSocketName(uint32_t socket_handle, bool peer,
     XThread::SetLastError(uint32_t(X_WSAError::X_WSAENOTSOCK));
     return -1;
   }
-  if (!name_ptr || !len_ptr || *len_ptr < sizeof(XSOCKADDR_IN)) {
+  // getpeername (xam 17559, 0x817436F8) does not read the length it is given:
+  // it always writes 16 bytes. Null pointers still fail here rather than
+  // write to address 0.
+  if (!name_ptr || !len_ptr || (!peer && *len_ptr < sizeof(XSOCKADDR_IN))) {
     XThread::SetLastError(uint32_t(X_WSAError::X_WSAEFAULT));
     return -1;
   }

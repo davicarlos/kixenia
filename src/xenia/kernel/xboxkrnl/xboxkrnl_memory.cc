@@ -1025,13 +1025,18 @@ uint32_t xeMmCreateKernelStack(uint32_t stack_size, uint32_t r4) {
   auto stack_size_aligned = (stack_size + 0xFFF) & 0xFFFFF000;
   uint32_t stack_alignment = (stack_size & 0xF000) ? 0x1000 : 0x10000;
 
-  uint32_t stack_address;
-  kernel_memory()
-      ->LookupHeap(0x70000000)
-      ->AllocRange(0x70000000, 0x7F000000, stack_size_aligned, stack_alignment,
-                   kMemoryAllocationReserve | kMemoryAllocationCommit,
-                   kMemoryProtectRead | kMemoryProtectWrite, false,
-                   &stack_address);
+  // A stack that cannot be allocated is 0, as in kernel 17559
+  // (0x80081354..0x8008136C).
+  uint32_t stack_address = 0;
+  if (!kernel_memory()
+           ->LookupHeap(0x70000000)
+           ->AllocRange(0x70000000, 0x7F000000, stack_size_aligned,
+                        stack_alignment,
+                        kMemoryAllocationReserve | kMemoryAllocationCommit,
+                        kMemoryProtectRead | kMemoryProtectWrite, false,
+                        &stack_address)) {
+    return 0;
+  }
   return stack_address + stack_size;
 }
 dword_result_t MmCreateKernelStack_entry(dword_t stack_size, dword_t r4) {

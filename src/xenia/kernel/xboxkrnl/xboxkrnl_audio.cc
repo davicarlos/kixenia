@@ -171,12 +171,12 @@ struct XAudioDuckerFloat {
   void set(float value) { bits = std::bit_cast<uint32_t>(value); }
 };
 
-// The defaults are not known. A level of 1.0 is no attenuation.
-static XAudioDuckerFloat xaudio_ducker_level{1.0f};
-static XAudioDuckerFloat xaudio_ducker_threshold{0.0f};
-static XAudioDuckerFloat xaudio_ducker_attack{0.0f};
-static XAudioDuckerFloat xaudio_ducker_release{0.0f};
-static XAudioDuckerFloat xaudio_ducker_hold{0.0f};
+// The values kernel 17559 writes at boot (0x8012E834..0x8012E888).
+static XAudioDuckerFloat xaudio_ducker_level{0.25f};
+static XAudioDuckerFloat xaudio_ducker_threshold{0.0031623f};
+static XAudioDuckerFloat xaudio_ducker_attack{0.05f};
+static XAudioDuckerFloat xaudio_ducker_release{0.25f};
+static XAudioDuckerFloat xaudio_ducker_hold{0.5f};
 
 dword_result_t XAudioEnableDucker_entry(dword_t enable) {
   xaudio_ducker_enabled = enable ? 1 : 0;
