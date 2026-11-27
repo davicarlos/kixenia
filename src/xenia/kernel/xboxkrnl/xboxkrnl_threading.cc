@@ -20,6 +20,7 @@
 #include "xenia/base/profiling.h"
 #include "xenia/cpu/processor.h"
 #include "xenia/kernel/guest_scheduler.h"
+#include "xenia/kernel/util/rwlock_release.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 #include "xenia/kernel/xsemaphore.h"
@@ -2073,35 +2074,22 @@ void ExReleaseReadWriteLock_entry(pointer_t<X_ERWLOCK> lock_ptr,
                                   const ppc_context_t& ppc_context) {
   auto old_irql = xeKeKfAcquireSpinLock(ppc_context, &lock_ptr->spin_lock);
 
-  int32_t lock_count = --lock_ptr->lock_count;
+  util::RwLockCounts counts{lock_ptr->lock_count,
+                            lock_ptr->writers_waiting_count,
+                            lock_ptr->readers_waiting_count,
+                            lock_ptr->readers_entry_count};
+  const util::RwLockReleasePlan plan = util::ReleaseReadWriteLock(counts);
+  lock_ptr->lock_count = counts.lock_count;
+  lock_ptr->writers_waiting_count = counts.writers_waiting;
+  lock_ptr->readers_waiting_count = counts.readers_waiting;
+  lock_ptr->readers_entry_count = counts.readers_entry;
 
-  if (lock_count < 0) {
-    lock_ptr->readers_entry_count = 0;
-    xeKeKfReleaseSpinLock(ppc_context, &lock_ptr->spin_lock, old_irql);
-    return;
-  }
-
-  if (!lock_ptr->readers_entry_count) {
-    auto readers_waiting_count = lock_ptr->readers_waiting_count;
-    if (readers_waiting_count) {
-      lock_ptr->readers_waiting_count = 0;
-      lock_ptr->readers_entry_count = readers_waiting_count;
-      xeKeKfReleaseSpinLock(ppc_context, &lock_ptr->spin_lock, old_irql);
-      xeKeReleaseSemaphore(&lock_ptr->reader_semaphore, 1,
-                           readers_waiting_count, 0);
-      return;
-    }
-  }
-
-  auto readers_entry_count = --lock_ptr->readers_entry_count;
-  if (readers_entry_count) {
-    xeKeKfReleaseSpinLock(ppc_context, &lock_ptr->spin_lock, old_irql);
-    return;
-  }
-
-  lock_ptr->writers_waiting_count--;
   xeKeKfReleaseSpinLock(ppc_context, &lock_ptr->spin_lock, old_irql);
-  xeKeSetEvent(&lock_ptr->writer_event, 1, 0);
+  if (plan.wake == util::RwLockWake::kReaders) {
+    xeKeReleaseSemaphore(&lock_ptr->reader_semaphore, 1, plan.readers, 0);
+  } else if (plan.wake == util::RwLockWake::kWriter) {
+    xeKeSetEvent(&lock_ptr->writer_event, 1, 0);
+  }
 }
 DECLARE_XBOXKRNL_EXPORT1(ExReleaseReadWriteLock, kThreading, kImplemented);
 
