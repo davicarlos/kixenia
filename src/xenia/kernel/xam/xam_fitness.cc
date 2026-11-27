@@ -233,13 +233,14 @@ dword_result_t XamFitnessGetPrivacySettings_entry(dword_t user_index,
 DECLARE_XAM_EXPORT1(XamFitnessGetPrivacySettings, kNone, kImplemented);
 
 // METs are kept in tenths (0x8168F5B0).
+// The float comes in f1 and takes r3's slot, so the output is in r4; xam
+// multiplies in single precision (fmuls by 10.0f) and truncates.
 dword_result_t XamFitnessConvertFloatMetToByteMet_entry(double_t met,
-                                                        lpvoid_t unused,
                                                         lpvoid_t byte_met) {
   if (!byte_met) {
     return X_E_INVALIDARG;
   }
-  *byte_met.as<uint8_t*>() = uint8_t(int64_t(double(met) * 10.0));
+  *byte_met.as<uint8_t*>() = uint8_t(int64_t(float(met) * 10.0f));
   return X_E_SUCCESS;
 }
 DECLARE_XAM_EXPORT1(XamFitnessConvertFloatMetToByteMet, kNone, kImplemented);

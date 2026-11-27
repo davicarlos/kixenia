@@ -889,10 +889,11 @@ dword_result_t XamNuiCameraElevationReverseAutoTilt_entry(dword_t unk) {
 DECLARE_XAM_EXPORT1(XamNuiCameraElevationReverseAutoTilt, kNone, kImplemented);
 
 // The Tuner checks whether the player's head is cut off with
-// (2.1336, 1.3716, 0x20): the distance to stay within, the height to aim at,
-// and 0x20 to only check, without moving.
-dword_result_t XamNuiCameraAdjustTilt_entry(double_t distance, double_t height,
-                                            dword_t flags) {
+// (0x20, 2.1336, 1.3716): 0x20 to only check, without moving, the distance to
+// stay within and the height to aim at. The flags come in r3 and the floats in
+// f1 and f2 (0x816FA338), in the message's order.
+dword_result_t XamNuiCameraAdjustTilt_entry(dword_t flags, double_t distance,
+                                            double_t height) {
   NUIController* nui = kernel_state()->nui();
   if (!HasTiltController()) {
     return kNuiNotConnected;

@@ -23,6 +23,7 @@
 #include "xenia/cpu/ppc/ppc_context.h"
 #include "xenia/kernel/kernel_flags.h"
 #include "xenia/kernel/kernel_state.h"
+#include "xenia/kernel/util/ppc_arg_slots.h"
 
 namespace xe {
 namespace kernel {
@@ -165,12 +166,13 @@ class Param {
 };
 template <>
 inline void Param::LoadValue<float>(Param::Init& init, float* out_value) {
-  *out_value =
-      static_cast<float>(init.ppc_context->f[1 + ++init.float_ordinal]);
+  *out_value = static_cast<float>(
+      init.ppc_context->f[util::FloatArgRegister(init.float_ordinal++)]);
 }
 template <>
 inline void Param::LoadValue<double>(Param::Init& init, double* out_value) {
-  *out_value = init.ppc_context->f[1 + ++init.float_ordinal];
+  *out_value =
+      init.ppc_context->f[util::FloatArgRegister(init.float_ordinal++)];
 }
 template <typename T>
 class ParamBase : public Param {
