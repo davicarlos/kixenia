@@ -3345,8 +3345,13 @@ void EmulatorWindow::PollGamepads() {
 
             // Launching is edge-triggered: repeating it would relaunch.
             const bool activate = (pressed & X_INPUT_GAMEPAD_A) != 0;
-            if (navigate || activate) {
-              app_context_.CallInUIThread([this, navigate, activate]() {
+            // The dashboard turns a cover over with Y and opens the avatar
+            // editor with X; the grid ignores both.
+            const bool flip = (pressed & X_INPUT_GAMEPAD_Y) != 0;
+            const bool avatar = (pressed & X_INPUT_GAMEPAD_X) != 0;
+            if (navigate || activate || flip || avatar) {
+              app_context_.CallInUIThread([this, navigate, activate, flip,
+                                           avatar]() {
                 // A launch hides the list before the title is open, and a
                 // press then would relaunch the selected title.
                 if (!game_list_panel_ || !game_list_panel_->IsShownOnScreen()) {
@@ -3364,6 +3369,12 @@ void EmulatorWindow::PollGamepads() {
                 }
                 if (activate) {
                   game_list_panel_->ActivateSelected();
+                }
+                if (flip) {
+                  game_list_panel_->FlipSelected();
+                }
+                if (avatar) {
+                  game_list_panel_->OpenAvatarEditor();
                 }
               });
             }

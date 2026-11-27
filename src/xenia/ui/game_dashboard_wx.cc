@@ -1,0 +1,1119 @@
+/**
+ ******************************************************************************
+ * Xenia : Xbox 360 Emulator Research Project                                 *
+ ******************************************************************************
+ * Copyright 2026 Ben Vanik. All rights reserved.                             *
+ * Released under the BSD license - see LICENSE in the root for more details. *
+ ******************************************************************************
+ */
+
+#include "xenia/ui/game_dashboard_wx.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstring>
+#include <memory>
+#include <unordered_map>
+
+#include <wx/datetime.h>
+#include <wx/dcbuffer.h>
+#include <wx/dcmemory.h>
+#include <wx/graphics.h>
+#include <wx/settings.h>
+
+#include "third_party/stb/stb_image.h"
+#include "xenia/base/filesystem.h"
+#include "xenia/ui/icon_decode.h"
+
+namespace xe {
+namespace ui {
+
+namespace {
+
+constexpr double kPi = 3.14159265358979323846;
+// Box art is roughly 0.71 wide per unit of height.
+constexpr double kCoverAspect = 0.71;
+// Covers are kept at this height and scaled when drawn.
+constexpr int kCoverWorkHeight = 640;
+// How many cards to each side are drawn.
+constexpr int kSideCards = 5;
+
+const wxColour kBgTop(14, 22, 38);
+const wxColour kBgBottom(6, 8, 14);
+const wxColour kText(236, 240, 248);
+const wxColour kTextDim(150, 162, 184);
+
+double Smooth(double t) {
+  t = std::clamp(t, 0.0, 1.0);
+  return t * t * (3 - 2 * t);
+}
+
+double Lerp(double a, double b, double t) { return a + (b - a) * t; }
+
+// A stable hue per title, so each card back has its own accent.
+wxColour AccentFor(uint32_t title_id) {
+  const double hue = double((title_id * 2654435761u) >> 8 & 0xFFFF) / 65536.0;
+  const auto rgb = wxImage::HSVtoRGB(wxImage::HSVValue(hue, 0.55, 0.95));
+  return wxColour(rgb.red, rgb.green, rgb.blue);
+}
+
+wxColour WithAlpha(const wxColour& c, int alpha) {
+  return wxColour(c.Red(), c.Green(), c.Blue(), alpha);
+}
+
+// Decodes JPEG or PNG through stb_image: this build's wx has no JPEG handler.
+wxImage DecodeImageFile(const std::filesystem::path& path) {
+  const auto bytes = xe::filesystem::ReadAllBytes(path);
+  if (bytes.empty()) {
+    return wxImage();
+  }
+  int w = 0, h = 0, n = 0;
+  unsigned char* pixels = stbi_load_from_memory(
+      bytes.data(), int(bytes.size()), &w, &h, &n, STBI_rgb_alpha);
+  if (!pixels) {
+    return wxImage();
+  }
+  wxImage image(w, h, false);
+  image.SetAlpha();
+  unsigned char* rgb = image.GetData();
+  unsigned char* alpha = image.GetAlpha();
+  const size_t count = size_t(w) * h;
+  for (size_t i = 0; i < count; ++i) {
+    rgb[i * 3 + 0] = pixels[i * 4 + 0];
+    rgb[i * 3 + 1] = pixels[i * 4 + 1];
+    rgb[i * 3 + 2] = pixels[i * 4 + 2];
+    alpha[i] = pixels[i * 4 + 3];
+  }
+  stbi_image_free(pixels);
+  return image;
+}
+
+// The bottom of a cover mirrored and faded out, drawn under the card as its
+// reflection on the floor. Baked once because a graphics context cannot draw
+// a bitmap with a gradient of opacity.
+wxBitmap MakeReflection(const wxImage& cover) {
+  if (!cover.IsOk()) {
+    return wxBitmap();
+  }
+  const int w = cover.GetWidth();
+  const int h = std::max(1, int(cover.GetHeight() * 0.22));
+  wxImage mirrored = cover.Mirror(false).GetSubImage(wxRect(0, 0, w, h));
+  if (!mirrored.HasAlpha()) {
+    mirrored.InitAlpha();
+  }
+  unsigned char* alpha = mirrored.GetAlpha();
+  for (int y = 0; y < h; ++y) {
+    const double fade = 0.32 * (1.0 - double(y) / h) * (1.0 - double(y) / h);
+    for (int x = 0; x < w; ++x) {
+      unsigned char& a = alpha[size_t(y) * w + x];
+      a = static_cast<unsigned char>(a * fade);
+    }
+  }
+  return wxBitmap(mirrored);
+}
+
+// Breaks `text` into lines no wider than `width`, at most `max_lines`, the
+// last one ellipsized when the text does not fit.
+std::vector<wxString> WrapText(wxGraphicsContext* gc, const wxString& text,
+                               double width, size_t max_lines) {
+  std::vector<wxString> lines;
+  if (max_lines == 0) {
+    return lines;
+  }
+  auto measure = [gc](const wxString& s) {
+    double w = 0, h = 0;
+    gc->GetTextExtent(s, &w, &h);
+    return w;
+  };
+  wxString normalized = text;
+  normalized.Replace("\r", "");
+  const wxArrayString paragraphs = wxSplit(normalized, '\n', '\0');
+  bool truncated = false;
+  for (size_t p = 0; p < paragraphs.size() && !truncated; ++p) {
+    wxString line;
+    for (const wxString& word : wxSplit(paragraphs[p], ' ', '\0')) {
+      if (word.empty()) {
+        continue;
+      }
+      const wxString candidate = line.empty() ? word : line + " " + word;
+      if (line.empty() || measure(candidate) <= width) {
+        line = candidate;
+        continue;
+      }
+      lines.push_back(line);
+      line = word;
+      if (lines.size() >= max_lines) {
+        truncated = true;
+        break;
+      }
+    }
+    if (truncated) {
+      break;
+    }
+    if (!line.empty()) {
+      lines.push_back(line);
+      if (lines.size() >= max_lines && p + 1 < paragraphs.size()) {
+        truncated = true;
+      }
+    }
+  }
+  if (lines.size() > max_lines) {
+    lines.resize(max_lines);
+    truncated = true;
+  }
+  // A single word wider than the line also needs cutting.
+  if (!lines.empty() && measure(lines.back()) > width) {
+    truncated = true;
+  }
+  if (truncated && !lines.empty()) {
+    wxString& last = lines.back();
+    const wxString ellipsis = wxString::FromUTF8("\xe2\x80\xa6");
+    while (!last.empty() && measure(last + ellipsis) > width) {
+      last.RemoveLast();
+    }
+    last += ellipsis;
+  }
+  return lines;
+}
+
+wxFont MakeFont(double pixel_height, bool bold, bool italic = false) {
+  wxFont font = wxSystemSettings::GetFont(wxSYS_DEFAULT_GUI_FONT);
+  font.SetPixelSize(wxSize(0, std::max(6, int(pixel_height + 0.5))));
+  font.SetWeight(bold ? wxFONTWEIGHT_BOLD : wxFONTWEIGHT_NORMAL);
+  font.SetStyle(italic ? wxFONTSTYLE_ITALIC : wxFONTSTYLE_NORMAL);
+  return font;
+}
+
+void FillRoundRect(wxGraphicsContext* gc, const wxRect2DDouble& r,
+                   double radius, const wxColour& c) {
+  gc->SetPen(*wxTRANSPARENT_PEN);
+  gc->SetBrush(gc->CreateBrush(wxBrush(c)));
+  gc->DrawRoundedRectangle(r.m_x, r.m_y, r.m_width, r.m_height, radius);
+}
+
+// A round pad glyph with a letter, for the control hints.
+double DrawButtonHint(wxGraphicsContext* gc, double x, double y, double size,
+                      const wxString& glyph, const wxColour& colour,
+                      const wxString& label) {
+  gc->SetPen(*wxTRANSPARENT_PEN);
+  gc->SetBrush(gc->CreateBrush(wxBrush(colour)));
+  gc->DrawEllipse(x, y, size, size);
+  gc->SetFont(MakeFont(size * 0.62, true), wxColour(16, 16, 20));
+  double tw = 0, th = 0;
+  gc->GetTextExtent(glyph, &tw, &th);
+  gc->DrawText(glyph, x + (size - tw) / 2, y + (size - th) / 2);
+  gc->SetFont(MakeFont(size * 0.62, false), kText);
+  gc->GetTextExtent(label, &tw, &th);
+  gc->DrawText(label, x + size * 1.3, y + (size - th) / 2);
+  return x + size * 1.3 + tw + size * 1.2;
+}
+
+}  // namespace
+
+GameDashboard::GameDashboard(wxWindow* parent)
+    : wxWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize,
+               wxWANTS_CHARS | wxFULL_REPAINT_ON_RESIZE),
+      timer_(this) {
+  SetBackgroundStyle(wxBG_STYLE_PAINT);
+  last_tick_ = std::chrono::steady_clock::now();
+  Bind(wxEVT_PAINT, &GameDashboard::OnPaint, this);
+  Bind(wxEVT_TIMER, [this](wxTimerEvent&) { OnTimer(); });
+  Bind(wxEVT_KEY_DOWN, &GameDashboard::OnKeyDown, this);
+  for (auto type :
+       {wxEVT_LEFT_DOWN, wxEVT_LEFT_DCLICK, wxEVT_RIGHT_UP, wxEVT_MOTION,
+        wxEVT_MOUSEWHEEL, wxEVT_LEAVE_WINDOW}) {
+    Bind(type, &GameDashboard::OnMouse, this);
+  }
+  Bind(wxEVT_SIZE, [this](wxSizeEvent& e) {
+    Refresh(false);
+    e.Skip();
+  });
+  StartAnimation();
+}
+
+GameDashboard::~GameDashboard() { timer_.Stop(); }
+
+void GameDashboard::SetItems(std::vector<Item> items) {
+  // Keep what was decoded for releases still listed: a sort or a search
+  // reorders the same titles.
+  std::unordered_map<uint64_t, Slot> old;
+  for (auto& slot : slots_) {
+    old.emplace(uint64_t(slot.item.title_id) << 32 | slot.item.version,
+                std::move(slot));
+  }
+  slots_.clear();
+  slots_.reserve(items.size());
+  for (auto& item : items) {
+    const uint64_t key = uint64_t(item.title_id) << 32 | item.version;
+    Slot slot;
+    auto it = old.find(key);
+    if (it != old.end() && it->second.item.path == item.path) {
+      slot = std::move(it->second);
+    }
+    slot.item = std::move(item);
+    slots_.push_back(std::move(slot));
+  }
+  selection_ = slots_.empty() ? -1 : 0;
+  scroll_ = std::max(0, selection_);
+  flip_ = flip_target_ = 0.0;
+  StartAnimation();
+  Refresh(false);
+}
+
+void GameDashboard::SetSelection(int index, bool notify) {
+  if (slots_.empty()) {
+    selection_ = -1;
+    return;
+  }
+  index = std::clamp(index, 0, int(slots_.size()) - 1);
+  if (index != selection_) {
+    selection_ = index;
+    // A new card arrives face up.
+    flip_ = flip_target_ = 0.0;
+    if (!notify) {
+      scroll_ = index;
+    }
+  }
+  StartAnimation();
+  Refresh(false);
+  if (notify && selection_changed_cb_) {
+    selection_changed_cb_();
+  }
+}
+
+void GameDashboard::MoveSelection(int delta) {
+  if (slots_.empty()) {
+    return;
+  }
+  SetSelection(selection_ < 0 ? 0 : selection_ + delta);
+}
+
+void GameDashboard::ToggleFlip() { SetFlipped(flip_target_ < 0.5); }
+
+void GameDashboard::SetFlipped(bool flipped) {
+  if (selection_ < 0) {
+    return;
+  }
+  flip_target_ = flipped ? 1.0 : 0.0;
+  if (flipped) {
+    EnsureDetails(slots_[selection_]);
+  }
+  StartAnimation();
+}
+
+void GameDashboard::SetPlayer(const wxString& name, const AvatarStyle& style) {
+  player_name_ = name;
+  avatar_ = style;
+  Refresh(false);
+}
+
+void GameDashboard::EnsureDetails(Slot& slot) {
+  if (slot.details_loaded) {
+    return;
+  }
+  slot.details_loaded = true;
+  slot.details = LoadGameDetails(slot.item.path);
+}
+
+void GameDashboard::EnsureCover(Slot& slot) {
+  if (slot.cover_loaded) {
+    return;
+  }
+  slot.cover_loaded = true;
+  EnsureDetails(slot);
+  if (!slot.details.cover_path.empty()) {
+    wxImage image = DecodeImageFile(slot.details.cover_path);
+    if (image.IsOk() && image.GetHeight() > 0) {
+      const int h = std::min(kCoverWorkHeight, image.GetHeight());
+      const int w = std::max(1, image.GetWidth() * h / image.GetHeight());
+      image.Rescale(w, h, wxIMAGE_QUALITY_HIGH);
+      slot.cover = wxBitmap(image);
+      slot.reflection = MakeReflection(image);
+      return;
+    }
+  }
+  slot.cover = MakeFallbackCover(slot);
+  slot.reflection = MakeReflection(slot.cover.ConvertToImage());
+}
+
+bool GameDashboard::LoadNextCover() {
+  if (selection_ < 0) {
+    return false;
+  }
+  // Nearest first, alternating sides.
+  for (int d = 0; d <= kSideCards + 1; ++d) {
+    for (int sign : {1, -1}) {
+      const int i = selection_ + sign * d;
+      if (i >= 0 && i < int(slots_.size()) && !slots_[i].cover_loaded) {
+        EnsureCover(slots_[i]);
+        return true;
+      }
+      if (d == 0) {
+        break;
+      }
+    }
+  }
+  return false;
+}
+
+wxBitmap GameDashboard::MakeFallbackCover(const Slot& slot) const {
+  const int h = kCoverWorkHeight / 2;
+  const int w = int(h * kCoverAspect);
+  wxBitmap bitmap(w, h, 32);
+  bitmap.UseAlpha();
+  {
+    wxMemoryDC dc(bitmap);
+    std::unique_ptr<wxGraphicsContext> gc(wxGraphicsContext::Create(dc));
+    const wxColour accent = AccentFor(slot.item.title_id);
+    gc->SetBrush(gc->CreateLinearGradientBrush(
+        0, 0, w, h, WithAlpha(accent, 255),
+        wxColour(accent.Red() / 5, accent.Green() / 5, accent.Blue() / 5)));
+    gc->SetPen(*wxTRANSPARENT_PEN);
+    gc->DrawRectangle(0, 0, w, h);
+    // Diagonal sheen bands, the generated cover's only ornament.
+    gc->SetBrush(gc->CreateBrush(wxBrush(wxColour(255, 255, 255, 18))));
+    for (int i = -2; i < 6; ++i) {
+      auto band = gc->CreatePath();
+      const double x = i * w * 0.35;
+      band.MoveToPoint(x, h);
+      band.AddLineToPoint(x + w * 0.12, h);
+      band.AddLineToPoint(x + w * 0.12 + h * 0.6, 0);
+      band.AddLineToPoint(x + h * 0.6, 0);
+      band.CloseSubpath();
+      gc->FillPath(band);
+    }
+
+    const int icon = int(w * 0.5);
+    wxBitmapBundle art = DecodePngIcon(
+        xe::filesystem::ReadAllBytes(slot.item.icon_path), icon, 1.0);
+    const double icon_y = h * 0.16;
+    if (art.IsOk()) {
+      FillRoundRect(gc.get(),
+                    wxRect2DDouble((w - icon) / 2.0 - 6, icon_y - 6, icon + 12,
+                                   icon + 12),
+                    10, wxColour(0, 0, 0, 90));
+      gc->DrawBitmap(art.GetBitmap(wxSize(icon, icon)), (w - icon) / 2.0,
+                     icon_y, icon, icon);
+    }
+    gc->SetFont(MakeFont(h * 0.065, true), kText);
+    const auto lines = WrapText(gc.get(), slot.item.title, w * 0.84, 4);
+    double y = icon_y + icon + h * 0.08;
+    for (const auto& line : lines) {
+      double tw = 0, th = 0;
+      gc->GetTextExtent(line, &tw, &th);
+      gc->DrawText(line, (w - tw) / 2, y);
+      y += th * 1.1;
+    }
+  }
+  return bitmap;
+}
+
+wxRect2DDouble GameDashboard::CenterCardRect() const {
+  const wxSize size = GetClientSize();
+  const double ch = std::min(size.y * 0.56, size.x * 0.40 / kCoverAspect);
+  const double cw = ch * kCoverAspect;
+  const double cx = size.x * 0.5;
+  const double cy = size.y * 0.46;
+  return wxRect2DDouble(cx - cw / 2, cy - ch / 2, cw, ch);
+}
+
+bool GameDashboard::PlaceCard(int index, Placement& out) const {
+  const double d = index - scroll_;
+  const double ad = std::abs(d);
+  if (ad > kSideCards + 0.5) {
+    return false;
+  }
+  const wxRect2DDouble center = CenterCardRect();
+  const double cw = center.m_width;
+  const double ch = center.m_height;
+  // The turned card widens to fit its back; the neighbours make room.
+  const double open = index == selection_ ? Smooth(flip_) : 0.0;
+  const double spread = Smooth(flip_) * cw * 0.40;
+
+  double scale;
+  double offset;
+  const double first = cw * 0.5 + cw * 0.62 * 0.5 + cw * 0.10 + spread;
+  if (ad < 1.0) {
+    scale = Lerp(1.0, 0.62, ad);
+    offset = first * ad;
+  } else {
+    scale = std::max(0.36, 0.62 - 0.07 * (ad - 1));
+    offset = first + (ad - 1) * cw * 0.50;
+  }
+  const double w = cw * scale * (1.0 + 0.85 * open);
+  const double h = ch * scale;
+  const double x = center.m_x + cw / 2 + (d < 0 ? -offset : offset) - w / 2;
+  // Smaller cards sit lower, as if further back on the same floor.
+  const double y = center.m_y + (ch - h) * 0.75;
+  out.rect = wxRect2DDouble(x, y, w, h);
+  out.depth = ad;
+  return true;
+}
+
+int GameDashboard::HitTestCard(const wxPoint& point) const {
+  // Front-most first: the centre card overlaps its neighbours.
+  int best = -1;
+  double best_depth = 1e9;
+  for (int i = 0; i < int(slots_.size()); ++i) {
+    Placement p;
+    if (!PlaceCard(i, p)) {
+      continue;
+    }
+    if (p.rect.Contains(wxPoint2DDouble(point.x, point.y)) &&
+        p.depth < best_depth) {
+      best = i;
+      best_depth = p.depth;
+    }
+  }
+  return best;
+}
+
+wxRect GameDashboard::AvatarRect() const {
+  const wxSize size = GetClientSize();
+  const int h = int(size.y * 0.34);
+  const int w = int(h * 0.5);
+  const int bottom = int(size.y * 0.90);
+  return wxRect(int(size.x * 0.025), bottom - h, w, h);
+}
+
+void GameDashboard::StartAnimation() {
+  last_tick_ = std::chrono::steady_clock::now();
+  if (!timer_.IsRunning() || timer_.GetInterval() != 16) {
+    timer_.Start(16);
+  }
+}
+
+void GameDashboard::OnTimer() {
+  const auto now = std::chrono::steady_clock::now();
+  const double dt = std::min(
+      0.1, std::chrono::duration<double>(now - last_tick_).count());
+  last_tick_ = now;
+  clock_ += dt;
+
+  if (!IsShownOnScreen()) {
+    timer_.Start(250);
+    return;
+  }
+
+  bool moving = false;
+  if (selection_ >= 0) {
+    const double target = selection_;
+    const double delta = target - scroll_;
+    if (std::abs(delta) > 0.001) {
+      scroll_ += delta * std::min(1.0, dt * 11.0);
+      moving = true;
+    } else {
+      scroll_ = target;
+    }
+  }
+  if (flip_ != flip_target_) {
+    const double step = dt * 2.8;
+    flip_ = flip_ < flip_target_ ? std::min(flip_target_, flip_ + step)
+                                 : std::max(flip_target_, flip_ - step);
+    moving = true;
+  }
+  if (LoadNextCover()) {
+    moving = true;
+  }
+
+  Refresh(false);
+  // The avatar sways while idle, which needs far fewer frames.
+  const int interval = moving ? 16 : 50;
+  if (timer_.GetInterval() != interval) {
+    timer_.Start(interval);
+  }
+}
+
+void GameDashboard::OnPaint(wxPaintEvent&) {
+  wxAutoBufferedPaintDC dc(this);
+  std::unique_ptr<wxGraphicsContext> gc(wxGraphicsContext::Create(dc));
+  if (!gc) {
+    return;
+  }
+  gc->SetAntialiasMode(wxANTIALIAS_DEFAULT);
+  gc->SetInterpolationQuality(wxINTERPOLATION_GOOD);
+  const wxSize size = GetClientSize();
+  DrawBackground(gc.get(), size);
+
+  if (slots_.empty()) {
+    gc->SetFont(MakeFont(size.y * 0.035, false), kTextDim);
+    const wxString text =
+        _("No games yet. Use File > Open or scan a folder to add some.");
+    double tw = 0, th = 0;
+    gc->GetTextExtent(text, &tw, &th);
+    gc->DrawText(text, (size.x - tw) / 2, size.y * 0.45);
+    DrawHud(gc.get(), size);
+    DrawPlayer(gc.get());
+    return;
+  }
+
+  // Back to front.
+  std::vector<std::pair<double, int>> order;
+  for (int i = 0; i < int(slots_.size()); ++i) {
+    Placement p;
+    if (PlaceCard(i, p)) {
+      order.emplace_back(p.depth, i);
+    }
+  }
+  std::sort(order.begin(), order.end(),
+            [](const auto& a, const auto& b) { return a.first > b.first; });
+
+  for (const auto& [depth, index] : order) {
+    Placement p;
+    PlaceCard(index, p);
+    Slot& slot = slots_[index];
+    const bool selected = index == selection_;
+    const wxRect2DDouble& r = p.rect;
+
+    gc->PushState();
+    if (selected && flip_ > 0.0) {
+      // Turn about the vertical axis: squeeze to an edge, swap faces.
+      const double angle = Smooth(flip_) * kPi;
+      const double sx = std::max(0.002, std::abs(std::cos(angle)));
+      const double pop = 1.0 + 0.06 * std::sin(angle);
+      const double cx = r.m_x + r.m_width / 2;
+      const double cy = r.m_y + r.m_height / 2;
+      gc->Translate(cx, cy);
+      gc->Scale(sx * pop, pop);
+      gc->Translate(-cx, -cy);
+    }
+    if (selected && flip_ > 0.5) {
+      DrawCardBack(gc.get(), slot, r);
+    } else {
+      DrawCardFront(gc.get(), slot, r, selected);
+    }
+    // Cards further out fade into the background.
+    const double dim = std::min(0.7, depth * 0.32);
+    if (dim > 0.01) {
+      FillRoundRect(gc.get(), r, r.m_width * 0.03,
+                    wxColour(4, 6, 12, int(dim * 255)));
+    }
+    gc->PopState();
+  }
+
+  // Title of the selected card under the carousel, while it is face up.
+  if (selection_ >= 0 && flip_ < 0.5) {
+    const Slot& slot = slots_[selection_];
+    const wxRect2DDouble c = CenterCardRect();
+    const double base = c.m_y + c.m_height + size.y * 0.035;
+    const double alpha = 1.0 - Smooth(flip_ * 2);
+    gc->SetFont(MakeFont(size.y * 0.038, true),
+                WithAlpha(kText, int(alpha * 255)));
+    double tw = 0, th = 0;
+    gc->GetTextExtent(slot.item.title, &tw, &th);
+    gc->DrawText(slot.item.title, (size.x - tw) / 2, base);
+
+    const wxString sub = wxString::Format("%s   %d / %zu",
+                                          slot.item.compat_label,
+                                          selection_ + 1, slots_.size());
+    gc->SetFont(MakeFont(size.y * 0.022, false),
+                WithAlpha(kTextDim, int(alpha * 255)));
+    double sw = 0, sh = 0;
+    gc->GetTextExtent(sub, &sw, &sh);
+    const double dot = sh * 0.6;
+    const double sx = (size.x - sw - dot * 1.8) / 2;
+    gc->SetPen(*wxTRANSPARENT_PEN);
+    gc->SetBrush(gc->CreateBrush(
+        wxBrush(WithAlpha(slot.item.compat_colour, int(alpha * 255)))));
+    gc->DrawEllipse(sx, base + th * 1.25 + (sh - dot) / 2, dot, dot);
+    gc->DrawText(sub, sx + dot * 1.8, base + th * 1.25);
+  }
+
+  DrawHud(gc.get(), size);
+  DrawPlayer(gc.get());
+}
+
+void GameDashboard::DrawBackground(wxGraphicsContext* gc,
+                                   const wxSize& size) const {
+  gc->SetPen(*wxTRANSPARENT_PEN);
+  gc->SetBrush(
+      gc->CreateLinearGradientBrush(0, 0, 0, size.y, kBgTop, kBgBottom));
+  gc->DrawRectangle(0, 0, size.x, size.y);
+
+  // A slow glow drifting behind the carousel, tinted by the selected title.
+  const wxColour accent =
+      selection_ >= 0 ? AccentFor(slots_[selection_].item.title_id)
+                      : wxColour(70, 140, 255);
+  const double gx = size.x * (0.5 + 0.08 * std::sin(clock_ * 0.25));
+  const double gy = size.y * 0.45;
+  const double radius = size.x * 0.55;
+  gc->SetBrush(gc->CreateRadialGradientBrush(gx, gy, gx, gy, radius,
+                                             WithAlpha(accent, 46),
+                                             WithAlpha(accent, 0)));
+  gc->DrawRectangle(0, 0, size.x, size.y);
+
+  // Floor line the cards stand on, and a faint horizon grid.
+  const wxRect2DDouble c = CenterCardRect();
+  const double floor_y = c.m_y + c.m_height;
+  gc->SetBrush(gc->CreateLinearGradientBrush(
+      0, floor_y, 0, size.y, wxColour(255, 255, 255, 14),
+      wxColour(255, 255, 255, 0)));
+  gc->DrawRectangle(0, floor_y, size.x, size.y - floor_y);
+  wxGraphicsPenInfo pen(wxColour(255, 255, 255, 10));
+  pen.Width(1);
+  gc->SetPen(gc->CreatePen(pen));
+  for (int i = 1; i < 8; ++i) {
+    const double y = floor_y + (size.y - floor_y) * (i / 8.0) * (i / 8.0);
+    gc->StrokeLine(0, y, size.x, y);
+  }
+}
+
+void GameDashboard::DrawCardFront(wxGraphicsContext* gc, const Slot& slot,
+                                  const wxRect2DDouble& r,
+                                  bool selected) const {
+  const double radius = r.m_width * 0.03;
+  // Drop shadow.
+  FillRoundRect(gc,
+                wxRect2DDouble(r.m_x + r.m_width * 0.03,
+                               r.m_y + r.m_height * 0.025, r.m_width,
+                               r.m_height),
+                radius, wxColour(0, 0, 0, 110));
+
+  gc->PushState();
+  gc->Clip(wxRegion(wxRect(int(r.m_x), int(r.m_y), int(r.m_width),
+                           int(r.m_height))));
+  if (slot.cover.IsOk()) {
+    // Fill the card, cropping whichever side overflows.
+    const double bw = slot.cover.GetWidth();
+    const double bh = slot.cover.GetHeight();
+    const double s = std::max(r.m_width / bw, r.m_height / bh);
+    const double dw = bw * s;
+    const double dh = bh * s;
+    gc->DrawBitmap(slot.cover, r.m_x + (r.m_width - dw) / 2,
+                   r.m_y + (r.m_height - dh) / 2, dw, dh);
+  } else {
+    FillRoundRect(gc, r, radius, wxColour(40, 46, 60));
+  }
+  // Glossy highlight across the top.
+  gc->SetPen(*wxTRANSPARENT_PEN);
+  gc->SetBrush(gc->CreateLinearGradientBrush(
+      r.m_x, r.m_y, r.m_x + r.m_width * 0.6, r.m_y + r.m_height * 0.6,
+      wxColour(255, 255, 255, 46), wxColour(255, 255, 255, 0)));
+  gc->DrawRectangle(r.m_x, r.m_y, r.m_width, r.m_height);
+  gc->PopState();
+
+  // Reflection on the floor, as wide as the card and a fifth of its height.
+  if (slot.reflection.IsOk()) {
+    const double rh = r.m_height * 0.22;
+    gc->DrawBitmap(slot.reflection, r.m_x, r.m_y + r.m_height + 3, r.m_width,
+                   rh);
+  }
+
+  if (selected) {
+    // A pulsing frame marks the focused card.
+    const double pulse = 0.6 + 0.4 * std::sin(clock_ * 3.0);
+    wxGraphicsPenInfo pen(
+        WithAlpha(AccentFor(slot.item.title_id), int(140 + 100 * pulse)));
+    pen.Width(std::max(2.0, r.m_width * 0.012));
+    gc->SetPen(gc->CreatePen(pen));
+    gc->SetBrush(*wxTRANSPARENT_BRUSH);
+    const double g = pen.GetWidth() * 0.5;
+    gc->DrawRoundedRectangle(r.m_x - g, r.m_y - g, r.m_width + 2 * g,
+                             r.m_height + 2 * g, radius + g);
+  } else if (int(&slot - slots_.data()) == hover_card_) {
+    wxGraphicsPenInfo pen(wxColour(255, 255, 255, 90));
+    pen.Width(2);
+    gc->SetPen(gc->CreatePen(pen));
+    gc->SetBrush(*wxTRANSPARENT_BRUSH);
+    gc->DrawRoundedRectangle(r.m_x, r.m_y, r.m_width, r.m_height, radius);
+  }
+}
+
+void GameDashboard::DrawCardBack(wxGraphicsContext* gc, Slot& slot,
+                                 const wxRect2DDouble& r) {
+  EnsureDetails(slot);
+  const Item& item = slot.item;
+  const GameDetails& det = slot.details;
+  const wxColour accent = AccentFor(item.title_id);
+  const double radius = r.m_height * 0.025;
+
+  FillRoundRect(gc,
+                wxRect2DDouble(r.m_x + r.m_height * 0.02,
+                               r.m_y + r.m_height * 0.02, r.m_width,
+                               r.m_height),
+                radius, wxColour(0, 0, 0, 120));
+  gc->SetPen(*wxTRANSPARENT_PEN);
+  gc->SetBrush(gc->CreateLinearGradientBrush(
+      r.m_x, r.m_y, r.m_x, r.m_y + r.m_height, wxColour(30, 38, 56),
+      wxColour(16, 20, 30)));
+  gc->DrawRoundedRectangle(r.m_x, r.m_y, r.m_width, r.m_height, radius);
+  // Accent spine down the left edge.
+  gc->SetBrush(gc->CreateLinearGradientBrush(
+      r.m_x, r.m_y, r.m_x, r.m_y + r.m_height, accent,
+      WithAlpha(accent, 60)));
+  gc->DrawRoundedRectangle(r.m_x, r.m_y, r.m_height * 0.014, r.m_height,
+                           radius * 0.5);
+
+  const double pad = r.m_height * 0.05;
+  const double unit = r.m_height / 26.0;  // one text line of body copy
+  double x = r.m_x + pad * 1.2;
+  double y = r.m_y + pad;
+  const double right = r.m_x + r.m_width - pad;
+  const double bottom = r.m_y + r.m_height - pad;
+
+  // Thumbnail of the front.
+  const double thumb_h = r.m_height * 0.30;
+  const double thumb_w = thumb_h * kCoverAspect;
+  if (slot.cover.IsOk()) {
+    const double bw = slot.cover.GetWidth();
+    const double bh = slot.cover.GetHeight();
+    const double s = std::min(thumb_w / bw, thumb_h / bh);
+    gc->DrawBitmap(slot.cover, x, y, bw * s, bh * s);
+  }
+  const double text_x = x + thumb_w + pad * 0.8;
+  const double text_w = right - text_x;
+
+  double ty = y;
+  gc->SetFont(MakeFont(unit * 1.55, true), kText);
+  for (const auto& line : WrapText(gc, item.title, text_w, 3)) {
+    double tw = 0, th = 0;
+    gc->GetTextExtent(line, &tw, &th);
+    gc->DrawText(line, text_x, ty);
+    ty += th * 1.05;
+  }
+  ty += unit * 0.3;
+  gc->SetFont(MakeFont(unit * 0.95, false), kTextDim);
+  gc->DrawText(wxString::Format(_("Title ID %08X") + wxString::FromUTF8(
+                                    "  \xc2\xb7  ") + "v%s",
+                                item.title_id, item.version_text),
+               text_x, ty);
+  ty += unit * 1.5;
+
+  // Compatibility pill.
+  {
+    gc->SetFont(MakeFont(unit * 0.95, true), wxColour(14, 14, 18));
+    double tw = 0, th = 0;
+    gc->GetTextExtent(item.compat_label, &tw, &th);
+    FillRoundRect(gc,
+                  wxRect2DDouble(text_x, ty, tw + unit * 1.4, th + unit * 0.5),
+                  (th + unit * 0.5) / 2, item.compat_colour);
+    gc->DrawText(item.compat_label, text_x + unit * 0.7, ty + unit * 0.25);
+    ty += th + unit * 1.0;
+  }
+
+  // Facts, two to a row, only those known.
+  std::vector<std::pair<wxString, wxString>> facts;
+  auto add = [&facts](const wxString& label, const std::string& value) {
+    if (!value.empty()) {
+      facts.emplace_back(label, wxString::FromUTF8(value));
+    }
+  };
+  add(_("Genre"), det.genre);
+  add(_("Players"), det.players);
+  add(_("Kinect"), det.kinect);
+  add(_("Developer"), det.developer);
+  add(_("Publisher"), det.publisher);
+  add(_("Year"), det.year);
+  if (item.disc_count > 1) {
+    facts.emplace_back(_("Discs"), wxString::Format("%zu", item.disc_count));
+  }
+  if (!item.last_played.empty()) {
+    facts.emplace_back(_("Last played"), item.last_played);
+  }
+  if (!item.achievements.empty()) {
+    facts.emplace_back(_("Achievements"), item.achievements);
+  }
+
+  y = std::max(ty, y + thumb_h) + unit * 0.8;
+  const double col_w = (right - x) / 2;
+  for (size_t i = 0; i < facts.size(); ++i) {
+    const double fx = x + (i % 2) * col_w;
+    if (i % 2 == 0 && i > 0) {
+      y += unit * 2.4;
+    }
+    if (y + unit * 2.2 > bottom) {
+      break;
+    }
+    gc->SetFont(MakeFont(unit * 0.8, true), WithAlpha(accent, 230));
+    gc->DrawText(facts[i].first.Upper(), fx, y);
+    gc->SetFont(MakeFont(unit * 1.0, false), kText);
+    const auto value = WrapText(gc, facts[i].second, col_w - unit, 1);
+    if (!value.empty()) {
+      gc->DrawText(value.front(), fx, y + unit * 1.0);
+    }
+  }
+  if (!facts.empty()) {
+    y += unit * 2.8;
+  }
+
+  // Description fills what is left; the note and hints keep the bottom.
+  const double footer_h = unit * 1.6;
+  double note_h = 0;
+  std::vector<wxString> note_lines;
+  if (!det.note.empty()) {
+    gc->SetFont(MakeFont(unit * 0.85, false, true), kTextDim);
+    note_lines =
+        WrapText(gc, wxString::FromUTF8(det.note), right - x, 3);
+    note_h = note_lines.size() * unit * 1.1 + unit * 0.6;
+  }
+  wxString description = wxString::FromUTF8(det.description);
+  if (description.empty()) {
+    description =
+        _("No description yet. Put an info.toml next to the game "
+          "(descricao, genero, jogadores...) to fill this side.");
+  }
+  gc->SetFont(MakeFont(unit * 1.0, false),
+              det.description.empty() ? kTextDim : kText);
+  const double desc_room = bottom - footer_h - note_h - y;
+  const size_t max_lines =
+      desc_room > 0 ? size_t(desc_room / (unit * 1.25)) : 0;
+  for (const auto& line : WrapText(gc, description, right - x, max_lines)) {
+    gc->DrawText(line, x, y);
+    y += unit * 1.25;
+  }
+
+  double ny = bottom - footer_h - note_h + unit * 0.6;
+  gc->SetFont(MakeFont(unit * 0.85, false, true), kTextDim);
+  for (const auto& line : note_lines) {
+    gc->DrawText(line, x, ny);
+    ny += unit * 1.1;
+  }
+
+  const double hint = unit * 1.2;
+  double hx = x;
+  const double hy = bottom - hint;
+  hx = DrawButtonHint(gc, hx, hy, hint, "A", wxColour(96, 200, 90), _("Play"));
+  DrawButtonHint(gc, hx, hy, hint, "Y", wxColour(240, 196, 60),
+                 _("Turn back"));
+}
+
+void GameDashboard::DrawHud(wxGraphicsContext* gc, const wxSize& size) const {
+  const double bar = size.y * 0.075;
+  const double pad = size.x * 0.025;
+
+  // Top bar: wordmark left, clock right.
+  gc->SetPen(*wxTRANSPARENT_PEN);
+  gc->SetBrush(gc->CreateLinearGradientBrush(0, 0, 0, bar,
+                                             wxColour(0, 0, 0, 120),
+                                             wxColour(0, 0, 0, 0)));
+  gc->DrawRectangle(0, 0, size.x, bar);
+  gc->SetFont(MakeFont(bar * 0.42, true), kText);
+  double tw = 0, th = 0;
+  gc->GetTextExtent("KIXENIA", &tw, &th);
+  const double ty = (bar - th) / 2;
+  gc->SetBrush(gc->CreateBrush(wxBrush(wxColour(80, 170, 255))));
+  gc->DrawRoundedRectangle(pad, ty + th * 0.15, th * 0.7, th * 0.7, th * 0.18);
+  gc->DrawText("KIXENIA", pad + th, ty);
+  gc->SetFont(MakeFont(bar * 0.30, false), kTextDim);
+  double lw = 0, lh = 0;
+  gc->GetTextExtent(_("Library"), &lw, &lh);
+  gc->DrawText(_("Library"), pad + th + tw + th * 0.6, ty + (th - lh) * 0.7);
+
+  const wxDateTime now = wxDateTime::Now();
+  const wxString clock = now.Format("%H:%M");
+  const wxString date = now.Format("%d/%m");
+  gc->SetFont(MakeFont(bar * 0.40, true), kText);
+  gc->GetTextExtent(clock, &tw, &th);
+  gc->DrawText(clock, size.x - pad - tw, (bar - th) / 2);
+  gc->SetFont(MakeFont(bar * 0.28, false), kTextDim);
+  double dw = 0, dh = 0;
+  gc->GetTextExtent(date, &dw, &dh);
+  gc->DrawText(date, size.x - pad - tw - dw - bar * 0.3,
+               (bar - th) / 2 + (th - dh) * 0.7);
+
+  // Bottom bar: control hints.
+  const double bottom_bar = size.y * 0.07;
+  const double by = size.y - bottom_bar;
+  gc->SetBrush(gc->CreateLinearGradientBrush(0, by, 0, size.y,
+                                             wxColour(0, 0, 0, 0),
+                                             wxColour(0, 0, 0, 140)));
+  gc->DrawRectangle(0, by, size.x, bottom_bar);
+  const double hint = bottom_bar * 0.42;
+  const double hy = by + (bottom_bar - hint) / 2;
+  // Right-aligned: the avatar owns the bottom-left corner.
+  std::vector<std::tuple<wxString, wxColour, wxString>> hints = {
+      {"A", wxColour(96, 200, 90), _("Play")},
+      {"Y", wxColour(240, 196, 60), _("Details")},
+      {"X", wxColour(70, 140, 240), _("Avatar")},
+      {wxString::FromUTF8("\xe2\x86\x94"), wxColour(200, 200, 210),
+       _("Browse")}};
+  double total = 0;
+  gc->SetFont(MakeFont(hint * 0.62, false), kText);
+  for (const auto& h : hints) {
+    double w = 0, hh = 0;
+    gc->GetTextExtent(std::get<2>(h), &w, &hh);
+    total += hint * 1.3 + w + hint * 1.2;
+  }
+  double hx = size.x - pad - total;
+  for (const auto& h : hints) {
+    hx = DrawButtonHint(gc, hx, hy, hint, std::get<0>(h), std::get<1>(h),
+                        std::get<2>(h));
+  }
+}
+
+void GameDashboard::DrawPlayer(wxGraphicsContext* gc) const {
+  const wxRect r = AvatarRect();
+  // Shade the corner so the figure reads against the covers behind it.
+  {
+    const double vx = r.x + r.width / 2.0;
+    const double vy = r.y + r.height * 0.6;
+    const double vr = r.height * 0.95;
+    gc->SetPen(*wxTRANSPARENT_PEN);
+    gc->SetBrush(gc->CreateRadialGradientBrush(
+        vx, vy, vx, vy, vr, wxColour(kBgBottom.Red(), kBgBottom.Green(),
+                                     kBgBottom.Blue(), 235),
+        wxColour(kBgBottom.Red(), kBgBottom.Green(), kBgBottom.Blue(), 0)));
+    gc->DrawRectangle(vx - vr, vy - vr, vr * 2, vr * 2);
+  }
+  // Pedestal glow.
+  const double cx = r.x + r.width / 2.0;
+  const double floor = r.y + r.height;
+  gc->SetPen(*wxTRANSPARENT_PEN);
+  gc->SetBrush(gc->CreateRadialGradientBrush(
+      cx, floor, cx, floor, r.width * 0.9,
+      wxColour(80, 170, 255, avatar_hover_ ? 120 : 70),
+      wxColour(80, 170, 255, 0)));
+  gc->DrawEllipse(cx - r.width * 0.9, floor - r.width * 0.25, r.width * 1.8,
+                  r.width * 0.5);
+
+  DrawAvatar(gc, wxRect2DDouble(r.x, r.y, r.width, r.height), avatar_,
+             std::sin(clock_ * 2.2));
+
+  // Name plate over the head.
+  const wxString name = player_name_.empty() ? _("Player") : player_name_;
+  const double fh = r.height * 0.075;
+  gc->SetFont(MakeFont(fh, true), kText);
+  double tw = 0, th = 0;
+  gc->GetTextExtent(name, &tw, &th);
+  const double plate_w = tw + fh * 1.4;
+  const double plate_h = th + fh * 0.5;
+  const double px = cx - plate_w / 2;
+  const double py = r.y - plate_h - fh * 0.4;
+  FillRoundRect(gc, wxRect2DDouble(px, py, plate_w, plate_h), plate_h / 2,
+                wxColour(10, 14, 24, 200));
+  wxGraphicsPenInfo pen(wxColour(80, 170, 255, avatar_hover_ ? 230 : 120));
+  pen.Width(1.5);
+  gc->SetPen(gc->CreatePen(pen));
+  gc->SetBrush(*wxTRANSPARENT_BRUSH);
+  gc->DrawRoundedRectangle(px, py, plate_w, plate_h, plate_h / 2);
+  gc->DrawText(name, px + fh * 0.7, py + fh * 0.25);
+
+  if (avatar_hover_) {
+    const wxString hint = _("Click to customize");
+    gc->SetFont(MakeFont(fh * 0.8, false), kTextDim);
+    double hw = 0, hh = 0;
+    gc->GetTextExtent(hint, &hw, &hh);
+    gc->DrawText(hint, cx - hw / 2, floor + fh * 0.6);
+  }
+}
+
+void GameDashboard::OnMouse(wxMouseEvent& event) {
+  const wxPoint pos = event.GetPosition();
+  const bool on_avatar = AvatarRect().Inflate(FromDIP(10)).Contains(pos);
+  if (event.GetEventType() == wxEVT_LEAVE_WINDOW) {
+    avatar_hover_ = false;
+    hover_card_ = -1;
+    Refresh(false);
+    return;
+  }
+  if (event.GetEventType() == wxEVT_MOTION) {
+    const int card = on_avatar ? -1 : HitTestCard(pos);
+    if (on_avatar != avatar_hover_ || card != hover_card_) {
+      avatar_hover_ = on_avatar;
+      hover_card_ = card;
+      SetCursor(on_avatar || card >= 0 ? wxCursor(wxCURSOR_HAND)
+                                       : wxNullCursor);
+      Refresh(false);
+    }
+    return;
+  }
+  if (event.GetEventType() == wxEVT_MOUSEWHEEL) {
+    MoveSelection(event.GetWheelRotation() > 0 ? -1 : 1);
+    return;
+  }
+  SetFocus();
+  if (on_avatar) {
+    if (event.GetEventType() == wxEVT_LEFT_DOWN && avatar_clicked_cb_) {
+      // Opening a modal dialog from inside a mouse handler confuses GTK's
+      // grab; let the click finish first.
+      CallAfter([this]() {
+        if (avatar_clicked_cb_) {
+          avatar_clicked_cb_();
+        }
+      });
+    }
+    return;
+  }
+  const int card = HitTestCard(pos);
+  if (card < 0) {
+    return;
+  }
+  if (event.GetEventType() == wxEVT_LEFT_DOWN) {
+    if (card == selection_) {
+      ToggleFlip();
+    } else {
+      SetSelection(card);
+    }
+  } else if (event.GetEventType() == wxEVT_LEFT_DCLICK) {
+    if (card == selection_) {
+      // The first click of the pair turned the card; undo that.
+      ToggleFlip();
+      if (activated_cb_) {
+        activated_cb_(card);
+      }
+    }
+  } else if (event.GetEventType() == wxEVT_RIGHT_UP) {
+    if (card != selection_) {
+      SetSelection(card);
+    }
+    if (context_menu_cb_) {
+      context_menu_cb_(card);
+    }
+  }
+}
+
+void GameDashboard::OnKeyDown(wxKeyEvent& event) {
+  switch (event.GetKeyCode()) {
+    case WXK_LEFT:
+    case WXK_NUMPAD_LEFT:
+      MoveSelection(-1);
+      break;
+    case WXK_RIGHT:
+    case WXK_NUMPAD_RIGHT:
+      MoveSelection(1);
+      break;
+    case WXK_PAGEUP:
+      MoveSelection(-kSideCards);
+      break;
+    case WXK_PAGEDOWN:
+      MoveSelection(kSideCards);
+      break;
+    case WXK_HOME:
+      SetSelection(0);
+      break;
+    case WXK_END:
+      SetSelection(int(slots_.size()) - 1);
+      break;
+    case WXK_UP:
+    case WXK_DOWN:
+    case WXK_SPACE:
+    case 'Y':
+    case 'I':
+      ToggleFlip();
+      break;
+    case WXK_RETURN:
+    case WXK_NUMPAD_ENTER:
+      if (selection_ >= 0 && activated_cb_) {
+        activated_cb_(selection_);
+      }
+      break;
+    case 'X':
+      if (avatar_clicked_cb_) {
+        avatar_clicked_cb_();
+      }
+      break;
+    case WXK_ESCAPE:
+      if (flip_target_ > 0.5) {
+        ToggleFlip();
+      } else {
+        event.Skip();
+      }
+      break;
+    default:
+      event.Skip();
+      break;
+  }
+}
+
+}  // namespace ui
+}  // namespace xe

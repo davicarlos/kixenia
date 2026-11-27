@@ -25,6 +25,8 @@
 
 #include "xenia/app/game_compat_db.h"
 #include "xenia/app/game_library.h"
+#include "xenia/ui/avatar_wx.h"
+#include "xenia/ui/game_dashboard_wx.h"
 #include "xenia/ui/game_grid_wx.h"
 #include "xenia/ui/game_info_panel_wx.h"
 
@@ -59,6 +61,10 @@ class GameListPanel : public wxPanel {
   // Launches the selected title via the launch callback (if one is wired).
   void ActivateSelected();
   void FocusSearch();
+  // Dashboard only: turns the selected cover over to its details.
+  void FlipSelected();
+  // Opens the avatar editor for the signed-in player (slot 0).
+  void OpenAvatarEditor();
 
  private:
   struct Disc {
@@ -123,6 +129,16 @@ class GameListPanel : public wxPanel {
   void ProcessIconChunk(size_t start, int gen);
   void UpdateSearchPlaceholder();
 
+  // Switches between the dashboard carousel and the card grid.
+  void SetDashboardMode(bool dashboard);
+  // Shows whichever view is active once loading is done.
+  void ShowActiveView();
+  // Feeds the dashboard the rows the grid shows, in the same order.
+  void PopulateDashboard();
+  // Reads the player in slot 0 and their saved avatar.
+  void RefreshPlayer();
+  std::filesystem::path AvatarPath() const;
+
   EmulatorWindow* emulator_window_;
   wxSplitterWindow* splitter_ = nullptr;
   wxPanel* list_side_ = nullptr;
@@ -131,6 +147,13 @@ class GameListPanel : public wxPanel {
   wxChoice* sort_choice_ = nullptr;
   wxButton* sort_dir_button_ = nullptr;
   ui::GameGrid* grid_ = nullptr;
+  ui::GameDashboard* dashboard_ = nullptr;
+  wxButton* view_button_ = nullptr;
+  bool dashboard_mode_ = true;
+  bool loaded_ = false;
+  uint64_t player_xuid_ = 0;
+  wxString player_name_;
+  ui::AvatarStyle avatar_;
   wxPanel* loading_panel_ = nullptr;
   // The pane's share of the width. Kept as a fraction rather than a pixel
   // count so folding it away, or resizing the window while it is folded,

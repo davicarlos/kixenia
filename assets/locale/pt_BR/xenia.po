@@ -1734,3 +1734,187 @@ msgstr ""
 "%s\n"
 "\n"
 "Procurar o arquivo?"
+
+# Painel da biblioteca (game_dashboard_wx, avatar_editor_dialog_wx)
+msgid "Accessory"
+msgstr "Acessório"
+
+msgid "Accessory colour"
+msgstr "Cor do acessório"
+
+msgid "Avatar"
+msgstr "Avatar"
+
+msgid "Bald"
+msgstr "Careca"
+
+msgid "Body"
+msgstr "Corpo"
+
+msgid "Broad"
+msgstr "Largo"
+
+msgid "Browse"
+msgstr "Navegar"
+
+msgid "Bun"
+msgstr "Coque"
+
+msgid "Cap"
+msgstr "Boné"
+
+msgid "Click to customize"
+msgstr "Clique para personalizar"
+
+msgid "Could not save the avatar."
+msgstr "Não foi possível salvar o avatar."
+
+msgid "Curly"
+msgstr "Cacheado"
+
+msgid "Customize avatar"
+msgstr "Personalizar avatar"
+
+msgid "Customize avatar - %s"
+msgstr "Personalizar avatar - %s"
+
+msgid "Dashboard"
+msgstr "Painel"
+
+msgid "Default"
+msgstr "Padrão"
+
+msgid "Developer"
+msgstr "Desenvolvedora"
+
+msgid "Discs"
+msgstr "Discos"
+
+msgid "Eye colour"
+msgstr "Cor dos olhos"
+
+msgid "Eyes"
+msgstr "Olhos"
+
+msgid "Genre"
+msgstr "Gênero"
+
+msgid "Glasses"
+msgstr "Óculos"
+
+msgid "Grid"
+msgstr "Grade"
+
+msgid "Grin"
+msgstr "Sorrisão"
+
+msgid "Hair"
+msgstr "Cabelo"
+
+msgid "Hair colour"
+msgstr "Cor do cabelo"
+
+msgid "Happy"
+msgstr "Alegres"
+
+msgid "Headphones"
+msgstr "Fones de ouvido"
+
+msgid "Hoodie"
+msgstr "Moletom"
+
+msgid "Jacket"
+msgstr "Jaqueta"
+
+msgid "Kinect"
+msgstr "Kinect"
+
+msgid "Last played"
+msgstr "Jogado por último"
+
+msgid "Library"
+msgstr "Biblioteca"
+
+msgid "Long"
+msgstr "Longo"
+
+msgid "Mouth"
+msgstr "Boca"
+
+msgid "Neutral"
+msgstr "Neutra"
+
+msgid "No description yet. Put an info.toml next to the game (descricao, genero, jogadores...) to fill this side."
+msgstr "Sem descrição ainda. Coloque um info.toml ao lado do jogo (descricao, genero, jogadores...) para preencher este lado."
+
+msgid "No games yet. Use File > Open or scan a folder to add some."
+msgstr "Nenhum jogo ainda. Use Arquivo > Abrir ou examine uma pasta para adicionar."
+
+msgid "Play"
+msgstr "Jogar"
+
+msgid "Player"
+msgstr "Jogador"
+
+msgid "Players"
+msgstr "Jogadores"
+
+msgid "Publisher"
+msgstr "Editora"
+
+msgid "Regular"
+msgstr "Normal"
+
+msgid "Round"
+msgstr "Redondos"
+
+msgid "Shoes"
+msgstr "Sapatos"
+
+msgid "Short"
+msgstr "Curto"
+
+msgid "Shuffle"
+msgstr "Sortear"
+
+msgid "Skin"
+msgstr "Pele"
+
+msgid "Sleepy"
+msgstr "Sonolentos"
+
+msgid "Slim"
+msgstr "Magro"
+
+msgid "Smile"
+msgstr "Sorriso"
+
+msgid "Spiky"
+msgstr "Espetado"
+
+msgid "Striped"
+msgstr "Listrada"
+
+msgid "Switch between the dashboard and the card grid"
+msgstr "Alternar entre o painel e a grade de cartões"
+
+msgid "Title ID %08X"
+msgstr "Title ID %08X"
+
+msgid "Top"
+msgstr "Parte de cima"
+
+msgid "Top colour"
+msgstr "Cor da parte de cima"
+
+msgid "Trousers"
+msgstr "Calça"
+
+msgid "T-shirt"
+msgstr "Camiseta"
+
+msgid "Turn back"
+msgstr "Desvirar"
+
+msgid "Year"
+msgstr "Ano"

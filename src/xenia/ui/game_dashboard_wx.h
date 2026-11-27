@@ -1,0 +1,162 @@
+/**
+ ******************************************************************************
+ * Xenia : Xbox 360 Emulator Research Project                                 *
+ ******************************************************************************
+ * Copyright 2026 Ben Vanik. All rights reserved.                             *
+ * Released under the BSD license - see LICENSE in the root for more details. *
+ ******************************************************************************
+ */
+
+#ifndef XENIA_UI_GAME_DASHBOARD_WX_H_
+#define XENIA_UI_GAME_DASHBOARD_WX_H_
+
+#include <chrono>
+#include <cstdint>
+#include <filesystem>
+#include <functional>
+#include <optional>
+#include <vector>
+
+#include <wx/bitmap.h>
+#include <wx/colour.h>
+#include <wx/image.h>
+#include <wx/timer.h>
+#include <wx/window.h>
+
+#include "xenia/ui/avatar_wx.h"
+#include "xenia/ui/game_details.h"
+
+class wxGraphicsContext;
+
+namespace xe {
+namespace ui {
+
+// Full-window game library in the style of a console dashboard: a carousel of
+// box covers, the selected one in front, which turns over to show the game's
+// details on its back. The player's avatar stands in a corner and opens its
+// editor when clicked.
+//
+// Owner-drawn with wxGraphicsContext and animated by a timer that only runs
+// while something moves (and slowly, for the avatar's idle sway, while shown).
+class GameDashboard : public wxWindow {
+ public:
+  struct Item {
+    wxString title;
+    uint32_t title_id = 0;
+    uint32_t version = 0;
+    wxString version_text;
+    std::filesystem::path path;
+    size_t disc_count = 0;
+    wxString compat_label;
+    wxColour compat_colour;
+    // Empty when never played.
+    wxString last_played;
+    // Empty when the title has no achievements recorded.
+    wxString achievements;
+    // The library's 64x64 title art, used when there is no cover.
+    std::filesystem::path icon_path;
+  };
+
+  explicit GameDashboard(wxWindow* parent);
+  ~GameDashboard() override;
+
+  // Replaces the contents; keeps loaded covers for titles still present.
+  void SetItems(std::vector<Item> items);
+  size_t GetItemCount() const { return slots_.size(); }
+
+  int GetSelection() const { return selection_; }
+  void SetSelection(int index, bool notify = true);
+  void MoveSelection(int delta);
+  // Turns the selected cover over, or back.
+  void ToggleFlip();
+  void SetFlipped(bool flipped);
+
+  void SetPlayer(const wxString& name, const AvatarStyle& style);
+
+  void SetSelectionChangedCallback(std::function<void()> cb) {
+    selection_changed_cb_ = std::move(cb);
+  }
+  void SetActivatedCallback(std::function<void(int)> cb) {
+    activated_cb_ = std::move(cb);
+  }
+  void SetContextMenuCallback(std::function<void(int)> cb) {
+    context_menu_cb_ = std::move(cb);
+  }
+  void SetAvatarClickedCallback(std::function<void()> cb) {
+    avatar_clicked_cb_ = std::move(cb);
+  }
+
+ private:
+  struct Slot {
+    Item item;
+    // Loaded on demand for cards near the selection.
+    bool details_loaded = false;
+    GameDetails details;
+    // Cover art at a fixed working height; drawn scaled.
+    wxBitmap cover;
+    // Mirrored, faded copy of the cover's lower edge.
+    wxBitmap reflection;
+    bool cover_loaded = false;
+  };
+
+  // Card rectangle (unscaled) for the selected card, from the window size.
+  wxRect2DDouble CenterCardRect() const;
+  // Where card `index` sits for the current scroll position, its scale and
+  // how far it is dimmed. False when it is off screen.
+  struct Placement {
+    wxRect2DDouble rect;
+    double depth = 0;  // 0 at centre, grows outwards
+  };
+  bool PlaceCard(int index, Placement& out) const;
+  int HitTestCard(const wxPoint& point) const;
+  wxRect AvatarRect() const;
+
+  void EnsureDetails(Slot& slot);
+  void EnsureCover(Slot& slot);
+  // Loads one missing cover near the selection. True if it did any work.
+  bool LoadNextCover();
+  wxBitmap MakeFallbackCover(const Slot& slot) const;
+
+  void DrawBackground(wxGraphicsContext* gc, const wxSize& size) const;
+  void DrawCardFront(wxGraphicsContext* gc, const Slot& slot,
+                     const wxRect2DDouble& rect, bool selected) const;
+  void DrawCardBack(wxGraphicsContext* gc, Slot& slot,
+                    const wxRect2DDouble& rect);
+  void DrawHud(wxGraphicsContext* gc, const wxSize& size) const;
+  void DrawPlayer(wxGraphicsContext* gc) const;
+
+  void StartAnimation();
+  void OnTimer();
+  void OnPaint(wxPaintEvent& event);
+  void OnMouse(wxMouseEvent& event);
+  void OnKeyDown(wxKeyEvent& event);
+
+  std::vector<Slot> slots_;
+
+  int selection_ = -1;
+  // Fractional index the carousel is centred on, eased towards selection_.
+  double scroll_ = 0.0;
+  // 0 shows the front, 1 the back.
+  double flip_ = 0.0;
+  double flip_target_ = 0.0;
+  // Seconds since construction, for the idle animations.
+  double clock_ = 0.0;
+  std::chrono::steady_clock::time_point last_tick_;
+
+  wxString player_name_;
+  AvatarStyle avatar_;
+  bool avatar_hover_ = false;
+  int hover_card_ = -1;
+
+  wxTimer timer_;
+
+  std::function<void()> selection_changed_cb_;
+  std::function<void(int)> activated_cb_;
+  std::function<void(int)> context_menu_cb_;
+  std::function<void()> avatar_clicked_cb_;
+};
+
+}  // namespace ui
+}  // namespace xe
+
+#endif  // XENIA_UI_GAME_DASHBOARD_WX_H_

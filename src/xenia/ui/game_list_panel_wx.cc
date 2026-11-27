@@ -18,6 +18,7 @@
 
 #include <wx/button.h>
 #include <wx/choice.h>
+#include <wx/datetime.h>
 #include <wx/dcclient.h>
 #include <wx/dcmemory.h>
 #include <wx/filedlg.h>
@@ -33,6 +34,7 @@
 #include "xenia/app/emulator_window.h"
 #include "xenia/app/game_compat_db.h"
 #include "xenia/base/chrono.h"
+#include "xenia/base/cvar.h"
 #include "xenia/base/chrono_steady_cast.h"
 #include "xenia/base/filesystem.h"
 #include "xenia/base/logging.h"
@@ -42,8 +44,15 @@
 #include "xenia/kernel/xam/user_profile.h"
 #include "xenia/kernel/xam/xam_state.h"
 #include "xenia/kernel/xam/xdbf/gpd_info_profile.h"
+#include "xenia/ui/avatar_editor_dialog_wx.h"
 #include "xenia/ui/compat_display_wx.h"
 #include "xenia/ui/icon_decode.h"
+
+DEFINE_bool(library_dashboard, true,
+            "Show the game library as the dashboard carousel (box covers that "
+            "turn over to show details, with the player's avatar) instead of "
+            "the card grid.",
+            "UI");
 
 namespace xe {
 namespace app {
@@ -129,6 +138,10 @@ GameListPanel::GameListPanel(wxWindow* parent, EmulatorWindow* emulator_window)
       new wxButton(list_side_, wxID_ANY, SortArrow(sort_descending_),
                    wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT);
   sort_dir_button_->SetToolTip(_("Reverse the sort order"));
+  dashboard_mode_ = cvars::library_dashboard;
+  view_button_ = new wxButton(list_side_, wxID_ANY, wxEmptyString);
+  view_button_->SetToolTip(
+      _("Switch between the dashboard and the card grid"));
 
   // Card art is expressed in logical DIPs; the grid draws bitmaps at device
   // resolution, so everything downstream of here builds them at scale 1.
@@ -152,6 +165,23 @@ GameListPanel::GameListPanel(wxWindow* parent, EmulatorWindow* emulator_window)
   grid_->SetActivatedCallback([this](int index) { OnItemActivated(index); });
   grid_->SetContextMenuCallback(
       [this](int index, const wxPoint&) { OnItemContextMenu(index); });
+
+  dashboard_ = new ui::GameDashboard(list_side_);
+  dashboard_->SetMinSize(wxSize(0, 0));
+  dashboard_->SetSelectionChangedCallback([this]() {
+    // The grid stays the record of what is selected; the dashboard drives it.
+    const int index = dashboard_->GetSelection();
+    grid_->SetSelection(index, /*notify=*/false);
+    if (const Entry* entry = SelectedEntry()) {
+      selected_key_ = entry->key();
+    }
+  });
+  dashboard_->SetActivatedCallback(
+      [this](int index) { OnItemActivated(index); });
+  dashboard_->SetContextMenuCallback(
+      [this](int index) { OnItemContextMenu(index); });
+  dashboard_->SetAvatarClickedCallback([this]() { OpenAvatarEditor(); });
+  dashboard_->Hide();
 
   // Derive sizes from the panel's actual font so the layout grows with the
   // user's text-scaling setting instead of clipping at fixed pixels.
@@ -183,6 +213,10 @@ GameListPanel::GameListPanel(wxWindow* parent, EmulatorWindow* emulator_window)
     sort_descending_ = !sort_descending_;
     OnSortChanged();
   });
+  view_button_->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+    SetDashboardMode(!dashboard_mode_);
+    OVERRIDE_PERSIST_bool(library_dashboard, dashboard_mode_);
+  });
 
   loading_panel_ = new wxPanel(list_side_, wxID_ANY);
   {
@@ -205,6 +239,8 @@ GameListPanel::GameListPanel(wxWindow* parent, EmulatorWindow* emulator_window)
                   wxSizerFlags().CenterVertical().Border(wxLEFT, 4));
   search_row->Add(sort_dir_button_,
                   wxSizerFlags().CenterVertical().Border(wxLEFT, 2));
+  search_row->Add(view_button_,
+                  wxSizerFlags().CenterVertical().Border(wxLEFT, 4));
 
   auto* side_sizer = new wxBoxSizer(wxVERTICAL);
   side_sizer->Add(search_row, wxSizerFlags().Expand().Border(wxALL, 4));
@@ -212,6 +248,7 @@ GameListPanel::GameListPanel(wxWindow* parent, EmulatorWindow* emulator_window)
                                       wxLEFT | wxRIGHT | wxBOTTOM, 4));
   side_sizer->Add(
       grid_, wxSizerFlags(1).Expand().Border(wxLEFT | wxRIGHT | wxBOTTOM, 4));
+  side_sizer->Add(dashboard_, wxSizerFlags(1).Expand());
   list_side_->SetSizer(side_sizer);
 
   // Gravity 0 leaves the sash alone on resize; ApplySashPosition() places it
@@ -229,6 +266,7 @@ GameListPanel::GameListPanel(wxWindow* parent, EmulatorWindow* emulator_window)
       });
   info_panel_->Hide();
   splitter_->Initialize(list_side_);
+  SetDashboardMode(dashboard_mode_);
 
   auto* sizer = new wxBoxSizer(wxVERTICAL);
   sizer->Add(splitter_, wxSizerFlags(1).Expand());
@@ -248,12 +286,10 @@ GameListPanel::GameListPanel(wxWindow* parent, EmulatorWindow* emulator_window)
 void GameListPanel::Reload() {
   entries_.clear();
   auto reveal_list = [this]() {
-    if (loading_panel_ && loading_panel_->IsShown()) {
-      loading_panel_->Hide();
-      grid_->Show();
-      list_side_->Layout();
-    }
+    loaded_ = true;
+    ShowActiveView();
   };
+  RefreshPlayer();
 
   if (!emulator_window_) {
     Repopulate();
@@ -518,7 +554,8 @@ void GameListPanel::RefreshInfoPane() {
 }
 
 void GameListPanel::ShowInfoPane(bool show) {
-  show = show && !info_pane_closed_;
+  // The dashboard shows details on the back of the cover instead.
+  show = show && !info_pane_closed_ && !dashboard_mode_;
   if (!splitter_ || !info_panel_ || show == splitter_->IsSplit()) {
     return;
   }
@@ -694,12 +731,35 @@ void GameListPanel::MoveSelection(Direction direction) {
   if (!grid_ || visible_indices_.empty()) {
     return;
   }
+  if (dashboard_mode_) {
+    dashboard_->SetFocus();
+    switch (direction) {
+      case Direction::kLeft:
+        dashboard_->MoveSelection(-1);
+        break;
+      case Direction::kRight:
+        dashboard_->MoveSelection(1);
+        break;
+      case Direction::kUp:
+        dashboard_->SetFlipped(true);
+        break;
+      case Direction::kDown:
+        dashboard_->SetFlipped(false);
+        break;
+    }
+    return;
+  }
   // The grid reports the change back, which refreshes the pane and callback.
   grid_->SetFocus();
   grid_->MoveSelection(direction);
 }
 
 void GameListPanel::ActivateSelected() {
+  if (dashboard_mode_ && dashboard_->IsShown()) {
+    // Launch what is in front of the player, by the dashboard's own index.
+    OnItemActivated(dashboard_->GetSelection());
+    return;
+  }
   const Entry* e = SelectedEntry();
   if (e && !e->path.empty()) {
     LaunchOrPrompt(e->key(), e->path);
@@ -710,6 +770,134 @@ void GameListPanel::FocusSearch() {
   if (search_) {
     search_->SetFocus();
   }
+}
+
+void GameListPanel::FlipSelected() {
+  if (dashboard_mode_) {
+    dashboard_->ToggleFlip();
+  }
+}
+
+void GameListPanel::SetDashboardMode(bool dashboard) {
+  dashboard_mode_ = dashboard;
+  view_button_->SetLabel(dashboard ? _("Grid") : _("Dashboard"));
+  if (dashboard) {
+    ShowInfoPane(false);
+    dashboard_->SetSelection(std::max(0, grid_->GetSelection()),
+                             /*notify=*/true);
+  } else {
+    RefreshInfoPane();
+  }
+  ShowActiveView();
+}
+
+void GameListPanel::ShowActiveView() {
+  if (!loaded_) {
+    return;
+  }
+  loading_panel_->Hide();
+  grid_->Show(!dashboard_mode_);
+  dashboard_->Show(dashboard_mode_);
+  list_side_->Layout();
+  if (dashboard_mode_ && IsShownOnScreen()) {
+    dashboard_->SetFocus();
+  }
+}
+
+void GameListPanel::PopulateDashboard() {
+  std::vector<ui::GameDashboard::Item> items;
+  items.reserve(visible_indices_.size());
+  auto* library = emulator_window_ ? emulator_window_->game_library() : nullptr;
+  for (size_t idx : visible_indices_) {
+    const auto& e = entries_[idx];
+    ui::GameDashboard::Item item;
+    item.title = e.title_name.empty() ? _("File Corrupted")
+                                      : wxString::FromUTF8(e.title_name);
+    item.title_id = e.title_id;
+    item.version = e.version;
+    item.version_text = wxString::FromUTF8(VersionToString(e.version));
+    item.path = e.path;
+    item.disc_count = e.discs.size();
+    const CompatState state = GetEntryCompatState(e);
+    item.compat_label = CompatStateName(state);
+    item.compat_colour = CompatColor(state);
+    if (e.last_run_time > 0) {
+      item.last_played =
+          wxDateTime(e.last_run_time).Format("%d/%m/%Y %H:%M");
+    }
+    if (e.achievements_total > 0) {
+      item.achievements =
+          wxString::Format(wxString::FromUTF8("%u / %u  \xc2\xb7  %u / %u G"),
+                       e.achievements_unlocked,
+                           e.achievements_total, e.gamerscore_earned,
+                           e.gamerscore_total);
+    }
+    if (library) {
+      item.icon_path = library->IconPath(e.key());
+    }
+    items.push_back(std::move(item));
+  }
+  dashboard_->SetItems(std::move(items));
+  if (visible_indices_.empty()) {
+    return;
+  }
+  const int selected = grid_->GetSelection();
+  if (selected < 0) {
+    // The dashboard always has a card in front; make the grid agree so that
+    // A launches what is shown.
+    grid_->SetSelection(0, /*notify=*/false);
+  }
+  dashboard_->SetSelection(std::max(0, selected), /*notify=*/false);
+}
+
+void GameListPanel::RefreshPlayer() {
+  player_xuid_ = 0;
+  player_name_.clear();
+  if (emulator_window_ && emulator_window_->emulator()) {
+    auto* kernel_state = emulator_window_->emulator()->kernel_state();
+    auto* xam_state = kernel_state ? kernel_state->xam_state() : nullptr;
+    auto* profiles = xam_state ? xam_state->profile_manager() : nullptr;
+    if (auto* profile = profiles ? profiles->GetProfile(uint8_t(0)) : nullptr) {
+      player_xuid_ = profile->xuid();
+      player_name_ = wxString::FromUTF8(profile->name());
+    }
+  }
+  avatar_ = ui::LoadAvatarStyle(AvatarPath());
+  dashboard_->SetPlayer(player_name_, avatar_);
+}
+
+std::filesystem::path GameListPanel::AvatarPath() const {
+  if (!emulator_window_ || !emulator_window_->emulator()) {
+    return {};
+  }
+  return ui::AvatarStylePath(emulator_window_->emulator()->storage_root(),
+                             player_xuid_);
+}
+
+void GameListPanel::OpenAvatarEditor() {
+  // The pad's X arrives again while the editor is up.
+  static bool open = false;
+  if (open) {
+    return;
+  }
+  open = true;
+  struct Reset {
+    bool& flag;
+    ~Reset() { flag = false; }
+  } reset{open};
+  RefreshPlayer();
+  ui::AvatarEditorDialog dialog(wxGetTopLevelParent(this), player_name_,
+                                avatar_);
+  if (dialog.ShowModal() != wxID_OK) {
+    return;
+  }
+  avatar_ = dialog.style();
+  const auto path = AvatarPath();
+  if (path.empty() || !ui::SaveAvatarStyle(path, avatar_)) {
+    wxMessageBox(_("Could not save the avatar."), _("Avatar"),
+                 wxOK | wxICON_WARNING, wxGetTopLevelParent(this));
+  }
+  dashboard_->SetPlayer(player_name_, avatar_);
 }
 void GameListPanel::SortEntries() {
   auto cmp = [this](const Entry& a, const Entry& b) -> bool {
@@ -804,6 +992,7 @@ void GameListPanel::Repopulate() {
       }
     }
   }
+  PopulateDashboard();
   RefreshInfoPane();
   StartIconLoad();
 }
