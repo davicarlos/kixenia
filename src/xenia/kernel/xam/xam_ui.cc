@@ -1047,7 +1047,8 @@ bool xeDrawProfileContent(xe::ui::ImGuiDrawer* imgui_drawer,
 }
 
 X_RESULT xeXamShowSigninUI(uint32_t user_index, uint32_t users_needed,
-                           uint32_t flags) {
+                           uint32_t flags,
+                           std::function<void()> on_close = nullptr) {
   // Games seem to sit and loop until we trigger sign in notification.
   // xam 17559 (0x816C1868) does not validate the count: it only picks the
   // screen for one, two or four users. Map other counts to the nearest.
@@ -1061,7 +1062,11 @@ X_RESULT xeXamShowSigninUI(uint32_t user_index, uint32_t users_needed,
 
   kernel_state()->xam_state()->is_xam_dialog_present_.store(true);
 
-  auto close = [](ui::SigninUI* dialog) -> void {};
+  auto close = [on_close](ui::SigninUI* dialog) -> void {
+    if (on_close) {
+      on_close();
+    }
+  };
 
   const Emulator* emulator = kernel_state()->emulator();
   xe::ui::ImGuiDrawer* imgui_drawer = emulator->imgui_drawer();
@@ -1168,13 +1173,22 @@ DECLARE_XAM_EXPORT1(XamShowSigninUI, kUserProfiles, kImplemented);
 dword_result_t XamShowSigninUIEx_entry(
     dword_t users_needed, dword_t flags,
     pointer_t<XAM_OVERLAPPED> overlapped_ptr) {
-  X_RESULT result = xeXamShowSigninUI(XUserIndexAny, users_needed, flags);
-  if (overlapped_ptr) {
-    kernel_state()->CompleteOverlappedImmediate(overlapped_ptr, result);
-    return X_ERROR_IO_PENDING;
-  } else {
-    return result;
+  // xam 17559 (0x816C1A18) hands the caller's overlapped to the guide's sign-in
+  // request and returns 997: it completes when the screen closes, not when it
+  // opens.
+  if (!overlapped_ptr) {
+    return xeXamShowSigninUI(XUserIndexAny, users_needed, flags);
   }
+  const uint32_t overlapped = overlapped_ptr.guest_address();
+  X_RESULT result =
+      xeXamShowSigninUI(XUserIndexAny, users_needed, flags, [overlapped]() {
+        kernel_state()->CompleteOverlappedImmediate(overlapped,
+                                                    X_ERROR_SUCCESS);
+      });
+  if (result != X_ERROR_SUCCESS) {
+    kernel_state()->CompleteOverlappedImmediate(overlapped, result);
+  }
+  return X_ERROR_IO_PENDING;
 }
 DECLARE_XAM_EXPORT1(XamShowSigninUIEx, kUserProfiles, kSketchy);
 
@@ -1650,10 +1664,18 @@ dword_result_t XamShowNuiVideoRichPresenceUI_entry(
 DECLARE_XAM_EXPORT1(XamShowNuiVideoRichPresenceUI, kUI, kSketchy);
 
 // Only checks the HUD in this xam.
+static X_RESULT CheckLiveScreen(uint32_t user_index);
+
+// After the HUD check xam 17559 (0x816C2350) goes through the Live screens'
+// launcher (0x816C1718, message 0x21032): 5 off Live, 0 on it.
 dword_result_t XamShowNuiJoinSessionInProgressUI_entry(dword_t tracking_id,
                                                        dword_t user_index,
                                                        qword_t xuid) {
-  return kernel_state()->nui()->NuiHudCheck(tracking_id);
+  auto result = kernel_state()->nui()->NuiHudCheck(tracking_id);
+  if (result) {
+    return result;
+  }
+  return CheckLiveScreen(user_index);
 }
 DECLARE_XAM_EXPORT1(XamShowNuiJoinSessionInProgressUI, kUI, kImplemented);
 

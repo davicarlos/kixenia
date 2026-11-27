@@ -118,6 +118,12 @@ bool VirtualFileSystem::FindSymbolicLink(const std::string_view path,
   return true;
 }
 
+bool VirtualFileSystem::TranslateSymbolicLinks(const std::string_view path,
+                                               std::string& result) {
+  auto global_lock = global_critical_region_.Acquire();
+  return ResolveSymbolicLink(path, result);
+}
+
 bool VirtualFileSystem::ResolveSymbolicLink(const std::string_view path,
                                             std::string& result) {
   result = path;

@@ -506,7 +506,7 @@ dword_result_t XamUserNuiUnbind_entry(dword_t user_index) {
   if (nui->GetUserEnrollment(user_index) == NUIController::kNoEnrollment) {
     return kNuiNotBound;
   }
-  nui->SetUserEnrollment(user_index, NUIController::kNoEnrollment);
+  nui->UnbindUser(user_index);
   kernel_state()->BroadcastNotification(kXNotificationSystemNUIBindingChanged,
                                         user_index);
   return X_E_SUCCESS;

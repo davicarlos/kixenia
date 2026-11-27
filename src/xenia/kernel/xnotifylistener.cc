@@ -9,6 +9,8 @@
 
 #include "xenia/kernel/xnotifylistener.h"
 
+#include <algorithm>
+
 #include "xenia/base/assert.h"
 #include "xenia/base/byte_stream.h"
 #include "xenia/base/logging.h"
@@ -45,7 +47,17 @@ void XNotifyListener::EnqueueNotification(XNotificationID id, uint32_t data) {
   if (key.version > max_version_) {
     return;
   }
+  // xam 17559 keeps one pending value per id (a bitmap, 0x816A8648): a
+  // notification already pending takes the new value instead of queueing
+  // again.
   auto global_lock = global_critical_region_.Acquire();
+  for (auto& pending : notifications_) {
+    if (pending.first == id) {
+      pending.second = data;
+      wait_handle_->Set();
+      return;
+    }
+  }
   notifications_.push_back(std::pair<XNotificationID, uint32_t>(id, data));
   wait_handle_->Set();
 }
@@ -56,7 +68,10 @@ bool XNotifyListener::DequeueNotification(XNotificationID* out_id,
   bool dequeued = false;
   if (notifications_.size()) {
     dequeued = true;
-    auto it = notifications_.begin();
+    // The lowest pending id comes first (0x816A8648), not the oldest.
+    auto it = std::min_element(
+        notifications_.begin(), notifications_.end(),
+        [](const auto& a, const auto& b) { return a.first < b.first; });
     *out_id = it->first;
     *out_data = it->second;
     notifications_.erase(it);

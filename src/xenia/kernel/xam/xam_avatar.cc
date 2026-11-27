@@ -185,8 +185,38 @@ dword_result_t XamAvatarGetManifestsByXuid_entry(
       kernel_memory()->IsGuestRangeCommitted(out_results_ptr, count * 4)) {
     auto* results = kernel_memory()->TranslateVirtual<xe::be<uint32_t>*>(
         out_results_ptr);
+    const bool have_manifests =
+        out_manifests_ptr && xuids &&
+        kernel_memory()->IsGuestRangeCommitted(
+            out_manifests_ptr, count * sizeof(X_AVATAR_METADATA));
     for (uint32_t i = 0; i < count; ++i) {
       results[i] = kNoAvatar;
+      // A signed-in user's avatar is the one in their profile, as the
+      // handler (0x819823C0) reads with XamUserReadProfileSettingsEx;
+      // anyone else's is not kept here.
+      if (!have_manifests) {
+        continue;
+      }
+      const auto* profile =
+          kernel_state()->xam_state()->GetUserProfile(uint64_t(xuids[i]));
+      if (!profile) {
+        continue;
+      }
+      const uint32_t avatar_info_id = static_cast<uint32_t>(
+          UserSettingId::XPROFILE_GAMERCARD_AVATAR_INFO_1);
+      X_USER_PROFILE_SETTING setting = {};
+      setting.setting_id = avatar_info_id;
+      setting.data.type = X_USER_DATA_TYPE::BINARY;
+      setting.data.data.binary.size = kMaxUserDataSize;
+      setting.data.data.binary.ptr = 0;
+      uint32_t manifest_address =
+          out_manifests_ptr + i * uint32_t(sizeof(X_AVATAR_METADATA));
+      kernel_state()->xam_state()->user_tracker()->GetUserSetting(
+          profile->xuid(), kDashboardID, avatar_info_id, &setting,
+          manifest_address);
+      if (setting.data.data.binary.ptr) {
+        results[i] = X_ERROR_SUCCESS;
+      }
     }
   }
 

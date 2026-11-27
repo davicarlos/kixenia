@@ -113,6 +113,9 @@ uint32_t NUIController::GetUserEnrollment(uint32_t user_index) const {
   if (user_enrollments_[user_index] != kNoEnrollment) {
     return user_enrollments_[user_index];
   }
+  if (user_unbound_[user_index]) {
+    return kNoEnrollment;
+  }
   // A profile Kinect ID knows from an earlier run: bound to a slot, and with
   // the face a title saved. A slot bound to a profile whose face was never
   // saved would make whoever the title puts in it that profile.
@@ -133,6 +136,16 @@ void NUIController::SetUserEnrollment(uint32_t user_index,
                                       uint32_t enrollment_index) {
   if (user_index < kUserCount) {
     user_enrollments_[user_index] = enrollment_index;
+    if (enrollment_index != kNoEnrollment) {
+      user_unbound_[user_index] = false;
+    }
+  }
+}
+
+void NUIController::UnbindUser(uint32_t user_index) {
+  if (user_index < kUserCount) {
+    user_enrollments_[user_index] = kNoEnrollment;
+    user_unbound_[user_index] = true;
   }
 }
 
@@ -156,7 +169,7 @@ uint32_t NUIController::FindEnrolledUser(uint32_t enrollment_index) const {
     }
     for (uint32_t i = 0;
          xuid && xam::xeXamHasBiometricData(xuid) && i < kUserCount; ++i) {
-      if (UserXuid(i) == xuid) {
+      if (!user_unbound_[i] && UserXuid(i) == xuid) {
         return i;
       }
     }

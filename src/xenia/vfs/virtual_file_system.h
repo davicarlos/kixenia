@@ -40,6 +40,10 @@ class VirtualFileSystem {
   bool UnregisterSymbolicLink(const std::string_view path);
   bool IsSymbolicLinkRegistered(const std::string_view path);
   bool FindSymbolicLink(const std::string_view path, std::string& target);
+  // The path with every link in it replaced by its target, as the kernel's
+  // ObTranslateSymbolicLink does. False when no link is in the path.
+  bool TranslateSymbolicLinks(const std::string_view path,
+                              std::string& result);
 
   Entry* ResolvePath(const std::string_view path);
 

@@ -630,9 +630,12 @@ dword_result_t ObTranslateSymbolicLink_entry(
   auto link_name = xeObSymbolicLinkName(
       util::TranslateAnsiPath(kernel_memory(), object_name));
 
+  // Kernel 17559 (0x8008AD58 -> 0x8008AB08) walks the whole path: a link in
+  // it is replaced by its target, again for a target that holds a link, and
+  // the rest of the path is kept after it.
   std::string link_target;
-  if (!kernel_state()->file_system()->FindSymbolicLink(link_name,
-                                                       link_target)) {
+  if (!kernel_state()->file_system()->TranslateSymbolicLinks(
+          link_name, link_target)) {
     return X_STATUS_OBJECT_NAME_NOT_FOUND;
   }
   const size_t length = target->pointer

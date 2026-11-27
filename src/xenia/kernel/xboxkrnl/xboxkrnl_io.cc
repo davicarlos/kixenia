@@ -1097,6 +1097,26 @@ dword_result_t IoCreateDevice_entry(pointer_t<X_DRIVER_OBJECT> driver_object,
 
   out->drive_object_ptr = static_cast<uint32_t>(driver_object);
 
+  // Kernel 17559 (0x8006AF58..0x8006AF6C): device_lock (+0x38) is a
+  // synchronization event, signaled, its wait list pointing at itself.
+  {
+    auto lock = kernel_mem->TranslateVirtual<X_DISPATCH_HEADER*>(out_guest +
+                                                                0x38);
+    lock->type = static_cast<X_OBJECT_TYPES>(1);
+    lock->signal_state = 1;
+    const uint32_t wait_list = out_guest + 0x38 + 8;
+    lock->wait_list.flink_ptr = wait_list;
+    lock->wait_list.blink_ptr = wait_list;
+  }
+  // The device queue (+0x28, KeInitializeDeviceQueue at 0x8006B060) starts
+  // with an empty list pointing at itself.
+  {
+    const uint32_t queue_list = out_guest + 0x28 + 8;
+    auto list = kernel_mem->TranslateVirtual<X_LIST_ENTRY*>(queue_list);
+    list->flink_ptr = queue_list;
+    list->blink_ptr = queue_list;
+  }
+
   *device_object = static_cast<uint32_t>(out_guest);
   return X_STATUS_SUCCESS;
 }

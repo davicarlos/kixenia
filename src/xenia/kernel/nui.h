@@ -113,6 +113,9 @@ class NUIController {
   void SetUserEnrollment(uint32_t user_index, uint32_t enrollment_index);
   // The user bound to an enrollment, or kUserCount.
   uint32_t FindEnrolledUser(uint32_t enrollment_index) const;
+  // XamUserNuiUnbind (xam 17559, 0x816DAE88 -> 0x816D8F50): the user stays
+  // unbound until bound again.
+  void UnbindUser(uint32_t user_index);
 
   // Kinect ID's eight enrollment slots: the title's identity runtime keeps
   // the faces, and the system which profile each slot is. Kept in the
@@ -207,6 +210,9 @@ class NUIController {
   std::atomic<uint32_t> identity_engine_ = 0;
 
   std::array<std::atomic<uint32_t>, kUserCount> user_enrollments_;
+  // Set by an explicit unbind, cleared by the next bind: an unbound user is
+  // not found again through a binding saved by an earlier run.
+  std::array<std::atomic<bool>, kUserCount> user_unbound_ = {};
 
   void LoadEnrollments() const;
   void SaveEnrollments() const;

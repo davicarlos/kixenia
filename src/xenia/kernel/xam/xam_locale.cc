@@ -13,6 +13,7 @@
 #include "xenia/emulator.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/console_game_region.h"
+#include "xenia/kernel/util/locale_date_format.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/util/validate_country.h"
 #include "xenia/kernel/util/xfiletime.h"
@@ -32,6 +33,7 @@ namespace xe {
 namespace kernel {
 namespace xam {
 uint32_t xeXGetGameRegion();
+XLanguage xeGetLanguage(bool extended_languages_support);
 }  // namespace xam
 }  // namespace kernel
 }  // namespace xe
@@ -348,33 +350,65 @@ dword_result_t XamGetLanguageLocaleString_entry(dword_t language_id,
 }
 DECLARE_XAM_EXPORT1(XamGetLanguageLocaleString, kLocale, kImplemented);
 
+// xam 17559's language -> online language (0x81698E08, by the table at
+// 0x81A815D8); a language the table lacks is 0.
+static uint8_t xeXamGetOnlineLanguageFromLanguage(uint32_t language) {
+  switch (language) {
+    case 13:
+      return 17;
+    case 14:
+      return 36;
+    case 17:
+      return 10;
+    case 10:
+      return 0;
+    default:
+      return language <= 16 ? uint8_t(language) : 0;
+  }
+}
+
+// xam 17559 (0x81699248): the country is the user's online country, or the
+// online country of XamGetLocale() without a user. Eleven online countries
+// force their language (pairs at 0x815F51D4); otherwise the language is the
+// user's online language, or XamGetLanguage() turned into an online one.
 void XamGetOnlineLanguageAndCountry_entry(qword_t xuid,
                                           dword_t language_result_buffer,
                                           dword_t country_result_buffer) {
+  static constexpr uint8_t kForcedLanguages[][2] = {
+      {99, 36},  {97, 35}, {107, 38}, {120, 42}, {62, 51}, {174, 53},
+      {92, 34},  {81, 56}, {87, 33},  {102, 37}, {63, 32},
+  };
   const auto user = kernel_state()->xam_state()->GetUserProfile(xuid);
+  const uint8_t country_id =
+      user ? uint8_t(user->GetCountry()
+                         ? user->GetCountry()
+                         : kernel_state()->xconfig()->ReadSetting<uint8_t>(
+                               XCONFIG_USER_CATEGORY, XCONFIG_USER_COUNTRY))
+           : xeXamGetOnlineCountryFromLocale(xeXamGetLocale());
   if (country_result_buffer) {
-    uint8_t* country_buffer =
-        kernel_memory()->TranslateVirtual<uint8_t*>(country_result_buffer);
-
-    const uint8_t country_id =
-        user ? user->GetCountry()
-             : kernel_state()->xconfig()->ReadSetting<uint8_t>(
-                   XCONFIG_USER_CATEGORY, XCONFIG_USER_COUNTRY);
-
-    *country_buffer = country_id;
+    *kernel_memory()->TranslateVirtual<uint8_t*>(country_result_buffer) =
+        country_id;
   }
 
   if (language_result_buffer) {
-    uint8_t* language_buffer =
-        kernel_memory()->TranslateVirtual<uint8_t*>(language_result_buffer);
-
-    const uint32_t desired_language =
-        user ? user->GetLanguage()
-             : kernel_state()->xconfig()->ReadSetting<uint32_t>(
-                   XCONFIG_USER_CATEGORY,
-                   XCONFIG_USER_CATEGORY_ENTRIES::XCONFIG_USER_LANGUAGE);
-
-    *language_buffer = static_cast<uint8_t>(desired_language);
+    uint8_t language = 0;
+    bool forced = false;
+    for (const auto& pair : kForcedLanguages) {
+      if (pair[0] == country_id) {
+        language = pair[1];
+        forced = true;
+        break;
+      }
+    }
+    if (!forced) {
+      language =
+          user && user->GetLanguage()
+              ? uint8_t(user->GetLanguage())
+              : xeXamGetOnlineLanguageFromLanguage(
+                    static_cast<uint32_t>(xeGetLanguage(true)));
+    }
+    *kernel_memory()->TranslateVirtual<uint8_t*>(language_result_buffer) =
+        language;
   }
 }
 DECLARE_XAM_EXPORT1(XamGetOnlineLanguageAndCountry, kLocale, kImplemented);
@@ -506,24 +540,9 @@ dword_result_t XamGetLocaleEx_entry(dword_t max_country_id,
                           static_cast<uint8_t>(max_locale_id));
 }
 DECLARE_XAM_EXPORT1(XamGetLocaleEx, kLocale, kImplemented);
-// originally a switch table, wrote a script to extract the values for all
-// possible cases
-
-static constexpr uint8_t XamLocaleDateFmtTable[] = {
-    2, 1, 3, 1, 3, 3, 3, 3, 3, 3, 3, 2, 3, 2, 1, 4, 2, 3, 1, 2, 2, 3,
-    3, 3, 3, 3, 2, 1, 3, 2, 2, 3, 0, 3, 0, 3, 3, 5, 3, 1, 3, 2, 3, 3,
-    3, 2, 3, 3, 5, 3, 3, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
-    2, 3, 3, 0, 2, 1, 3, 3, 3, 3, 3, 5, 3, 2, 3, 3, 3, 2, 3, 5, 0, 3,
-    1, 3, 3, 3, 3, 3, 3, 3, 4, 3, 3, 3, 3, 3, 3, 3, 5, 1, 1, 1, 1};
-
-dword_result_t XamGetLocaleDateFormat_entry(dword_t locale) {
-  uint32_t biased_locale = locale - 5;
-  int result = 3;
-  if (biased_locale > 0x68) {
-    return result;
-  } else {
-    return XamLocaleDateFmtTable[biased_locale];
-  }
+// The argument is a country; see util/locale_date_format.h.
+dword_result_t XamGetLocaleDateFormat_entry(dword_t country) {
+  return util::LocaleDateFormat(country, xeXGetGameRegion());
 }
 
 DECLARE_XAM_EXPORT1(XamGetLocaleDateFormat, kLocale, kImplemented);
