@@ -22,10 +22,11 @@ class wxGraphicsContext;
 namespace xe {
 namespace ui {
 
-// The dashboard's own player figure: a flat vector character drawn from a
-// handful of choices. It has nothing to do with the console's avatar system
-// (XamAvatar*), whose parts are system assets the emulator does not have, and
-// it never touches the profile's avatar manifest.
+// The dashboard's own player figure: an original 3D character built from
+// procedural shapes (ellipsoids, tubes, tori) picked by a handful of choices,
+// and drawn by a small software rasterizer. It has nothing to do with the
+// console's avatar system (XamAvatar*) or its assets, and it never touches
+// the profile's avatar manifest.
 struct AvatarStyle {
   enum class Body : uint8_t { kSlim, kRegular, kBroad, kCount };
   enum class Hair : uint8_t {
@@ -65,12 +66,17 @@ struct AvatarStyle {
 
   // A different, valid style each call, for the editor's shuffle button.
   static AvatarStyle Random();
+
+  bool operator==(const AvatarStyle& other) const;
+  bool operator!=(const AvatarStyle& other) const { return !(*this == other); }
 };
 
-// Draws the full figure fitted and centred in `rect`, feet on its bottom edge.
-// `bob` in [-1, 1] lifts the body slightly, for an idle animation.
+// Renders the full figure fitted and centred in `rect`, feet on its bottom
+// edge. `bob` in [-1, 1] lifts the body slightly, for an idle animation;
+// `yaw` turns it about the vertical axis, in radians (0 faces the viewer).
+// `rect` is in device pixels: the figure is rasterized at that size.
 void DrawAvatar(wxGraphicsContext* gc, const wxRect2DDouble& rect,
-                const AvatarStyle& style, double bob = 0.0);
+                const AvatarStyle& style, double bob = 0.0, double yaw = 0.0);
 
 // avatar.toml per profile under <storage_root>/kixenia/avatars/<xuid>.toml.
 // A missing or unreadable file yields the default style.

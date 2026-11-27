@@ -12,10 +12,13 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
 #include <fstream>
+#include <functional>
 #include <random>
 #include <string>
 #include <system_error>
+#include <vector>
 
 #include <wx/brush.h>
 #include <wx/graphics.h>
@@ -33,9 +36,7 @@ namespace ui {
 
 namespace {
 
-// The figure is designed in a 100 x 200 box, feet at the bottom.
-constexpr double kDesignW = 100.0;
-constexpr double kDesignH = 200.0;
+constexpr double kPi = 3.14159265358979323846;
 
 wxColour Shade(const wxColour& c, double f) {
   auto ch = [f](unsigned char v) {
@@ -44,263 +45,661 @@ wxColour Shade(const wxColour& c, double f) {
   return wxColour(ch(c.Red()), ch(c.Green()), ch(c.Blue()));
 }
 
-void Fill(wxGraphicsContext* gc, const wxColour& c) {
-  gc->SetBrush(gc->CreateBrush(wxBrush(c)));
-  gc->SetPen(*wxTRANSPARENT_PEN);
+// ---------------------------------------------------------------------------
+// Geometry
+// ---------------------------------------------------------------------------
+
+struct V3 {
+  double x = 0, y = 0, z = 0;
+  V3() = default;
+  V3(double x_, double y_, double z_) : x(x_), y(y_), z(z_) {}
+  V3 operator+(const V3& o) const { return {x + o.x, y + o.y, z + o.z}; }
+  V3 operator-(const V3& o) const { return {x - o.x, y - o.y, z - o.z}; }
+  V3 operator*(double s) const { return {x * s, y * s, z * s}; }
+  V3 operator-() const { return {-x, -y, -z}; }
+};
+double Dot(const V3& a, const V3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+V3 Cross(const V3& a, const V3& b) {
+  return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
+}
+V3 Mul(const V3& a, const V3& b) { return {a.x * b.x, a.y * b.y, a.z * b.z}; }
+V3 Normalize(const V3& v) {
+  const double l = std::sqrt(Dot(v, v));
+  return l > 1e-12 ? v * (1.0 / l) : V3(0, 1, 0);
 }
 
-void Stroke(wxGraphicsContext* gc, const wxColour& c, double width) {
-  gc->SetBrush(*wxTRANSPARENT_BRUSH);
-  wxGraphicsPenInfo info(c);
-  info.Width(width).Cap(wxCAP_ROUND).Join(wxJOIN_ROUND);
-  gc->SetPen(gc->CreatePen(info));
+struct Rgb {
+  double r = 0, g = 0, b = 0;
+};
+Rgb ToRgb(const wxColour& c) {
+  return {c.Red() / 255.0, c.Green() / 255.0, c.Blue() / 255.0};
+}
+Rgb Scale(const Rgb& c, double f) {
+  return {std::min(1.0, c.r * f), std::min(1.0, c.g * f), std::min(1.0, c.b * f)};
+}
+Rgb Mix(const Rgb& a, const Rgb& b, double t) {
+  return {a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t};
 }
 
-void Ellipse(wxGraphicsContext* gc, double cx, double cy, double rx,
-             double ry) {
-  gc->DrawEllipse(cx - rx, cy - ry, rx * 2, ry * 2);
+struct Vert {
+  V3 p, n;
+  Rgb c;
+};
+
+struct Mesh {
+  std::vector<Vert> verts;
+  std::vector<uint32_t> tris;
+};
+
+double SignedPow(double v, double e) {
+  return std::copysign(std::pow(std::abs(v), e), v);
 }
 
-void DrawHairBack(wxGraphicsContext* gc, const AvatarStyle& s) {
-  Fill(gc, s.hair_colour);
-  switch (s.hair) {
-    case AvatarStyle::Hair::kLong: {
-      auto path = gc->CreatePath();
-      path.MoveToPoint(22, 52);
-      path.AddCurveToPoint(18, 85, 22, 105, 30, 112);
-      path.AddLineToPoint(70, 112);
-      path.AddCurveToPoint(78, 105, 82, 85, 78, 52);
-      path.CloseSubpath();
-      gc->FillPath(path);
-      break;
+using PosFn = std::function<V3(double u, double v)>;
+using ColFn = std::function<Rgb(const V3& p)>;
+using KeepFn = std::function<bool(const V3& p)>;
+
+ColFn Solid(const Rgb& c) {
+  return [c](const V3&) { return c; };
+}
+
+// Appends a (u, v) parametric surface as a grid of nu x nv quads. Normals come
+// from the surface itself by finite differences, turned to face away from
+// `inside(u, v)`. Triangles with any vertex failing `keep` are dropped, which
+// is how hair caps and hat brims are cut out of whole shapes.
+void AddSurface(Mesh& m, int nu, int nv, const PosFn& pos,
+                const std::function<V3(double, double)>& inside,
+                const ColFn& colour, const KeepFn& keep = nullptr) {
+  const uint32_t base = uint32_t(m.verts.size());
+  std::vector<uint8_t> kept;
+  kept.reserve(size_t(nu + 1) * (nv + 1));
+  constexpr double kEps = 1e-3;
+  for (int i = 0; i <= nu; ++i) {
+    const double u = double(i) / nu;
+    const double uu = std::clamp(u, kEps * 2, 1 - kEps * 2);
+    for (int j = 0; j <= nv; ++j) {
+      const double v = double(j) / nv;
+      Vert vert;
+      vert.p = pos(u, v);
+      const V3 du = pos(uu + kEps, v) - pos(uu - kEps, v);
+      const V3 dv = pos(uu, v + kEps) - pos(uu, v - kEps);
+      V3 n = Normalize(Cross(du, dv));
+      if (Dot(n, vert.p - inside(u, v)) < 0) {
+        n = -n;
+      }
+      vert.n = n;
+      vert.c = colour(vert.p);
+      m.verts.push_back(vert);
+      kept.push_back(!keep || keep(vert.p));
     }
-    case AvatarStyle::Hair::kBun:
-      Ellipse(gc, 50, 22, 12, 11);
+  }
+  auto at = [nv](int i, int j) { return uint32_t(i * (nv + 1) + j); };
+  for (int i = 0; i < nu; ++i) {
+    for (int j = 0; j < nv; ++j) {
+      const uint32_t a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1),
+                     d = at(i, j + 1);
+      for (const auto& t : {std::array<uint32_t, 3>{a, b, c},
+                            std::array<uint32_t, 3>{a, c, d}}) {
+        if (kept[t[0]] && kept[t[1]] && kept[t[2]]) {
+          m.tris.push_back(base + t[0]);
+          m.tris.push_back(base + t[1]);
+          m.tris.push_back(base + t[2]);
+        }
+      }
+    }
+  }
+}
+
+// Superellipsoid: e = 1 is an ellipsoid, smaller values square it off.
+void Blob(Mesh& m, const V3& c, const V3& r, const ColFn& colour,
+          const KeepFn& keep = nullptr, double e1 = 1.0, double e2 = 1.0,
+          int nu = 20, int nv = 28) {
+  AddSurface(
+      m, nu, nv,
+      [=](double u, double v) {
+        const double th = u * kPi;
+        const double ph = v * 2 * kPi;
+        const double s = SignedPow(std::sin(th), e1);
+        return c + V3(r.x * s * SignedPow(std::sin(ph), e2),
+                      r.y * SignedPow(std::cos(th), e1),
+                      r.z * s * SignedPow(std::cos(ph), e2));
+      },
+      [c](double, double) { return c; }, colour, keep);
+}
+
+void Ball(Mesh& m, const V3& c, double r, const Rgb& colour, int n = 12) {
+  Blob(m, c, V3(r, r, r), Solid(colour), nullptr, 1, 1, n, n + 4);
+}
+
+// The top of an ellipsoid down to a polar angle that may vary around it
+// (`limit(phi)`, 0 at the crown, pi at the bottom). The rim is part of the
+// parametrization, so it comes out smooth instead of cut along triangles.
+void Dome(Mesh& m, const V3& c, const V3& r,
+          const std::function<double(double)>& limit, const ColFn& colour,
+          int nu = 16, int nv = 40) {
+  AddSurface(
+      m, nu, nv,
+      [=](double u, double v) {
+        const double ph = v * 2 * kPi;
+        const double th = u * limit(ph);
+        return c + V3(r.x * std::sin(th) * std::sin(ph), r.y * std::cos(th),
+                      r.z * std::sin(th) * std::cos(ph));
+      },
+      [c](double, double) { return c; }, colour);
+}
+
+// A tapered tube from a to b with round ends.
+void Limb(Mesh& m, const V3& a, const V3& b, double ra, double rb,
+          const Rgb& colour, int nv = 16) {
+  const V3 axis = Normalize(b - a);
+  const V3 helper = std::abs(axis.y) < 0.9 ? V3(0, 1, 0) : V3(1, 0, 0);
+  const V3 e1 = Normalize(Cross(axis, helper));
+  const V3 e2 = Cross(axis, e1);
+  AddSurface(
+      m, 6, nv,
+      [=](double u, double v) {
+        const double r = ra + (rb - ra) * u;
+        const double ph = v * 2 * kPi;
+        return a + (b - a) * u + (e1 * std::cos(ph) + e2 * std::sin(ph)) * r;
+      },
+      [=](double u, double) { return a + (b - a) * u; }, Solid(colour));
+  const int n = std::max(8, nv / 2);
+  Ball(m, a, ra, colour, n);
+  Ball(m, b, rb, colour, n);
+}
+
+void Polyline(Mesh& m, const std::vector<V3>& pts, double r, const Rgb& colour) {
+  for (size_t i = 1; i < pts.size(); ++i) {
+    Limb(m, pts[i - 1], pts[i], r, r, colour, 8);
+  }
+}
+
+// A ring of radii (R1 along e1, R2 along axis x e1) and tube radius r.
+void Ring(Mesh& m, const V3& c, const V3& axis_in, const V3& e1_in, double R1,
+          double R2, double r, const Rgb& colour) {
+  const V3 axis = Normalize(axis_in);
+  const V3 e1 = Normalize(e1_in);
+  const V3 e2 = Cross(axis, e1);
+  auto centre = [=](double v) {
+    const double ph = v * 2 * kPi;
+    return c + e1 * (R1 * std::cos(ph)) + e2 * (R2 * std::sin(ph));
+  };
+  AddSurface(
+      m, 10, 36,
+      [=](double u, double v) {
+        const double ph = v * 2 * kPi;
+        const V3 radial =
+            Normalize(e1 * (std::cos(ph) / R1) + e2 * (std::sin(ph) / R2));
+        const double th = u * 2 * kPi;
+        return centre(v) + (radial * std::cos(th) + axis * std::sin(th)) * r;
+      },
+      [=](double, double v) { return centre(v); }, Solid(colour));
+}
+
+// ---------------------------------------------------------------------------
+// The figure. Units are roughly metres scaled to a stylized, big-headed
+// character: feet at y = 0, top of the head near y = 2. It faces +z.
+// ---------------------------------------------------------------------------
+
+const V3 kHead(0, 1.70, 0);
+const V3 kHeadR(0.25, 0.265, 0.235);
+
+// Front surface of the head at (x, y), for placing the face on it.
+double FaceZ(double x, double y) {
+  const double dx = x / kHeadR.x;
+  const double dy = (y - kHead.y) / kHeadR.y;
+  return kHead.z + kHeadR.z * std::sqrt(std::max(0.0, 1 - dx * dx - dy * dy));
+}
+
+// Where hair covers the scalp: low at the back, up at the forehead.
+bool ScalpCovered(const V3& p, double front_cut = 0.10) {
+  const V3 rel = p - kHead;
+  const double t = std::clamp(rel.z / kHeadR.z * 0.9 + 0.35, 0.0, 1.0);
+  return rel.y > -0.13 + (front_cut + 0.13) * t;
+}
+
+Mesh BuildAvatar(const AvatarStyle& s) {
+  Mesh m;
+  const Rgb skin = ToRgb(s.skin);
+  const Rgb skin_dark = Scale(skin, 0.86);
+  const Rgb hair = ToRgb(s.hair_colour);
+  const Rgb eye = ToRgb(s.eye_colour);
+  const Rgb top = ToRgb(s.top_colour);
+  const Rgb top_dark = Scale(top, 0.72);
+  const Rgb bottom = ToRgb(s.bottom_colour);
+  const Rgb shoe = ToRgb(s.shoe_colour);
+  const Rgb acc = ToRgb(s.accessory_colour);
+  const Rgb white{0.97, 0.97, 0.97};
+  const Rgb ink{0.08, 0.07, 0.09};
+  const Rgb lip = Mix(Scale(skin, 0.62), Rgb{0.65, 0.22, 0.25}, 0.35);
+
+  double w = 1.0;
+  if (s.body == AvatarStyle::Body::kSlim) {
+    w = 0.84;
+  } else if (s.body == AvatarStyle::Body::kBroad) {
+    w = 1.2;
+  }
+
+  // Legs, shoes, hips.
+  const double leg_x = 0.1 * std::sqrt(w);
+  for (double side : {-1.0, 1.0}) {
+    const double x = leg_x * side;
+    Limb(m, V3(x, 0.84, 0), V3(x * 0.96, 0.46, 0.01), 0.088 * std::sqrt(w),
+         0.072, bottom);
+    Limb(m, V3(x * 0.96, 0.46, 0.01), V3(x * 0.94, 0.13, 0), 0.072, 0.062,
+         bottom);
+    const Rgb sole = Scale(shoe, 0.62);
+    Blob(m, V3(x * 0.95, 0.065, 0.045), V3(0.078, 0.065, 0.135),
+         [shoe, sole](const V3& p) { return p.y < 0.03 ? sole : shoe; },
+         nullptr, 0.6, 0.8, 14, 20);
+  }
+  Blob(m, V3(0, 0.84, 0), V3(0.205 * w, 0.11, 0.13), Solid(bottom), nullptr,
+       0.8, 0.9);
+
+  // Torso, with the top's pattern painted per vertex.
+  ColFn top_fn = Solid(top);
+  if (s.top == AvatarStyle::Top::kStriped) {
+    top_fn = [top, top_dark](const V3& p) {
+      return (int(std::floor((p.y - 0.8) / 0.065)) & 1) ? top_dark : top;
+    };
+  } else if (s.top == AvatarStyle::Top::kJacket) {
+    top_fn = [top, white](const V3& p) {
+      return (p.z > 0 && std::abs(p.x) < 0.055) ? Rgb{0.93, 0.93, 0.92} : top;
+    };
+  }
+  Blob(m, V3(0, 1.12, 0), V3(0.23 * w, 0.275, 0.145), top_fn, nullptr, 0.75,
+       0.85, 22, 30);
+
+  switch (s.top) {
+    case AvatarStyle::Top::kHoodie:
+      // Hood bunched behind the neck, pocket and strings in front.
+      Ring(m, V3(0, 1.375, -0.05), V3(0, 1, 0.25), V3(1, 0, 0), 0.15, 0.12,
+           0.055, top_dark);
+      Blob(m, V3(0, 0.98, 0.125), V3(0.12 * w, 0.065, 0.03), Solid(top_dark),
+           nullptr, 0.5, 0.5, 10, 16);
+      for (double side : {-1.0, 1.0}) {
+        Limb(m, V3(0.04 * side, 1.35, 0.135), V3(0.045 * side, 1.2, 0.145),
+             0.008, 0.008, Scale(top, 1.35));
+      }
       break;
-    case AvatarStyle::Hair::kCurly:
-      for (int i = 0; i < 7; ++i) {
-        const double a = 3.14159 * (0.95 + i * 0.185);
-        Ellipse(gc, 50 + std::cos(a) * 28, 50 + std::sin(a) * 26, 10, 10);
+    case AvatarStyle::Top::kJacket:
+      for (double side : {-1.0, 1.0}) {
+        Blob(m, V3(0.075 * side, 1.355, 0.1), V3(0.06, 0.05, 0.035),
+             Solid(top_dark), nullptr, 0.8, 0.8, 10, 14);
       }
       break;
     default:
+      Ring(m, V3(0, 1.385, 0.005), V3(0, 1, 0.15), V3(1, 0, 0), 0.072, 0.066,
+           0.014, top_dark);
       break;
   }
-}
 
-void DrawHairFront(wxGraphicsContext* gc, const AvatarStyle& s) {
-  Fill(gc, s.hair_colour);
-  switch (s.hair) {
-    case AvatarStyle::Hair::kBald:
-      return;
-    case AvatarStyle::Hair::kSpiky: {
-      auto path = gc->CreatePath();
-      path.MoveToPoint(23, 52);
-      const std::array<std::pair<double, double>, 9> pts = {{{24, 30},
-                                                             {32, 36},
-                                                             {36, 18},
-                                                             {44, 30},
-                                                             {52, 14},
-                                                             {58, 30},
-                                                             {66, 18},
-                                                             {68, 36},
-                                                             {77, 30}}};
-      for (const auto& p : pts) {
-        path.AddLineToPoint(p.first, p.second);
-      }
-      path.AddLineToPoint(77, 52);
-      path.AddCurveToPoint(70, 42, 30, 42, 23, 52);
-      path.CloseSubpath();
-      gc->FillPath(path);
-      return;
+  // Arms.
+  const bool short_sleeves = s.top == AvatarStyle::Top::kTee ||
+                             s.top == AvatarStyle::Top::kStriped;
+  const double sx = 0.23 * w + 0.035;
+  for (double side : {-1.0, 1.0}) {
+    const V3 shoulder(sx * side, 1.31, 0);
+    const V3 elbow((sx + 0.06) * side, 1.06, 0.02);
+    const V3 wrist((sx + 0.075) * side, 0.84, 0.05);
+    Ball(m, shoulder, 0.075, top);
+    if (short_sleeves) {
+      Limb(m, shoulder, shoulder + (elbow - shoulder) * 0.55, 0.076, 0.07,
+           top_fn(shoulder));
+      Limb(m, shoulder, elbow, 0.058, 0.052, skin);
+      Limb(m, elbow, wrist, 0.052, 0.046, skin);
+    } else {
+      Limb(m, shoulder, elbow, 0.068, 0.06, top);
+      Limb(m, elbow, wrist, 0.06, 0.054, top);
     }
-    case AvatarStyle::Hair::kCurly:
-      for (int i = 0; i < 6; ++i) {
-        Ellipse(gc, 30 + i * 8, 33 + (i % 2) * 3, 8, 8);
-      }
-      return;
-    default: {
-      // A cap of hair over the crown, with a side-swept fringe.
-      auto path = gc->CreatePath();
-      path.MoveToPoint(23, 58);
-      path.AddCurveToPoint(18, 6, 82, 6, 77, 58);
-      path.AddCurveToPoint(70, 40, 52, 36, 40, 44);
-      path.AddCurveToPoint(34, 47, 28, 50, 23, 55);
-      path.CloseSubpath();
-      gc->FillPath(path);
-      return;
-    }
+    Blob(m, wrist + V3(0.005 * side, -0.06, 0.012), V3(0.05, 0.068, 0.048),
+         Solid(skin), nullptr, 1, 1, 12, 16);
   }
-}
 
-void DrawEyes(wxGraphicsContext* gc, const AvatarStyle& s) {
-  for (double x : {40.0, 60.0}) {
+  // Neck, head, ears, nose.
+  Limb(m, V3(0, 1.35, 0), V3(0, 1.48, 0), 0.066, 0.06, skin_dark);
+  Blob(m, kHead, kHeadR, Solid(skin), nullptr, 1, 1, 28, 36);
+  for (double side : {-1.0, 1.0}) {
+    Blob(m, V3(0.243 * side, 1.69, -0.005), V3(0.035, 0.062, 0.042),
+         Solid(skin_dark), nullptr, 1, 1, 10, 12);
+  }
+  Blob(m, V3(0, 1.665, FaceZ(0, 1.665) - 0.006), V3(0.028, 0.033, 0.03),
+       Solid(Scale(skin, 0.95)), nullptr, 1, 1, 10, 12);
+
+  // Eyes and brows.
+  const double eye_y = 1.715;
+  for (double side : {-1.0, 1.0}) {
+    const double x = 0.085 * side;
+    const double z0 = FaceZ(x, eye_y);
     switch (s.eyes) {
-      case AvatarStyle::Eyes::kRound:
-        Fill(gc, *wxWHITE);
-        Ellipse(gc, x, 57, 5, 5.5);
-        Fill(gc, s.eye_colour);
-        Ellipse(gc, x + 0.6, 57.6, 3.2, 3.4);
-        Fill(gc, wxColour(20, 20, 24));
-        Ellipse(gc, x + 0.8, 57.8, 1.6, 1.7);
-        Fill(gc, *wxWHITE);
-        Ellipse(gc, x + 1.8, 56.2, 0.9, 0.9);
-        break;
       case AvatarStyle::Eyes::kHappy: {
-        Stroke(gc, wxColour(30, 30, 36), 1.8);
-        auto path = gc->CreatePath();
-        path.MoveToPoint(x - 4.5, 58.5);
-        path.AddQuadCurveToPoint(x, 52, x + 4.5, 58.5);
-        gc->StrokePath(path);
+        std::vector<V3> arc;
+        for (int t = 0; t <= 8; ++t) {
+          const double a = kPi * t / 8;
+          const double px = x + 0.04 * std::cos(a);
+          const double py = eye_y - 0.01 + 0.024 * std::sin(a);
+          arc.emplace_back(px, py, FaceZ(px, py) + 0.004);
+        }
+        Polyline(m, arc, 0.009, ink);
         break;
       }
-      case AvatarStyle::Eyes::kSleepy: {
-        Fill(gc, s.eye_colour);
-        Ellipse(gc, x, 58.5, 3.4, 2.2);
-        Stroke(gc, wxColour(30, 30, 36), 1.6);
-        gc->StrokeLine(x - 5, 57, x + 5, 57);
+      case AvatarStyle::Eyes::kSleepy:
+        Blob(m, V3(x, eye_y, z0 - 0.014), V3(0.05, 0.058, 0.03), Solid(white),
+             nullptr, 1, 1, 12, 16);
+        Blob(m, V3(x, eye_y - 0.016, z0 + 0.01), V3(0.032, 0.026, 0.012),
+             Solid(eye), nullptr, 1, 1, 10, 14);
+        Blob(m, V3(x, eye_y - 0.016, z0 + 0.019), V3(0.015, 0.012, 0.006),
+             Solid(ink), nullptr, 1, 1, 8, 10);
+        // Heavy lid over the upper half.
+        Blob(m, V3(x, eye_y + 0.004, z0 - 0.006), V3(0.056, 0.04, 0.034),
+             Solid(skin_dark),
+             [eye_y](const V3& p) { return p.y > eye_y - 0.006; }, 1, 1, 14,
+             18);
         break;
-      }
       default:
+        Blob(m, V3(x, eye_y, z0 - 0.014), V3(0.05, 0.06, 0.03), Solid(white),
+             nullptr, 1, 1, 12, 16);
+        Blob(m, V3(x, eye_y - 0.006, z0 + 0.01), V3(0.032, 0.036, 0.012),
+             Solid(eye), nullptr, 1, 1, 10, 14);
+        Blob(m, V3(x, eye_y - 0.006, z0 + 0.02), V3(0.016, 0.018, 0.006),
+             Solid(ink), nullptr, 1, 1, 8, 10);
+        Blob(m, V3(x + 0.012, eye_y + 0.008, z0 + 0.025),
+             V3(0.007, 0.007, 0.003), Solid(white), nullptr, 1, 1, 6, 8);
         break;
     }
-  }
-}
-
-void DrawMouth(wxGraphicsContext* gc, const AvatarStyle& s) {
-  const wxColour lip = Shade(s.skin, 0.62);
-  switch (s.mouth) {
-    case AvatarStyle::Mouth::kSmile: {
-      Stroke(gc, lip, 1.8);
-      auto path = gc->CreatePath();
-      path.MoveToPoint(43, 69);
-      path.AddQuadCurveToPoint(50, 75, 57, 69);
-      gc->StrokePath(path);
-      break;
+    std::vector<V3> brow;
+    for (int t = 0; t <= 4; ++t) {
+      const double px = x + side * (-0.045 + 0.0225 * t);
+      const double py = eye_y + 0.075 + 0.012 * std::sin(kPi * t / 4);
+      brow.emplace_back(px, py, FaceZ(px, py) + 0.006);
     }
+    Polyline(m, brow, 0.011,
+             s.hair == AvatarStyle::Hair::kBald ? Scale(skin, 0.55) : hair);
+  }
+
+  // Mouth.
+  const double mouth_y = 1.6;
+  switch (s.mouth) {
     case AvatarStyle::Mouth::kGrin: {
-      Fill(gc, wxColour(120, 40, 50));
-      auto path = gc->CreatePath();
-      path.MoveToPoint(42, 68);
-      path.AddQuadCurveToPoint(50, 80, 58, 68);
-      path.CloseSubpath();
-      gc->FillPath(path);
-      Fill(gc, *wxWHITE);
-      gc->DrawRectangle(44, 68, 12, 2.4);
+      const double z = FaceZ(0, mouth_y);
+      const KeepFn lower = [mouth_y](const V3& p) { return p.y < mouth_y + 0.004; };
+      Blob(m, V3(0, mouth_y, z - 0.024), V3(0.068, 0.045, 0.034),
+           Solid(Rgb{0.42, 0.1, 0.14}), lower, 1, 1, 14, 20);
+      Blob(m, V3(0, mouth_y - 0.002, z - 0.016), V3(0.058, 0.013, 0.024),
+           Solid(white), lower, 1, 1, 8, 16);
       break;
     }
     case AvatarStyle::Mouth::kNeutral:
-      Stroke(gc, lip, 1.8);
-      gc->StrokeLine(45, 71, 55, 71);
+      Polyline(m, {V3(-0.04, mouth_y, FaceZ(-0.04, mouth_y) + 0.004),
+                   V3(0, mouth_y, FaceZ(0, mouth_y) + 0.004),
+                   V3(0.04, mouth_y, FaceZ(0.04, mouth_y) + 0.004)},
+               0.01, lip);
       break;
-    default:
-      break;
-  }
-}
-
-void DrawAccessory(wxGraphicsContext* gc, const AvatarStyle& s) {
-  switch (s.accessory) {
-    case AvatarStyle::Accessory::kGlasses:
-      Stroke(gc, s.accessory_colour, 1.6);
-      gc->DrawRoundedRectangle(32.5, 51.5, 15, 11, 3);
-      gc->DrawRoundedRectangle(52.5, 51.5, 15, 11, 3);
-      gc->StrokeLine(47.5, 56, 52.5, 56);
-      gc->StrokeLine(32.5, 55, 24, 53);
-      gc->StrokeLine(67.5, 55, 76, 53);
-      break;
-    case AvatarStyle::Accessory::kCap: {
-      Fill(gc, s.accessory_colour);
-      auto path = gc->CreatePath();
-      path.MoveToPoint(22, 46);
-      path.AddCurveToPoint(22, 18, 78, 18, 78, 46);
-      path.CloseSubpath();
-      gc->FillPath(path);
-      Fill(gc, Shade(s.accessory_colour, 0.75));
-      auto brim = gc->CreatePath();
-      brim.MoveToPoint(48, 44);
-      brim.AddCurveToPoint(70, 40, 90, 42, 92, 48);
-      brim.AddCurveToPoint(80, 50, 60, 50, 48, 48);
-      brim.CloseSubpath();
-      gc->FillPath(brim);
-      Fill(gc, Shade(s.accessory_colour, 1.25));
-      Ellipse(gc, 50, 24, 3, 2);
-      break;
-    }
-    case AvatarStyle::Accessory::kHeadphones: {
-      Stroke(gc, Shade(s.accessory_colour, 0.7), 4);
-      auto band = gc->CreatePath();
-      band.MoveToPoint(23, 56);
-      band.AddCurveToPoint(20, 16, 80, 16, 77, 56);
-      gc->StrokePath(band);
-      Fill(gc, s.accessory_colour);
-      gc->DrawRoundedRectangle(16, 48, 10, 18, 4);
-      gc->DrawRoundedRectangle(74, 48, 10, 18, 4);
-      break;
-    }
-    default:
-      break;
-  }
-}
-
-void DrawTop(wxGraphicsContext* gc, const AvatarStyle& s, double left,
-             double right) {
-  const double top = 86;
-  const double bottom = 140;
-  const wxColour base = s.top_colour;
-  const wxColour dark = Shade(base, 0.78);
-
-  if (s.top == AvatarStyle::Top::kHoodie) {
-    // The hood bunched behind the neck.
-    Fill(gc, dark);
-    Ellipse(gc, 50, 88, 20, 8);
-  }
-
-  Fill(gc, base);
-  gc->DrawRoundedRectangle(left, top, right - left, bottom - top, 12);
-
-  switch (s.top) {
-    case AvatarStyle::Top::kTee:
-      Fill(gc, dark);
-      gc->DrawRectangle(left, bottom - 6, right - left, 6);
-      break;
-    case AvatarStyle::Top::kHoodie: {
-      Fill(gc, dark);
-      gc->DrawRoundedRectangle(38, 116, 24, 14, 5);
-      Stroke(gc, Shade(base, 1.35), 1.4);
-      gc->StrokeLine(45, 92, 44, 106);
-      gc->StrokeLine(55, 92, 56, 106);
-      break;
-    }
-    case AvatarStyle::Top::kJacket: {
-      Fill(gc, wxColour(235, 235, 235));
-      auto inner = gc->CreatePath();
-      inner.MoveToPoint(42, top);
-      inner.AddLineToPoint(58, top);
-      inner.AddLineToPoint(54, bottom);
-      inner.AddLineToPoint(46, bottom);
-      inner.CloseSubpath();
-      gc->FillPath(inner);
-      Stroke(gc, dark, 1.4);
-      gc->StrokeLine(46, top + 2, 46, bottom);
-      gc->StrokeLine(54, top + 2, 54, bottom);
-      Fill(gc, dark);
-      gc->DrawRectangle(left + 4, 120, 8, 2);
-      gc->DrawRectangle(right - 12, 120, 8, 2);
-      break;
-    }
-    case AvatarStyle::Top::kStriped: {
-      gc->PushState();
-      gc->Clip(left, top, right - left, bottom - top);
-      Fill(gc, dark);
-      for (double y = top + 6; y < bottom; y += 10) {
-        gc->DrawRectangle(left, y, right - left, 4);
+    default: {
+      std::vector<V3> arc;
+      for (int t = 0; t <= 8; ++t) {
+        const double a = kPi + kPi * t / 8;
+        const double px = 0.06 * std::cos(a);
+        const double py = mouth_y + 0.012 + 0.026 * std::sin(a);
+        arc.emplace_back(px, py, FaceZ(px, py) + 0.004);
       }
-      gc->PopState();
+      Polyline(m, arc, 0.01, lip);
+      break;
+    }
+  }
+
+  // Hair. Under a cap only the part the cap leaves visible is kept.
+  const bool cap = s.accessory == AvatarStyle::Accessory::kCap;
+  // Hair over the scalp: down to the nape at the back, to the hairline at
+  // the front, past the ears at the sides.
+  auto hair_cap = [&](double front_cut) {
+    const double front = 0.31 * kPi - (front_cut - 0.1) * 1.2;
+    const double back = 0.66 * kPi;
+    Dome(m, kHead + V3(0, 0.018, -0.006), Mul(kHeadR, V3(1.07, 1.07, 1.08)),
+         [front, back](double ph) {
+           const double t = std::pow((std::cos(ph) + 1) * 0.5, 1.4);
+           return back + (front - back) * t;
+         },
+         Solid(hair), 18, 44);
+  };
+  switch (s.hair) {
+    case AvatarStyle::Hair::kBald:
+      break;
+    case AvatarStyle::Hair::kSpiky:
+      hair_cap(0.12);
+      if (!cap) {
+        for (int k = 0; k < 9; ++k) {
+          const double a = -1.0 + 2.0 * k / 8;  // left to right
+          const double b = (k & 1) ? -0.35 : 0.05;  // alternate rows
+          const V3 dir = Normalize(V3(a * 0.75, 1.0, b + 0.15));
+          const V3 base = kHead + Mul(dir, kHeadR) * 0.9;
+          const V3 tip = kHead + Mul(dir, kHeadR) * 1.5 + V3(0, 0.02, 0);
+          Limb(m, base, tip, 0.07, 0.006, hair, 10);
+        }
+      }
+      break;
+    case AvatarStyle::Hair::kLong:
+      hair_cap(0.1);
+      Blob(m, kHead + V3(0, -0.2, -0.085), V3(0.285, 0.34, 0.17), Solid(hair),
+           [](const V3& p) { return p.z < kHead.z + 0.02 && p.y > 1.28; },
+           0.9, 1, 20, 28);
+      for (double side : {-1.0, 1.0}) {
+        Blob(m, V3(0.245 * side, 1.56, 0.03), V3(0.06, 0.2, 0.075),
+             Solid(hair), nullptr, 1, 1, 12, 16);
+      }
+      break;
+    case AvatarStyle::Hair::kBun:
+      hair_cap(0.1);
+      if (!cap) {
+        Ball(m, kHead + V3(0, 0.25, -0.12), 0.11, hair, 16);
+      }
+      break;
+    case AvatarStyle::Hair::kCurly:
+      hair_cap(0.08);
+      if (!cap) {
+        for (int i = 0; i < 9; ++i) {
+          for (int j = 0; j < 16; ++j) {
+            const double th = kPi * (0.05 + 0.6 * i / 8.0);
+            const double ph = 2 * kPi * (j + 0.5 * (i & 1)) / 16;
+            const V3 dir(std::sin(th) * std::sin(ph), std::cos(th),
+                         std::sin(th) * std::cos(ph));
+            const V3 p = kHead + Mul(dir, kHeadR) * 1.06;
+            if (ScalpCovered(p, 0.1)) {
+              Ball(m, p, 0.058, Scale(hair, (i + j) % 3 ? 1.0 : 0.85), 8);
+            }
+          }
+        }
+      }
+      break;
+    default:  // kShort: the cap and a soft fringe swept to one side.
+      hair_cap(0.12);
+      Blob(m, kHead + V3(0.04, 0.15, 0.15), V3(0.16, 0.06, 0.085), Solid(hair),
+           nullptr, 1, 1, 12, 18);
+      break;
+  }
+
+  // Accessories.
+  switch (s.accessory) {
+    case AvatarStyle::Accessory::kGlasses: {
+      const double zf = FaceZ(0.085, eye_y) + 0.032;
+      for (double side : {-1.0, 1.0}) {
+        Ring(m, V3(0.085 * side, eye_y, zf), V3(0, 0, 1), V3(1, 0, 0), 0.06,
+             0.05, 0.01, acc);
+        Limb(m, V3(0.145 * side, eye_y + 0.01, zf - 0.01),
+             V3(0.24 * side, eye_y + 0.015, 0.02), 0.008, 0.008, acc, 8);
+      }
+      Limb(m, V3(-0.025, eye_y + 0.012, zf + 0.004),
+           V3(0.025, eye_y + 0.012, zf + 0.004), 0.008, 0.008, acc, 8);
+      break;
+    }
+    case AvatarStyle::Accessory::kCap:
+      Dome(m, kHead + V3(0, 0.03, 0), Mul(kHeadR, V3(1.1, 1.08, 1.1)),
+           [](double) { return 0.43 * kPi; }, Solid(acc), 14, 40);
+      Blob(m, kHead + V3(0, 0.085, 0.2), V3(0.2, 0.02, 0.17),
+           Solid(Scale(acc, 0.78)),
+           [](const V3& p) { return p.z > kHead.z + 0.13; }, 1, 1, 12, 28);
+      Ball(m, kHead + V3(0, 0.03 + kHeadR.y * 1.08, 0), 0.025,
+           Scale(acc, 1.2), 8);
+      break;
+    case AvatarStyle::Accessory::kHeadphones: {
+      std::vector<V3> band;
+      for (int t = 0; t <= 14; ++t) {
+        const double a = kPi * t / 14;
+        band.emplace_back(0.272 * std::cos(a), kHead.y + 0.02 + 0.3 * std::sin(a),
+                          -0.01);
+      }
+      Polyline(m, band, 0.02, Scale(acc, 0.7));
+      for (double side : {-1.0, 1.0}) {
+        Blob(m, V3(0.272 * side, 1.69, 0), V3(0.045, 0.078, 0.068), Solid(acc),
+             nullptr, 0.6, 0.6, 12, 18);
+      }
       break;
     }
     default:
       break;
   }
+  return m;
+}
+
+// The last few styles' meshes: the dashboard and the editor each draw one.
+const Mesh& MeshFor(const AvatarStyle& style) {
+  struct Entry {
+    AvatarStyle style;
+    Mesh mesh;
+  };
+  static std::vector<Entry> cache;
+  for (auto& e : cache) {
+    if (e.style == style) {
+      return e.mesh;
+    }
+  }
+  if (cache.size() >= 4) {
+    cache.erase(cache.begin());
+  }
+  cache.push_back({style, BuildAvatar(style)});
+  return cache.back().mesh;
+}
+
+// ---------------------------------------------------------------------------
+// Rasterizer: z-buffered, Gouraud-shaded triangles at twice the target size,
+// box-filtered down into an image with alpha.
+// ---------------------------------------------------------------------------
+
+constexpr int kSuperSample = 2;
+// Vertical extent of the figure that is fitted to the image, and its centre.
+constexpr double kFitHeight = 2.2;
+constexpr double kFitCentreY = 1.06;
+constexpr double kFitWidth = 1.05;
+// Camera distance for the slight perspective.
+constexpr double kCameraDistance = 7.0;
+
+double FitScale(int w, int h) {
+  return std::min(h * 0.98 / kFitHeight, w * 0.98 / kFitWidth);
+}
+
+wxImage RenderMesh(const Mesh& mesh, int out_w, int out_h, double yaw,
+                   double bob) {
+  const int w = out_w * kSuperSample;
+  const int h = out_h * kSuperSample;
+  const double k = FitScale(w, h);
+  const double cy = std::cos(yaw), sy = std::sin(yaw);
+  const V3 key = Normalize(V3(-0.45, 0.65, 0.65));
+  const V3 fill = Normalize(V3(0.7, 0.1, 0.3));
+  const V3 half = Normalize(key + V3(0, 0, 1));
+
+  struct Screen {
+    double x, y, z;
+    Rgb c;
+  };
+  std::vector<Screen> sv(mesh.verts.size());
+  for (size_t i = 0; i < mesh.verts.size(); ++i) {
+    const Vert& v = mesh.verts[i];
+    const V3 p(v.p.x * cy + v.p.z * sy, v.p.y + bob * 0.015,
+               -v.p.x * sy + v.p.z * cy);
+    const V3 n(v.n.x * cy + v.n.z * sy, v.n.y, -v.n.x * sy + v.n.z * cy);
+    const double light = 0.34 + 0.08 * n.y + 0.62 * std::max(0.0, Dot(n, key)) +
+                         0.16 * std::max(0.0, Dot(n, fill));
+    const double spec = 0.16 * std::pow(std::max(0.0, Dot(n, half)), 28.0);
+    const double rim = 0.24 * std::pow(1.0 - std::max(0.0, n.z), 3.0);
+    Rgb c = Scale(v.c, light);
+    c.r = std::min(1.0, c.r + spec + rim * 0.55);
+    c.g = std::min(1.0, c.g + spec + rim * 0.70);
+    c.b = std::min(1.0, c.b + spec + rim * 1.00);
+    const double persp = kCameraDistance / (kCameraDistance - p.z);
+    sv[i] = {w * 0.5 + p.x * k * persp, h * 0.5 - (p.y - kFitCentreY) * k * persp,
+             p.z, c};
+  }
+
+  std::vector<float> depth(size_t(w) * h, -1e9f);
+  std::vector<Rgb> colour(size_t(w) * h);
+  for (size_t t = 0; t + 2 < mesh.tris.size(); t += 3) {
+    const Screen& a = sv[mesh.tris[t]];
+    const Screen& b = sv[mesh.tris[t + 1]];
+    const Screen& c = sv[mesh.tris[t + 2]];
+    const double area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+    if (std::abs(area) < 1e-9) {
+      continue;
+    }
+    const int x0 = std::max(0, int(std::floor(std::min({a.x, b.x, c.x}))));
+    const int x1 = std::min(w - 1, int(std::ceil(std::max({a.x, b.x, c.x}))));
+    const int y0 = std::max(0, int(std::floor(std::min({a.y, b.y, c.y}))));
+    const int y1 = std::min(h - 1, int(std::ceil(std::max({a.y, b.y, c.y}))));
+    const double inv = 1.0 / area;
+    for (int y = y0; y <= y1; ++y) {
+      const double py = y + 0.5;
+      for (int x = x0; x <= x1; ++x) {
+        const double px = x + 0.5;
+        const double w0 = ((b.x - px) * (c.y - py) - (b.y - py) * (c.x - px)) * inv;
+        const double w1 = ((c.x - px) * (a.y - py) - (c.y - py) * (a.x - px)) * inv;
+        const double w2 = 1.0 - w0 - w1;
+        if (w0 < 0 || w1 < 0 || w2 < 0) {
+          continue;
+        }
+        const double z = a.z * w0 + b.z * w1 + c.z * w2;
+        const size_t idx = size_t(y) * w + x;
+        if (z <= depth[idx]) {
+          continue;
+        }
+        depth[idx] = float(z);
+        colour[idx] = {a.c.r * w0 + b.c.r * w1 + c.c.r * w2,
+                       a.c.g * w0 + b.c.g * w1 + c.c.g * w2,
+                       a.c.b * w0 + b.c.b * w1 + c.c.b * w2};
+      }
+    }
+  }
+
+  wxImage image(out_w, out_h, false);
+  image.SetAlpha();
+  unsigned char* rgb = image.GetData();
+  unsigned char* alpha = image.GetAlpha();
+  for (int y = 0; y < out_h; ++y) {
+    for (int x = 0; x < out_w; ++x) {
+      Rgb sum;
+      int covered = 0;
+      for (int j = 0; j < kSuperSample; ++j) {
+        for (int i = 0; i < kSuperSample; ++i) {
+          const size_t idx =
+              size_t(y * kSuperSample + j) * w + (x * kSuperSample + i);
+          if (depth[idx] > -1e8f) {
+            sum.r += colour[idx].r;
+            sum.g += colour[idx].g;
+            sum.b += colour[idx].b;
+            ++covered;
+          }
+        }
+      }
+      const size_t o = size_t(y) * out_w + x;
+      if (covered) {
+        rgb[o * 3 + 0] = (unsigned char)(std::clamp(sum.r / covered, 0.0, 1.0) * 255);
+        rgb[o * 3 + 1] = (unsigned char)(std::clamp(sum.g / covered, 0.0, 1.0) * 255);
+        rgb[o * 3 + 2] = (unsigned char)(std::clamp(sum.b / covered, 0.0, 1.0) * 255);
+      } else {
+        rgb[o * 3 + 0] = rgb[o * 3 + 1] = rgb[o * 3 + 2] = 0;
+      }
+      alpha[o] = (unsigned char)(covered * 255 / (kSuperSample * kSuperSample));
+    }
+  }
+  return image;
 }
 
 std::string ColourToString(const wxColour& c) {
@@ -385,79 +784,39 @@ AvatarStyle AvatarStyle::Random() {
   return s;
 }
 
+bool AvatarStyle::operator==(const AvatarStyle& o) const {
+  return body == o.body && hair == o.hair && eyes == o.eyes &&
+         mouth == o.mouth && top == o.top && accessory == o.accessory &&
+         skin == o.skin && hair_colour == o.hair_colour &&
+         eye_colour == o.eye_colour && top_colour == o.top_colour &&
+         bottom_colour == o.bottom_colour && shoe_colour == o.shoe_colour &&
+         accessory_colour == o.accessory_colour;
+}
+
 void DrawAvatar(wxGraphicsContext* gc, const wxRect2DDouble& rect,
-                const AvatarStyle& s, double bob) {
-  if (!gc || rect.m_width <= 0 || rect.m_height <= 0) {
+                const AvatarStyle& style, double bob, double yaw) {
+  if (!gc || rect.m_width < 4 || rect.m_height < 4) {
     return;
   }
-  const double scale =
-      std::min(rect.m_width / kDesignW, rect.m_height / kDesignH);
-  gc->PushState();
-  gc->Translate(rect.m_x + (rect.m_width - kDesignW * scale) / 2,
-                rect.m_y + rect.m_height - kDesignH * scale);
-  gc->Scale(scale, scale);
+  // Rasterized at the size it is shown, capped so a huge window stays cheap.
+  const double fit = std::min(1.0, 720.0 / rect.m_height);
+  const int w = std::max(4, int(rect.m_width * fit));
+  const int h = std::max(4, int(rect.m_height * fit));
 
-  double half = 22;  // torso half width
-  if (s.body == AvatarStyle::Body::kSlim) {
-    half = 18;
-  } else if (s.body == AvatarStyle::Body::kBroad) {
-    half = 26;
-  }
-  const double left = 50 - half;
-  const double right = 50 + half;
-  const wxColour skin_dark = Shade(s.skin, 0.85);
+  // Ground shadow under the feet, which stays put while the body bobs.
+  const double k = FitScale(w, h) / fit;
+  const double ground =
+      rect.m_y + rect.m_height * 0.5 + kFitCentreY * k * 1.0;
+  const double cx = rect.m_x + rect.m_width / 2;
+  gc->SetPen(*wxTRANSPARENT_PEN);
+  gc->SetBrush(gc->CreateRadialGradientBrush(cx, ground, cx, ground, k * 0.34,
+                                             wxColour(0, 0, 0, 110),
+                                             wxColour(0, 0, 0, 0)));
+  gc->DrawEllipse(cx - k * 0.34, ground - k * 0.07, k * 0.68, k * 0.14);
 
-  // Ground shadow stays put while the body bobs.
-  Fill(gc, wxColour(0, 0, 0, 60));
-  Ellipse(gc, 50, 195, 30, 4);
-
-  // Legs and shoes.
-  Fill(gc, s.bottom_colour);
-  gc->DrawRoundedRectangle(left + 6, 134, 14, 56, 5);
-  gc->DrawRoundedRectangle(right - 20, 134, 14, 56, 5);
-  Fill(gc, s.shoe_colour);
-  gc->DrawRoundedRectangle(left + 3, 184, 19, 10, 5);
-  gc->DrawRoundedRectangle(right - 22, 184, 19, 10, 5);
-  Fill(gc, Shade(s.shoe_colour, 0.7));
-  gc->DrawRectangle(left + 3, 191, 19, 3);
-  gc->DrawRectangle(right - 22, 191, 19, 3);
-
-  gc->Translate(0, -2.0 * bob);
-
-  // Arms, behind the torso's edge.
-  const bool short_sleeves = s.top == AvatarStyle::Top::kTee ||
-                             s.top == AvatarStyle::Top::kStriped;
-  for (double x : {left - 9, right - 3}) {
-    Fill(gc, short_sleeves ? s.skin : Shade(s.top_colour, 0.9));
-    gc->DrawRoundedRectangle(x, 90, 12, 46, 6);
-    if (short_sleeves) {
-      Fill(gc, Shade(s.top_colour, 0.9));
-      gc->DrawRoundedRectangle(x - 1, 88, 14, 18, 6);
-    }
-    Fill(gc, s.skin);
-    Ellipse(gc, x + 6, 138, 6.5, 6.5);
-  }
-
-  DrawTop(gc, s, left, right);
-
-  // Neck, head and ears.
-  Fill(gc, skin_dark);
-  gc->DrawRectangle(44, 76, 12, 12);
-  DrawHairBack(gc, s);
-  Fill(gc, s.skin);
-  Ellipse(gc, 23, 60, 5, 7);
-  Ellipse(gc, 77, 60, 5, 7);
-  Ellipse(gc, 50, 55, 27, 28);
-  // Cheeks.
-  Fill(gc, wxColour(230, 110, 110, 50));
-  Ellipse(gc, 35, 66, 5, 3);
-  Ellipse(gc, 65, 66, 5, 3);
-  DrawHairFront(gc, s);
-  DrawEyes(gc, s);
-  DrawMouth(gc, s);
-  DrawAccessory(gc, s);
-
-  gc->PopState();
+  const wxImage image = RenderMesh(MeshFor(style), w, h, yaw, bob);
+  gc->DrawBitmap(wxBitmap(image), rect.m_x, rect.m_y, rect.m_width,
+                 rect.m_height);
 }
 
 std::filesystem::path AvatarStylePath(const std::filesystem::path& storage_root,

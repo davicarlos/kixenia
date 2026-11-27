@@ -1918,3 +1918,6 @@ msgstr "Desvirar"
 
 msgid "Year"
 msgstr "Ano"
+
+msgid "Drag to turn"
+msgstr "Arraste para girar"

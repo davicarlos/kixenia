@@ -966,8 +966,9 @@ void GameDashboard::DrawPlayer(wxGraphicsContext* gc) const {
   gc->DrawEllipse(cx - r.width * 0.9, floor - r.width * 0.25, r.width * 1.8,
                   r.width * 0.5);
 
+  // A gentle sway towards the carousel and back.
   DrawAvatar(gc, wxRect2DDouble(r.x, r.y, r.width, r.height), avatar_,
-             std::sin(clock_ * 2.2));
+             std::sin(clock_ * 2.2), 0.45 + 0.35 * std::sin(clock_ * 0.6));
 
   // Name plate over the head.
   const wxString name = player_name_.empty() ? _("Player") : player_name_;

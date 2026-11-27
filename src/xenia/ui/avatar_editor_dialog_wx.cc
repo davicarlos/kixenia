@@ -11,6 +11,8 @@
 
 #include <memory>
 
+#include <wx/timer.h>
+
 #include <wx/button.h>
 #include <wx/choice.h>
 #include <wx/clrpicker.h>
@@ -24,13 +26,16 @@ namespace ui {
 
 namespace {
 
-// Draws the figure on a soft gradient, centred, large.
+// Draws the figure on a soft gradient, centred, large. It turns slowly on its
+// own; dragging sideways turns it by hand, and it resumes after a pause.
 class AvatarPreview : public wxWindow {
  public:
   AvatarPreview(wxWindow* parent, const AvatarStyle* style)
-      : wxWindow(parent, wxID_ANY), style_(style) {
+      : wxWindow(parent, wxID_ANY), style_(style), timer_(this) {
     SetBackgroundStyle(wxBG_STYLE_PAINT);
-    SetMinSize(FromDIP(wxSize(220, 360)));
+    SetMinSize(FromDIP(wxSize(240, 380)));
+    SetCursor(wxCursor(wxCURSOR_SIZEWE));
+    SetToolTip(_("Drag to turn"));
     Bind(wxEVT_PAINT, [this](wxPaintEvent&) {
       wxAutoBufferedPaintDC dc(this);
       std::unique_ptr<wxGraphicsContext> gc(wxGraphicsContext::Create(dc));
@@ -46,19 +51,57 @@ class AvatarPreview : public wxWindow {
           size.x / 2.0, size.y * 0.55, size.x / 2.0, size.y * 0.55,
           size.x * 0.6, wxColour(80, 160, 255, 70), wxColour(80, 160, 255, 0)));
       gc->DrawRectangle(0, 0, size.x, size.y);
-      const double pad = size.y * 0.06;
+      const double pad = size.y * 0.05;
       DrawAvatar(gc.get(),
                  wxRect2DDouble(pad, pad, size.x - 2 * pad, size.y - 2 * pad),
-                 *style_);
+                 *style_, 0.0, yaw_);
     });
     Bind(wxEVT_SIZE, [this](wxSizeEvent& e) {
       Refresh();
       e.Skip();
     });
+    Bind(wxEVT_LEFT_DOWN, [this](wxMouseEvent& e) {
+      drag_x_ = e.GetX();
+      dragging_ = true;
+      CaptureMouse();
+    });
+    Bind(wxEVT_LEFT_UP, [this](wxMouseEvent&) { EndDrag(); });
+    Bind(wxEVT_MOUSE_CAPTURE_LOST,
+         [this](wxMouseCaptureLostEvent&) { dragging_ = false; });
+    Bind(wxEVT_MOTION, [this](wxMouseEvent& e) {
+      if (!dragging_) {
+        return;
+      }
+      yaw_ += (e.GetX() - drag_x_) * 0.012;
+      drag_x_ = e.GetX();
+      idle_ticks_ = 0;
+      Refresh(false);
+    });
+    Bind(wxEVT_TIMER, [this](wxTimerEvent&) {
+      // Auto-turn, except while dragging and for a moment after.
+      if (!dragging_ && ++idle_ticks_ > 40) {
+        yaw_ += 0.02;
+        Refresh(false);
+      }
+    });
+    timer_.Start(33);
   }
+  ~AvatarPreview() override { timer_.Stop(); }
 
  private:
+  void EndDrag() {
+    if (HasCapture()) {
+      ReleaseMouse();
+    }
+    dragging_ = false;
+  }
+
   const AvatarStyle* style_;
+  wxTimer timer_;
+  double yaw_ = 0.5;
+  int drag_x_ = 0;
+  bool dragging_ = false;
+  int idle_ticks_ = 100;
 };
 
 wxChoice* MakeChoice(wxWindow* parent, std::initializer_list<wxString> items) {
