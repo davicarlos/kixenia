@@ -124,3 +124,7 @@ Medido com um gancho temporário na entrada e saída das funções (compilação
 - Uma instância antiga do emulador, esquecida em segundo plano, escrevia no mesmo log e contaminou as primeiras execuções; o `pkill` precisa de `-9`.
 
 Não provado: por que o jogo não fica no laço principal depois de `screen_change`. Os `Handle` devolvem o esperado pelo padrão Milo; a causa mais provável continua fora dos imports de sistema.
+
+## Escala do tempo do convidado (2026-11-27)
+
+Depois da correção de 50 divergências do kernel e do xam nesta data (commits até `8a79e654d`), a saída continua igual (~21,9 s, quadro ~448). Com `--time_scalar=0.5` (relógio do convidado à metade) o jogo sai no **quadro 754** e com **17,5 s** de relógio real; com 1,0, no quadro 448 e 21,9 s. A saída não é um número fixo de quadros nem um tempo fixo do convidado: muda com a relação entre o tempo do convidado e o tempo real, o que é coerente com as rodadas lentas (rastreamento) que não saíram. Continua não provado o que é comparado.
