@@ -26,12 +26,17 @@ namespace ui {
 // The dashboard's own player figure: an original, cartoon-proportioned 3D
 // character assembled from parts (body, head, face, hair, clothes,
 // accessories), each a procedural mesh with procedurally painted textures,
-// posed by a small skeleton and drawn by a software rasterizer. All of its
-// geometry, textures, colours and motion are generated here. It has nothing to
-// do with the console's avatar system (XamAvatar*) or its assets, and it never
-// touches the profile's avatar manifest.
+// posed by a small skeleton and drawn by a software rasterizer. Its options
+// follow the kinds of choice the console's avatar system offers (a masculine
+// or feminine figure, height and weight, face shape, facial hair, separate
+// colours for skin, hair, eyes and lips, a top, a bottom, shoes and an
+// accessory), but all of its geometry, textures, colours and motion are
+// generated here: it uses none of the console's assets and never touches the
+// profile's avatar manifest.
 struct AvatarStyle {
+  enum class Figure : uint8_t { kMasculine, kFeminine, kCount };
   enum class Body : uint8_t { kSlim, kRegular, kBroad, kCount };
+  enum class Face : uint8_t { kRound, kOval, kSquare, kCount };
   enum class Hair : uint8_t {
     kShort,
     kSpiky,
@@ -45,7 +50,16 @@ struct AvatarStyle {
   enum class Brows : uint8_t { kSoft, kThick, kArched, kThin, kCount };
   enum class Nose : uint8_t { kButton, kRound, kLong, kCount };
   enum class Mouth : uint8_t { kSmile, kGrin, kNeutral, kCount };
+  enum class FacialHair : uint8_t {
+    kNone,
+    kStubble,
+    kMoustache,
+    kBeard,
+    kCount
+  };
   enum class Top : uint8_t { kTee, kHoodie, kJacket, kStriped, kCount };
+  enum class Bottom : uint8_t { kTrousers, kShorts, kSkirt, kCount };
+  enum class Shoes : uint8_t { kTrainers, kBoots, kCount };
   enum class Accessory : uint8_t {
     kNone,
     kGlasses,
@@ -54,13 +68,18 @@ struct AvatarStyle {
     kCount
   };
 
+  Figure figure = Figure::kMasculine;
   Body body = Body::kRegular;
+  Face face = Face::kRound;
   Hair hair = Hair::kShort;
   Eyes eyes = Eyes::kRound;
   Brows brows = Brows::kSoft;
   Nose nose = Nose::kButton;
   Mouth mouth = Mouth::kSmile;
+  FacialHair facial_hair = FacialHair::kNone;
   Top top = Top::kHoodie;
+  Bottom bottom = Bottom::kTrousers;
+  Shoes shoes = Shoes::kTrainers;
   Accessory accessory = Accessory::kNone;
 
   // Both in [-1, 1], 0 being the average figure.
@@ -70,6 +89,7 @@ struct AvatarStyle {
   wxColour skin{0xE0, 0xAC, 0x83};
   wxColour hair_colour{0x3B, 0x2A, 0x20};
   wxColour eye_colour{0x3A, 0x5A, 0x80};
+  wxColour lip_colour{0xB4, 0x5E, 0x62};
   wxColour top_colour{0x2E, 0x8B, 0x57};
   wxColour bottom_colour{0x2F, 0x3B, 0x52};
   wxColour shoe_colour{0xF0, 0xF0, 0xF0};
@@ -86,6 +106,7 @@ struct AvatarStyle {
 const std::vector<wxColour>& AvatarSkinPalette();
 const std::vector<wxColour>& AvatarHairPalette();
 const std::vector<wxColour>& AvatarEyePalette();
+const std::vector<wxColour>& AvatarLipPalette();
 
 // Renders the full figure fitted and centred in `rect`, feet near its bottom
 // edge. `time` (seconds) drives the idle motion, `yaw` turns the figure about

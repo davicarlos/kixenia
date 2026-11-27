@@ -41,13 +41,18 @@ class AvatarEditorDialog : public wxDialog {
   AvatarStyle style_;
   wxWindow* preview_ = nullptr;
 
+  wxChoice* figure_ = nullptr;
   wxChoice* body_ = nullptr;
+  wxChoice* face_ = nullptr;
   wxChoice* hair_ = nullptr;
   wxChoice* eyes_ = nullptr;
   wxChoice* brows_ = nullptr;
   wxChoice* nose_ = nullptr;
   wxChoice* mouth_ = nullptr;
+  wxChoice* facial_hair_ = nullptr;
   wxChoice* top_ = nullptr;
+  wxChoice* bottom_ = nullptr;
+  wxChoice* shoes_ = nullptr;
   wxChoice* accessory_ = nullptr;
   wxSlider* height_ = nullptr;
   wxSlider* weight_ = nullptr;
@@ -55,6 +60,7 @@ class AvatarEditorDialog : public wxDialog {
   wxColourPickerCtrl* skin_ = nullptr;
   wxColourPickerCtrl* hair_colour_ = nullptr;
   wxColourPickerCtrl* eye_colour_ = nullptr;
+  wxColourPickerCtrl* lip_colour_ = nullptr;
   wxColourPickerCtrl* top_colour_ = nullptr;
   wxColourPickerCtrl* bottom_colour_ = nullptr;
   wxColourPickerCtrl* shoe_colour_ = nullptr;

@@ -23,6 +23,8 @@
 #include <wx/dcclient.h>
 #include <wx/dcbuffer.h>
 #include <wx/graphics.h>
+#include <wx/notebook.h>
+#include <wx/panel.h>
 #include <wx/sizer.h>
 #include <wx/slider.h>
 #include <wx/stattext.h>
@@ -167,33 +169,48 @@ AvatarEditorDialog::AvatarEditorDialog(wxWindow* parent,
       style_(style) {
   preview_ = new AvatarPreview(this, &style_);
 
-  body_ = MakeChoice(this, {_("Slim"), _("Regular"), _("Broad")});
-  hair_ = MakeChoice(this, {_("Short"), _("Spiky"), _("Long"), _("Bun"),
-                            _("Curly"), _("Bald")});
-  eyes_ = MakeChoice(this, {_("Round"), _("Happy"), _("Sleepy")});
-  brows_ =
-      MakeChoice(this, {_("Soft"), _("Thick"), _("Arched"), _("Thin")});
-  nose_ = MakeChoice(this, {_("Button"), _("Round nose"), _("Long")});
-  mouth_ = MakeChoice(this, {_("Smile"), _("Grin"), _("Neutral")});
-  top_ = MakeChoice(this,
-                    {_("T-shirt"), _("Hoodie"), _("Jacket"), _("Striped")});
-  accessory_ = MakeChoice(
-      this, {_("None"), _("Glasses"), _("Cap"), _("Headphones")});
+  // Three pages, like the groups of choices the console's editor has: the
+  // figure, the face and the clothes.
+  auto* book = new wxNotebook(this, wxID_ANY);
+  auto* body_page = new wxPanel(book);
+  auto* face_page = new wxPanel(book);
+  auto* clothes_page = new wxPanel(book);
 
-  auto picker = [this]() {
-    return new wxColourPickerCtrl(this, wxID_ANY, *wxBLACK);
+  figure_ = MakeChoice(body_page, {_("Masculine"), _("Feminine")});
+  body_ = MakeChoice(body_page, {_("Slim"), _("Regular"), _("Broad")});
+  face_ = MakeChoice(face_page, {_("Round face"), _("Oval"), _("Square")});
+  hair_ = MakeChoice(face_page, {_("Short"), _("Spiky"), _("Long"), _("Bun"),
+                                 _("Curly"), _("Bald")});
+  eyes_ = MakeChoice(face_page, {_("Round"), _("Happy"), _("Sleepy")});
+  brows_ =
+      MakeChoice(face_page, {_("Soft"), _("Thick"), _("Arched"), _("Thin")});
+  nose_ = MakeChoice(face_page, {_("Button"), _("Round nose"), _("Long")});
+  mouth_ = MakeChoice(face_page, {_("Smile"), _("Grin"), _("Neutral")});
+  facial_hair_ = MakeChoice(
+      face_page, {_("None"), _("Stubble"), _("Moustache"), _("Beard")});
+  top_ = MakeChoice(clothes_page,
+                    {_("T-shirt"), _("Hoodie"), _("Jacket"), _("Striped")});
+  bottom_ =
+      MakeChoice(clothes_page, {_("Trousers"), _("Shorts"), _("Skirt")});
+  shoes_ = MakeChoice(clothes_page, {_("Trainers"), _("Boots")});
+  accessory_ = MakeChoice(
+      clothes_page, {_("None"), _("Glasses"), _("Cap"), _("Headphones")});
+
+  auto picker = [](wxWindow* parent) {
+    return new wxColourPickerCtrl(parent, wxID_ANY, *wxBLACK);
   };
-  skin_ = picker();
-  hair_colour_ = picker();
-  eye_colour_ = picker();
-  top_colour_ = picker();
-  bottom_colour_ = picker();
-  shoe_colour_ = picker();
-  accessory_colour_ = picker();
+  skin_ = picker(body_page);
+  hair_colour_ = picker(face_page);
+  eye_colour_ = picker(face_page);
+  lip_colour_ = picker(face_page);
+  top_colour_ = picker(clothes_page);
+  bottom_colour_ = picker(clothes_page);
+  shoe_colour_ = picker(clothes_page);
+  accessory_colour_ = picker(clothes_page);
 
   // -10..10 maps to -1..1.
-  height_ = new wxSlider(this, wxID_ANY, 0, -10, 10);
-  weight_ = new wxSlider(this, wxID_ANY, 0, -10, 10);
+  height_ = new wxSlider(body_page, wxID_ANY, 0, -10, 10);
+  weight_ = new wxSlider(body_page, wxID_ANY, 0, -10, 10);
 
   // A picker with a row of suggested colours under it.
   auto with_palette = [this](wxColourPickerCtrl* p,
@@ -202,7 +219,7 @@ AvatarEditorDialog::AvatarEditorDialog(wxWindow* parent,
     box->Add(p, wxSizerFlags().Expand());
     auto* swatches = new wxBoxSizer(wxHORIZONTAL);
     for (const wxColour& c : palette) {
-      swatches->Add(new Swatch(this, c,
+      swatches->Add(new Swatch(p->GetParent(), c,
                                [this, p](const wxColour& picked) {
                                  p->SetColour(picked);
                                  OnChanged();
@@ -213,35 +230,65 @@ AvatarEditorDialog::AvatarEditorDialog(wxWindow* parent,
     return box;
   };
 
-  auto* grid = new wxFlexGridSizer(2, FromDIP(6), FromDIP(10));
-  grid->AddGrowableCol(1);
-  auto row = [&](const wxString& label, wxWindow* ctrl) {
-    grid->Add(new wxStaticText(this, wxID_ANY, label),
-              wxSizerFlags().CenterVertical());
-    grid->Add(ctrl, wxSizerFlags().Expand());
+  struct Page {
+    wxPanel* panel;
+    wxFlexGridSizer* grid;
   };
-  auto row_sizer = [&](const wxString& label, wxSizer* sizer) {
-    grid->Add(new wxStaticText(this, wxID_ANY, label),
-              wxSizerFlags().Border(wxTOP, FromDIP(4)));
-    grid->Add(sizer, wxSizerFlags().Expand());
+  auto make_page = [&](wxPanel* panel) {
+    auto* grid = new wxFlexGridSizer(2, FromDIP(6), FromDIP(10));
+    grid->AddGrowableCol(1);
+    auto* box = new wxBoxSizer(wxVERTICAL);
+    box->Add(grid, wxSizerFlags(1).Expand().Border(wxALL, FromDIP(10)));
+    panel->SetSizer(box);
+    return Page{panel, grid};
   };
-  row(_("Body"), body_);
-  row(_("Height"), height_);
-  row(_("Weight"), weight_);
-  row_sizer(_("Skin"), with_palette(skin_, AvatarSkinPalette()));
-  row(_("Hair"), hair_);
-  row_sizer(_("Hair colour"), with_palette(hair_colour_, AvatarHairPalette()));
-  row(_("Eyes"), eyes_);
-  row_sizer(_("Eye colour"), with_palette(eye_colour_, AvatarEyePalette()));
-  row(_("Eyebrows"), brows_);
-  row(_("Nose"), nose_);
-  row(_("Mouth"), mouth_);
-  row(_("Top"), top_);
-  row(_("Top colour"), top_colour_);
-  row(_("Trousers"), bottom_colour_);
-  row(_("Shoes"), shoe_colour_);
-  row(_("Accessory"), accessory_);
-  row(_("Accessory colour"), accessory_colour_);
+  auto row = [&](const Page& page, const wxString& label, wxWindow* ctrl) {
+    page.grid->Add(new wxStaticText(page.panel, wxID_ANY, label),
+                   wxSizerFlags().CenterVertical());
+    page.grid->Add(ctrl, wxSizerFlags().Expand());
+  };
+  auto row_sizer = [&](const Page& page, const wxString& label,
+                       wxSizer* sizer) {
+    page.grid->Add(new wxStaticText(page.panel, wxID_ANY, label),
+                   wxSizerFlags().Border(wxTOP, FromDIP(4)));
+    page.grid->Add(sizer, wxSizerFlags().Expand());
+  };
+
+  const Page body_rows = make_page(body_page);
+  row(body_rows, _("Figure"), figure_);
+  row(body_rows, _("Build"), body_);
+  row(body_rows, _("Height"), height_);
+  row(body_rows, _("Weight"), weight_);
+  row_sizer(body_rows, _("Skin"), with_palette(skin_, AvatarSkinPalette()));
+
+  const Page face_rows = make_page(face_page);
+  row(face_rows, _("Face shape"), face_);
+  row(face_rows, _("Hair"), hair_);
+  row_sizer(face_rows, _("Hair colour"),
+            with_palette(hair_colour_, AvatarHairPalette()));
+  row(face_rows, _("Eyes"), eyes_);
+  row_sizer(face_rows, _("Eye colour"),
+            with_palette(eye_colour_, AvatarEyePalette()));
+  row(face_rows, _("Eyebrows"), brows_);
+  row(face_rows, _("Nose"), nose_);
+  row(face_rows, _("Mouth"), mouth_);
+  row_sizer(face_rows, _("Lip colour"),
+            with_palette(lip_colour_, AvatarLipPalette()));
+  row(face_rows, _("Facial hair"), facial_hair_);
+
+  const Page clothes_rows = make_page(clothes_page);
+  row(clothes_rows, _("Top"), top_);
+  row(clothes_rows, _("Top colour"), top_colour_);
+  row(clothes_rows, _("Bottom"), bottom_);
+  row(clothes_rows, _("Bottom colour"), bottom_colour_);
+  row(clothes_rows, _("Shoes"), shoes_);
+  row(clothes_rows, _("Shoe colour"), shoe_colour_);
+  row(clothes_rows, _("Accessory"), accessory_);
+  row(clothes_rows, _("Accessory colour"), accessory_colour_);
+
+  book->AddPage(body_page, _("Body"));
+  book->AddPage(face_page, _("Face"));
+  book->AddPage(clothes_page, _("Clothes"));
 
   auto* shuffle = new wxButton(this, wxID_ANY, _("Shuffle"));
   auto* reset = new wxButton(this, wxID_ANY, _("Default"));
@@ -250,13 +297,13 @@ AvatarEditorDialog::AvatarEditorDialog(wxWindow* parent,
   tools->Add(reset, wxSizerFlags().Border(wxLEFT, FromDIP(6)));
 
   auto* right = new wxBoxSizer(wxVERTICAL);
-  right->Add(grid, wxSizerFlags().Expand());
+  right->Add(book, wxSizerFlags(1).Expand());
   right->AddSpacer(FromDIP(10));
   right->Add(tools);
 
   auto* body = new wxBoxSizer(wxHORIZONTAL);
   body->Add(preview_, wxSizerFlags(1).Expand());
-  body->Add(right, wxSizerFlags().Border(wxLEFT, FromDIP(14)));
+  body->Add(right, wxSizerFlags().Expand().Border(wxLEFT, FromDIP(14)));
 
   auto* outer = new wxBoxSizer(wxVERTICAL);
   outer->Add(body, wxSizerFlags(1).Expand().Border(wxALL, FromDIP(12)));
@@ -266,14 +313,16 @@ AvatarEditorDialog::AvatarEditorDialog(wxWindow* parent,
   SetSizerAndFit(outer);
 
   for (wxChoice* c :
-       {body_, hair_, eyes_, brows_, nose_, mouth_, top_, accessory_}) {
+       {figure_, body_, face_, hair_, eyes_, brows_, nose_, mouth_,
+        facial_hair_, top_, bottom_, shoes_, accessory_}) {
     c->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) { OnChanged(); });
   }
   for (wxSlider* slider : {height_, weight_}) {
     slider->Bind(wxEVT_SLIDER, [this](wxCommandEvent&) { OnChanged(); });
   }
   for (wxColourPickerCtrl* p :
-       {skin_, hair_colour_, eye_colour_, top_colour_, bottom_colour_,
+       {skin_, hair_colour_, eye_colour_, lip_colour_, top_colour_,
+        bottom_colour_,
         shoe_colour_, accessory_colour_}) {
     p->Bind(wxEVT_COLOURPICKER_CHANGED,
             [this](wxColourPickerEvent&) { OnChanged(); });
@@ -294,7 +343,13 @@ AvatarEditorDialog::AvatarEditorDialog(wxWindow* parent,
 }
 
 void AvatarEditorDialog::SyncControls() {
+  figure_->SetSelection(int(style_.figure));
   body_->SetSelection(int(style_.body));
+  face_->SetSelection(int(style_.face));
+  facial_hair_->SetSelection(int(style_.facial_hair));
+  bottom_->SetSelection(int(style_.bottom));
+  shoes_->SetSelection(int(style_.shoes));
+  lip_colour_->SetColour(style_.lip_colour);
   hair_->SetSelection(int(style_.hair));
   eyes_->SetSelection(int(style_.eyes));
   brows_->SetSelection(int(style_.brows));
@@ -314,7 +369,13 @@ void AvatarEditorDialog::SyncControls() {
 }
 
 void AvatarEditorDialog::OnChanged() {
+  style_.figure = AvatarStyle::Figure(figure_->GetSelection());
   style_.body = AvatarStyle::Body(body_->GetSelection());
+  style_.face = AvatarStyle::Face(face_->GetSelection());
+  style_.facial_hair = AvatarStyle::FacialHair(facial_hair_->GetSelection());
+  style_.bottom = AvatarStyle::Bottom(bottom_->GetSelection());
+  style_.shoes = AvatarStyle::Shoes(shoes_->GetSelection());
+  style_.lip_colour = lip_colour_->GetColour();
   style_.hair = AvatarStyle::Hair(hair_->GetSelection());
   style_.eyes = AvatarStyle::Eyes(eyes_->GetSelection());
   style_.brows = AvatarStyle::Brows(brows_->GetSelection());

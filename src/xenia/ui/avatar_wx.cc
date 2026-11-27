@@ -537,35 +537,49 @@ constexpr double kMouthY = 1.362;
 
 // The head is an ellipsoid whose lower half narrows into a rounded jaw and
 // whose cheeks fill out a little; (x, z) scale by height on the head.
-std::pair<double, double> HeadScale(double cy) {
+// The face shape changes how much the jaw narrows and how full the cheeks
+// are: round is the default, oval narrows into a pointed chin, square keeps a
+// wide jaw.
+std::pair<double, double> HeadScale(double cy, AvatarStyle::Face face) {
   const double low = std::max(0.0, -cy);
   const double cheek = std::exp(-std::pow((cy + 0.35) / 0.3, 2));
-  return {1.0 - 0.17 * low * low + 0.025 * cheek,
-          1.0 - 0.1 * low * low + 0.02 * cheek};
+  double jaw = 0.17, full = 0.025;
+  if (face == AvatarStyle::Face::kOval) {
+    jaw = 0.3;
+    full = 0.0;
+  } else if (face == AvatarStyle::Face::kSquare) {
+    jaw = 0.05;
+    full = 0.05;
+  }
+  const double chin = low * low * (face == AvatarStyle::Face::kSquare
+                                       ? std::pow(low, 2.0)
+                                       : 1.0);
+  return {1.0 - jaw * chin + full * cheek, 1.0 - jaw * 0.6 * chin + 0.02 * cheek};
 }
 
-V3 HeadPoint(double th, double ph) {
+V3 HeadPoint(double th, double ph, AvatarStyle::Face face) {
   const double cy = std::cos(th);
   const double s = std::sin(th);
-  const auto [fx, fz] = HeadScale(cy);
+  const auto [fx, fz] = HeadScale(cy, face);
   return kHead + V3(kHeadR.x * fx * s * std::sin(ph), kHeadR.y * cy,
                     kHeadR.z * fz * s * std::cos(ph));
 }
 
-double FaceZ(double x, double y) {
+double FaceZ(double x, double y, AvatarStyle::Face face) {
   const double cy = std::clamp((y - kHead.y) / kHeadR.y, -1.0, 1.0);
-  const auto [fx, fz] = HeadScale(cy);
+  const auto [fx, fz] = HeadScale(cy, face);
   const double dx = x / (kHeadR.x * fx);
   return kHead.z + kHeadR.z * fz * std::sqrt(std::max(0.0, 1 - cy * cy - dx * dx));
 }
 
 // Where a point on the front of the head lands in the face texture, which
 // wraps the head with its centre facing front.
-wxPoint2DDouble FaceTexel(double x, double y, int w, int h) {
+wxPoint2DDouble FaceTexel(double x, double y, int w, int h,
+                          AvatarStyle::Face face) {
   const double cy = std::clamp((y - kHead.y) / kHeadR.y, -1.0, 1.0);
   const double th = std::acos(cy);
   const double s = std::max(1e-6, std::sin(th));
-  const double fx = HeadScale(cy).first;
+  const double fx = HeadScale(cy, face).first;
   const double ph = std::asin(std::clamp(x / (kHeadR.x * fx * s), -1.0, 1.0));
   return {(0.5 + ph / (2 * kPi)) * w, th / kPi * h};
 }
@@ -588,7 +602,7 @@ Texture PaintFace(const AvatarStyle& s) {
     auto path_of = [&](const Points& pts, bool close) {
       auto path = gc->CreatePath();
       for (size_t i = 0; i < pts.size(); ++i) {
-        const auto t = FaceTexel(pts[i].first, pts[i].second, kW, kH);
+        const auto t = FaceTexel(pts[i].first, pts[i].second, kW, kH, s.face);
         if (i == 0) {
           path.MoveToPoint(t);
         } else {
@@ -622,7 +636,7 @@ Texture PaintFace(const AvatarStyle& s) {
       gc->StrokePath(path_of(pts, false));
     };
     auto glow = [&](double x, double y, double r, const wxColour& c) {
-      const auto t = FaceTexel(x, y, kW, kH);
+      const auto t = FaceTexel(x, y, kW, kH, s.face);
       const double rr = r * unit;
       gc->SetPen(*wxTRANSPARENT_PEN);
       gc->SetBrush(gc->CreateRadialGradientBrush(
@@ -660,7 +674,7 @@ Texture PaintFace(const AvatarStyle& s) {
       const double ix = x - 0.004 * side;
       const Rgb eye = ToRgb(s.eye_colour);
       fill(ellipse(ix, iris_y, 0.032, 0.037), ToColour(Scale(eye, 0.55)));
-      const auto ti = FaceTexel(ix, iris_y, kW, kH);
+      const auto ti = FaceTexel(ix, iris_y, kW, kH, s.face);
       gc->SetPen(*wxTRANSPARENT_PEN);
       gc->SetBrush(gc->CreateLinearGradientBrush(
           ti.m_x, ti.m_y - 0.034 * unit, ti.m_x, ti.m_y + 0.034 * unit,
@@ -684,7 +698,19 @@ Texture PaintFace(const AvatarStyle& s) {
         } else {
           lash.emplace_back(x - rx - 0.014, y + 0.012);
         }
-        stroke(lash, ink, 0.014);
+        stroke(lash, ink, s.figure == AvatarStyle::Figure::kFeminine ? 0.019
+                                                                      : 0.014);
+        if (s.figure == AvatarStyle::Figure::kFeminine) {
+          // Two lashes past the outer corner.
+          for (int k = 0; k < 2; ++k) {
+            const double a = (0.12 + 0.12 * k) * kPi;
+            const double ax = x + side * (rx + 0.002) * std::cos(a);
+            const double ay = y + (ry + 0.002) * std::sin(a);
+            stroke({{ax, ay},
+                    {ax + side * 0.014, ay + 0.012 + 0.004 * k}},
+                   ink, 0.007);
+          }
+        }
         stroke(ellipse(x, y, rx, ry, 1.25 * kPi, 1.75 * kPi, 12),
                ToColour(Scale(skin, 0.72)), 0.005);
       }
@@ -722,9 +748,59 @@ Texture PaintFace(const AvatarStyle& s) {
       stroke(pts, brow, brow_width);
     }
 
+    // Facial hair, painted under the mouth. The beard also gets volume as
+    // geometry; stubble and the moustache are only paint.
+    const Rgb hair_rgb = ToRgb(s.hair_colour);
+    if (s.facial_hair == AvatarStyle::FacialHair::kStubble ||
+        s.facial_hair == AvatarStyle::FacialHair::kBeard) {
+      // Under the beard's shell the paint is the beard's own colour, so the
+      // gap round the mouth reads as beard; stubble is a light shadow.
+      const wxColour shadow =
+          s.facial_hair == AvatarStyle::FacialHair::kBeard
+              ? ToColour(Scale(hair_rgb, 0.8))
+              : ToColour(Mix(skin, hair_rgb, 0.35), 150);
+      Points jaw;
+      for (int t = 0; t <= 24; ++t) {
+        const double a = kPi + kPi * t / 24;
+        jaw.emplace_back(0.2 * std::cos(a), kMouthY + 0.01 + 0.17 * std::sin(a));
+      }
+      jaw.emplace_back(0.2, kNoseY);
+      jaw.emplace_back(0.08, kMouthY + 0.05);
+      jaw.emplace_back(-0.08, kMouthY + 0.05);
+      jaw.emplace_back(-0.2, kNoseY);
+      fill(jaw, shadow);
+      if (s.facial_hair == AvatarStyle::FacialHair::kStubble) {
+        for (int i = 0; i < 700; ++i) {
+          const double fx = (Hash(i, 1, 9) - 0.5) * 0.36;
+          const double fy = kMouthY + 0.03 - Hash(i, 2, 9) * 0.17;
+          if (std::abs(fx) < 0.07 && fy > kMouthY - 0.04) {
+            continue;
+          }
+          fill(ellipse(fx, fy, 0.0022, 0.0022, 0, 2 * kPi, 6),
+               ToColour(Mix(skin, hair_rgb, 0.7), 140));
+        }
+      }
+    }
+    if (s.facial_hair == AvatarStyle::FacialHair::kMoustache ||
+        s.facial_hair == AvatarStyle::FacialHair::kBeard) {
+      Points tache;
+      for (int t = 0; t <= 20; ++t) {
+        const double f = t / 20.0;
+        const double x = -0.075 + 0.15 * f;
+        tache.emplace_back(x, kMouthY + 0.045 - 0.02 * std::pow(2 * f - 1, 2));
+      }
+      for (int t = 20; t >= 0; --t) {
+        const double f = t / 20.0;
+        const double x = -0.08 + 0.16 * f;
+        tache.emplace_back(
+            x, kMouthY + 0.018 - 0.022 * std::pow(std::abs(2 * f - 1), 3));
+      }
+      fill(tache, ToColour(Scale(hair_rgb, 0.92)));
+    }
+
     // Mouth.
     const wxColour lip =
-        ToColour(Mix(Scale(skin, 0.55), Rgb{0.66, 0.2, 0.24}, 0.5));
+        ToColour(Mix(Scale(skin, 0.6), ToRgb(s.lip_colour), 0.75));
     switch (s.mouth) {
       case AvatarStyle::Mouth::kGrin: {
         Points open;
@@ -797,8 +873,13 @@ Mesh BuildAvatar(const AvatarStyle& s) {
   } else if (s.body == AvatarStyle::Body::kBroad) {
     w = 1.18;
   }
-  const double leg_x = 0.092 * std::sqrt(w);
-  const double sx = 0.19 * w + 0.025;
+  // The feminine figure has narrower shoulders and waist and wider hips.
+  const bool fem = s.figure == AvatarStyle::Figure::kFeminine;
+  const double shoulder_f = fem ? 0.88 : 1.0;
+  const double waist_f = fem ? 0.86 : 1.0;
+  const double hip_f = fem ? 1.1 : 1.0;
+  const double leg_x = 0.092 * std::sqrt(w) * (fem ? 1.04 : 1.0);
+  const double sx = 0.19 * w * shoulder_f + 0.025;
 
   constexpr double kGlossCloth = 0.03, kGlossSkin = 0.1, kGlossHair = 0.2,
                    kGlossHard = 0.3;
@@ -817,36 +898,74 @@ Mesh BuildAvatar(const AvatarStyle& s) {
         V3(leg_x * 0.98 * side, 0.37, 0.005);
   }
 
-  // Legs, trousers slightly flared at the hem, and chunky rounded shoes.
+  // Legs: in trousers, or bare under shorts or a skirt. Then the shoes:
+  // chunky rounded trainers, or boots with a shaft up the shin.
+  const bool bare_legs = s.bottom != AvatarStyle::Bottom::kTrousers;
+  const bool boots = s.shoes == AvatarStyle::Shoes::kBoots;
   m.gloss = kGlossCloth;
   for (double side : {-1.0, 1.0}) {
     const bool left = side > 0;
+    const uint8_t upper = left ? kLegUpperL : kLegUpperR;
+    const uint8_t lower = left ? kLegLowerL : kLegLowerR;
     const double x = leg_x * side;
-    m.Use(left ? kLegUpperL : kLegUpperR, kTexDenim, 3, 2);
-    Limb(m, V3(x, 0.68, 0), V3(x * 0.98, 0.37, 0.005), 0.094 * std::sqrt(w),
-         0.078, bottom);
-    m.Use(left ? kLegLowerL : kLegLowerR, kTexDenim, 3, 2);
-    Limb(m, V3(x * 0.98, 0.37, 0.005), V3(x * 0.98, 0.13, 0), 0.078, 0.082,
-         bottom);
-    m.Use(left ? kLegLowerL : kLegLowerR, kTexLeather, 2, 2);
+    const V3 hip(x, 0.68, 0), knee(x * 0.98, 0.37, 0.005), ankle(x * 0.98, 0.13, 0);
+    if (bare_legs) {
+      m.gloss = kGlossSkin;
+      m.Use(upper);
+      Limb(m, hip, knee, 0.084 * std::sqrt(w), 0.064, skin);
+      m.Use(lower);
+      Limb(m, knee, ankle, 0.064, 0.052, skin);
+      m.gloss = kGlossCloth;
+      if (s.bottom == AvatarStyle::Bottom::kShorts) {
+        const V3 hem = hip + (knee - hip) * 0.62;
+        m.Use(upper, kTexDenim, 3, 2);
+        Limb(m, hip, hem, 0.1 * std::sqrt(w), 0.094, bottom);
+        Ring(m, hem, knee - hip, V3(1, 0, 0), 0.092, 0.092, 0.012,
+             Scale(bottom, 0.9));
+      }
+    } else {
+      m.Use(upper, kTexDenim, 3, 2);
+      Limb(m, hip, knee, 0.094 * std::sqrt(w), 0.078, bottom);
+      m.Use(lower, kTexDenim, 3, 2);
+      Limb(m, knee, ankle, 0.078, 0.082, bottom);
+    }
+    m.Use(lower, kTexLeather, 2, 2);
     m.gloss = kGlossHard * 0.6;
     const double toe = 0.055;
-    const Rgb sole = (shoe.r + shoe.g + shoe.b) > 2.4 ? Scale(shoe, 0.8)
-                                                       : Rgb{0.95, 0.95, 0.93};
+    const Rgb sole = boots ? Scale(shoe, 0.55)
+                     : (shoe.r + shoe.g + shoe.b) > 2.4 ? Scale(shoe, 0.8)
+                                                        : Rgb{0.95, 0.95, 0.93};
     const Rgb cap = Scale(shoe, 1.08);
-    Blob(m, V3(x, 0.075, toe), V3(0.088, 0.07, 0.15),
-         [shoe, cap](const V3& p) { return p.z > 0.14 ? cap : shoe; }, nullptr,
-         0.7, 0.75, 16, 24);
-    m.Use(left ? kLegLowerL : kLegLowerR);
+    if (boots) {
+      Limb(m, V3(x * 0.98, 0.11, 0.0), V3(x * 0.98, 0.3, 0.004), 0.09, 0.086,
+           shoe, 18);
+      Ring(m, V3(x * 0.98, 0.3, 0.004), V3(0, 1, 0), V3(1, 0, 0), 0.086,
+           0.086, 0.014, Scale(shoe, 0.85));
+    }
+    Blob(m, V3(x, 0.075, toe), V3(0.088, boots ? 0.075 : 0.07, 0.15),
+         [shoe, cap, boots](const V3& p) {
+           return !boots && p.z > 0.14 ? cap : shoe;
+         },
+         nullptr, 0.7, 0.75, 16, 24);
+    m.Use(lower);
     Blob(m, V3(x, 0.022, toe), V3(0.094, 0.024, 0.158), Solid(sole), nullptr,
          0.4, 0.7, 10, 24);
     m.gloss = kGlossCloth;
   }
   m.Use(kRoot, kTexDenim, 6, 2);
-  Loft(m, 0.56, 0.8,
-       {{0.0, 0.165 * w, 0.11, 0}, {0.4, 0.184 * w, 0.118, 0},
-        {1.0, 0.15 * w, 0.1, 0}},
-       0.75, 0.35, 0.0, Solid(bottom), 14, 36);
+  if (s.bottom == AvatarStyle::Bottom::kSkirt) {
+    // A bell from the waist to above the knee, closed underneath.
+    Loft(m, 0.42, 0.8,
+         {{0.0, 0.26 * w * hip_f, 0.19, 0.0},
+          {0.6, 0.185 * w, 0.122, 0.0},
+          {1.0, 0.15 * w, 0.1, 0.0}},
+         0.9, 0.06, 0.0, Solid(bottom), 18, 40);
+  } else {
+    Loft(m, 0.56, 0.8,
+         {{0.0, 0.165 * w * hip_f, 0.11, 0}, {0.4, 0.184 * w * hip_f, 0.118, 0},
+          {1.0, 0.15 * w, 0.1, 0}},
+         0.75, 0.35, 0.0, Solid(bottom), 14, 36);
+  }
 
   // Torso: a tapered shape, the waist narrower than the chest, rounding off
   // into the shoulders, with the shirt's hem over the trousers.
@@ -855,17 +974,19 @@ Mesh BuildAvatar(const AvatarStyle& s) {
   if (s.top == AvatarStyle::Top::kStriped) {
     top_tex = kTexStripes;
   }
-  const std::vector<LoftKey> torso = {{0.0, 0.198 * w, 0.13, 0.0},
-                                      {0.22, 0.186 * w, 0.122, 0.0},
-                                      {0.62, 0.212 * w, 0.138, 0.008},
-                                      {0.85, 0.222 * w, 0.122, 0.0},
-                                      {1.0, 0.2 * w, 0.11, 0.0}};
+  const std::vector<LoftKey> torso = {
+      {0.0, 0.198 * w * std::max(waist_f, hip_f * 0.95), 0.13, 0.0},
+      {0.22, 0.186 * w * waist_f, 0.122, 0.0},
+      {0.62, 0.212 * w * shoulder_f, fem ? 0.148 : 0.138, fem ? 0.014 : 0.008},
+      {0.85, 0.222 * w * shoulder_f, 0.122, 0.0},
+      {1.0, 0.2 * w * shoulder_f, 0.11, 0.0}};
   const double torso_y0 = 0.66, torso_y1 = 1.24, torso_round = 0.2;
   m.Use(kChest, top_tex, 8, top_tex == kTexStripes ? 3 : 4);
   Loft(m, torso_y0, torso_y1, torso, 0.82, 0.0, torso_round, top_fn, 26, 44);
   // The hem: a rolled edge over the trousers.
-  Ring(m, V3(0, torso_y0 + 0.005, 0), V3(0, 1, 0), V3(1, 0, 0), 0.196 * w,
-       0.128, 0.014, Scale(top, 0.92));
+  Ring(m, V3(0, torso_y0 + 0.005, 0), V3(0, 1, 0), V3(1, 0, 0),
+       0.196 * w * std::max(waist_f, hip_f * 0.95), 0.128, 0.014,
+       Scale(top, 0.92));
   auto torso_front = [&](double y) {
     const double t = (y - torso_y0) / (torso_y1 - torso_y0);
     const LoftKey k = LoftAt(torso, t);
@@ -960,11 +1081,13 @@ Mesh BuildAvatar(const AvatarStyle& s) {
   m.Use(kHeadBone, kTexFace, 1, 1);
   AddSurface(
       m, 36, 56,
-      [](double u, double v) { return HeadPoint(u * kPi, v * 2 * kPi - kPi); },
+      [&s](double u, double v) {
+        return HeadPoint(u * kPi, v * 2 * kPi - kPi, s.face);
+      },
       [](double, double) { return kHead; }, Solid(white));
   m.Use(kHeadBone);
   for (double side : {-1.0, 1.0}) {
-    const double ex = kHeadR.x * HeadScale(-0.05).first - 0.012;
+    const double ex = kHeadR.x * HeadScale(-0.05, s.face).first - 0.012;
     Blob(m, V3(ex * side, kEyeY - 0.03, -0.01), V3(0.034, 0.058, 0.04),
          Solid(skin_dark), nullptr, 1, 1, 10, 12);
     Blob(m, V3((ex + 0.012) * side, kEyeY - 0.03, 0.0),
@@ -973,19 +1096,38 @@ Mesh BuildAvatar(const AvatarStyle& s) {
   }
   switch (s.nose) {
     case AvatarStyle::Nose::kRound:
-      Blob(m, V3(0, kNoseY, FaceZ(0, kNoseY) - 0.01), V3(0.036, 0.032, 0.036),
+      Blob(m, V3(0, kNoseY, FaceZ(0, kNoseY, s.face) - 0.01), V3(0.036, 0.032, 0.036),
            Solid(Scale(skin, 0.98)), nullptr, 1, 1, 12, 14);
       break;
     case AvatarStyle::Nose::kLong:
-      Blob(m, V3(0, kNoseY + 0.006, FaceZ(0, kNoseY) + 0.002),
+      Blob(m, V3(0, kNoseY + 0.006, FaceZ(0, kNoseY, s.face) + 0.002),
            V3(0.024, 0.048, 0.044), Solid(Scale(skin, 0.97)), nullptr, 1, 1,
            12, 14);
       break;
     default:
-      Blob(m, V3(0, kNoseY + 0.004, FaceZ(0, kNoseY) - 0.008),
+      Blob(m, V3(0, kNoseY + 0.004, FaceZ(0, kNoseY, s.face) - 0.008),
            V3(0.026, 0.028, 0.028), Solid(Scale(skin, 0.97)), nullptr, 1, 1,
            10, 12);
       break;
+  }
+
+  // A beard: a shell over the jaw with a gap for the mouth.
+  if (s.facial_hair == AvatarStyle::FacialHair::kBeard) {
+    m.gloss = kGlossHair;
+    m.Use(kHeadBone, kTexHair, 2, 1);
+    AddSurface(
+        m, 30, 48,
+        [&s](double u, double v) {
+          const V3 p = HeadPoint(u * kPi, v * 2 * kPi - kPi, s.face);
+          return kHead + Mul(p - kHead, V3(1.05, 1.03, 1.07));
+        },
+        [](double, double) { return kHead; }, Solid(Scale(hair, 0.95)),
+        [](const V3& p) {
+          const bool mouth = std::abs(p.x) < 0.085 && p.y > kMouthY - 0.035 &&
+                             p.y < kMouthY + 0.03;
+          const double top = kMouthY + 0.03 + 0.5 * std::max(0.0, std::abs(p.x) - 0.08);
+          return p.y < std::min(top, kNoseY) && p.z > kHead.z - 0.06 && !mouth;
+        });
   }
 
   // Hair. Under a cap only the part it leaves visible.
@@ -1071,7 +1213,7 @@ Mesh BuildAvatar(const AvatarStyle& s) {
   m.Use(kHeadBone);
   switch (s.accessory) {
     case AvatarStyle::Accessory::kGlasses: {
-      const double zf = FaceZ(kEyeX, kEyeY) + 0.03;
+      const double zf = FaceZ(kEyeX, kEyeY, s.face) + 0.03;
       for (double side : {-1.0, 1.0}) {
         Ring(m, V3(kEyeX * side, kEyeY, zf), V3(0, 0, 1), V3(1, 0, 0), 0.062,
              0.054, 0.01, acc);
@@ -1534,6 +1676,15 @@ const std::vector<wxColour>& AvatarEyePalette() {
   return palette;
 }
 
+const std::vector<wxColour>& AvatarLipPalette() {
+  static const std::vector<wxColour> palette = {
+      wxColour(0xC8, 0x80, 0x78), wxColour(0xB4, 0x5E, 0x62),
+      wxColour(0x9C, 0x4A, 0x4E), wxColour(0x7A, 0x3A, 0x3A),
+      wxColour(0xD0, 0x3A, 0x4A), wxColour(0xA0, 0x24, 0x48),
+      wxColour(0xE0, 0x7A, 0x9A), wxColour(0x6A, 0x2A, 0x4A)};
+  return palette;
+}
+
 AvatarStyle AvatarStyle::Random() {
   static std::mt19937 rng{std::random_device{}()};
   auto pick = [](int count) {
@@ -1550,7 +1701,17 @@ AvatarStyle AvatarStyle::Random() {
   };
 
   AvatarStyle s;
+  s.figure = static_cast<Figure>(pick(int(Figure::kCount)));
   s.body = static_cast<Body>(pick(int(Body::kCount)));
+  s.face = static_cast<Face>(pick(int(Face::kCount)));
+  s.facial_hair = s.figure == Figure::kFeminine
+                      ? FacialHair::kNone
+                      : static_cast<FacialHair>(pick(int(FacialHair::kCount)));
+  s.bottom = static_cast<Bottom>(pick(int(Bottom::kCount)));
+  if (s.figure == Figure::kMasculine && s.bottom == Bottom::kSkirt) {
+    s.bottom = Bottom::kTrousers;
+  }
+  s.shoes = static_cast<Shoes>(pick(int(Shoes::kCount)));
   s.hair = static_cast<Hair>(pick(int(Hair::kCount)));
   s.eyes = static_cast<Eyes>(pick(int(Eyes::kCount)));
   s.brows = static_cast<Brows>(pick(int(Brows::kCount)));
@@ -1563,6 +1724,7 @@ AvatarStyle AvatarStyle::Random() {
   s.skin = from(AvatarSkinPalette());
   s.hair_colour = from(AvatarHairPalette());
   s.eye_colour = from(AvatarEyePalette());
+  s.lip_colour = from(AvatarLipPalette());
   s.top_colour = vivid();
   s.bottom_colour = Shade(vivid(), 0.6);
   s.shoe_colour = pick(2) ? wxColour(0xF0, 0xF0, 0xF0) : vivid();
@@ -1571,7 +1733,10 @@ AvatarStyle AvatarStyle::Random() {
 }
 
 bool AvatarStyle::operator==(const AvatarStyle& o) const {
-  return body == o.body && hair == o.hair && eyes == o.eyes &&
+  return figure == o.figure && body == o.body && face == o.face &&
+         facial_hair == o.facial_hair && bottom == o.bottom &&
+         shoes == o.shoes && lip_colour == o.lip_colour && hair == o.hair &&
+         eyes == o.eyes &&
          brows == o.brows && nose == o.nose && mouth == o.mouth &&
          top == o.top && accessory == o.accessory && height == o.height &&
          weight == o.weight && skin == o.skin &&
@@ -1628,7 +1793,12 @@ AvatarStyle LoadAvatarStyle(const std::filesystem::path& path) {
            xe::strip_pii(xe::path_to_utf8(path)), e.description());
     return s;
   }
+  ReadEnum(tbl, "figure", s.figure);
   ReadEnum(tbl, "body", s.body);
+  ReadEnum(tbl, "face", s.face);
+  ReadEnum(tbl, "facial_hair", s.facial_hair);
+  ReadEnum(tbl, "bottom", s.bottom);
+  ReadEnum(tbl, "shoes", s.shoes);
   ReadEnum(tbl, "hair", s.hair);
   ReadEnum(tbl, "eyes", s.eyes);
   ReadEnum(tbl, "brows", s.brows);
@@ -1641,6 +1811,7 @@ AvatarStyle LoadAvatarStyle(const std::filesystem::path& path) {
   ReadColour(tbl, "skin", s.skin);
   ReadColour(tbl, "hair_colour", s.hair_colour);
   ReadColour(tbl, "eye_colour", s.eye_colour);
+  ReadColour(tbl, "lip_colour", s.lip_colour);
   ReadColour(tbl, "top_colour", s.top_colour);
   ReadColour(tbl, "bottom_colour", s.bottom_colour);
   ReadColour(tbl, "shoe_colour", s.shoe_colour);
@@ -1653,7 +1824,12 @@ bool SaveAvatarStyle(const std::filesystem::path& path,
   std::error_code ec;
   std::filesystem::create_directories(path.parent_path(), ec);
   toml::table tbl;
+  tbl.insert("figure", int64_t(s.figure));
   tbl.insert("body", int64_t(s.body));
+  tbl.insert("face", int64_t(s.face));
+  tbl.insert("facial_hair", int64_t(s.facial_hair));
+  tbl.insert("bottom", int64_t(s.bottom));
+  tbl.insert("shoes", int64_t(s.shoes));
   tbl.insert("hair", int64_t(s.hair));
   tbl.insert("eyes", int64_t(s.eyes));
   tbl.insert("brows", int64_t(s.brows));
@@ -1666,6 +1842,7 @@ bool SaveAvatarStyle(const std::filesystem::path& path,
   tbl.insert("skin", ColourToString(s.skin));
   tbl.insert("hair_colour", ColourToString(s.hair_colour));
   tbl.insert("eye_colour", ColourToString(s.eye_colour));
+  tbl.insert("lip_colour", ColourToString(s.lip_colour));
   tbl.insert("top_colour", ColourToString(s.top_colour));
   tbl.insert("bottom_colour", ColourToString(s.bottom_colour));
   tbl.insert("shoe_colour", ColourToString(s.shoe_colour));

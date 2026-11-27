@@ -1951,3 +1951,69 @@ msgstr "Pequeno"
 
 msgid "Round nose"
 msgstr "Redondo"
+
+msgid "Masculine"
+msgstr "Masculina"
+
+msgid "Feminine"
+msgstr "Feminina"
+
+msgid "Figure"
+msgstr "Silhueta"
+
+msgid "Build"
+msgstr "Porte"
+
+msgid "Round face"
+msgstr "Redondo"
+
+msgid "Oval"
+msgstr "Oval"
+
+msgid "Square"
+msgstr "Quadrado"
+
+msgid "Face shape"
+msgstr "Formato do rosto"
+
+msgid "Stubble"
+msgstr "Barba por fazer"
+
+msgid "Moustache"
+msgstr "Bigode"
+
+msgid "Beard"
+msgstr "Barba"
+
+msgid "Facial hair"
+msgstr "Barba e bigode"
+
+msgid "Lip colour"
+msgstr "Cor dos lábios"
+
+msgid "Shorts"
+msgstr "Bermuda"
+
+msgid "Skirt"
+msgstr "Saia"
+
+msgid "Bottom"
+msgstr "Parte de baixo"
+
+msgid "Bottom colour"
+msgstr "Cor da parte de baixo"
+
+msgid "Trainers"
+msgstr "Tênis"
+
+msgid "Boots"
+msgstr "Botas"
+
+msgid "Shoe colour"
+msgstr "Cor dos sapatos"
+
+msgid "Face"
+msgstr "Rosto"
+
+msgid "Clothes"
+msgstr "Roupas"
