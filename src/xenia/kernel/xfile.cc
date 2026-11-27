@@ -440,6 +440,49 @@ X_STATUS XFile::Write(uint32_t buffer_guest_address, uint32_t buffer_length,
   return result;
 }
 
+X_STATUS XFile::WriteGather(uint32_t segments_guest_address, uint32_t length,
+                            uint64_t byte_offset, uint32_t* out_bytes_written,
+                            uint32_t apc_context, bool notify_completion) {
+  X_STATUS result = X_STATUS_SUCCESS;
+  uint32_t written_total = 0;
+  RunSynchronousIo([&]() {
+    // FILE_SEGMENT_ELEMENT entries, read as plain pointers as in ReadScatter.
+    xe::be<uint32_t>* segments = reinterpret_cast<xe::be<uint32_t>*>(
+        memory()->TranslateVirtual(segments_guest_address));
+    constexpr uint32_t page_size = 4096;
+    uint32_t remain = length;
+    while (remain) {
+      uint32_t chunk = remain;
+      uint32_t chunk_buffer = *segments;
+      if (chunk > page_size) {
+        chunk = page_size;
+        segments++;
+      }
+      uint32_t bytes_written = 0;
+      // At the current position the writes follow on by themselves; the
+      // end-of-file marker keeps appending.
+      uint64_t offset = byte_offset;
+      if (byte_offset != uint64_t(-1) && byte_offset != kEndOfFile) {
+        offset = byte_offset + written_total;
+      }
+      result = WriteInternal(chunk_buffer, chunk, offset, &bytes_written,
+                             apc_context, false);
+      if (result != X_STATUS_SUCCESS) {
+        break;
+      }
+      written_total += bytes_written;
+      remain -= chunk;
+    }
+  });
+  if (out_bytes_written) {
+    *out_bytes_written = written_total;
+  }
+  if (notify_completion) {
+    NotifyCompletion(result, written_total, apc_context);
+  }
+  return result;
+}
+
 X_STATUS XFile::WriteInternal(uint32_t buffer_guest_address,
                               uint32_t buffer_length, uint64_t byte_offset,
                               uint32_t* out_bytes_written, uint32_t apc_context,

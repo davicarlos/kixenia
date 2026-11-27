@@ -171,12 +171,20 @@ void ChoosePlayers(uint8_t* frame, uint32_t engaged_id,
                                                       kNuiSkeletonUserIndex);
       out->engaged_enrollment = skeleton.enrollment();
     }
-    const Vec3 position = skeleton.position();
-    float score = std::sqrt(position.x * position.x + position.z * position.z);
-    if (state == kNuiStateTracked) {
-      score -= 0.3f;
+    // The engaged player scores 0.0 (0x8198B29C, from 0x815F46E8), so it
+    // keeps the first slot whoever stands closer; the others score by their
+    // distance across the floor, a tracked one 0.3 m less, at least 0.1.
+    float score;
+    if (engaged_id && id == engaged_id) {
+      score = 0.0f;
+    } else {
+      const Vec3 position = skeleton.position();
+      score = std::sqrt(position.x * position.x + position.z * position.z);
+      if (state == kNuiStateTracked) {
+        score -= 0.3f;
+      }
+      score = std::max(score, 0.1f);
     }
-    score = std::max(score, 0.1f);
     uint32_t candidate = id;
     for (uint32_t slot = 0; slot < 2; ++slot) {
       if (score < chosen_scores[slot]) {

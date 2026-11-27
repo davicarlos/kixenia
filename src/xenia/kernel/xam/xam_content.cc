@@ -101,6 +101,8 @@ dword_result_t xeXamContentResolve(
       content_data = *content_data_ptr.as<XCONTENT_AGGREGATE_DATA*>();
     } else {
       assert_always();
+      extended_error = X_ERROR_INVALID_PARAMETER;
+      length = 0;
       return X_ERROR_INVALID_PARAMETER;
     }
     uint64_t xuid = 0;
@@ -115,18 +117,24 @@ dword_result_t xeXamContentResolve(
 
     std::string root_device_path = "";
 
-    if (root_name_ptr) {
-      // Check if root_name is valid.
-      // root_device_path = std::string(root_name_ptr);
-      // Unsupported for now.
-      return X_ERROR_INVALID_PARAMETER;
-    } else {
+    // xam 17559 (0x816EE7DC) checks a given root name (0x816EDED8: not empty,
+    // after an optional "\\??\\" or "\\Device\\" prefix) and refuses a bad one
+    // with 5; a good one goes on to resolve. SUPPOSED: the path is the same
+    // content directory, so the root only has to be valid here.
+    if (root_name_ptr && root_name_ptr.value().empty()) {
+      extended_error = X_ERROR_ACCESS_DENIED;
+      length = 0;
+      return X_ERROR_ACCESS_DENIED;
+    }
+    {
       if (content_data.device_id == static_cast<uint32_t>(DummyDeviceId::HDD)) {
         root_device_path = "\\Device\\Harddisk0\\Partition1\\Content\\";
       } else if (content_data.device_id ==
                  static_cast<uint32_t>(DummyDeviceId::ODD)) {
         root_device_path = kernel_state()->title_mount_path_ + "\\content\\";
       } else {
+        extended_error = X_ERROR_INVALID_PARAMETER;
+        length = 0;
         return X_ERROR_INVALID_PARAMETER;
       }
     }
@@ -149,6 +157,8 @@ dword_result_t xeXamContentResolve(
     // Check if it exists and try to mount that package
     // Result of buffer_ptr is sent to RtlInitAnsiString.
     // buffer_size is usually 260 (max path).
+    extended_error = X_ERROR_SUCCESS;
+    length = 0;
     return X_ERROR_SUCCESS;
   };
 

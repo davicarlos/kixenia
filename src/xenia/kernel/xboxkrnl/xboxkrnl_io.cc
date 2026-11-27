@@ -1194,17 +1194,51 @@ dword_result_t IoDismountVolumeByFileHandle_entry(dword_t file_handle) {
 }
 DECLARE_XBOXKRNL_EXPORT1(IoDismountVolumeByFileHandle, kFileSystem, kStub);
 
-// The write counterpart of NtReadFileScatter. It isn't implemented, so it says
-// so: an undefined export returned success without writing, which would have
-// told a title its data was saved when it wasn't.
+// Kernel 17559 (0x8006CF70) runs the NtWriteFile path (0x8006CB20) with the
+// segment flag: the same checks as NtReadFileScatter, writing the segments'
+// buffers in order.
 dword_result_t NtWriteFileGather_entry(
-    dword_t file_handle, dword_t event_handle, dword_t apc_routine,
-    dword_t apc_context, dword_t io_status_block, dword_t segment_array,
-    dword_t length, dword_t byte_offset) {
-  LogDriverStubOnce("NtWriteFileGather");
-  return X_STATUS_NOT_IMPLEMENTED;
+    dword_t file_handle, dword_t event_handle, lpvoid_t apc_routine_ptr,
+    lpvoid_t apc_context, pointer_t<X_IO_STATUS_BLOCK> io_status_block,
+    lpdword_t segment_array, dword_t length, lpqword_t byte_offset_ptr) {
+  X_STATUS result = X_STATUS_SUCCESS;
+
+  auto ev = kernel_state()->object_table()->LookupObject<XEvent>(event_handle);
+  if (event_handle && !ev) {
+    result = X_STATUS_INVALID_HANDLE;
+  }
+
+  auto file = kernel_state()->object_table()->LookupObject<XFile>(file_handle);
+  uint64_t byte_offset = 0;
+  if (!file) {
+    result = X_STATUS_INVALID_HANDLE;
+  } else if (XSUCCEEDED(result) &&
+             (file->is_buffered() || file->device()->name() == "STFS")) {
+    // Gather writes need an unbuffered handle, as scatter reads do.
+    result = X_STATUS_INVALID_PARAMETER;
+  } else if (XSUCCEEDED(result)) {
+    result = ValidateRequest(file.get(), static_cast<uint32_t>(apc_routine_ptr),
+                             byte_offset_ptr, true, &byte_offset);
+  }
+
+  if (XSUCCEEDED(result)) {
+    uint32_t segments_address = segment_array.guest_address();
+    uint32_t write_length = length;
+    uint32_t apc_context_address = apc_context.guest_address();
+    result = SubmitRequest(
+        file, ev, static_cast<uint32_t>(apc_routine_ptr), apc_context_address,
+        io_status_block, io_status_block.guest_address(),
+        CompletesAsync(file.get(), write_length, byte_offset, true),
+        [file, segments_address, write_length, byte_offset,
+         apc_context_address](uint32_t* bytes_written) {
+          return file->WriteGather(segments_address, write_length, byte_offset,
+                                   bytes_written, apc_context_address, false);
+        });
+  }
+
+  return result;
 }
-DECLARE_XBOXKRNL_EXPORT1(NtWriteFileGather, kFileSystem, kStub);
+DECLARE_XBOXKRNL_EXPORT1(NtWriteFileGather, kFileSystem, kImplemented);
 
 }  // namespace xboxkrnl
 }  // namespace kernel

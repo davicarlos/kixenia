@@ -700,6 +700,50 @@ dword_result_t ObInsertObject_entry(dword_t object,
   // |pointer_bias| more, which it later drops with ObDereferenceObject.
   auto guest_object = object_ref<XGuestObject>(
       new XGuestObject(kernel_state(), object, header->object_type_ptr));
+
+  // A name another object has (kernel 17559, 0x8008B7BC..0x8008B8CC): without
+  // OBJ_OPENIF it is STATUS_OBJECT_NAME_COLLISION; with it, an object of the
+  // same type is opened instead (STATUS_OBJECT_NAME_EXISTS) and the new one
+  // dropped, and another type is STATUS_OBJECT_TYPE_MISMATCH.
+  if (attributes && attributes->name_ptr) {
+    auto name = util::TranslateAnsiStringAddress(kernel_memory(),
+                                                 attributes->name_ptr);
+    X_HANDLE existing_handle = 0;
+    if (!name.empty() &&
+        XSUCCEEDED(kernel_state()->object_table()->GetObjectByName(
+            name, &existing_handle))) {
+      auto existing =
+          kernel_state()->object_table()->LookupObject<XObject>(
+              existing_handle);
+      // GetObjectByName took a reference for the caller.
+      if (existing) {
+        existing->ReleaseHandle();
+      }
+      guest_object->ReleaseHandle();
+      RunPendingGuestObjectDeletes();
+      constexpr uint32_t kObjOpenIf = 0x80;
+      if (!existing || !(attributes->attributes & kObjOpenIf)) {
+        return X_STATUS_OBJECT_NAME_COLLISION;
+      }
+      uint32_t existing_type = existing->guest_object_type();
+      if (!existing_type) {
+        auto& types =
+            kernel_state()->host_object_type_enum_to_guest_object_type_ptr_;
+        auto it = types.find(existing->type());
+        existing_type = it != types.end() ? it->second : 0;
+      }
+      if (existing_type != header->object_type_ptr) {
+        return X_STATUS_OBJECT_TYPE_MISMATCH;
+      }
+      existing->RetainHandle();
+      for (uint32_t i = 0; i < pointer_bias; ++i) {
+        existing->RetainHandle();
+      }
+      *out_handle = existing->handle();
+      return X_STATUS_OBJECT_NAME_EXISTS;
+    }
+  }
+
   for (uint32_t i = 0; i < pointer_bias; ++i) {
     guest_object->RetainHandle();
   }

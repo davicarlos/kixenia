@@ -194,9 +194,12 @@ void XObject::SetAttributes(uint32_t obj_attributes_ptr) {
   auto name = util::TranslateAnsiStringAddress(
       memory(), xe::load_and_swap<uint32_t>(
                     memory()->TranslateVirtual(obj_attributes_ptr + 4)));
-  if (!name.empty()) {
+  // Only a name this object got is its own: deleting an object whose name
+  // collided must not take the name from the one that has it.
+  if (!name.empty() &&
+      XSUCCEEDED(kernel_state_->object_table()->AddNameMapping(
+          name, handles_[0]))) {
     name_ = std::string(name);
-    kernel_state_->object_table()->AddNameMapping(name_, handles_[0]);
   }
 }
 
