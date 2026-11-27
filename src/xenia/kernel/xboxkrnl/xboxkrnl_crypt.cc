@@ -19,6 +19,7 @@
 #include "xenia/base/platform.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/shim_utils.h"
+#include "xenia/kernel/util/title_hash_plan.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_crypt.h"
 #include "xenia/kernel/xboxkrnl/xecrypt_rotsum.h"
 #include "xenia/kernel/util/key_copy.h"
@@ -801,25 +802,93 @@ dword_result_t XeKeysQwNeRsaPrvCrypt_entry(dword_t key_id, lpvoid_t input,
 }
 DECLARE_XBOXKRNL_EXPORT1(XeKeysQwNeRsaPrvCrypt, kNone, kSketchy);
 
-// XexTitleHash(key, key_size, out, out_size) (kernel 17559 0x8007E610):
-// HMAC-SHA1 com a chave do chamador sobre as páginas da imagem dos módulos do
-// título, menos até 3 faixas que o kernel exclui. Aqui: a imagem inteira do
-// executável, sem exclusões (as faixas não estão provadas e o emulador muda os
-// thunks de import), então o resultado não bate com o do console.
+// The .rdata and .text sections of a module's PE image, as 0x8007DF38 finds
+// them: e_lfanew at +60, the section table after the optional header, each
+// section's VirtualSize at +8 and VirtualAddress at +12 (little endian).
+static bool TitleHashSections(uint32_t base, util::TitleHashRange& rdata,
+                              util::TitleHashRange& text) {
+  auto* image = kernel_memory()->TranslateVirtual<const uint8_t*>(base);
+  auto le32 = [](const uint8_t* p) {
+    return uint32_t(p[0]) | uint32_t(p[1]) << 8 | uint32_t(p[2]) << 16 |
+           uint32_t(p[3]) << 24;
+  };
+  auto le16 = [](const uint8_t* p) { return uint32_t(p[0]) | uint32_t(p[1]) << 8; };
+  const uint8_t* nt = image + le32(image + 60);
+  const uint32_t section_count = le16(nt + 4 + 2);
+  const uint8_t* section = nt + 24 + le16(nt + 4 + 16);
+  bool have_rdata = false, have_text = false;
+  for (uint32_t i = 0; i < section_count; ++i, section += 40) {
+    const util::TitleHashRange range = {base + le32(section + 12),
+                                        base + le32(section + 12) +
+                                            le32(section + 8)};
+    if (!have_rdata && std::memcmp(section, ".rdata\0\0", 8) == 0) {
+      rdata = range;
+      have_rdata = true;
+    } else if (!have_text && std::memcmp(section, ".text\0\0\0", 8) == 0) {
+      text = range;
+      have_text = true;
+    }
+  }
+  return have_rdata && have_text;
+}
+
+// XexTitleHash(key, key_size, out, out_size) (kernel 17559 0x8007E610): an
+// HMAC-SHA1 with the caller's key over the title's modules (up to 28, in load
+// order), page by page, of the pages marked code or read-only data, less the
+// import records and the export table header the loader writes (see
+// util/title_hash_plan.h). Described from its control flow only.
 dword_result_t XexTitleHash_entry(lpvoid_t key, dword_t key_size,
                                   lpvoid_t out, dword_t out_size) {
-  auto module = kernel_state()->GetExecutableModule();
-  if (!module || !module->xex_module()) {
+  auto modules = kernel_state()->GetUserModules();
+  if (modules.size() > 28) {
+    return 0xC000008C;  // STATUS_ARRAY_BOUNDS_EXCEEDED
+  }
+  if (modules.empty()) {
     return X_STATUS_UNSUCCESSFUL;
   }
-  const auto* xex = module->xex_module();
-  const uint8_t* image =
-      kernel_memory()->TranslateVirtual<const uint8_t*>(xex->base_address());
-  XeCryptHmacSha(key.as<const uint8_t*>(), key_size, image, xex->image_size(),
-                 nullptr, 0, nullptr, 0, out.as<uint8_t*>(), out_size);
+  XECRYPT_HMACSHA_STATE state;
+  XeCryptHmacShaInit(&state, key.as<const uint8_t*>(), key_size);
+  for (const auto& user_module : modules) {
+    const auto* xex = user_module->xex_module();
+    if (!xex) {
+      continue;
+    }
+    const auto* security = xex->xex_security_info();
+    util::TitleHashModule module;
+    module.load_address = security->load_address;
+    module.image_size = security->image_size;
+    module.image_flags = security->image_flags;
+    module.export_table = security->export_table;
+    for (uint32_t i = 0; i < security->page_descriptor_count; ++i) {
+      module.page_descriptors.push_back(
+          xe::byte_swap(security->page_descriptors[i].value));
+    }
+    if (!TitleHashSections(module.load_address, module.rdata, module.text)) {
+      return 0xC0000225;  // STATUS_NOT_FOUND
+    }
+    if (const auto* libraries = xex->import_libraries()) {
+      for (const auto& library : *libraries) {
+        for (const auto& import : library.imports) {
+          if (import.value_address) {
+            module.import_records.push_back(import.value_address);
+          }
+          if (import.thunk_address) {
+            module.import_records.push_back(import.thunk_address);
+          }
+        }
+      }
+    }
+    for (const auto& range : util::TitleHashModuleRanges(module)) {
+      XeCryptHmacShaUpdate(
+          &state,
+          kernel_memory()->TranslateVirtual<const uint8_t*>(range.start),
+          range.end - range.start);
+    }
+  }
+  XeCryptHmacShaFinal(&state, out.as<uint8_t*>(), out_size);
   return X_STATUS_SUCCESS;
 }
-DECLARE_XBOXKRNL_EXPORT1(XexTitleHash, kNone, kSketchy);
+DECLARE_XBOXKRNL_EXPORT1(XexTitleHash, kNone, kImplemented);
 
 dword_result_t XeKeysGetKey_entry(word_t key, lpvoid_t key_buffer,
                                   lpdword_t key_length) {

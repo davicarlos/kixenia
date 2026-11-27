@@ -416,6 +416,11 @@ bool KernelState::RegisterUserModule(object_ref<UserModule> module) {
   return true;
 }
 
+std::vector<object_ref<UserModule>> KernelState::GetUserModules() {
+  auto lock = global_critical_region_.Acquire();
+  return user_modules_;
+}
+
 void KernelState::UnregisterUserModule(UserModule* module) {
   auto lock = global_critical_region_.Acquire();
 

@@ -248,6 +248,8 @@ class KernelState {
   void RegisterModule(XModule* module);
   void UnregisterModule(XModule* module);
   bool RegisterUserModule(object_ref<UserModule> module);
+  // The title's modules in load order, the executable first.
+  std::vector<object_ref<UserModule>> GetUserModules();
   void UnregisterUserModule(UserModule* module);
   bool IsKernelModule(const std::string_view name);
   bool IsModuleLoaded(const std::string_view name);
