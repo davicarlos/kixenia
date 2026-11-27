@@ -61,6 +61,11 @@
 #include "xenia/ui/patches_panel_wx.h"
 #include "xenia/vfs/devices/xcontent_container_device.h"
 
+// <windows.h> renames GetCharWidth to GetCharWidthW, which hides wxDC's.
+#ifdef GetCharWidth
+#undef GetCharWidth
+#endif
+
 namespace xe {
 namespace app {
 

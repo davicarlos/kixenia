@@ -1426,8 +1426,13 @@ bool PipelineCache::GetCurrentStateDescription(
               primitive_processing_result.host_vertex_shader_type);
   bool tessellated = primitive_processing_result.IsTessellated();
   bool primitive_polygonal = draw_util::IsPrimitivePolygonal(regs);
-  bool rasterization_enabled =
-      draw_util::IsRasterizationPotentiallyDone(regs, primitive_polygonal);
+  // Same value the command processor used to pick the pixel shader: it's only
+  // bound in kColorDepth, so only the memexport check is left.
+  bool pixel_shader_memexports =
+      !viz_survey && pixel_shader &&
+      pixel_shader->shader().memexport_eM_written() != 0;
+  bool rasterization_enabled = draw_util::IsRasterizationPotentiallyDone(
+      regs, primitive_polygonal, pixel_shader_memexports);
   // In Direct3D, rasterization (along with pixel counting) is disabled by
   // disabling the pixel shader and depth / stencil. However, if rasterization
   // should be disabled, the pixel shader must be disabled externally, to ensure

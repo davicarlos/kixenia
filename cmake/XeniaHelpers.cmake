@@ -104,7 +104,9 @@ function(xe_target_defaults target)
     ${PROJECT_SOURCE_DIR}/src
     ${PROJECT_SOURCE_DIR}/third_party
   )
-  if(MSVC)
+  if(MSVC AND NOT CMAKE_HOST_WIN32)
+    # clang-cl from Linux warns where cl does not; keep warnings as warnings.
+  elseif(MSVC)
     target_compile_options(${target} PRIVATE /WX)
   elseif(NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     target_compile_options(${target} PRIVATE -Werror)

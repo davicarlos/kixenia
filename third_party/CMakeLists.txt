@@ -184,6 +184,13 @@ if(WIN32 AND CMAKE_CROSSCOMPILING AND XE_TARGET_AARCH64
     AND CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "AMD64|x86_64")
   set(_xe_use_host_shader_cc TRUE)
 endif()
+# Linux host -> Windows target: the PE can't run here either, so reuse the
+# native Linux build's xenia-shader-cc.
+set(_xe_host_exe_suffix ".exe")
+if(WIN32 AND CMAKE_CROSSCOMPILING AND NOT CMAKE_HOST_WIN32)
+  set(_xe_use_host_shader_cc TRUE)
+  set(_xe_host_exe_suffix "")
+endif()
 
 if(NOT _xe_use_host_shader_cc)
 
@@ -425,8 +432,8 @@ else()  # _xe_use_host_shader_cc: x64→ARM64 cross-compile, use native build's 
 set(_xe_host_shader_cc_dir "${CMAKE_SOURCE_DIR}/build/host_tools")
 set(_xe_host_shader_cc_any "")
 foreach(_cfg Release Checked Debug)
-  if(EXISTS "${_xe_host_shader_cc_dir}/${_cfg}/xenia-shader-cc.exe")
-    set(_xe_host_shader_cc_any "${_xe_host_shader_cc_dir}/${_cfg}/xenia-shader-cc.exe")
+  if(EXISTS "${_xe_host_shader_cc_dir}/${_cfg}/xenia-shader-cc${_xe_host_exe_suffix}")
+    set(_xe_host_shader_cc_any "${_xe_host_shader_cc_dir}/${_cfg}/xenia-shader-cc${_xe_host_exe_suffix}")
     break()
   endif()
 endforeach()
@@ -441,9 +448,9 @@ endif()
 add_executable(xenia-shader-cc IMPORTED GLOBAL)
 set_target_properties(xenia-shader-cc PROPERTIES
   IMPORTED_LOCATION "${_xe_host_shader_cc_any}"
-  IMPORTED_LOCATION_RELEASE "${_xe_host_shader_cc_dir}/Release/xenia-shader-cc.exe"
-  IMPORTED_LOCATION_CHECKED "${_xe_host_shader_cc_dir}/Checked/xenia-shader-cc.exe"
-  IMPORTED_LOCATION_DEBUG "${_xe_host_shader_cc_dir}/Debug/xenia-shader-cc.exe")
+  IMPORTED_LOCATION_RELEASE "${_xe_host_shader_cc_dir}/Release/xenia-shader-cc${_xe_host_exe_suffix}"
+  IMPORTED_LOCATION_CHECKED "${_xe_host_shader_cc_dir}/Checked/xenia-shader-cc${_xe_host_exe_suffix}"
+  IMPORTED_LOCATION_DEBUG "${_xe_host_shader_cc_dir}/Debug/xenia-shader-cc${_xe_host_exe_suffix}")
 
 endif()
 
@@ -654,6 +661,26 @@ else()
     # __attribute__((aligned)); MSVC uses __declspec(align) via its fallback.
     target_compile_definitions(zlib-ng PRIVATE HAVE_BUILTIN_CTZ HAVE_BUILTIN_CTZLL HAVE_ATTRIBUTE_ALIGNED)
     # GCC/Clang need per-file ISA flags; MSVC handles this via runtime dispatch
+    set_source_files_properties(
+      zlib-ng/arch/x86/adler32_avx2.c
+      zlib-ng/arch/x86/chunkset_avx2.c
+      zlib-ng/arch/x86/compare256_avx2.c
+      zlib-ng/arch/x86/slide_hash_avx2.c
+      PROPERTIES COMPILE_OPTIONS "-mavx2;-mbmi2"
+    )
+    set_source_files_properties(
+      zlib-ng/arch/x86/adler32_avx512.c
+      zlib-ng/arch/x86/chunkset_avx512.c
+      PROPERTIES COMPILE_OPTIONS "-mavx512f;-mavx512dq;-mavx512vl;-mavx512bw;-mbmi2"
+    )
+    set_source_files_properties(
+      zlib-ng/arch/x86/adler32_avx512_vnni.c
+      PROPERTIES COMPILE_OPTIONS "-mavx512f;-mavx512dq;-mavx512vl;-mavx512bw;-mavx512vnni;-mbmi2"
+    )
+  elseif(CMAKE_C_COMPILER_ID STREQUAL "Clang")
+    # clang-cl, unlike cl, also needs the per-file ISA flags, and rejects the
+    # implicit slide_hash_sse2 declaration that cl lets through.
+    target_compile_definitions(zlib-ng PRIVATE HAVE_BUILTIN_CTZ HAVE_BUILTIN_CTZLL)
     set_source_files_properties(
       zlib-ng/arch/x86/adler32_avx2.c
       zlib-ng/arch/x86/chunkset_avx2.c
@@ -1326,6 +1353,12 @@ if(WIN32 OR APPLE)
      (_xe_s2d_host_aarch64 AND NOT XE_TARGET_AARCH64))
     set(_xe_s2d_cross TRUE)
   endif()
+  # Windows target from a Linux host (clang-cl + lld-link + xwin CRT/SDK).
+  set(_xe_s2d_clang_cl_cross FALSE)
+  if(MSVC AND NOT CMAKE_HOST_WIN32)
+    set(_xe_s2d_cross TRUE)
+    set(_xe_s2d_clang_cl_cross TRUE)
+  endif()
   if(XE_TARGET_AARCH64)
     set(_xe_s2d_cpu "aarch64")
   else()
@@ -1346,7 +1379,52 @@ if(WIN32 OR APPLE)
     # asserts, leaving assert-only locals that would trip the promoted warning.
     list(APPEND _xe_s2d_meson_args
       -Db_vscrt=md -Dc_args=/wd4189 -Dcpp_args=/wd4189)
-    if(_xe_s2d_cross)
+    if(_xe_s2d_clang_cl_cross)
+      separate_arguments(_xe_s2d_cflags NATIVE_COMMAND "${CMAKE_C_FLAGS}")
+      separate_arguments(_xe_s2d_ldflags NATIVE_COMMAND "${CMAKE_EXE_LINKER_FLAGS}")
+      # cl's intrin.h has lowercase aliases of these that clang's lacks.
+      list(APPEND _xe_s2d_cflags -Wno-unused-command-line-argument
+        -fuse-ld=lld
+        -D_interlockedexchange64=_InterlockedExchange64
+        -D_interlockedexchangeadd64=_InterlockedExchangeAdd64
+        -D_interlockedincrement64=_InterlockedIncrement64
+        -D_interlockeddecrement64=_InterlockedDecrement64
+        "-D_interlockedadd(p,v)=(_InterlockedExchangeAdd((p),(v))+(v))"
+        "-D_interlockedadd64(p,v)=(_InterlockedExchangeAdd64((p),(v))+(v))")
+      list(TRANSFORM _xe_s2d_cflags PREPEND "'")
+      list(TRANSFORM _xe_s2d_cflags APPEND "'")
+      list(TRANSFORM _xe_s2d_ldflags PREPEND "'")
+      list(TRANSFORM _xe_s2d_ldflags APPEND "'")
+      list(JOIN _xe_s2d_cflags ", " _xe_s2d_cflags_ini)
+      separate_arguments(_xe_s2d_rcflags NATIVE_COMMAND "${CMAKE_RC_FLAGS}")
+      list(TRANSFORM _xe_s2d_rcflags PREPEND "'")
+      list(TRANSFORM _xe_s2d_rcflags APPEND "'")
+      list(JOIN _xe_s2d_rcflags ", " _xe_s2d_rcflags_ini)
+      list(JOIN _xe_s2d_ldflags ", " _xe_s2d_ldflags_ini)
+      get_filename_component(_xe_s2d_llvm_bin "${CMAKE_C_COMPILER}" DIRECTORY)
+      set(_xe_s2d_cross_file
+        "${CMAKE_CURRENT_BINARY_DIR}/mesa-clang-cl-cross-${_xe_s2d_cpu}.ini")
+      file(WRITE "${_xe_s2d_cross_file}"
+"[binaries]
+c = ['${CMAKE_C_COMPILER}', ${_xe_s2d_cflags_ini}]
+cpp = ['${CMAKE_CXX_COMPILER}', ${_xe_s2d_cflags_ini}]
+c_ld = '${CMAKE_LINKER}'
+cpp_ld = '${CMAKE_LINKER}'
+ar = '${_xe_s2d_llvm_bin}/llvm-lib'
+windres = ['${CMAKE_RC_COMPILER}', ${_xe_s2d_rcflags_ini}]
+
+[built-in options]
+c_link_args = [${_xe_s2d_ldflags_ini}]
+cpp_link_args = [${_xe_s2d_ldflags_ini}]
+
+[host_machine]
+system = 'windows'
+cpu_family = '${_xe_s2d_cpu}'
+cpu = '${_xe_s2d_cpu}'
+endian = 'little'
+")
+      list(APPEND _xe_s2d_meson_args --cross-file "${_xe_s2d_cross_file}")
+    elseif(_xe_s2d_cross)
       set(_xe_s2d_cross_file
         "${CMAKE_CURRENT_BINARY_DIR}/mesa-windows-cross-${_xe_s2d_cpu}.ini")
       file(WRITE "${_xe_s2d_cross_file}"

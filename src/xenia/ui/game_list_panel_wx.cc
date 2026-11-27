@@ -48,6 +48,11 @@
 #include "xenia/ui/compat_display_wx.h"
 #include "xenia/ui/icon_decode.h"
 
+// <windows.h> renames GetCharWidth to GetCharWidthW, which hides wxDC's.
+#ifdef GetCharWidth
+#undef GetCharWidth
+#endif
+
 DEFINE_bool(library_dashboard, true,
             "Show the game library as the dashboard carousel (box covers that "
             "turn over to show details, with the player's avatar) instead of "
