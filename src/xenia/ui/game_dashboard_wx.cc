@@ -470,7 +470,7 @@ int GameDashboard::HitTestCard(const wxPoint& point) const {
 
 wxRect GameDashboard::AvatarRect() const {
   const wxSize size = GetClientSize();
-  const int h = int(size.y * 0.34);
+  const int h = int(size.y * 0.68);
   const int w = int(h * 0.5);
   const int bottom = int(size.y * 0.90);
   return wxRect(int(size.x * 0.025), bottom - h, w, h);
@@ -950,7 +950,7 @@ void GameDashboard::DrawPlayer(wxGraphicsContext* gc) const {
   {
     const double vx = r.x + r.width / 2.0;
     const double vy = r.y + r.height * 0.6;
-    const double vr = r.height * 0.95;
+    const double vr = r.height * 0.55;
     gc->SetPen(*wxTRANSPARENT_PEN);
     gc->SetBrush(gc->CreateRadialGradientBrush(
         vx, vy, vx, vy, vr, wxColour(kBgBottom.Red(), kBgBottom.Green(),
@@ -975,7 +975,8 @@ void GameDashboard::DrawPlayer(wxGraphicsContext* gc) const {
 
   // Name plate over the head.
   const wxString name = player_name_.empty() ? _("Player") : player_name_;
-  const double fh = r.height * 0.075;
+  // The name plate keeps the size it had when the figure was half as tall.
+  const double fh = r.height * 0.0375;
   gc->SetFont(MakeFont(fh, true), kText);
   double tw = 0, th = 0;
   gc->GetTextExtent(name, &tw, &th);

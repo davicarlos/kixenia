@@ -19,6 +19,7 @@
 #include <random>
 #include <string>
 #include <system_error>
+#include <thread>
 #include <vector>
 
 #include <wx/bitmap.h>
@@ -1270,6 +1271,7 @@ wxImage RenderMesh(const Mesh& mesh, int out_w, int out_h, double yaw,
     Rgb c;    // vertex colour times light
     Rgb add;  // specular and rim
     double tu, tv;
+    double nz;  // normal towards the viewer, for culling
   };
   std::vector<Screen> sv(mesh.verts.size());
   for (size_t i = 0; i < mesh.verts.size(); ++i) {
@@ -1293,57 +1295,122 @@ wxImage RenderMesh(const Mesh& mesh, int out_w, int out_h, double yaw,
              {v.c.r * light, v.c.g * light, v.c.b * light},
              {spec + rim * 0.55, spec + rim * 0.7, spec + rim},
              v.tu,
-             v.tv};
+             v.tv,
+             n.z};
   }
 
+  // The image is split into bands of rows, one per thread. In each band a
+  // first pass keeps, per pixel, the nearest triangle and where in it the
+  // pixel lies (triangles facing away are skipped, and each row only walks
+  // the span the triangle covers); a second pass shades each pixel once.
   std::vector<float> depth(size_t(w) * h, -1e9f);
+  std::vector<int32_t> owner(size_t(w) * h, -1);
+  std::vector<float> bary(size_t(w) * h * 2);
   std::vector<Rgb> colour(size_t(w) * h);
+  auto band = [&](int band_y0, int band_y1) {
   for (size_t t = 0, tri = 0; t + 2 < mesh.tris.size(); t += 3, ++tri) {
     const Screen& a = sv[mesh.tris[t]];
     const Screen& b = sv[mesh.tris[t + 1]];
     const Screen& c = sv[mesh.tris[t + 2]];
+    if (a.nz < -0.3 && b.nz < -0.3 && c.nz < -0.3) {
+      continue;
+    }
     const double area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
     if (std::abs(area) < 1e-9) {
       continue;
     }
-    const int8_t tex_id = mesh.tri_tex[tri];
-    const Texture* tex = tex_id >= 0 ? &mesh.textures[tex_id] : nullptr;
     const int x0 = std::max(0, int(std::floor(std::min({a.x, b.x, c.x}))));
     const int x1 = std::min(w - 1, int(std::ceil(std::max({a.x, b.x, c.x}))));
-    const int y0 = std::max(0, int(std::floor(std::min({a.y, b.y, c.y}))));
-    const int y1 = std::min(h - 1, int(std::ceil(std::max({a.y, b.y, c.y}))));
+    const int y0 =
+        std::max(band_y0, int(std::floor(std::min({a.y, b.y, c.y}))));
+    const int y1 =
+        std::min(band_y1 - 1, int(std::ceil(std::max({a.y, b.y, c.y}))));
+    if (x0 > x1 || y0 > y1) {
+      continue;
+    }
     const double inv = 1.0 / area;
+    const double d0 = (b.y - c.y) * inv;
+    const double d1 = (c.y - a.y) * inv;
+    const double d2 = -d0 - d1;
     for (int y = y0; y <= y1; ++y) {
       const double py = y + 0.5;
-      for (int x = x0; x <= x1; ++x) {
-        const double px = x + 0.5;
-        const double w0 =
-            ((b.x - px) * (c.y - py) - (b.y - py) * (c.x - px)) * inv;
-        const double w1 =
-            ((c.x - px) * (a.y - py) - (c.y - py) * (a.x - px)) * inv;
+      const double px = x0 + 0.5;
+      const double s0 =
+          ((b.x - px) * (c.y - py) - (b.y - py) * (c.x - px)) * inv;
+      const double s1 =
+          ((c.x - px) * (a.y - py) - (c.y - py) * (a.x - px)) * inv;
+      const double s2 = 1.0 - s0 - s1;
+      // Narrow [k0, k1] to where all three weights are non-negative.
+      double k0 = 0, k1 = x1 - x0;
+      bool empty = false;
+      for (const auto& [sv0, dv] : {std::pair{s0, d0}, std::pair{s1, d1},
+                                    std::pair{s2, d2}}) {
+        if (std::abs(dv) < 1e-12) {
+          empty |= sv0 < 0;
+        } else if (dv > 0) {
+          k0 = std::max(k0, std::ceil(-sv0 / dv) - 1);
+        } else {
+          k1 = std::min(k1, std::floor(-sv0 / dv) + 1);
+        }
+      }
+      if (empty || k0 > k1) {
+        continue;
+      }
+      for (int k = int(k0); k <= int(k1); ++k) {
+        const double w0 = s0 + d0 * k;
+        const double w1 = s1 + d1 * k;
         const double w2 = 1.0 - w0 - w1;
         if (w0 < 0 || w1 < 0 || w2 < 0) {
           continue;
         }
         const double z = a.z * w0 + b.z * w1 + c.z * w2;
-        const size_t idx = size_t(y) * w + x;
+        const size_t idx = size_t(y) * w + x0 + k;
         if (z <= depth[idx]) {
           continue;
         }
         depth[idx] = float(z);
-        Rgb base{a.c.r * w0 + b.c.r * w1 + c.c.r * w2,
-                 a.c.g * w0 + b.c.g * w1 + c.c.g * w2,
-                 a.c.b * w0 + b.c.b * w1 + c.c.b * w2};
-        if (tex) {
-          const Rgb s = tex->Sample(a.tu * w0 + b.tu * w1 + c.tu * w2,
-                                    a.tv * w0 + b.tv * w1 + c.tv * w2);
-          base = {base.r * s.r, base.g * s.g, base.b * s.b};
-        }
-        colour[idx] = {base.r + a.add.r * w0 + b.add.r * w1 + c.add.r * w2,
-                       base.g + a.add.g * w0 + b.add.g * w1 + c.add.g * w2,
-                       base.b + a.add.b * w0 + b.add.b * w1 + c.add.b * w2};
+        owner[idx] = int32_t(tri);
+        bary[idx * 2] = float(w0);
+        bary[idx * 2 + 1] = float(w1);
       }
     }
+  }
+
+  const size_t end = size_t(band_y1) * w;
+  for (size_t idx = size_t(band_y0) * w; idx < end; ++idx) {
+    const int32_t tri = owner[idx];
+    if (tri < 0) {
+      continue;
+    }
+    const Screen& a = sv[mesh.tris[size_t(tri) * 3]];
+    const Screen& b = sv[mesh.tris[size_t(tri) * 3 + 1]];
+    const Screen& c = sv[mesh.tris[size_t(tri) * 3 + 2]];
+    const double w0 = bary[idx * 2], w1 = bary[idx * 2 + 1];
+    const double w2 = 1.0 - w0 - w1;
+    Rgb base{a.c.r * w0 + b.c.r * w1 + c.c.r * w2,
+             a.c.g * w0 + b.c.g * w1 + c.c.g * w2,
+             a.c.b * w0 + b.c.b * w1 + c.c.b * w2};
+    const int8_t tex_id = mesh.tri_tex[size_t(tri)];
+    if (tex_id >= 0) {
+      const Rgb s = mesh.textures[tex_id].Sample(
+          a.tu * w0 + b.tu * w1 + c.tu * w2, a.tv * w0 + b.tv * w1 + c.tv * w2);
+      base = {base.r * s.r, base.g * s.g, base.b * s.b};
+    }
+    colour[idx] = {base.r + a.add.r * w0 + b.add.r * w1 + c.add.r * w2,
+                   base.g + a.add.g * w0 + b.add.g * w1 + c.add.g * w2,
+                   base.b + a.add.b * w0 + b.add.b * w1 + c.add.b * w2};
+  }
+  };
+  const int threads = std::clamp(
+      int(std::thread::hardware_concurrency()), 1, std::max(1, h / 32));
+  const int bands = std::min(threads, 8);
+  std::vector<std::thread> workers;
+  for (int i = 1; i < bands; ++i) {
+    workers.emplace_back(band, h * i / bands, h * (i + 1) / bands);
+  }
+  band(0, h / bands);
+  for (auto& t : workers) {
+    t.join();
   }
 
   wxImage image(out_w, out_h, false);
