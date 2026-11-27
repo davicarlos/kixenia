@@ -265,9 +265,10 @@ dword_result_t NtProtectVirtualMemory_entry(lpdword_t base_addr_ptr,
     return X_STATUS_INVALID_PARAMETER;
   }
 
-  // Don't allow games to set execute bits.
-  if (protect_bits & (X_PAGE_EXECUTE | X_PAGE_EXECUTE_READ |
-                      X_PAGE_EXECUTE_READWRITE | X_PAGE_EXECUTE_WRITECOPY)) {
+  // Kernel 17559 (0x800835A4 -> 0x80080B78) takes PAGE_EXECUTE_READ and
+  // PAGE_EXECUTE_READWRITE (read, or read/write, here) and refuses only
+  // PAGE_EXECUTE and PAGE_EXECUTE_WRITECOPY.
+  if (protect_bits & (X_PAGE_EXECUTE | X_PAGE_EXECUTE_WRITECOPY)) {
     XELOGW("Game setting EXECUTE bit on protect");
     return X_STATUS_INVALID_PAGE_PROTECTION;
   }

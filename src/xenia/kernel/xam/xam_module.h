@@ -57,7 +57,10 @@ class XamModule : public KernelModule {
   // start since everything was cleaned up takes its parameters.
   void StartXNet(bool wsa, std::span<const uint8_t> params);
   // XNetCleanup, or WSACleanup with |wsa|.
-  void CleanupXNet(bool wsa);
+  // xam 17559 (NetDll_XNetCleanup, 0x81742250) tears the network down only
+  // when the XNet and WSA counts both reach 0.
+  enum class XNetCleanupResult { kNotStarted, kStillInUse, kLast };
+  XNetCleanupResult CleanupXNet(bool wsa);
   net::StartupParams xnet_startup_params();
 
  private:

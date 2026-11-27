@@ -21,6 +21,7 @@
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/title_id_utils.h"
 #include "xenia/kernel/util/device_selector_flags.h"
+#include "xenia/kernel/util/message_box_args.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xam/content_manager.h"
 #include "xenia/kernel/xam/xam_nui.h"
@@ -83,7 +84,8 @@ X_RESULT xeXamDispatchDialog(T* dialog,
     kernel_state()->BroadcastNotification(kXNotificationSystemUI, true);
   };
   auto run = [dialog, close_callback]() -> X_RESULT {
-    X_RESULT result;
+    // Stays a failure when the dialog never shows.
+    X_RESULT result = X_ERROR_FUNCTION_FAILED;
     dialog->set_close_callback([&dialog, &result, &close_callback]() {
       result = close_callback(dialog);
     });
@@ -96,6 +98,7 @@ X_RESULT xeXamDispatchDialog(T* dialog,
       kernel_state()->xam_state()->is_xam_dialog_present_.store(false);
     } else {
       delete dialog;
+      kernel_state()->xam_state()->is_xam_dialog_present_.store(false);
     }
     // dialog should be deleted at this point!
     return result;
@@ -140,6 +143,7 @@ X_RESULT xeXamDispatchDialogEx(
       kernel_state()->xam_state()->is_xam_dialog_present_.store(false);
     } else {
       delete dialog;
+      kernel_state()->xam_state()->is_xam_dialog_present_.store(false);
     }
     // dialog should be deleted at this point!
     return result;
@@ -355,6 +359,13 @@ static dword_result_t XamShowMessageBoxUi(
     dword_t button_count, lpdword_t button_ptrs, dword_t active_button,
     dword_t flags, pointer_t<MESSAGEBOX_RESULT> result_ptr,
     pointer_t<XAM_OVERLAPPED> overlapped) {
+  if (!util::MessageBoxArgsValid(user_index, button_count, active_button,
+                                 flags, result_ptr)) {
+    if (overlapped) {
+      overlapped->extended_error = X_ERROR_INVALID_PARAMETER;
+    }
+    return X_ERROR_INVALID_PARAMETER;
+  }
   std::string title = title_ptr ? xe::to_utf8(title_ptr.value()) : "";
   std::string text = text_ptr ? xe::to_utf8(text_ptr.value()) : "";
 
@@ -1037,10 +1048,11 @@ bool xeDrawProfileContent(xe::ui::ImGuiDrawer* imgui_drawer,
 
 X_RESULT xeXamShowSigninUI(uint32_t user_index, uint32_t users_needed,
                            uint32_t flags) {
-  // Mask values vary. Probably matching user types? Local/remote?
   // Games seem to sit and loop until we trigger sign in notification.
+  // xam 17559 (0x816C1868) does not validate the count: it only picks the
+  // screen for one, two or four users. Map other counts to the nearest.
   if (users_needed != 1 && users_needed != 2 && users_needed != 4) {
-    return X_ERROR_INVALID_PARAMETER;
+    users_needed = users_needed < 2 ? 1 : (users_needed < 4 ? 2 : 4);
   }
 
   if (kernel_state()->xam_state()->IsUIActive()) {
@@ -1140,6 +1152,15 @@ dword_result_t XamShowFitnessClearUI_entry(dword_t unk, dword_t user_index,
 DECLARE_XAM_EXPORT1(XamShowFitnessClearUI, kUI, kStub);
 
 dword_result_t XamShowSigninUI_entry(dword_t users_needed, dword_t flags) {
+  // xam 17559 (0x816C3CD8 -> 0x816C1868): with 0x00400000 and someone
+  // already signed in, no screen opens and the call succeeds.
+  if (flags & 0x00400000) {
+    for (uint32_t i = 0; i < XUserMaxUserCount; ++i) {
+      if (kernel_state()->xam_state()->IsUserSignedIn(i)) {
+        return X_ERROR_SUCCESS;
+      }
+    }
+  }
   return xeXamShowSigninUI(XUserIndexAny, users_needed, flags);
 }
 DECLARE_XAM_EXPORT1(XamShowSigninUI, kUserProfiles, kImplemented);
@@ -1638,17 +1659,32 @@ DECLARE_XAM_EXPORT1(XamShowNuiJoinSessionInProgressUI, kUI, kImplemented);
 
 // The Xbox Live screens without the Kinect check (friends, players, messages,
 // friend request, game invite, message compose, player review). In xam 17559
-// XamShowFriendsUI (0x816C1CF0), XamShowPlayersUI (0x816C1DD0) and
-// XamShowMessageComposeUI (0x816C2CD8) fill a 0x650 byte request and pass it to
-// one function (0x816C1718) that answers 5 (access denied) unless the user is
-// signed in, and otherwise sends message 0x21002 to the guide app (0xFE). No
-// profile is on Xbox Live here and there is no guide screen for them, so for a
-// signed-in user this answers not logged on, as the Kinect versions above do.
-// The other four share the shape by analogy (their code was not read).
+// they fill a request and pass it to one function (0x816C1718) that starts
+// from 5 (access denied) and goes on only when the user is signed in to Xbox
+// Live (XamUserGetSigninState == 2; for 0xFF, any user on Live). Then it sends
+// the request to the guide app (0xFE) and returns its answer, 0 when it is
+// done; it never returns 0x4DD. There is no guide screen for them here, so a
+// user on Live gets 0 as if the screen had closed.
 static X_RESULT CheckLiveScreen(uint32_t user_index) {
-  if (user_index < XUserMaxUserCount &&
-      kernel_state()->xam_state()->IsUserSignedIn(user_index)) {
-    return X_ERROR_NOT_LOGGED_ON;
+  auto* xam_state = kernel_state()->xam_state();
+  auto on_live = [xam_state](uint32_t index) {
+    if (!xam_state->IsUserSignedIn(index)) {
+      return false;
+    }
+    const auto& profile = xam_state->GetUserProfile(index);
+    return profile && profile->signin_state() ==
+                          static_cast<uint32_t>(SignInState::SignedInToLive);
+  };
+  if (user_index == XUserIndexAny) {
+    for (uint32_t i = 0; i < XUserMaxUserCount; ++i) {
+      if (on_live(i)) {
+        return X_ERROR_SUCCESS;
+      }
+    }
+    return X_ERROR_ACCESS_DENIED;
+  }
+  if (user_index < XUserMaxUserCount && on_live(user_index)) {
+    return X_ERROR_SUCCESS;
   }
   return X_ERROR_ACCESS_DENIED;
 }

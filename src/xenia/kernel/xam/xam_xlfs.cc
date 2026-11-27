@@ -57,11 +57,15 @@ dword_result_t XamXlfsUninitializeUploadQueue_entry(dword_t arg0,
 }
 DECLARE_XAM_EXPORT1(XamXlfsUninitializeUploadQueue, kNone, kStub);
 
+// xam 17559 (0x816F53E8) mounts the xlfsNNNN: drive only for the queue it
+// created, with a signed-in Live user; without Live there is no queue to
+// mount, so it fails with E_ACCESSDENIED rather than report a drive that
+// does not exist.
 dword_result_t XamXlfsMountUploadQueueInstance_entry(dword_t arg0,
                                                      dword_t arg1) {
   static std::atomic<bool> logged = false;
   LogFirstXlfsCall(logged, "XamXlfsMountUploadQueueInstance", arg0, arg1);
-  return X_ERROR_SUCCESS;
+  return 0x80070005;  // E_ACCESSDENIED
 }
 DECLARE_XAM_EXPORT1(XamXlfsMountUploadQueueInstance, kNone, kStub);
 

@@ -885,8 +885,13 @@ dword_result_t XapipCreateThread_entry(
 
   xe::be<uint32_t> result = 0;
 
+  // xam 17559 (0x81722DC0) starts the routine through XapiThreadStartup,
+  // which exits the thread with the routine's return value. The HLE xam has
+  // no such trampoline, so the routine runs as the start address itself and
+  // its return becomes the exit code the same way.
   const X_STATUS error_code = xe::kernel::xboxkrnl::ExCreateThread(
-      &result, stack_size, thread_id, start_address, parameter, 0, flags);
+      &result, stack_size, thread_id, 0, start_address.guest_address(),
+      parameter.guest_address(), flags);
 
   if (XFAILED(error_code)) {
     RtlSetLastNTError_entry(error_code);

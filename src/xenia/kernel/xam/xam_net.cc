@@ -254,19 +254,20 @@ dword_result_t NetDll_XNetStartupEx_entry(dword_t caller,
 }
 DECLARE_XAM_EXPORT1(NetDll_XNetStartupEx, kNetworking, kImplemented);
 
+// xam 17559 (0x81742250): without a matching startup it is WSANOTINITIALISED;
+// System Link's keys, QoS and streams go only when the last XNet or WSA user
+// cleans up.
 dword_result_t NetDll_XNetCleanup_entry(dword_t caller, lpvoid_t params) {
-  if (auto link = GetSystemLink(kernel_state())) {
-    link->Reset();
-  }
-
   auto xam = kernel_state()->GetKernelModule<XamModule>("xam.xex");
-  xam->CleanupXNet(false);
-  // auto xnet = xam->xnet();
-  // xam->set_xnet(nullptr);
-
-  // TODO: Shut down and delete.
-  // delete xnet;
-
+  const auto result = xam->CleanupXNet(false);
+  if (result == XamModule::XNetCleanupResult::kNotStarted) {
+    return 10093;  // WSANOTINITIALISED
+  }
+  if (result == XamModule::XNetCleanupResult::kLast) {
+    if (auto link = GetSystemLink(kernel_state())) {
+      link->Reset();
+    }
+  }
   return 0;
 }
 DECLARE_XAM_EXPORT1(NetDll_XNetCleanup, kNetworking, kImplemented);
@@ -469,8 +470,15 @@ dword_result_t NetDll_WSAStartupEx_entry(dword_t caller, word_t version,
 DECLARE_XAM_EXPORT1(NetDll_WSAStartupEx, kNetworking, kImplemented);
 
 dword_result_t NetDll_WSACleanup_entry(dword_t caller) {
-  // Host WSA keeps running, Xenia needs it.
-  kernel_state()->GetKernelModule<XamModule>("xam.xex")->CleanupXNet(true);
+  // Host WSA keeps running, Xenia needs it. The last user of the network
+  // also takes System Link down, as NetDll_XNetCleanup does.
+  const auto result =
+      kernel_state()->GetKernelModule<XamModule>("xam.xex")->CleanupXNet(true);
+  if (result == XamModule::XNetCleanupResult::kLast) {
+    if (auto link = GetSystemLink(kernel_state())) {
+      link->Reset();
+    }
+  }
   return 0;
 }
 DECLARE_XAM_EXPORT1(NetDll_WSACleanup, kNetworking, kImplemented);
@@ -1297,9 +1305,11 @@ DECLARE_XAM_EXPORT1(NetDll_XNetQosRelease, kNetworking, kImplemented);
 dword_result_t NetDll_XNetQosListen_entry(dword_t caller, lpvoid_t id,
                                           lpvoid_t data, dword_t data_size,
                                           dword_t bits_per_sec, dword_t flags) {
+  // Without System Link nothing listens: the call succeeds, as on a console
+  // whose key is registered (0x81759E70), instead of a Win32 error.
   auto link = GetSystemLink(kernel_state());
   if (!link) {
-    return X_ERROR_FUNCTION_FAILED;
+    return 0;
   }
   if (!id) {
     return net::kWsaInvalid;
@@ -2111,18 +2121,15 @@ DECLARE_XAM_EXPORT1(NetDll_getpeername, kNetworking, kImplemented);
 
 dword_result_t NetDll_XNetCreateKey_entry(dword_t caller, lpdword_t key_id,
                                           lpdword_t exchange_key) {
+  // xam 17559 (0x8174A020) draws random bytes whether or not System Link is
+  // on, then fixes the key id's type nibble.
   auto link = GetSystemLink(kernel_state());
-  if (!link) {
-    kernel_memory()->Fill(key_id.guest_address(), 8, 0xBE);
-    kernel_memory()->Fill(exchange_key.guest_address(), 16, 0xBE);
-    return 0;
-  }
   if (!key_id || !exchange_key) {
     return 10014;  // WSAEFAULT
   }
   net::KeyId id;
   net::Key key;
-  net::SystemLink::CreateKey(id, key, link->cross_platform());
+  net::SystemLink::CreateKey(id, key, link && link->cross_platform());
   std::memcpy(key_id, id.data(), id.size());
   std::memcpy(exchange_key, key.data(), key.size());
   return 0;

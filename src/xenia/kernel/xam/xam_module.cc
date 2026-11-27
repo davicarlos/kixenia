@@ -99,12 +99,15 @@ void XamModule::StartXNet(bool wsa, std::span<const uint8_t> params) {
   ++(wsa ? wsa_starts_ : xnet_starts_);
 }
 
-void XamModule::CleanupXNet(bool wsa) {
+XamModule::XNetCleanupResult XamModule::CleanupXNet(bool wsa) {
   std::lock_guard lock(xnet_mutex_);
   auto& starts = wsa ? wsa_starts_ : xnet_starts_;
-  if (starts) {
-    --starts;
+  if (!starts) {
+    return XNetCleanupResult::kNotStarted;
   }
+  --starts;
+  return xnet_starts_ || wsa_starts_ ? XNetCleanupResult::kStillInUse
+                                     : XNetCleanupResult::kLast;
 }
 
 net::StartupParams XamModule::xnet_startup_params() {
