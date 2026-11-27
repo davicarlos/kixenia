@@ -44,9 +44,6 @@ class NativeList {
   void set_memory(Memory* mem) { memory_ = mem; }
 
  private:
-  const uint32_t kInvalidPointer = 0xE0FE0FFF;
-
- private:
   Memory* memory_ = nullptr;
   uint32_t head_;
 };

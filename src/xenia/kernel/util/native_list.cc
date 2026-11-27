@@ -15,8 +15,9 @@ namespace util {
 
 NativeList::NativeList() = default;
 
-NativeList::NativeList(Memory* memory)
-    : memory_(memory), head_(kInvalidPointer) {}
+// An empty list has a null head, as Insert, Remove and Shift expect; the
+// first insert used to link to 0xE0FE0FFF and write at 0xE0FE1003.
+NativeList::NativeList(Memory* memory) : memory_(memory), head_(0) {}
 
 void NativeList::Insert(uint32_t ptr) {
   xe::store_and_swap<uint32_t>(memory_->TranslateVirtual(ptr + 0), head_);
@@ -67,7 +68,7 @@ uint32_t NativeList::Shift() {
   return ptr;
 }
 
-bool NativeList::HasPending() { return head_ != kInvalidPointer; }
+bool NativeList::HasPending() { return head_ != 0; }
 
 }  // namespace util
 }  // namespace kernel

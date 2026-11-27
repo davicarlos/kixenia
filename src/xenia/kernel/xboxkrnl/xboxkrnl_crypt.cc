@@ -690,17 +690,22 @@ DECLARE_XBOXKRNL_EXPORT1(XeKeysGetKeyProperties, kNone, kImplemented);
 // key here, so every signature is accepted, as XeCryptBnQwBeSigVerify above
 // does (it returned 0 before as an undefined export). Imported by the titles'
 // statically linked driver library; no call has been seen.
-dword_result_t XeKeysConsoleSignatureVerification_entry(dword_t arg0,
-                                                        dword_t arg1,
-                                                        dword_t arg2,
-                                                        dword_t arg3) {
+// Kernel 17559 (0x8010BF20) returns a BOOL, 1 when the signature is valid,
+// and writes whether the block came from this console to the optional third
+// argument. The stub accepts every signature as this console's; 0 meant
+// "invalid".
+dword_result_t XeKeysConsoleSignatureVerification_entry(
+    lpvoid_t digest, lpvoid_t signature, lpdword_t same_console_ptr) {
   static std::atomic<bool> logged = false;
   if (!logged.exchange(true)) {
     XELOGW(
         "XeKeysConsoleSignatureVerification: stub, accepts any signature; "
         "later calls aren't logged");
   }
-  return X_STATUS_SUCCESS;
+  if (same_console_ptr) {
+    *same_console_ptr = 1;
+  }
+  return 1;
 }
 DECLARE_XBOXKRNL_EXPORT1(XeKeysConsoleSignatureVerification, kNone, kStub);
 

@@ -11,6 +11,7 @@
 
 #include "xenia/cpu/processor.h"
 #include "xenia/kernel/util/shim_utils.h"
+#include "xenia/kernel/util/snprintf_result.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 
 DEFINE_bool(log_string_format_kernel_calls, false,
@@ -692,7 +693,7 @@ DECLARE_XBOXKRNL_EXPORT1(_snprintf, kNone, kImplemented);
 // https://msdn.microsoft.com/en-us/library/ybk95axf.aspx
 dword_result_t sprintf_entry(dword_t buffer_ptr, lpstring_t format,
                              const ppc_context_t& ctx) {
-  if (!buffer_ptr || !format) {
+  if (!format) {
     return -1;
   }
 
@@ -705,9 +706,12 @@ dword_result_t sprintf_entry(dword_t buffer_ptr, lpstring_t format,
   StringFormatData data(
       reinterpret_cast<const uint8_t*>(format.host_address()));
 
-  auto* buffer = kernel_memory()->TranslateVirtual<char*>(buffer_ptr);
-
   int32_t count = format_core(ctx, data, args, false);
+  // A NULL buffer only counts, as in the kernel's string output.
+  if (!buffer_ptr) {
+    return count;
+  }
+  auto* buffer = kernel_memory()->TranslateVirtual<char*>(buffer_ptr);
   if (count <= 0) {
     buffer[0] = '\0';
   } else {
@@ -789,7 +793,7 @@ DECLARE_XBOXKRNL_EXPORT1(swprintf, kNone, kImplemented);
 dword_result_t _vsnprintf_entry(dword_t buffer_ptr, dword_t buffer_count,
                                 lpstring_t format, lpdword_t arg_ptr,
                                 const ppc_context_t& ctx) {
-  if (!buffer_ptr || buffer_count <= 0 || !format) {
+  if (!format) {
     return -1;
   }
 
@@ -799,30 +803,22 @@ dword_result_t _vsnprintf_entry(dword_t buffer_ptr, dword_t buffer_count,
            arg_ptr.value());
   }
 
-  auto buffer = kernel_memory()->TranslateVirtual<uint8_t*>(buffer_ptr);
-
   ArrayArgList args(ctx, arg_ptr.guest_address());
   StringFormatData data(
       reinterpret_cast<const uint8_t*>(format.host_address()));
 
-  int32_t count = format_core(ctx, data, args, false);
-  if (count < 0) {
-    // Error.
-    if (buffer_count > 0) {
-      buffer[0] = '\0';  // write a null, just to be safe
+  const int32_t count = format_core(ctx, data, args, false);
+  const auto plan = util::PlanSnprintf(count, buffer_ptr != 0, buffer_count);
+  if (buffer_ptr) {
+    auto buffer = kernel_memory()->TranslateVirtual<uint8_t*>(buffer_ptr);
+    if (plan.copy) {
+      std::memcpy(buffer, data.str().c_str(), plan.copy);
     }
-  } else if (count <= buffer_count) {
-    // Fit within the buffer.
-    std::memcpy(buffer, data.str().c_str(), count);
-    if (count < buffer_count) {
-      buffer[count] = '\0';
+    if (plan.terminate) {
+      buffer[plan.copy] = '\0';
     }
-  } else {
-    // Overflowed buffer.
-    std::memcpy(buffer, data.str().c_str(), buffer_count);
-    count = -1;
   }
-  return count;
+  return plan.result;
 }
 DECLARE_XBOXKRNL_EXPORT1(_vsnprintf, kNone, kImplemented);
 
@@ -830,7 +826,7 @@ DECLARE_XBOXKRNL_EXPORT1(_vsnprintf, kNone, kImplemented);
 dword_result_t _vsnwprintf_entry(dword_t buffer_ptr, dword_t buffer_count,
                                  lpu16string_t format, lpdword_t arg_ptr,
                                  const ppc_context_t& ctx) {
-  if (!buffer_ptr || buffer_count <= 0 || !format) {
+  if (!format) {
     return -1;
   }
 
@@ -844,25 +840,19 @@ dword_result_t _vsnwprintf_entry(dword_t buffer_ptr, dword_t buffer_count,
   WideStringFormatData data(
       reinterpret_cast<const uint16_t*>(format.host_address()));
 
-  char16_t* buffer = kernel_memory()->TranslateVirtual<char16_t*>(buffer_ptr);
-
-  int32_t count = format_core(ctx, data, args, true);
-  if (count < 0) {
-    // Error.
-    if (buffer_count > 0) {
-      buffer[0] = '\0';  // write a null, just to be safe
+  const int32_t count = format_core(ctx, data, args, true);
+  const auto plan = util::PlanSnprintf(count, buffer_ptr != 0, buffer_count);
+  if (buffer_ptr) {
+    char16_t* buffer =
+        kernel_memory()->TranslateVirtual<char16_t*>(buffer_ptr);
+    if (plan.copy) {
+      xe::copy_and_swap(buffer, data.wstr().c_str(), plan.copy);
     }
-  } else if (count <= buffer_count) {
-    // Fit within the buffer.
-    xe::copy_and_swap(buffer, data.wstr().c_str(), count);
-    if (count < buffer_count) {
-      buffer[count] = '\0';
+    if (plan.terminate) {
+      buffer[plan.copy] = '\0';
     }
-  } else {
-    // Overflowed buffer. We still return the count we would have written.
-    xe::copy_and_swap(buffer, data.wstr().c_str(), buffer_count);
   }
-  return count;
+  return plan.result;
 }
 DECLARE_XBOXKRNL_EXPORT1(_vsnwprintf, kNone, kImplemented);
 

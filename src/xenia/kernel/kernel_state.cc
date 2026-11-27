@@ -1720,8 +1720,10 @@ void AllocateThread(PPCContext* context) {
   }
   uint32_t result =
       xboxkrnl::xeAllocatePoolTypeWithTag(context, thread_mem_size, a2, a3);
-  if (((unsigned short)result & 0xFFF) != 0) {
-    result += 2;
+  // ExThreadObjectType's allocate (kernel 17559, 0x80065988) adds 8, which
+  // FreeThread takes back.
+  if ((result & 0xFFF) != 0) {
+    result += 8;
   }
 
   context->r[3] = static_cast<uint64_t>(result);
@@ -1900,7 +1902,10 @@ void KernelState::InitializeKernelGuestGlobals() {
            offsetof32(KernelGuestGlobals, ExMutantObjectType)},
       {XObject::Type::Device,
        kernel_guest_globals_ +
-           offsetof32(KernelGuestGlobals, IoDeviceObjectType)}};
+           offsetof32(KernelGuestGlobals, IoDeviceObjectType)},
+      {XObject::Type::Timer,
+       kernel_guest_globals_ +
+           offsetof32(KernelGuestGlobals, ExTimerObjectType)}};
   xboxkrnl::xeKeSetEvent(&block->UsbdBootEnumerationDoneEvent, 1, 0);
 
   // Matches the console's boot value: CPUs 2-5 take background-scheduling

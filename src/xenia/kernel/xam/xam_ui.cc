@@ -867,10 +867,15 @@ dword_result_t XamShowMarketplaceUI_entry(dword_t user_index, dword_t ui_type,
 }
 DECLARE_XAM_EXPORT1(XamShowMarketplaceUI, kUI, kSketchy);
 
+// xam 17559 (0x816C4E58) takes 8 arguments: the title's
+// XShowMarketplaceDownloadItemsUI passes 0 in r7, the HRESULT pointer in r8,
+// the overlapped in r9 and 0 in r10 (Dance Central 3, near 0x82C64A30).
 dword_result_t XamShowMarketplaceDownloadItemsUI_entry(
     dword_t user_index, dword_t ui_type, lpqword_t offers, dword_t num_offers,
-    lpdword_t hresult_ptr, pointer_t<XAM_OVERLAPPED> overlapped) {
-  if (user_index >= XUserMaxUserCount || !offers || num_offers > 6) {
+    dword_t reserved, lpdword_t hresult_ptr,
+    pointer_t<XAM_OVERLAPPED> overlapped, dword_t reserved2) {
+  if (user_index >= XUserMaxUserCount || !offers || !num_offers ||
+      num_offers > 6) {
     return X_ERROR_INVALID_PARAMETER;
   }
 

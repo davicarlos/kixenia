@@ -1925,11 +1925,16 @@ dword_result_t KeInsertQueueDpc_entry(pointer_t<XDPC> dpc, dword_t arg1,
   dpc->arg1 = (uint32_t)arg1;
   dpc->arg2 = (uint32_t)arg2;
 
-  dpc_list->Insert(list_entry_ptr);
-
   // Otherwise it runs inline on the calling thread: it targets the calling
-  // processor, or no scheduler can run it elsewhere.
+  // processor, or no scheduler can run it elsewhere. A DPC run inline (or
+  // deferred behind the running one) is not left on the queue: the console
+  // takes it off and clears it before calling the routine, so
+  // KeRemoveQueueDpc finds nothing (0x80074078). Only one that cannot run
+  // here stays queued.
   uint32_t routine = dpc->routine;
+  if (!routine || !thread) {
+    dpc_list->Insert(list_entry_ptr);
+  }
   if (routine) {
     if (thread) {
       auto thread_state = thread->thread_state();

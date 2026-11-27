@@ -14,6 +14,7 @@
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/console_game_region.h"
 #include "xenia/kernel/util/shim_utils.h"
+#include "xenia/kernel/util/validate_country.h"
 #include "xenia/kernel/util/xfiletime.h"
 #include "xenia/kernel/xam/xam_private.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_ordinals.h"
@@ -692,12 +693,17 @@ pointer_result_t XamGetLanguageTypefacePatch_entry(dword_t language) {
 }
 DECLARE_XAM_EXPORT1(XamGetLanguageTypefacePatch, kNone, kSketchy);
 
+// 0x816A1C20: the one-byte user country, 0 when it cannot be read, passed
+// through XamValidateCountry, so it is never 0.
 dword_result_t XamGetCountry_entry() {
-  return kernel_state()->xconfig()->ReadSetting<uint32_t>(
+  const uint8_t country = kernel_state()->xconfig()->ReadSetting<uint8_t>(
       XCONFIG_USER_CATEGORY,
       XCONFIG_USER_CATEGORY_ENTRIES::XCONFIG_USER_COUNTRY);
+  return util::ValidateCountry(country, xeXGetGameRegion(), [] {
+    return static_cast<uint32_t>(xeGetLanguage(true));
+  });
 }
-DECLARE_XAM_EXPORT1(XamGetCountry, kNone, kSketchy);
+DECLARE_XAM_EXPORT1(XamGetCountry, kNone, kImplemented);
 
 dword_result_t XamSetCountry_entry(dword_t country) {
   const uint8_t country_real = country;

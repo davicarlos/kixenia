@@ -649,43 +649,76 @@ DECLARE_XAM_EXPORT1(NetDll_WSACancelOverlappedIO, kNetworking, kSketchy);
 
 // If the socket is a VDP socket, buffer 0 is the game data length, and buffer 1
 // is the unencrypted game data.
+// Like NetDll_WSASend: the sent count goes to *num_bytes_sent and the
+// overlapped completes; an error gives -1 with the socket's WSA error. A NULL
+// destination sends on the connected socket.
 dword_result_t NetDll_WSASendTo_entry(
     dword_t caller, dword_t socket_handle, pointer_t<XWSABUF> buffers,
     dword_t num_buffers, lpdword_t num_bytes_sent, dword_t flags,
     pointer_t<XSOCKADDR_IN> to_ptr, dword_t to_len,
     pointer_t<XWSAOVERLAPPED> overlapped, lpvoid_t completion_routine) {
-  assert(!overlapped);
-  assert(!completion_routine);
-
   auto socket =
       kernel_state()->object_table()->LookupObject<XSocket>(socket_handle);
   if (!socket) {
     XThread::SetLastError(uint32_t(X_WSAError::X_WSAENOTSOCK));
     return -1;
   }
-
-  // Our sockets implementation doesn't support multiple buffers, so we need
-  // to combine the buffers the game has given us!
-  std::vector<uint8_t> combined_buffer_mem;
-  uint32_t combined_buffer_size = 0;
-  uint32_t combined_buffer_offset = 0;
-  for (uint32_t i = 0; i < num_buffers; i++) {
-    combined_buffer_size += buffers[i].len;
-    combined_buffer_mem.resize(combined_buffer_size);
-    uint8_t* combined_buffer = combined_buffer_mem.data();
-
-    std::memcpy(combined_buffer + combined_buffer_offset,
-                kernel_memory()->TranslateVirtual(buffers[i].buf_ptr),
-                buffers[i].len);
-    combined_buffer_offset += buffers[i].len;
+  std::vector<uint32_t> lengths;
+  uint32_t total_length = 0;
+  if (buffers && num_buffers <= util::kMaxWsaBuffers) {
+    for (uint32_t i = 0; i < num_buffers; ++i) {
+      lengths.push_back(buffers[i].len);
+    }
+  }
+  if (lengths.size() != num_buffers ||
+      !util::SumWsaBufferLengths(lengths.data(), num_buffers, &total_length)) {
+    XThread::SetLastError(uint32_t(X_WSAError::X_WSAEINVAL));
+    return -1;
   }
 
-  N_XSOCKADDR_IN native_to(to_ptr);
-  socket->SendTo(combined_buffer_mem.data(), combined_buffer_size, flags,
-                 &native_to, to_len);
+  // Our sockets take one buffer: the game's are combined.
+  std::vector<uint8_t> combined(total_length);
+  size_t offset = 0;
+  for (uint32_t i = 0; i < num_buffers; ++i) {
+    if (!kernel_memory()->IsGuestRangeCommitted(buffers[i].buf_ptr,
+                                                buffers[i].len)) {
+      XThread::SetLastError(uint32_t(X_WSAError::X_WSAEFAULT));
+      return -1;
+    }
+    if (buffers[i].len) {
+      std::memcpy(combined.data() + offset,
+                  kernel_memory()->TranslateVirtual(buffers[i].buf_ptr),
+                  buffers[i].len);
+    }
+    offset += buffers[i].len;
+  }
 
-  // TODO: Instantly complete overlapped
-
+  int sent;
+  if (to_ptr) {
+    N_XSOCKADDR_IN native_to(to_ptr);
+    sent = socket->SendTo(combined.data(), total_length, flags, &native_to,
+                          to_len);
+  } else {
+    sent = socket->Send(combined.data(), total_length, flags);
+  }
+  if (sent < 0) {
+    XThread::SetLastError(socket->GetLastWSAError());
+    return -1;
+  }
+  if (num_bytes_sent) {
+    *num_bytes_sent = static_cast<uint32_t>(sent);
+  }
+  if (overlapped) {
+    overlapped->internal = X_STATUS_SUCCESS;
+    overlapped->internal_high = static_cast<uint32_t>(sent);
+    if (overlapped->event_handle) {
+      auto event = kernel_state()->object_table()->LookupObject<XEvent>(
+          overlapped->event_handle);
+      if (event) {
+        event->Set(0, false);
+      }
+    }
+  }
   return 0;
 }
 DECLARE_XAM_EXPORT1(NetDll_WSASendTo, kNetworking, kImplemented);

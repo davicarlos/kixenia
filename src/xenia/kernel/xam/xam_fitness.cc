@@ -274,11 +274,13 @@ dword_result_t XamFitnessSystemTimeToMsgTime_entry(
 }
 DECLARE_XAM_EXPORT1(XamFitnessSystemTimeToMsgTime, kNone, kImplemented);
 
+// The message time comes through a pointer (0x8168FC78 loads it from r3).
 dword_result_t XamFitnessMsgTimeToSystemTime_entry(
-    dword_t msg_time, pointer_t<X_SYSTEMTIME> system_time) {
-  if (!system_time) {
+    lpdword_t msg_time_ptr, pointer_t<X_SYSTEMTIME> system_time) {
+  if (!msg_time_ptr || !system_time) {
     return X_E_INVALIDARG;
   }
+  const uint32_t msg_time = *msg_time_ptr;
   int64_t days = msg_time / 86400 + DaysFromCivil(2003, 1, 1);
   const uint32_t seconds = msg_time % 86400;
   // Civil date from days since 1970-01-01.
