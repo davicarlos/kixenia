@@ -128,3 +128,14 @@ Não provado: por que o jogo não fica no laço principal depois de `screen_chan
 ## Escala do tempo do convidado (2026-11-27)
 
 Depois da correção de 50 divergências do kernel e do xam nesta data (commits até `8a79e654d`), a saída continua igual (~21,9 s, quadro ~448). Com `--time_scalar=0.5` (relógio do convidado à metade) o jogo sai no **quadro 754** e com **17,5 s** de relógio real; com 1,0, no quadro 448 e 21,9 s. A saída não é um número fixo de quadros nem um tempo fixo do convidado: muda com a relação entre o tempo do convidado e o tempo real, o que é coerente com as rodadas lentas (rastreamento) que não saíram. Continua não provado o que é comparado.
+
+## Gancho nas tarefas do motor (2026-11-27)
+
+Gancho temporário (não commitado) na entrada de `0x824B2EC8` (concluir tarefa), `0x8266D200` (`TaskMgr::Start`) e `0x82705F90` (slot 88), registrando argumentos e textos do objeto.
+
+- **É uma corrida.** Com o gancho pesado (texto de dois níveis de cada objeto em cada chamada) a thread principal fica mais lenta durante o carregamento dos `.milo` (quadro ~323) e o jogo **não sai** em 45 s (quadro 1238), como nas rodadas com rastreamento. Com o gancho leve (só o nome) ele sai como sempre (quadro 435).
+- **A última coisa carregada é `ui/augmented_photo.milo`** (quadro ~369), na mesma sequência de `ui/cursor.milo`, `flow/nav_player.milo`, `ui/common.milo` e `ui/movie_overlay.milo`. É a propriedade `augmented_photo` que o slot 88 procura no fim; depois dela o slot 88 volta e a `Run` desliga.
+- O slot 88 chama `0x8262F2D8(this)` (inicialização com `Handle(init)`) e em seguida `0x82758A28(this+196)`; a `Run` (`0x823126B0`) não tem laço depois do slot 88 (`0x82312D78` em diante é só desligamento). Logo, no console o slot 88 não pode voltar durante o jogo: o laço de quadros tem de estar dentro dele ou das tarefas que ele dispara.
+- Perto da saída não há erro de E/S, notificação ou evento de sistema no log; todas as threads estão bloqueadas normalmente.
+
+Próximo passo: ler `0x82758A28` e o fim de `0x8262F2D8` para achar onde o console fica preso (um laço ou uma espera) e qual condição, dependente de tempo, o emulador satisfaz cedo demais.
