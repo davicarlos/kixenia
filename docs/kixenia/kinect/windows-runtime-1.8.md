@@ -45,13 +45,21 @@ O **esqueleto roda no PC**, dentro de `Kinect10.dll`. A DLL traz uma floresta de
 - O INF da câmera grava `HKR,"Parameters","MaximumTransferSize",0x10001,65536`. **[PROVADO]** o `kinectcamera.sys` não lê esse valor: as únicas strings UTF-16 do binário são `KmdfLibrary` e `KinectCameraDebugLevel`. A única leitura de registro (`WdfDriverOpenParametersRegistryKey` em 0x2C202, depois `WdfRegistryQueryULong` em 0x2C230) é do nível de debug. [DEDUÇÃO] O valor é herança de modelo. O driver monta URBs de 32 pacotes × wMaxPacketSize, o que cabe em 64 KB.
 - **Os 7 GUIDs registrados** [PROVADO]: `Kinect10.dll` guarda uma tabela em RVA 0x1B20–0x1B80: hub USB `{F18A0E88-…}`, Device, Audio, `KSCATEGORY_CAPTURE {65E8773D-…}`, Camera, `{C3B5F022-…}` e Security. Um laço registra os 7 com `RegisterDeviceNotificationA` (DEV_BROADCAST_DEVICEINTERFACE, tamanho 0x20, tipo 5) em 0xC81F9–0xC8258, para o hot-plug.
 - **Descoberta dos dispositivos** [PROVADO]: `Kinect10.dll` usa `SetupDiGetClassDevs` e `SetupDiEnumDeviceInterfaces`. As cópias dos GUIDs que o código usa ficam em RVA 0x21128–0x21158 e 0x230B0. Em 0xA87B1–0xA8A46 a DLL procura, em sequência, Device+Audio (motor), Camera, `KSCATEGORY_CAPTURE` (endpoint do microfone) e Security.
-- **Topologia por hub** [PROVADO] em 0xC189E–0xC19E2:
+- **Topologia por hub e tipo de dispositivo** [PROVADO] em 0xC189E–0xC1A01:
   - percorre o hub pai com `IOCTL_USB_GET_NODE_INFORMATION` (0x220408) e `IOCTL_USB_GET_NODE_CONNECTION_INFORMATION_EX` (0x220448);
-  - aceita VID 045E com PID 02AE, 02BF, 02AF, 02B0, 02BB, 02C3, 02AD e 02BE;
-  - confere o hub: **045E:02C2** (hub interno do 1473 e do K4W) ou **0409:005A** (hub NEC do 1414).
-  - [DEDUÇÃO] Daí sai o tipo de dispositivo: 1 = 1414 (motor próprio no 02B0), 2 e 3 = 1473 e K4W (motor pelo áudio). Ver a seção 3.4.
-- O serviço também conhece os caminhos `USB#VID_045E&PID_02AD#`, `…02BE#`, `…02BB&MI_00#`, `…02C3&MI_00#`, `…02BF#`, `…02AE#`, `…02B0#`, `USB#VID_0409&PID_005A#` e `USB#VID_045E&PID_02C2#` (strings UTF-16 do `KinectManagementService.exe`).
-- [DEDUÇÃO] Pares antes e depois do firmware: 02AD (1473) passa a 02BB, e 02BE (K4W) passa a 02C3. O INF do áudio lista 02AD/02BE "Audio Control", e o da matriz e o de segurança listam 02BB/02C3. O classificador de 0xC1950–0xC19A8 agrupa {02AE, 02BB, 02AD} e {02BF, 02C3, 02BE}.
+  - aceita VID 045E com PID 02AE, 02BF, 02AF, 02B0, 02BB, 02C3, 02AD e 02BE (0xC1941–0xC199F);
+  - com hub **045E:02C2** e PID em {02BF, 02BE, 02C3}, grava **tipo 3** (0xC19F1). Com hub 02C2 e qualquer outro PID da lista, grava **tipo 2** (0xC19CD);
+  - com hub **0409:005A** (NEC), grava **tipo 1** (0xC19D5–0xC19F9).
+  - Logo: tipo 1 = 1414, tipo 2 = 1473 e tipo 3 = Kinect for Windows. O motor usa esse tipo (seção 3.4).
+  - Os ajustes de câmera "UVC" só existem no tipo 3: o escritor de registradores (0xC3000) devolve `E_NOINTERFACE` (0x80004002) se `tipo != 3` (`cmpl $0x3, 0x8(%r12)` em 0xC3040).
+- **Troca de PID depois do firmware** [PROVADO no serviço e no classificador; a ordem temporal é DEDUÇÃO]. O tratador de chegada de dispositivo do serviço (0x553F–0x5826) testa o caminho com `wcsstr`:
+  - `USB#VID_045E&PID_02AD#` ou `…02BE#` → `CAudioDownload::UpdateDevice` (0x55D6–0x55E1), que envia o firmware;
+  - `…02BB&MI_00#` cujo pai é `VID_0409&PID_005A` → só marca o dispositivo (0x56D1 → 0x582B);
+  - `…02BB&MI_00#` cujo pai é `VID_045E&PID_02C2` → `SetLedOnDevice` (0x578B → 0x5826) e marca;
+  - `…02C3&MI_00#` → `SetLedOnDevice` (0x5800 → 0x5826) e marca.
+  - Ou seja, o serviço trata 02AD/02BE como bootloader e 02BB/02C3 como o dispositivo com o firmware rodando. O 02BB aparece atrás dos dois hubs do Xbox (1414 e 1473), e o `Kinect10.dll` agrupa 02C3 com 02BF/02BE (tipo 3). Daí: **02AD → 02BB** (1414 e 1473) e **02BE → 02C3** (K4W).
+  - Não há uma espera explícita pelo novo PID depois do comando 4: `CAudioDownload::Run` fecha o dispositivo (0x40B5 → 0x10D80), e a troca chega como um novo evento de PnP.
+- O serviço também conhece os caminhos `…02BF#`, `…02AE#`, `…02B0#`, `USB#VID_0409&PID_005A#` e `USB#VID_045E&PID_02C2#` (strings UTF-16 do `KinectManagementService.exe`).
 
 ---
 
@@ -91,7 +99,15 @@ O **esqueleto roda no PC**, dentro de `Kinect10.dll`. A DLL traz uma floresta de
 - A URB vai na request por `WdfUsbTargetPipeFormatRequestForUrb` (idx 356). Cada URB é um `WdfMemoryCreate` com tag **'NUIC'** (0x4349554E, em 0x5806).
 - São **32 URBs por stream**: o laço termina em `cmp $0x20` em 0x5885.
 - São dois streams, cada um com sua rotina de conclusão: índice 0 → 0x4B50 e índice 1 → 0x53C0 (0x5314/0x5322).
-- [DEDUÇÃO] Stream 1 é a profundidade, porque o IOCTL de início da profundidade (0x22001C) inicia o índice 1 (0x6518 → 0x4F20 com edx=1). Stream 0 é a cor/IR. Pelo libfreenect, os endpoints seriam 0x81 (cor) e 0x82 (profundidade). O driver não fixa endereços: pega os pipes configurados (idx 365).
+- **Endpoints** [PROVADO] em 0x2BE96–0x2BF33 (e na cópia 0x2C0BA–0x2C142):
+  - o driver percorre os pipes configurados (idx 358 e 365), guarda só os isócronos (`PipeType == 2`) de entrada (idx 342);
+  - o endpoint **0x81** vai para `ctx+0x60`, com o MaxPacketSize em `+0x39A4`;
+  - o endpoint **0x82** vai para `ctx+0x58`, com o MaxPacketSize em `+0x39A8`.
+  - O stream 1 inicia o alvo de `+0x58` (0x50C3) e o stream 0 o de `+0x60` (0x4FC6). O IOCTL de início da profundidade (0x22001C) inicia o stream 1 (0x6518 → 0x4F20 com edx=1). Então **0x82 é a profundidade e 0x81 é a cor/IR**, igual ao libfreenect e ao Kixenia.
+- **Abertura dos streams pelo modo usuário** [PROVADO]:
+  - `EvtDeviceFileCreate` (0x2D7D0) lê o número no fim do nome do arquivo (0x2D470–0x2D584) e usa como índice de `WdfUsbInterfaceGetConfiguredPipe`;
+  - o pipe vai para o contexto do arquivo, com `SetNoMaximumPacketSizeCheck`;
+  - o `Kinect10.dll` abre `<caminho da interface>\PIPE00` para cor e IR (índice 1 em 0xC0F26) e `…\PIPE01` para a profundidade (`StartDepthStream` passa 2 em 0xC0B8E). As strings ficam em RVA 0x230C0 e 0x230C8.
 - **Não há bulk** na câmera. Os controles vão pelo endpoint 0.
 
 ### 2.3 Protocolo de controle da câmera ("GM"/"RB")
@@ -114,23 +130,52 @@ Cabeçalho do comando: `'GM'` (0x4D47) + nº de palavras + comando + tag. A tag 
   - 0x7100, 0x7200 e 0x7500: profundidade (início, meio, fim);
   - 0x8100, 0x8200 e 0x8500: cor (início, meio, fim);
   - 0xDEAD, 0xF31F e 0xFADE: marcadores especiais. O emulador não os trata.
-- **Registradores escritos na configuração dos streams** [PROVADO], com o valor em `0x20(%rsp)` e o registrador em r9d, entre 0x24E6 e 0x30BB. Os nomes da última coluna são do libfreenect [DEDUÇÃO]:
+- **Máquina de estados e roteiros** [PROVADO]:
+  - Os IOCTLs não escrevem registradores direto. Cada um aponta `ctx+0x80` para um **roteiro** de códigos de estado (bytes terminados em 0) e chama a máquina de estados 0x23C8. Por exemplo, 0x33E4 usa o roteiro de RVA 0xA380.
+  - Cada estado envia um comando GM. A escrita de registrador (cmd 3) passa por 0x30AB → 0xB74. O valor vem de um de três caminhos:
+    - `0x24EC` grava **1** (`r14w`, com r14 = 1 em 0x2409);
+    - `0x30A5` grava **0** (`r12w`, com r12 = 0);
+    - `0x2543` e `0x295F` gravam o valor carregado antes.
+  - Roteiros em `.data` (RVA 0xA380–0xA39B):
 
-| Reg | Valores vistos | Libfreenect |
+| RVA | Usado por | Códigos de estado | O que fazem |
+|---|---|---|---|
+| 0xA380 | near mode on (0x220068 → 0x33E4) | 13 44 3C | 0x15 ← 7; 0x2EF ← 0; fim |
+| 0xA384 | near mode off (0x22006C → 0x3428) | 46 45 3C | 0x15 ← 0x1E; 0x2EF ← 0x190 (400); fim |
+| 0xA388 | início da profundidade (0x22001C → 0x346C) | 10 1E 11 12 3B 0F 3C | 0x06 ← 0; 0x12 ← 3; 0x13 ← 1; 0x14 ← 0x1E; 0x105 ← 0; 0x06 ← 2; fim |
+| 0xA390 | fim da profundidade (0x220020 → 0x34B0) | 10 3C | 0x06 ← 0; fim |
+| 0xA394 | projetor ligado (0x22007C → 0x34F4) | 4A 48 | comando GM **0x86** com payload 1; fim |
+| 0xA398 | projetor desligado (0x220080 → 0x3538) | 49 48 | comando GM 0x86 com payload 0; fim |
+
+  - O início da profundidade segue exatamente a ordem do libfreenect: 0x105=0, 0x06=0, 0x12=3, 0x13=1, 0x14=30, 0x06=2.
+  - Códigos de estado decodificados da cadeia de comparações em 0x2439, 0x276C, 0x2AF7 e 0x2D9E:
+    - 0x0F → 0x06 ← 2; 0x10 → 0x06 ← 0; 0x11 → 0x13 ← 1; 0x12 → 0x14 ← 0x1E; 0x13 → 0x15 ← 7;
+    - 0x15 → 0x17 ← 0; 0x18 → 0x05 ← 3; 0x1E → 0x12 ← 3; 0x20 → cmd 0x16 ParamID 0x40;
+    - 0x3B → 0x105 ← 0; 0x3C, 0x3D e 0x48 → fim;
+    - 0x43 → 0x47 ← 0; 0x44 → 0x2EF ← 0; 0x45 → 0x2EF ← 0x190; 0x46 → 0x15 ← 0x1E;
+    - 0x49 / 0x4A → cmd 0x86 com 0 / 1.
+- **Todas as escritas de registrador** [PROVADO, valores corrigidos pelos três caminhos acima]. Os nomes são do libfreenect [DEDUÇÃO]:
+
+| Reg | Valores | Libfreenect |
 |---|---|---|
-| 0x05 | 0, 1 (por variável), 3 | cor: parar, iniciar Bayer/YUV, iniciar IR |
+| 0x05 | 0, 1, 3 | cor: parar, iniciar Bayer/YUV, iniciar IR |
 | 0x06 | 0, 2 | profundidade: parar, iniciar 11 bits |
-| 0x0C | 0, 5, variável | formato da cor (0 Bayer, 5 YUV) |
-| 0x0D | 0, 2 | resolução da cor |
-| 0x0E | 0x1E, 0x0F | 30 ou 15 fps da cor |
+| 0x0C | 0, 1, 5 | formato da cor |
+| 0x0D | 1, 2 | resolução da cor |
+| 0x0E | 0x0F, 0x18, 0x1E | fps da cor |
 | 0x12 | 3 | formato da profundidade (11 bits empacotado) |
-| 0x13 | 0 | resolução da profundidade |
+| 0x13 | 1 | resolução da profundidade (640×480) |
 | 0x14 | 0x1E | 30 fps da profundidade |
-| 0x17 | variável | espelho da profundidade |
-| 0x47 | variável | espelho da cor |
-| 0x105 | variável | auto-ciclo do projetor |
-| 0x19, 0x1A (2), 0x1B (0x0F) | | IR e hi-res, sem nome |
-| 0x2EF | variável | desconhecido (só K4W?) |
+| 0x15 | 7 (near), 0x1E (normal) | parte do near mode |
+| 0x17 | 0 | espelho da profundidade desligado |
+| 0x19 | 1 | IR e alta resolução, sem nome |
+| 0x1A | 2 | IR e alta resolução, sem nome |
+| 0x1B | 0x0F | IR e alta resolução, sem nome |
+| 0x47 | 0 | espelho da cor desligado |
+| 0x105 | 0 | auto-ciclo do projetor desligado |
+| **0x2EF** | **0 (near), 0x190 = 400 (normal)** | par do 0x15 no near mode |
+
+- **Registrador 0x2EF** [PROVADO o uso; nome é DEDUÇÃO]: só é escrito pelos roteiros de near mode. Fica 0 com near ligado e 400 com near desligado, sempre junto com 0x15 (7 ou 30). [DEDUÇÃO] É um limite do processamento de profundidade no sensor que o near mode zera. O par 0x15/0x2EF bate com o que o libfreenect usa no near mode do K4W. O nome real não aparece em nenhum binário.
 
 ### 2.4 Leitura dos parâmetros e a tabela de profundidade **no kernel**
 - [PROVADO] Em 0xD3B–0xD5C, do bloco de parâmetros fixos:
@@ -174,16 +219,16 @@ Todos são `CTL_CODE(FILE_DEVICE_UNKNOWN=0x22, n, METHOD_BUFFERED, FILE_ANY_ACCE
 
 | IOCTL | Handler | Driver [PROVADO / DEDUÇÃO] | Nome no `Kinect10.dll` |
 |---|---|---|---|
-| 0x220000 | 0x2DA1A | saída; `STATUS_INVALID_DEVICE_STATE` se o estado não permite | ? |
+| 0x220000 | 0x2DA1A | [PROVADO] **descritor de configuração USB**: copia `wTotalLength` (palavra em +2) bytes do buffer `ctx+0x18`, preenchido por `WdfUsbTargetDeviceRetrieveConfigDescriptor` (idx 325, em 0x2C433/0x2C538 e gravado em 0x2C58E). `STATUS_INVALID_DEVICE_STATE` se ainda não foi lido | não usado |
 | 0x220004 | 2ª fila, 0x740E → 0x2D678 | marca o estado, esvazia as filas e para os dois streams (0x4E00, 0x4E40 ×2); [DED] "parar tudo" | não usado pelo `Kinect10.dll` |
-| 0x220008 | 0x2D9D5 | usa `WdfRequestGetFileObject`; [DED] dono e exclusividade | ? |
+| 0x220008 | 0x2D9D5 | [PROVADO] **reset do pipe do handle**: pega o pipe do contexto do arquivo (escolhido no `CreateFile` pelo nome `PIPE0n`) e chama `WdfUsbTargetPipeResetSynchronously` (idx 353, em 0x2D5CE). Sem pipe, `STATUS_INVALID_PARAMETER` | não usado |
 | 0x22000C | 0x2DAB2 | **tabela de profundidade de 0x1000 bytes** (`+0x960`) | parte da inicialização da câmera (0xC0022) e NearModeOn/Off |
 | 0x220010 | 0x2DD7A | 0x34 bytes de `+0x8C8` | [DED] estatísticas |
 | 0x220014 / 0x220018 | 0x2DEA5 / 0x2DDFD | 0x1C bytes de `+0x8AC` / `+0x890` | [DED] `ReadStatsFromDevice` |
 | 0x22001C / 0x220020 | 2ª fila, 0x6463 / 0x63EA | inicia / para o stream 1 (profundidade) | `StartDepthStream` (0xC0B93) / `StopDepthStream` |
 | 0x220024 / 0x220028 | 0x62AF / 0x6878 | inicia Bayer 640×480 / para a cor | `StartBayerStream` (0xC0AC7) / `StopBayerStream` |
 | 0x22002C / 0x220030 | 0x6170 (modo 2) / 0x6878 | IR 640×488 | `StartIRStream` (0xC0CA7) / Stop |
-| 0x220034 | 0x2E514 | completa na hora | ? |
+| 0x220034 | 0x2E514 | [PROVADO] **sem efeito**: completa com sucesso e 0 bytes (edi = r12 = 0 desde 0x2D8C0) | não usado |
 | 0x220038 | 0x2D924 | 0x12 bytes de `+0x6AA` | início da inicialização (0xBFFD6); [DED] versão e identificação |
 | 0x22003C | 0x2E0CC → 0x22A0 | **comando GM cru do usuário** (cmd + até 0xFC palavras) | [DED] `ReadParametersFromDevice` |
 | 0x220040 / 0x220044 | 0x6031 (modo 3) / 0x6878 | YUV 640×480 | `StartYUVUnCompressedStream` / `Stop…` (0xC0850) |
@@ -195,16 +240,23 @@ Todos são `CTL_CODE(FILE_DEVICE_UNKNOWN=0x22, n, METHOD_BUFFERED, FILE_ANY_ACCE
 | 0x220064 | 0x2DB76 | 0x2000 bytes de `+0x1960` | [DED] segunda tabela (4096 palavras) |
 | 0x220068 / 0x22006C | 0x6801 / 0x678E | **near mode**: liga (tabela 0x7D5C, `+0x7DA = 1`) / desliga (tabela 0x7C44) | `NearModeOn` (0xC22A0) / `NearModeOff` (0xC21A0) |
 | 0x220070 | 0x2E2D9 | `WdfUsbTargetDeviceCyclePortSynchronously` (reset da porta) | ? |
-| 0x220074 | 0x2E1D4 | 0x30 bytes de `+0x7DA` (estado) | ? |
+| 0x220074 | 0x2E1D4 | [PROVADO] devolve 0x30 bytes de `+0x7DA`. O bloco guarda a flag de near mode (`+0x7DA`, 1 em 0x6804), a de profundidade ativa (`+0x7F2`, 0x6525), a de stream de cor ativo (`+0x7F6`, testada pelos IOCTLs de registrador) e contadores incrementados nas rotinas de conclusão (`+0x7EA`, `+0x7EE`, `+0x7FA`). [DED] Estado e estatísticas dos streams | não usado |
 | 0x220078 | 0x2DF41 | entrada de 4 bytes (1, 2 ou 3) → `+0x39AC`, a variante do modo 4 | antes de `StartHiResBayer` (0xC0938) e nos `Stop*` |
 | 0x22007C / 0x220080 | 0x672A / 0x66C6 | liga / desliga o **projetor IR** ("Ld" = laser diode) | `TurnLd_On` (0xAFF07) / `TurnLd_Off` (0xAFFD7) |
 | 0x220084 | 0x6626 → 0x167C | grava uma tabela de 0x13 pares por cmd 0x96 | `SetBayerColorSettingsOn` (0xAEB2C) |
 | 0x220088 | 0x6586 → 0x19DC | grava uma tabela de 0x12 pares | `SetYUVColorSettingsOn` (0xAEAB9) |
 | 0x220090 | 0x7376 → 0x1EE8 | entrada de 8 bytes; conta com 33333 µs (0x8235) e envia cmd 0x22 | `NudgeStreamTiming` (0xADE44) |
-| 0x220094 / 0x220098 | 0x2E346 / 0x2E3BF | entrada de 8 / 4 bytes | ? (0xC2E7C, chamado nos inícios de stream) |
-| 0x22009C / 0x2200A0 / 0x2200A4 / 0x2200A8 | 0x7282 / 0x7101 / 0x7010 / 0x6E90 | leitura e escrita de registradores do ISP, só em **0xA000–0xCFFF ou ≥ 0xFF00** (checado em 0x6FCC e seguintes) | `KinectCamera_UVC_Set*`: leitura 0x2200A8 (0xC2FA6), escrita 0x22009C/0x2200A4 (0xC3079/0xC3085) |
+| 0x220094 | 0x2E346 | [PROVADO] só confere 8 bytes de entrada e completa com sucesso; nesta versão o driver ignora o conteúdo | 0xC2E10, logo depois de cada `CreateFile` de `PIPE0n`, com a entrada `{8, 0x01060000}` (0xC2E57). [DED] negociação de versão da biblioteca (1.6) |
+| 0x220098 | 0x2E3BF | [PROVADO] **lê o log interno do driver**: entrada de 4 bytes = cursor; saída ≥ 0x400 bytes. Copia registros do anel em RVA 0xA3A0 (o mesmo que a função de trace 0x8830 grava, com os IDs 0x30, 0x81…) por 0x8854, e devolve o cursor novo | não usado |
+| 0x22009C | 0x7282 → 0x1BA8 | [PROVADO] **escrita de 16 bits**: entrada `{end, valor}` → GM 0x96 `(1, end, valor)` | escritor 0xC3000 com largura 16 (0xC306D → 0xC3079) |
+| 0x2200A0 | 0x7101 → 0x1C64 | [PROVADO] **leitura de 16 bits**: entrada `end`, saída `{end, valor}` → GM 0x96 `(1, 0xFF82, end)`. O valor vem da resposta em `ctx+0x496`, válido se o bit 0 de `+0x492` estiver ligado | releitura após a escrita de 16 bits (r14 = r13 + 4, em 0xC307F) |
+| 0x2200A4 | 0x7010 → 0x1D48 | [PROVADO] **escrita de 8 bits, indireta**: entrada `{end, valor}` → GM 0x96 `(2, 0xFF80, end, 0xFF81, valor)` | escritor 0xC3000 com largura 8 (valor & 0xFF, 0xC3085–0xC3094) |
+| 0x2200A8 | 0x6E90 → 0x1E04 | [PROVADO] **leitura de 8 bits, indireta**: entrada `end`, saída `{end, valor}` → GM 0x96 `(1, 0xFF83, end)`, valor em `+0x496` | leitor 0xC2F30 (0xC2FA6) e releitura da escrita de 8 bits |
 
 - O `Kinect10.dll` também passa as funções de parar stream por um auxiliar genérico (0xC0640): `DeviceIoControl` com `OVERLAPPED` e `GetOverlappedResult`.
+- **Registradores do ISP** [PROVADO]. Os quatro IOCTLs 0x22009C–0x2200A8 só aceitam endereço em 0xA000–0xCFFF ou ≥ 0xFF00 (0x6FCC e seguintes); fora disso, `STATUS_INVALID_PARAMETER`. Também exigem o stream de cor ativo (`+0x7F6`, senão `STATUS_INVALID_DEVICE_REQUEST`).
+  - A janela 0xFF80–0xFF83 funciona assim: 0xFF80/0xFF81 = endereço/valor para escrita indireta de 8 bits; 0xFF82 = leitura de 16 bits; 0xFF83 = leitura indireta de 8 bits.
+  - Os ajustes de câmera do `Kinect10.dll` escrevem em 0xCC00 e 0xCC01 (8 bits); 0xCC03 e 0xCC20 (8 bits); 0xCC06, 0xCC08, 0xCC0C, 0xCC0E, 0xCC10, 0xCC12, 0xCC14, 0xCC16, 0xCC18 e 0xCC1E (16 bits); e 0xFF01. Os pontos de chamada ficam em 0xAE827–0xC3A14.
 
 ---
 
@@ -353,7 +405,7 @@ O Kixenia já tem uma pilha libusb própria: `src/xenia/hid/kinect/usb_camera_li
 | Pacotes especiais | trata 0xDEAD, 0xF31F e 0xFADE | só 0x7x e 0x8x | [DEDUÇÃO] podem ser descartados ou contados |
 | Modos de imagem | Bayer, YUV, IR 640×488, Bayer e IR 1280×1024/960, near mode | só profundidade de 11 bits 640×480 + Bayer 640×480 a 30 fps | registradores na tabela 2.3 |
 | Projetor IR | IOCTL `TurnLd_On`/`Off` | sem controle (só o 0x105 = 0) | |
-| Tabela de profundidade | no kernel, 2047 entradas; `x = (i − 4·shift)·0,25·pix`; Z truncado para inteiro; **zera fora de 800–4000 mm (normal) ou 400–3000 mm (near)** | `WriteDepthTable` (`xboxkrnl_pscam.cc`) com a fórmula do libfreenect, **−0,375** e limite < 10.000 mm, 0x2000 entradas no formato do Xbox | as distâncias diferem um pouco (o 0,375 pesa ≈ 0,375·pix·Z²/B). O Xbox tem sua própria tabela; vale conferir com o kernel 17559 qual fórmula o console usa |
+| Tabela de profundidade | no kernel, 2047 entradas; `x = (i − 4·shift)·0,25·pix`; Z truncado para inteiro; **zera fora de 800–4000 mm (normal) ou 400–3000 mm (near)** | `WriteDepthTable` (`xboxkrnl_pscam.cc`) com a fórmula do libfreenect, **−0,375**, limite < 10.000 mm, raw 1–2046 | **o console (kernel 17559) usa a fórmula do Windows, sem −0,375, mais duas correções lineares, e corta em 800–4000 mm** (seção 7). O Kixenia difere do console nos três pontos |
 | Desempacotar 11→16 | modo usuário (`InPlaceStreamUnpack11to16`), big-endian a partir do bit alto | `UnpackDepth`, big-endian a partir do bit alto, e 2047 vira 0 | o mesmo algoritmo |
 | Calibração | via driver (0x220058, 0x22005C, 0x220060, 0x22000C, 0x220064) | direto: cmd 0x04 (zero plane no offset 94) e cmd 0x16 ParamID 0x40 e 0x00 | o mesmo conteúdo; o driver usa os offsets +0x5C a +0x68 do bloco fixo |
 | Segurança e genuinidade | handshake TLS no MI_01 | nenhum | não interessa ao emulador: o Xbox não tem essa interface no firmware dele |
@@ -364,13 +416,59 @@ O Kixenia já tem uma pilha libusb própria: `src/xenia/hid/kinect/usb_camera_li
 1. **Motor do 1414 no host**: os comandos da seção 3.4 permitiriam ao `KinectDevice` mover o 1414 real. Hoje só o 1473 é suportado.
 2. **K4W (02BF/02BE/02C3)**: o protocolo da câmera é o mesmo, com o mesmo driver e IOCTLs. Bastaria aceitar os PIDs. No áudio, o K4W precisa do firmware; com `audios.bin` do Xbox o comportamento é desconhecido [DEDUÇÃO: não testar sem cuidado].
 3. **Robustez do ISO**: subir de 8 para 16–32 transfers por stream, como o driver (32), se aparecerem quadros perdidos (`dropped to lost packets` em `usb_camera_libusb.cc:220`).
-4. **Alcance da tabela**: se algum jogo estranhar distâncias fora de 0,8–4 m, imitar o corte do Windows. O Xbox tem a própria regra, que deve ser conferida no `PsCam` do kernel antes de mudar.
+4. **Tabela de profundidade igual à do console**: tirar o −0,375, cortar em 800–4000 mm e aplicar `((z − B_s)/A_s − B)/A`, com A_s e B_s do sensor e A e B da calibração do painel (código 40 ou `Dash.FieldCalibration`). A fórmula exata está na seção 7.
 5. **Near mode e outros modos** (IR, YUV, alta resolução): a tabela de registradores 2.3 e os tamanhos 2.5 servem de guia se algum jogo pedir modos além de Bayer 640×480 pelo `PsCam`.
 6. **Formatos que os jogos do Windows esperam** (para ferramentas como o Kinect Tuner): profundidade em mm com o jogador nos 3 bits baixos, 640×480/320×240/80×60, e cor BGRA 640×480 a 30 fps ou 1280×960 a 12 fps.
 
 ### 6.3 Pendências e limites desta análise
-- Semântica exata de 0x220000, 0x220008, 0x220034, 0x220074, 0x220094 e 0x220098, e do registrador 0x2EF.
-- A direção (leitura ou escrita) de cada IOCTL de 0x22009C a 0x2200A8 e o papel da janela 0xFF80–0xFF83 (comando 0x96).
-- Conferir na prática o par 02AD→02BB e 02BE→02C3.
-- Confirmar a ordem dos endpoints: pipe 0 = 0x81 (cor), pipe 1 = 0x82 (profundidade).
+- Fechados em 2026-11-27: os IOCTLs 0x220000, 0x220008, 0x220034, 0x220074, 0x220094 e 0x220098; a direção de 0x22009C a 0x2200A8; o registrador 0x2EF (uso provado, nome não); a troca 02AD→02BB e 02BE→02C3; e a ordem 0x81/0x82.
+- Em aberto:
+  - o significado físico de 0x15 e 0x2EF (só se sabe que formam o near mode);
+  - o que 0x220094 negociaria (o driver 1.6.0.476 ignora o conteúdo);
+  - qual comando GM o kernel do Xbox usa para ler o par A_s/B_s do sensor (passo 5 do sequenciador, seção 7);
+  - qual função do xam envia o código 40 com a calibração do painel.
 - A estrutura interna do MSODF (nós, features) não foi decodificada, de propósito: não é útil ao emulador.
+
+## 7. Tabela de disparidade para mm no Xbox 360 (kernel 17559)
+
+**Onde fica** [PROVADO]: no **kernel** (`PsCamDeviceRequest`, ordinal 781, em 0x8014CA08), não no xam.
+- Busca de constantes em `xboxkrnl_17559.exe` (base 0x80040000):
+  - doubles 0,25 / 10,0 / 0,0 / 800,0 / 4000,0 em 0x8004F2A8, 0x8004F2B0, 0x8004F2B8, 0x8004F2C0 e 0x8004F2C8;
+  - 0,375 em 0x8004F298, lido só em 0x8014C4C4, fora da tabela;
+  - nada de 3000, 400 nem 10000 em double.
+- No `xam.xex` (base 0x815F0000): nenhum double 800, 4000 ou 0,375. Os floats 800, 4000 e 0,375 que aparecem lá não são referenciados pelos construtores abaixo.
+- `PsCamDeviceRequest` despacha o código por uma tabela em 0x8014CA78, com o código < 106:
+  - **código 24** (0x8014D020) → 0x8014E330: preenche a tabela do jogo. Exige o ponteiro e **0x2000 entradas** (0x8014E3C4), zera 16 KB e grava `+0x04` do pedido em `dev+800`;
+  - **código 40** (0x8014CDF4): copia **48 bytes** do pedido (+4) para `dev+752` e reconstrói a tabela interna (0x8014DDD8);
+  - **código 44** (0x8014CE18): devolve esses 48 bytes. É o que o Kixenia chama de `XamNuiGetLoadedDepthCalibration`: A em +0 e B em +4;
+  - **código 41** (0x8014CE34): devolve o par do sensor, `dev+632` e `dev+628`.
+- **Origem dos parâmetros** [PROVADO], no parser de respostas do sensor 0x80151B70 (passo em `+1548`, tabela de saltos em 0x80151BC8):
+  - passo 3 (0x80151D04): bloco fixo de até 81 dwords em `dev+5008`. Dele saem `dcmos_emitter_dist` (+0x5C → `dev+5100`), `reference_distance` (+0x64 → `dev+5108`) e `reference_pixel_size` (+0x68 → `dev+5112`). São os mesmos offsets do Windows (seção 2.4);
+  - passo 4 (0x80151D44): `const_shift` → `dev+626`;
+  - passo 5 (0x80151D5C): resposta de 12 bytes → `A_s = dev+632` (1º float) e `B_s = dev+628` (2º float). Se A_s não estiver em [0,5; 1,5], vira A_s = 1,0 e B_s = 0,0 (0x80151D80–0x80151DB8);
+  - passo 6 (0x80151DC4): as 29 palavras de registro → `dev+636`.
+- **Fórmula** [PROVADO] (0x8014DE64–0x8014E00C e 0x8014E3DC–0x8014E8A0):
+  - `A = dev+752` e `B = dev+756`. Se A > 1,5 ou A < 0,5, vira A = 1,0 e B = 0,0 (constantes 1,5 / 0,5 / 1,0 / 0,0 em 0x80043F00, 0x800439A4, 0x800439AC e 0x80043F18);
+  - para i = 1…2047 (`subfic r5, 4·shift, 3`, laço até o byte 4096):
+    - `x = (i − 4·shift) · 0,25 · pix`
+    - `z = 10 · (x · Z / (B_emissor − x) + Z)`, com Z = `reference_distance` **em float, sem truncar**
+    - se z > 0: `mm = ((z − B_s) / A_s − B) / A`
+    - grava `(int) mm` só se **800 < mm < 4000**; senão fica 0.
+  - As entradas 0 e 2048–8191 ficam 0, e a tabela é big-endian. Existe uma cópia interna de 2048 entradas em `dev+804`, com a mesma fórmula (0x8014DDD8), usada depois do código 40.
+  - Não há variante de near mode: o Kinect do Xbox não tem near mode.
+
+**Comparação**
+
+| | Windows (`kinectcamera.sys`) | Xbox (kernel 17559) | Kixenia (`WriteDepthTable`) |
+|---|---|---|---|
+| Desconto de −0,375 | não | **não** | sim |
+| `reference_distance` | truncada para inteiro | float | float |
+| Correção do sensor `(z − B_s)/A_s` | não | **sim** | não |
+| Calibração do painel `(… − B)/A` | não | **sim** (código 40) | não (só devolve A/B no código 44) |
+| Faixa válida | 800–4000 (400–3000 no near) | **800–4000** | 1–9999 |
+| Entradas preenchidas | 1–2047 de 2048 | 1–2047 de 8192 | 1–2046 de 8192 |
+
+[DEDUÇÃO] A_s e B_s são a calibração de profundidade gravada no sensor. A e B são a calibração de campo do painel (`Dash.FieldCalibration`, que o Kixenia já lê para o código 44). Com A_s = A = 1 e B_s = B = 0, o console coincide com o Windows, exceto pela truncagem de Z. Para imitar o console, o Kixenia precisaria:
+1. tirar o −0,375;
+2. cortar em 800–4000;
+3. aplicar `((z − B_s)/A_s − B)/A`. A_s e B_s viriam do sensor real, ou 1 e 0 sem sensor.
