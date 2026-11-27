@@ -36,6 +36,12 @@ struct UsbCameraCalibration {
   // (17559, 0x801520AC and 0x80151D5C). 1 and 0 when it can't be read.
   float depth_scale = 1.0f;
   float depth_offset = 0.0f;
+  // The console's depth field calibration kept in the sensor's flash (file
+  // at flash offset 0x3E00, data from its byte 8): the 48 bytes
+  // XamNuiGetDepthCalibration returns (0x816F9990), scale and offset as
+  // big-endian floats first. Empty when the sensor has none.
+  bool has_field_calibration = false;
+  std::array<uint8_t, 48> field_calibration = {};
 };
 
 // A Kinect for Xbox 360 camera streaming 640x480 11-bit packed depth and

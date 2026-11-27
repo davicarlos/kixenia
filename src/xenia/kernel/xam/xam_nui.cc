@@ -267,8 +267,9 @@ DECLARE_XAM_EXPORT1(XamNuiEnableChatMic, kNone, kImplemented);
 
 // --- Depth calibration and camera information --------------------------------
 
-// Kept in the storage root; the console keeps it in a system setting
-// (0x816F9990 and 0x816F9A50). Both answer HRESULT_FROM_NT.
+// The console keeps it in a file in the sensor's flash (0x816F9990 and
+// 0x816F9A50); see NUIController::ReadDepthCalibration. Both answer
+// HRESULT_FROM_NT.
 dword_result_t XamNuiGetDepthCalibration_entry(lpvoid_t calibration) {
   if (!calibration) {
     return X_E_INVALIDARG;

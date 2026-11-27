@@ -87,6 +87,15 @@ constexpr uint16_t kCommandReadRegister = 0x02;
 constexpr uint16_t kCommandWriteRegister = 0x03;
 constexpr uint16_t kCommandReadFixedParameters = 0x04;
 constexpr uint16_t kCommandReadAlgorithmParameters = 0x16;
+// The flash file protocol (xam 17559 at 0x81983FA0 and 0x819840D8): the file
+// list from an index, 22-byte entries, and a file's contents from a word
+// offset, at most 502 bytes a reply.
+constexpr uint16_t kCommandDownloadFile = 0x10;
+constexpr uint16_t kCommandFileList = 0x13;
+constexpr size_t kFileEntryBytes = 22;
+constexpr uint32_t kFieldCalibrationFlashOffset = 0x3E00;
+constexpr size_t kFieldCalibrationFileBytes = 56;
+constexpr size_t kFieldCalibrationDataOffset = 8;
 // Zero plane values in the fixed parameters: four floats.
 constexpr size_t kZeroPlaneOffset = 94;
 
@@ -571,7 +580,73 @@ class UsbCameraLibusb : public UsbCamera {
     } else {
       XELOGW("Kinect: depth correction not read ({}), using 1 and 0", length);
     }
+    ReadFieldCalibration();
     return true;
+  }
+
+  // Reads only: the console also writes this file when a title stores a
+  // calibration, which isn't done to the sensor here.
+  void ReadFieldCalibration() {
+    uint8_t reply[kMaxReplyBytes];
+    // The list, as the xam asks for it, from index 0 on while replies come.
+    bool found = false;
+    uint16_t file_id = 0;
+    uint32_t file_size = 0;
+    uint16_t next = 0;
+    for (int request = 0; request < 8 && !found; ++request) {
+      const uint16_t list_payload[1] = {next};
+      const int length = SendCommand(kCommandFileList, list_payload,
+                                     sizeof(list_payload), reply, sizeof(reply));
+      // After the 2-byte status, entries of id, type, version, flash offset,
+      // size, crc, attributes and a reserved word, little-endian.
+      const int entries = length >= 2 ? (length - 2) / int(kFileEntryBytes) : 0;
+      if (entries <= 0) {
+        break;
+      }
+      for (int i = 0; i < entries; ++i) {
+        const uint8_t* entry = reply + 2 + i * kFileEntryBytes;
+        uint32_t offset;
+        std::memcpy(&offset, entry + 8, 4);
+        if (offset == kFieldCalibrationFlashOffset) {
+          std::memcpy(&file_id, entry, 2);
+          std::memcpy(&file_size, entry + 12, 4);
+          found = true;
+          break;
+        }
+      }
+      next = uint16_t(next + entries);
+    }
+    if (!found) {
+      XELOGI("Kinect: no depth field calibration in the sensor's flash");
+      return;
+    }
+    std::array<uint8_t, kFieldCalibrationFileBytes> file = {};
+    size_t done = 0;
+    while (done < file.size()) {
+      // File id, then the offset in 16-bit words.
+      uint8_t download_payload[6];
+      std::memcpy(download_payload, &file_id, 2);
+      const uint32_t word_offset = uint32_t(done / 2);
+      std::memcpy(download_payload + 2, &word_offset, 4);
+      const int length =
+          SendCommand(kCommandDownloadFile, download_payload,
+                      sizeof(download_payload), reply, sizeof(reply));
+      if (length <= 2) {
+        break;
+      }
+      const size_t bytes = std::min(size_t(length - 2), file.size() - done);
+      std::memcpy(file.data() + done, reply + 2, bytes);
+      done += bytes;
+    }
+    if (done < file.size()) {
+      XELOGW("Kinect: depth field calibration file (id {}, {} bytes) not read",
+             file_id, file_size);
+      return;
+    }
+    std::memcpy(calibration_.field_calibration.data(),
+                file.data() + kFieldCalibrationDataOffset,
+                calibration_.field_calibration.size());
+    calibration_.has_field_calibration = true;
   }
 
   static void LIBUSB_CALL OnTransfer(libusb_transfer* transfer) {

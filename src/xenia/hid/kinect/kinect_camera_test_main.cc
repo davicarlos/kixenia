@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "third_party/fmt/include/fmt/format.h"
+#include "xenia/base/memory.h"
 #include "xenia/base/console_app_main.h"
 #include "xenia/base/cvar.h"
 #include "xenia/base/filesystem.h"
@@ -308,6 +309,15 @@ int kinect_camera_test_main(const std::vector<std::string>& args) {
       calibration.reference_distance, calibration.reference_pixel_size,
       calibration.const_shift, calibration.depth_scale,
       calibration.depth_offset);
+  if (calibration.has_field_calibration) {
+    fmt::print("Depth field calibration in the sensor: scale {:.6f} offset "
+               "{:.4f}\n",
+               xe::load_and_swap<float>(calibration.field_calibration.data()),
+               xe::load_and_swap<float>(
+                   calibration.field_calibration.data() + 4));
+  } else {
+    fmt::print("No depth field calibration in the sensor\n");
+  }
 
   if (!cvars::record_dir.empty()) {
     if (!WriteRecordingCalibration(cvars::record_dir, calibration)) {

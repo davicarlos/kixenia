@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstring>
 #include <filesystem>
 #include <random>
 
@@ -21,6 +22,7 @@
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/kinect/kinect_audio.h"
 #include "xenia/kernel/kinect/kinect_device.h"
+#include "xenia/kernel/util/depth_field_calibration.h"
 #include "xenia/kernel/xam/user_profile.h"
 #include "xenia/kernel/xam/xam_nui.h"
 #include "xenia/kernel/xam/xam_state.h"
@@ -371,37 +373,74 @@ std::filesystem::path DepthCalibrationPath() {
 
 bool NUIController::ReadDepthCalibration(
     std::array<uint8_t, kDepthCalibrationBytes>& data) {
-  FILE* file = xe::filesystem::OpenFile(DepthCalibrationPath(), "rb");
-  if (!file) {
-    return false;
+  if (FILE* file = xe::filesystem::OpenFile(DepthCalibrationPath(), "rb")) {
+    const bool read =
+        std::fread(data.data(), 1, data.size(), file) == data.size();
+    std::fclose(file);
+    if (read) {
+      return true;
+    }
   }
-  const bool read = std::fread(data.data(), 1, data.size(), file) == data.size();
-  std::fclose(file);
-  return read;
+  // The file 0x3E00 in a live sensor's flash (0x816F9990).
+  if (device()->camera_present() && device()->camera()) {
+    const auto& calibration = device()->camera()->calibration();
+    if (calibration.has_field_calibration) {
+      static_assert(sizeof(calibration.field_calibration) == kDepthCalibrationBytes);
+      std::memcpy(data.data(), calibration.field_calibration.data(),
+                  data.size());
+      return true;
+    }
+  }
+  return false;
 }
 
 bool NUIController::WriteDepthCalibration(
     const std::array<uint8_t, kDepthCalibrationBytes>& data) {
+  const auto stored = util::StoredDepthFieldCalibration(data);
   FILE* file = xe::filesystem::OpenFile(DepthCalibrationPath(), "wb");
   if (!file) {
     return false;
   }
   const bool written =
-      std::fwrite(data.data(), 1, data.size(), file) == data.size();
+      std::fwrite(stored.data(), 1, stored.size(), file) == stored.size();
   std::fclose(file);
+  if (written) {
+    // The Store reloads and applies it (0x816F9B0C).
+    ApplyDepthCalibration(stored);
+  }
   return written;
 }
 
-std::array<uint32_t, 2> NUIController::GetLoadedDepthCalibration() {
-  // Dash.FieldCalibration's block: the scale A at +0 and the offset B at +4,
-  // big-endian floats.
-  std::array<uint32_t, 2> words = {0x3F800000, 0};
-  std::array<uint8_t, kDepthCalibrationBytes> data;
-  if (ReadDepthCalibration(data)) {
-    words[0] = xe::load_and_swap<uint32_t>(data.data());
-    words[1] = xe::load_and_swap<uint32_t>(data.data() + 4);
+void NUIController::ApplyDepthCalibration(
+    const std::array<uint8_t, kDepthCalibrationBytes>& data) {
+  std::lock_guard<std::mutex> lock(depth_calibration_mutex_);
+  applied_depth_calibration_ = util::AppliedDepthFieldCalibration(data);
+  depth_calibration_applied_ = true;
+}
+
+std::array<uint8_t, NUIController::kDepthCalibrationBytes>
+NUIController::GetLoadedDepthCalibrationBytes() {
+  {
+    std::lock_guard<std::mutex> lock(depth_calibration_mutex_);
+    if (depth_calibration_applied_) {
+      return applied_depth_calibration_;
+    }
   }
-  return words;
+  // 0x817FCA90: the stored calibration, or 1 and 0 without one.
+  std::array<uint8_t, kDepthCalibrationBytes> data;
+  if (!ReadDepthCalibration(data)) {
+    data = util::DefaultDepthFieldCalibration();
+  }
+  ApplyDepthCalibration(data);
+  std::lock_guard<std::mutex> lock(depth_calibration_mutex_);
+  return applied_depth_calibration_;
+}
+
+std::array<uint32_t, 2> NUIController::GetLoadedDepthCalibration() {
+  // The scale A at +0 and the offset B at +4, big-endian floats.
+  const auto data = GetLoadedDepthCalibrationBytes();
+  return {xe::load_and_swap<uint32_t>(data.data()),
+          xe::load_and_swap<uint32_t>(data.data() + 4)};
 }
 
 NuiSkeletonSnapshot NUIController::GetSkeletonSnapshot() const {

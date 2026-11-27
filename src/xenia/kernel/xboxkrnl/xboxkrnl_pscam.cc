@@ -68,11 +68,14 @@ enum class PsCamCode : uint32_t {
   kUnknown33 = 33,
   kSetColorSettings = 35,
   kGetColorSettings = 36,
+  // The depth field calibration to run with: 48 bytes from +0x04
+  // (0x8014CDF4).
+  kApplyDepthCalibration = 40,
   // The sensor's depth correction: scale at +0x04, offset at +0x08
   // (0x8014CE34).
   kSensorDepthCorrection = 41,
-  // The depth calibration the sensor runs with: two words from +0x04
-  // (XamNuiGetLoadedDepthCalibration, 0x817FCB40).
+  // The depth field calibration code 40 applied: 48 bytes to +0x04
+  // (0x8014CE18; XamNuiGetLoadedDepthCalibration, 0x817FCB40, takes two).
   kLoadedDepthCalibration = 44,
 };
 
@@ -535,6 +538,10 @@ class CameraService {
       case PsCamCode::kGetColorSettings:
         size = sizeof(X_PSCAM_COLOR_SETTINGS_REQUEST);
         break;
+      case PsCamCode::kApplyDepthCalibration:
+      case PsCamCode::kLoadedDepthCalibration:
+        size = 4 + NUIController::kDepthCalibrationBytes;
+        break;
       default:
         break;
     }
@@ -644,12 +651,18 @@ class CameraService {
         words[2] = offset;
         return X_STATUS_SUCCESS;
       }
+      case PsCamCode::kApplyDepthCalibration: {
+        std::array<uint8_t, NUIController::kDepthCalibrationBytes> data;
+        std::memcpy(data.data(), Guest<uint8_t>(request_ptr + 4),
+                    data.size());
+        kernel_state_->nui()->ApplyDepthCalibration(data);
+        return X_STATUS_SUCCESS;
+      }
       case PsCamCode::kLoadedDepthCalibration: {
-        auto words = Guest<xe::be<uint32_t>>(request_ptr);
-        const auto calibration =
-            kernel_state_->nui()->GetLoadedDepthCalibration();
-        words[1] = calibration[0];
-        words[2] = calibration[1];
+        const auto data =
+            kernel_state_->nui()->GetLoadedDepthCalibrationBytes();
+        std::memcpy(Guest<uint8_t>(request_ptr + 4), data.data(),
+                    data.size());
         return X_STATUS_SUCCESS;
       }
       default:

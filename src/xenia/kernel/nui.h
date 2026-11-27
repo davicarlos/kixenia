@@ -181,13 +181,21 @@ class NUIController {
   uint32_t GetCameraFlags() const { return camera_flags_; }
   void SetCameraFlags(uint32_t flags) { camera_flags_ = flags; }
 
-  // The depth calibration a title stored (XamNuiStoreDepthCalibration, 0x30
-  // bytes in the storage root) and, from its first two words, the scale and
-  // offset the sensor runs with (PsCam code 44): 1.0 and 0 without one.
+  // The depth field calibration (0x30 bytes, scale and offset first). The
+  // console keeps it in a file in the sensor's flash; here it is read from
+  // the storage root when a title stored one, else from a live sensor's
+  // flash, and stored only in the storage root.
   static constexpr size_t kDepthCalibrationBytes = 0x30;
   bool ReadDepthCalibration(std::array<uint8_t, kDepthCalibrationBytes>& data);
+  // XamNuiStoreDepthCalibration: keeps the scale and offset and applies them.
   bool WriteDepthCalibration(
       const std::array<uint8_t, kDepthCalibrationBytes>& data);
+  // PsCam code 40: what the sensor's depth runs with from now on.
+  void ApplyDepthCalibration(
+      const std::array<uint8_t, kDepthCalibrationBytes>& data);
+  // PsCam code 44: the calibration applied last, loading the stored one (or
+  // 1 and 0) first as the xam does when the sensor comes up.
+  std::array<uint8_t, kDepthCalibrationBytes> GetLoadedDepthCalibrationBytes();
   std::array<uint32_t, 2> GetLoadedDepthCalibration();
 
   NuiSkeletonSnapshot GetSkeletonSnapshot() const;
@@ -245,6 +253,9 @@ class NUIController {
   RememberedFloor remembered_floor_;
 
   mutable std::mutex snapshot_mutex_;
+  std::mutex depth_calibration_mutex_;
+  bool depth_calibration_applied_ = false;
+  std::array<uint8_t, kDepthCalibrationBytes> applied_depth_calibration_ = {};
   NuiSkeletonSnapshot snapshot_;
 };
 

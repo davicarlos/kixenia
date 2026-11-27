@@ -251,13 +251,23 @@ dword_result_t XamNuiIdentityGetQualityFlags_entry(
 }
 DECLARE_XAM_EXPORT1(XamNuiIdentityGetQualityFlags, kNone, kSketchy);
 
-// Sends two words to the sensor (PsCam code 40, 0x816F9B30); what they set
-// isn't known, and nothing here uses them.
+// Not an identity call: it applies a depth field calibration's scale and
+// offset, two big-endian floats, without storing them (PsCam code 40,
+// 0x816F9B30 -> 0x817FCAE8). The xam leaves the rest of the request as it
+// was; here it is 0.
 dword_result_t XamNuiIdentityGetQualityFlagsMessage_entry(lpdword_t words) {
   if (!words) {
     return X_E_INVALIDARG;
   }
-  return 0x10000000;
+  NUIController* nui = kernel_state()->nui();
+  if (!nui->IsDeviceReady()) {
+    return X_STATUS_DEVICE_NOT_CONNECTED | X_FACILITY_NT_BIT;
+  }
+  std::array<uint8_t, NUIController::kDepthCalibrationBytes> data = {};
+  std::memcpy(data.data(),
+              reinterpret_cast<const void*>(words.host_address()), 8);
+  nui->ApplyDepthCalibration(data);
+  return X_FACILITY_NT_BIT;
 }
 DECLARE_XAM_EXPORT1(XamNuiIdentityGetQualityFlagsMessage, kNone, kSketchy);
 
