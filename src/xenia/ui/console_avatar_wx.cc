@@ -184,6 +184,12 @@ struct Mesh {
 struct Bone {
   int parent = -1;
   V3 rest;
+  // The manifest's height and weight as xam scales the stock skeleton
+  // (0x81974E10): the height scales the root evenly (the whole figure, its
+  // feet kept on the ground) and the head the other way; the weight widens
+  // or narrows the bones of the belly, chest, neck and limbs, each only
+  // around itself.
+  V3 scale{1, 1, 1};
 };
 
 }  // namespace
@@ -335,9 +341,19 @@ enum : int {
 };
 
 struct Pose {
-  std::vector<Mat3> rot;  // per bone, model space
+  double overall = 1;  // the root's even scale, about the ground
+  std::vector<Mat3> rot;  // per bone, model space, the scale included
+  std::vector<Mat3> turn;  // the same without the scale, for normals
   std::vector<V3> origin, moved;  // rest joint and where it went
 };
+
+Mat3 ScaleMat(const V3& s) {
+  Mat3 m;
+  m.m[0][0] = s.x;
+  m.m[1][1] = s.y;
+  m.m[2][2] = s.z;
+  return m;
+}
 
 // Rotations per bone about its joint, applied down the hierarchy.
 Pose PoseAt(const ConsoleAvatarModel& model, double t, double wave) {
@@ -367,20 +383,27 @@ Pose PoseAt(const ConsoleAvatarModel& model, double t, double wave) {
 
   Pose pose;
   pose.rot.resize(n);
+  pose.turn.resize(n);
   pose.origin.resize(n);
   pose.moved.resize(n);
   for (size_t b = 0; b < n; ++b) {
     const Bone& bone = model.bones[b];
     pose.origin[b] = bone.rest;
     if (bone.parent < 0 || size_t(bone.parent) >= b) {
-      pose.rot[b] = local[b];
+      pose.turn[b] = local[b];
       pose.moved[b] = bone.rest;
-      continue;
+    } else {
+      const int p = bone.parent;
+      // The joint follows the parent; the bone turns about it.
+      pose.moved[b] =
+          pose.moved[p] + pose.turn[p] * (bone.rest - pose.origin[p]);
+      pose.turn[b] = pose.turn[p] * local[b];
     }
-    const int p = bone.parent;
-    // The joint follows the parent; the bone turns about it.
-    pose.moved[b] = pose.moved[p] + pose.rot[p] * (bone.rest - pose.origin[p]);
-    pose.rot[b] = pose.rot[p] * local[b];
+    pose.rot[b] =
+        b == 0 ? pose.turn[b] : pose.turn[b] * ScaleMat(bone.scale);
+  }
+  if (n) {
+    pose.overall = std::clamp(model.bones[0].scale.y, 0.5, 1.5);
   }
   return pose;
 }
@@ -393,10 +416,12 @@ wxImage Render(const ConsoleAvatarModel& model, int out_w, int out_h,
                double* ground_out) {
   const int w = out_w * kSuperSample;
   const int h = out_h * kSuperSample;
-  const double height = model.top - model.bottom;
-  const double k = std::min(h * 0.96 / (height * 1.06),
-                            w * 0.96 / (model.half_width * 2.2));
-  const double centre_y = (model.top + model.bottom) / 2;
+  // The same scale for every avatar, for the tallest one the sliders make,
+  // so a taller avatar stands taller; feet on the ground line.
+  constexpr double kRoom = 1.62;
+  const double height = std::max(kRoom, model.top - model.bottom);
+  const double k = std::min(h * 0.96 / (height * 1.04), w * 0.96 / 0.9);
+  const double centre_y = model.bottom + height * 1.04 / 2;
   *scale_out = k / kSuperSample;
   *ground_out = h * 0.5 + (centre_y - model.bottom) * k;
   const Pose pose = PoseAt(model, time, wave);
@@ -425,9 +450,11 @@ wxImage Render(const ConsoleAvatarModel& model, int out_w, int out_h,
         const size_t b = std::min<size_t>(v.bones[j], pose.rot.size() - 1);
         p = p + (pose.moved[b] + pose.rot[b] * (v.p - pose.origin[b])) *
                     v.weights[j];
-        n = n + (pose.rot[b] * v.n) * v.weights[j];
+        const V3& sc = model.bones[b].scale;
+        n = n + (pose.turn[b] * V3(v.n.x / sc.x, v.n.y / sc.y, v.n.z / sc.z)) *
+                    v.weights[j];
       }
-      p = turn * p;
+      p = turn * (p * pose.overall);
       n = Normalize(turn * n);
       const double persp = kCameraDistance / (kCameraDistance - p.z);
       sv[i] = {w * 0.5 + p.x * k * persp,
@@ -592,7 +619,9 @@ std::shared_ptr<const ConsoleAvatarModel> PrepareConsoleAvatar(
   for (const auto& b : avatar.bones) {
     Bone bone;
     bone.parent = b.parent < avatar.bones.size() ? int(b.parent) : -1;
-    bone.rest = V3(b.position[0], b.position[1], b.position[2]);
+    bone.rest =
+        V3(b.rest_position[0], b.rest_position[1], b.rest_position[2]);
+    bone.scale = V3(b.scale[0], b.scale[1], b.scale[2]);
     model->bones.push_back(bone);
   }
   if (model->bones.empty()) {
@@ -636,6 +665,20 @@ std::shared_ptr<const ConsoleAvatarModel> PrepareConsoleAvatar(
   }
   if (model->meshes.empty()) {
     return nullptr;
+  }
+  // The fit is for the posed figure: height and weight change its size.
+  const Pose pose = PoseAt(*model, 0, 0);
+  for (const Mesh& mesh : model->meshes) {
+    for (const Vertex& v : mesh.verts) {
+      double y = 0;
+      for (int j = 0; j < 4; ++j) {
+        const size_t b = std::min<size_t>(v.bones[j], pose.rot.size() - 1);
+        y += (pose.moved[b] + pose.rot[b] * (v.p - pose.origin[b])).y *
+             v.weights[j] * pose.overall;
+      }
+      top = std::max(top, y);
+      bottom = std::min(bottom, y);
+    }
   }
   model->top = top;
   model->bottom = bottom;
