@@ -472,3 +472,149 @@ O Kixenia já tem uma pilha libusb própria: `src/xenia/hid/kinect/usb_camera_li
 1. tirar o −0,375;
 2. cortar em 800–4000;
 3. aplicar `((z − B_s)/A_s − B)/A`. A_s e B_s viriam do sensor real, ou 1 e 0 sem sensor.
+
+## 8. Calibração do painel (código 40), sequenciador do sensor e registradores do near mode (kernel e xam 17559)
+
+Endereços do kernel com base 0x80040000 e do xam com base 0x815F0000. Os offsets `ctx+N` são os mesmos que a seção 7 chama de `dev+N` (o `r31` do parser 0x80151B70). O buffer de comando fica em `*(ctx+528)`: cabeçalho GM em +1024 e resposta a partir de +1032. **Todas as respostas são lidas a partir de +1034**, ou seja, depois da palavra de status de 2 bytes. É o mesmo "prefixo de 2 bytes" que o Kixenia pula.
+
+### 8.1 Código 40: quem envia e de onde vêm os 48 bytes
+
+**Quem chama `PsCamDeviceRequest` com o código 40** [PROVADO]. O xam tem 20 chamadas ao thunk 0x81A73134 (ordinal 781). Só duas gravam 40 no código do pedido:
+- **0x817FCA90** ("carrega e aplica"): chama `XamNuiGetDepthCalibration(sp+84)` (0x817FCAA0) e envia o código 40 (`li 11,40` em 0x817FCAC4, chamada em 0x817FCAD0). Os 48 bytes do pedido (+4…+51) são o buffer inteiro devolvido por `XamNuiGetDepthCalibration`. Se a leitura falhar (HRESULT negativo), usa **A = 1,0** (float em 0x815F86F8) e **B = 0,0** (0x815F46E8), gravados em +4 e +8. Nesse caso o resto do pedido fica com lixo da pilha. Quem chama:
+  - a inicialização do sensor no xam, em **0x817FB24C**, logo antes de 0x817FCC80, que envia o **código 21** (seção 8.2);
+  - o fim de `XamNuiStoreDepthCalibration` (0x816F9B0C).
+- **0x817FCAE8** ("aplica sem gravar"): recebe um ponteiro para dois floats e envia `{40, p[0], p[1]}` (0x817FCB0C–0x817FCB24). Com ponteiro nulo, devolve 0x80070057. Só +4 e +8 são inicializados. É o corpo da exportação **ordinal 2156 (0x86C)**, que é só `b 0x817FCAE8` em 0x816F9B30. O Kixenia chama essa exportação de `XamNuiIdentityGetQualityFlagsMessage` [o comportamento está PROVADO; se o nome está errado é DEDUÇÃO: ela não tem nada de identidade].
+
+**De onde vêm os 48 bytes** [PROVADO]: de um **arquivo na flash do próprio sensor**, lido e escrito pelo protocolo de arquivos PrimeSense através do **PsCam 19** (comando GM cru). Não vêm de setting do console, de arquivo do HDD nem do `Dash.FieldCalibration`, que só chama o Store.
+- O envio de GM cru pelo xam fica em 0x81984EB8 (`cmd, payload, bytes, timeout, resposta, tamanho, &lido`). Ele monta um pedido com **código 19** (0x81984F08) e espera o evento quando o retorno é 259 (pendente).
+- Os comandos usados [PROVADO pelas constantes; os nomes vêm do protocolo PrimeSense/OpenNI, DEDUÇÃO]:
+
+| Cmd | Onde | Nome PrimeSense |
+|---|---|---|
+| 0x13 | 0x819840B8 | lista de arquivos, entradas de 22 bytes |
+| 0x10 | 0x8198413C | download, em pedaços de até 502 bytes |
+| 0x0D / 0x0E / 0x0F | 0x819842E0 / 0x81984394 / 0x81984408 | início / escrita / fim de upload |
+| 0x11 | 0x81984454 | apagar |
+
+- `XamNuiGetDepthCalibration` (0x816F9990):
+  1. zera os 48 bytes de saída (0x816F99B0);
+  2. lista até 50 arquivos (0x81983FA0, cmd 0x13). As entradas são convertidas de LE para BE (0x81984050–0x81984084);
+  3. procura a entrada cujo **campo +8 (u32) = 0x3E00** (0x81983F60, `lwz 9,0(10)` com r10 = entrada+8). No layout `XnFlashFile` do OpenNI, +8 é o offset na flash [DEDUÇÃO];
+  4. sem essa entrada, devolve 0xC000000F (`STATUS_NO_SUCH_FILE`, 0x816F99E8);
+  5. baixa **56 bytes** pelo id da entrada (0x819840D8, cmd 0x10) e copia os 48 bytes a partir de **+8** para a saída (0x816F9A18–0x816F9A24).
+- `XamNuiStoreDepthCalibration` (0x816F9A50):
+  1. apaga a entrada 0x3E00 se ela existir (0x81984420, cmd 0x11);
+  2. monta um registro de 56 bytes: `u16 0x001A` em +0, `u32 0` em +2, os bytes +6 e +7 não são inicializados, e os 48 bytes do chamador em +8 (0x816F9AB4–0x816F9AD8);
+  3. **zera os bytes 8…47 dos dados** (`memset(sp+112, 0, 40)` em 0x816F9AE0). Só A e B sobrevivem;
+  4. grava (0x81984190, offset 0x3E00, 56 bytes, cmds 0x0D/0x0E/0x0F) e reaplica com 0x817FCA90.
+
+**Significado dos campos** [PROVADO]:
+- +0 = A (escala) e +4 = B (deslocamento), floats BE. O kernel só lê `ctx+752` e `ctx+756`: varri 0x80148000–0x80154000 por deslocamentos de 752 a 799, e só existem os `lfs`/`stfs` de 752 e 756 (0x8014DE00–0x8014E860).
+- **+8…+47 não têm significado**: o Store do xam grava zeros ali, e o kernel nunca lê. O código 44 (0x8014CE18) devolve os 48 bytes, mas `XamNuiGetLoadedDepthCalibration` (0x817FCB40) repassa só +4 e +8.
+- Se A estiver fora de [0,5; 1,5], o kernel **regrava** `ctx+752` = 1,0 e `ctx+756` = 0,0 (0x8014DE58/0x8014DE60) ao montar a tabela. O código 44 passa então a devolver 1/0.
+- [DEDUÇÃO] O 0x001A do cabeçalho é uma marca de formato. Ninguém o confere na leitura.
+
+**Comparação com o Kixenia** (`nui.cc`, `xam_nui.cc`, `xam_nui_identity.cc`, `xboxkrnl_pscam.cc`):
+
+| Ponto | Console | Kixenia |
+|---|---|---|
+| Onde fica | arquivo 0x3E00 na flash do Kinect (vai junto com o sensor) | `kinect_depth_calibration.bin` na raiz de armazenamento (`DepthCalibrationPath`). O comentário de `xam_nui.cc` ("system setting") e a doc antiga ("registro de configuração 0x3E00") estão errados |
+| Store | só guarda A e B; zera +8…+47; reaplica com o código 40 | guarda os 48 bytes como vieram |
+| Loaded (código 44) | o último código 40 aplicado, com A já saneado | lê A e B do arquivo a cada chamada (`GetLoadedDepthCalibration`), sem sanear |
+| Ordinal 2156 | aplica A e B sem gravar (código 40) | devolve sucesso sem efeito |
+| PsCam 19, 21 e 40 | usados pelo xam | não tratados em `xboxkrnl_pscam.cc` (caem em `NOT_SUPPORTED`). Isso só importa se o xam rodar em LLE |
+| Com Kinect real | a calibração feita no console está na flash do sensor | é ignorada. O Kixenia poderia lê-la com os cmds 0x13 e 0x10 em `usb_camera_libusb.cc` |
+
+### 8.2 Os 12 passos do sequenciador
+
+Mecanismo [PROVADO]:
+- 0x80151FC0(ctx, passo) grava o parser 0x80151B70 em `+1544` e o passo em `+1548` do buffer. Passos > 11 não enviam nada.
+- A tabela de saltos fica **em 0x8015200C** (o `bctr` está em 0x80152008). O 0x80151FF0 citado antes é o `bt` do teste `passo > 11`.
+- O parser usa a tabela 0x80151BC8, só para os passos 0–9. Sem erro, ele vai para o passo + 1 (`addi 27,4,1` em 0x80151B8C) e zera o contador de tentativas `ctx+524`.
+- Com erro ou resposta curta, repete o **mesmo passo até 3 vezes** e depois falha com 0xC000009C (0x80151F88–0x80151FB4).
+- Os passos com envio armam o timeout de 1000 ms (0x80150CC8). O passo 9 arma um temporizador de 800 ms (0x80150D18).
+
+| Passo | Alvo | Envia | Da resposta (a partir de +2) guarda |
+|---|---|---|---|
+| 0 | 0x8015203C | GM **0x00** sem payload (versão) | ≥ 18 bytes: byte1 → `ctx+592`, byte0 → `+593`, u16 +2 → `+594`, u32 +4 → `+596`, u16 +8 → `+600`, bytes 12/13 → `+604/+605`, u16 +14 → `+606`, u16 +16 → `+608` (0x80151BF0) |
+| 1 | 0x8015206C | GM **0x80** sem payload | ≥ 16 bytes: u32 +0 → `+610`, u16 +4 → `+614`, u16 +6…+14 → `+616…+624`, e `+5004 = 1` (0x80151C5C). **O u16 +4 escolhe a implementação**: 2 → tabela de funções 0x8017CCC4 (0x801548B0); 4 → 0x8017CBEC (0x801531F0). A tabela fica em `ctx+7648` |
+| 2 | 0x80152074 | nada: `ctx+24 = 1` e **estado `ctx+16 = 8`** (estacionado) | — |
+| 3 | 0x80152088 | GM **0x04** com payload de 1 palavra {0} (0x8014E938) | bloco fixo, até 81 dwords → `ctx+5008` (0x80151D04) |
+| 4 | 0x8015209C | GM 0x16 com ParamID **0x00** | `const_shift` → `ctx+626` (0x80151D44) |
+| 5 | 0x801520AC | GM 0x16 com ParamID **0xC0** | A_s → `ctx+632` e B_s → `ctx+628`, saneados (seção 7) |
+| 6 | 0x801520BC | GM 0x16 com ParamID **0x40** | registro, 29 dwords → `ctx+636…` (≥ 116 bytes, 0x80151DC4) |
+| 7 | 0x801520CC | grava o valor global `*(0x801B0EE0+16)` em `ctx+512`, força o passo para **8** e envia GM **0x8D** sem payload | (o parser do 7 não é usado) |
+| 8 | 0x801520E4 | GM **0x8D** sem payload | ≥ 18 bytes. Se o **bit 0x00080000** do u32 +0 estiver ligado, vai para o **passo 10**; senão vai para o 9 (0x80151F30–0x80151F68) |
+| 9 | 0x801520EC | nada: espera 800 ms | volta ao **passo 8** (`li 27,8` em 0x80151F6C) |
+| 10, 11 | 0x801520FC | nada: monta a tabela interna (0x8014DDD8), `ctx+7784 = 1`, `UsbdSetTimer(5000)` e, sem erro, **estado 4 (pronto)** e `ctx+28 = 1` | — |
+
+- **Início e retomada** [PROVADO]:
+  - 0x80152160 (chamado na chegada do dispositivo, 0x80150018) começa no passo 0;
+  - o passo 2 deixa o sensor no estado 8. Só o **PsCam código 21** sai daí: a fila de trabalho despacha `código − 1` pela tabela em 0x8014D24C; o índice 20 vai para 0x8014D474 → 0x801521B8, que exige o estado 8, envia GM 0x04 {0} e segue do passo 3. Fora do estado 8, o código 21 falha com 0xC00000A3;
+  - no xam, o código 21 é enviado por 0x817FCC80 (`li 9,21` em 0x817FCCAC). A inicialização chama esse envio em 0x817FB250, logo depois de aplicar a calibração do painel (código 40, em 0x817FB24C).
+  - Ordem no console: GM 0x00 → GM 0x80 → (xam: lista e baixa o arquivo 0x3E00 por PsCam 19, envia o código 40 e depois o 21) → GM 0x04 → 0x16/0x00 → 0x16/0xC0 → 0x16/0x40 → GM 0x8D em laço → pronto.
+- **O código 13 usa o passo 0** [PROVADO] (0x8014CC78, exige `ctx+5004`). Ele devolve a versão do firmware:
+  - +4/+5 = os bytes 1/0 da resposta;
+  - +6 = u16; +8 = u32; +12 = u16;
+  - +16 e +17 = os bytes 12 e 13 convertidos de BCD;
+  - +18 e +20 = as palavras +14 e +16 convertidas de BCD em `hi·100 + lo`. [DEDUÇÃO] São a data e a hora da build.
+  - O Kixenia devolve 5.1 fixo no `kVersion`.
+- **Outros comandos GM do kernel** [PROVADO], pelos construtores 0x8014E8D8, 0x8014E938, 0x8014E990 e 0x8014E9F8:
+  - 0x22 (0x8014C820, 0x8014C888, 0x80151174; [DEDUÇÃO] o mesmo ajuste de tempo do `NudgeStreamTiming` do Windows);
+  - 0x83 com 3 argumentos (0x8015616C);
+  - 0x8D (0x8015619C);
+  - 0x02, leitura de registrador (0x801561E8);
+  - **0x95**: lote de registradores (0x80152A70–0x80152AF0, `li 9,-27392` = 0x9500). O payload é uma contagem seguida de pares `{reg | 0x8000 para escrita, valor}`, até 12 por lote. A fila fica em `ctx+6492` e cabe 46 entradas (0x80152960 enfileira leituras, 0x80152988 enfileira escritas);
+  - **o kernel não tem envio de GM 0x03** (escrita simples de registrador).
+
+**Comparação com `usb_camera_libusb.cc`** (`Initialize` e `ReadCalibration`):
+
+| Console | Kixenia | Observação |
+|---|---|---|
+| GM 0x00 (versão) | não envia | o Kixenia não tem como devolver a versão real no código 13 |
+| GM 0x80 (u16 +4 escolhe a implementação 2 ou 4) | não envia | [DEDUÇÃO] identifica o modelo ou o modo do sensor |
+| GM 0x04 com 1 palavra {0} | GM 0x04 com 5 palavras zeradas | o conteúdo da resposta é o mesmo (`kZeroPlaneOffset = 94` = 2 + 0x5C) |
+| 0x16 na ordem 0x00, 0xC0, 0x40 | na ordem 0x40, 0x00, 0xC0 | mesmos dados. A ordem não deve importar [DEDUÇÃO] |
+| GM 0x8D em laço até o bit 0x80000 (800 ms entre as tentativas) | **não espera** | [DEDUÇÃO] é um bit de "pronto" do sensor (projetor ou pipeline de profundidade). O Kixenia escreve os registradores e liga os streams sem essa espera |
+| 3 tentativas por passo | uma tentativa | |
+| registradores por lote GM 0x95, num mapa próprio (abaixo) | GM 0x03 um a um, no mapa do Windows e do libfreenect (0x105, 0x06, 0x12, 0x13, 0x14, 0x17, 0x0C, 0x0D, 0x0E, 0x05, 0x47) | o Kixenia funciona num Kinect real com o mapa do Windows (seção 7). Não está provado se o firmware trata os dois mapas como o mesmo espaço |
+| arquivo 0x3E00 na flash (via xam) | não lê | ver 8.1 |
+
+### 8.3 Registradores 0x15 e 0x2EF no Xbox
+
+[PROVADO] **O kernel 17559 não grava nenhum dos dois**:
+- **Implementação 2** (tabela de funções 0x8017CCC4): as 46 chamadas aos enfileiradores 0x80152988 (escrita) e 0x80152960 (leitura) têm o registrador constante (`li r4`). São 0x01, 0x02, 0x03, 0x04, 0x07, 0x08, 0x09, 0x0B, 0x0D, 0x21, 0x2B–0x2E, 0x105, 0x106, 0x125, 0x147, 0x153–0x158, 0x19D, 0x226, 0x227, 0x22E, 0x22F, 0x237–0x239, 0x23B, 0x257, 0x258, 0x25B–0x25D. Nenhum é 0x15 nem 0x2EF.
+- **Implementação 4** (0x8017CBEC): usa uma lista de entradas de 6 bytes (0x80155678 = escrita de 16 bits; 0x80155600 = escrita indireta de 8 bits por 0xFF80/0xFF81; 0x80155570 e 0x801555B8 = leituras por 0xFF83 e 0xFF82, a mesma janela do GM 0x96 do Windows). Só aparecem registradores do ISP (≥ 0x3000 e 0xFFxx). As tabelas 0x8017C7F8, 0x8017C830, 0x8017CA18, 0x8017CAA8 e 0x8017CAD0 não têm nenhum registrador < 0x1000.
+- Não há `li rX, 0x2EF` em 0x80148000–0x80160000, nem construtor de GM 0x03 no kernel.
+- No xam, a única escrita GM 0x03 (por 0x81984F88, chamada em 0x817FCC18) grava o **registrador 0x102**.
+
+**O Kixenia também não grava** 0x15 nem 0x2EF (as listas de `WriteRegisters` estão em `usb_camera_libusb.cc:310–325`). Nesse ponto ele **coincide com o console**: os dois deixam o sensor nos valores padrão do firmware.
+
+[DEDUÇÃO] Significado físico, sem prova:
+- O Xbox não tem near mode (seção 7), então nunca mexe no par.
+- O padrão do firmware deve ser o do modo normal (0x15 = 0x1E e 0x2EF = 400), porque o Windows só regrava esses valores ao **desligar** o near mode.
+- 400 coincide com o limite inferior de 400 mm da tabela de near mode do Windows (seção 2.4). Daí: o **0x2EF seria um corte de distância mínima (ou a disparidade equivalente)** que o sensor aplica no próprio hardware. O near mode o zera para aceitar objetos próximos.
+- O **0x15** (30 → 7) seria um limiar do filtro de profundidade (confiança ou janela de correlação) afrouxado para curta distância. Não se pode descartar que o 30 seja coincidência com o 0x14 = 30 fps.
+
+### 8.4 Os 4 bytes não usados da resposta 0xC0 no Windows
+
+[PROVADO] **O Windows não pede o parâmetro 0xC0**:
+- No `kinectcamera.sys`, o montador do GM 0x16 (RVA 0x670) tem **uma única chamada**, em RVA 0x2811, com ParamID **0x40** (`mov $0x40, %r8d` em 0x127FE na VA). Não há outro caminho que monte o comando 0x16.
+- O passthrough de GM cru (IOCTL 0x22003C) **não é usado** pelo runtime: a constante 0x0022003C não aparece no `Kinect10.dll` x64, no x86, no `kinectcamera.sys` nem no `KinectManagementService.exe`. A lista de IOCTLs imediatos do `Kinect10.dll` x64 vai de 0x22000C a 0x2200A8 sem o 0x22003C.
+  - O "`ReadParametersFromDevice`" da tabela 2.6 é a leitura por 0x220058, 0x22005C e 0x220060, não o passthrough. A marca [DED] daquela linha fica refutada.
+- A sequência de bytes do payload `{0xC0, 0, 1, 30, 0}` também não aparece em nenhum dos quatro binários.
+- Logo, nem o Windows nem o Xbox leem os 4 bytes que vêm antes da escala (+2…+5 da resposta). A tabela do Windows (seção 2.4) também não aplica A_s/B_s.
+- [DEDUÇÃO] Como o Windows usa um cabeçalho de ParamID igual ao do 0x40 (resolução e fps nas palavras 2–3), os 4 bytes podem ser um eco do modo ou um identificador de versão do bloco. Não há como confirmar sem capturar a resposta.
+
+### 8.5 O que isto fecha da seção 6.3
+- Fechados:
+  - a função do xam que envia o código 40 (0x817FCA90 e 0x817FCAE8 / ordinal 2156);
+  - a origem dos 48 bytes (arquivo 0x3E00 na flash do sensor);
+  - o comando do passo 5 (GM 0x16/0xC0, já sabido);
+  - os 12 passos;
+  - 0x15 e 0x2EF no Xbox (não são gravados).
+- Continuam abertos:
+  - o nome real e o efeito físico de 0x15 e 0x2EF;
+  - o que significam a resposta do GM 0x80 e o bit 0x80000 do GM 0x8D;
+  - por que o kernel usa um mapa de registradores (GM 0x95) diferente do mapa do Windows;
+  - os 4 bytes da resposta 0xC0.
