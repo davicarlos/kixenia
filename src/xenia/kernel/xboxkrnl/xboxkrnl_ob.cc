@@ -10,6 +10,9 @@
 #include "xenia/kernel/xboxkrnl/xboxkrnl_ob.h"
 
 #include <atomic>
+#include <cctype>
+#include <mutex>
+#include <set>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -582,22 +585,53 @@ std::string xeObSymbolicLinkName(const std::string_view name) {
   return path;
 }
 
+// The links the title made itself. A name the emulator registered on its own
+// (game:, d: and the like, which a console's title would be creating) still
+// succeeds: 4D5307DC creates one of those and expects success.
+static std::mutex title_symlinks_lock;
+static std::set<std::string, std::less<>> title_symlinks;
+
+static std::string LowerGuestName(std::string_view name) {
+  std::string lower(name);
+  for (auto& c : lower) {
+    c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+  }
+  return lower;
+}
+
+// Kernel 17559 (0x8008AF18): an exact name that is already a link is
+// STATUS_OBJECT_NAME_COLLISION, and an empty target or one without a
+// backslash is STATUS_INVALID_PARAMETER (0x8008A938).
 dword_result_t ObCreateSymbolicLink_entry(pointer_t<X_ANSI_STRING> path_ptr,
                                           pointer_t<X_ANSI_STRING> target_ptr) {
   auto path =
       xeObSymbolicLinkName(util::TranslateAnsiPath(kernel_memory(), path_ptr));
   auto target = xe::utf8::canonicalize_guest_path(
       util::TranslateAnsiPath(kernel_memory(), target_ptr));
-
-  // 4D5307DC expects success.
-  if (kernel_state()->file_system()->FindSymbolicLink(path, target)) {
-    return X_STATUS_SUCCESS;
+  if (target.empty() || target.find('\\') == std::string::npos) {
+    return X_STATUS_INVALID_PARAMETER;
   }
 
-  if (!kernel_state()->file_system()->RegisterSymbolicLink(path, target)) {
+  auto* file_system = kernel_state()->file_system();
+  if (file_system->IsSymbolicLinkRegistered(path)) {
+    // The same link again, as after an in-process relaunch that kept it, is
+    // let through; a title link to somewhere else collides.
+    std::string existing;
+    if (file_system->FindSymbolicLink(path, existing) &&
+        xe::utf8::equal_case(existing, target)) {
+      return X_STATUS_SUCCESS;
+    }
+    std::lock_guard<std::mutex> lock(title_symlinks_lock);
+    return title_symlinks.count(LowerGuestName(path))
+               ? X_STATUS_OBJECT_NAME_COLLISION
+               : X_STATUS_SUCCESS;
+  }
+
+  if (!file_system->RegisterSymbolicLink(path, target)) {
     return X_STATUS_UNSUCCESSFUL;
   }
-
+  std::lock_guard<std::mutex> lock(title_symlinks_lock);
+  title_symlinks.insert(LowerGuestName(path));
   return X_STATUS_SUCCESS;
 }
 DECLARE_XBOXKRNL_EXPORT1(ObCreateSymbolicLink, kNone, kImplemented);
@@ -608,7 +642,8 @@ dword_result_t ObDeleteSymbolicLink_entry(pointer_t<X_ANSI_STRING> path_ptr) {
   if (!kernel_state()->file_system()->UnregisterSymbolicLink(path)) {
     return X_STATUS_UNSUCCESSFUL;
   }
-
+  std::lock_guard<std::mutex> lock(title_symlinks_lock);
+  title_symlinks.erase(LowerGuestName(path));
   return X_STATUS_SUCCESS;
 }
 DECLARE_XBOXKRNL_EXPORT1(ObDeleteSymbolicLink, kNone, kImplemented);
