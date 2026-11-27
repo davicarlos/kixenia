@@ -393,17 +393,19 @@ dword_result_t XMADisableContext_entry(lpvoid_t context_ptr, dword_t wait) {
 DECLARE_XBOXKRNL_EXPORT2(XMADisableContext, kAudio, kImplemented,
                          kHighFrequency);
 
+// Kernel 17559, 0x80132810: waits only while the decoder is working on this
+// context (CurrentContextIndex at 0x7FEA1818 names it), not until its input
+// buffers drain, so a disabled context with valid buffers returns at once.
+// The decoder holds the context's lock while it works on it.
 dword_result_t XMABlockWhileInUse_entry(lpvoid_t context_ptr) {
-  do {
-    XMA_CONTEXT_DATA context(context_ptr);
-    if (!context.input_buffer_0_valid && !context.input_buffer_1_valid) {
-      break;
+  auto* decoder = kernel_state()->emulator()->audio_system()->xma_decoder();
+  if (XThread::GetCurrentFiberThread()) {
+    while (!decoder->BlockOnContext(context_ptr, true)) {
+      GuestScheduler::SpinYield(std::chrono::milliseconds(1));
     }
-    if (!context.work_buffer_ptr) {
-      break;
-    }
-    GuestScheduler::SpinYield(std::chrono::milliseconds(1));
-  } while (true);
+  } else {
+    decoder->BlockOnContext(context_ptr, false);
+  }
   return 0;
 }
 DECLARE_XBOXKRNL_EXPORT2(XMABlockWhileInUse, kAudio, kImplemented,

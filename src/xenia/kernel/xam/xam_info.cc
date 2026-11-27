@@ -26,6 +26,7 @@
 #include "xenia/kernel/util/feature_enabled.h"
 #include "xenia/kernel/util/last_action_press.h"
 #include "xenia/kernel/util/shim_utils.h"
+#include "xenia/kernel/util/wait_timeout.h"
 #include "xenia/kernel/xam/xam.h"
 #include "xenia/kernel/xam/xam_module.h"
 #include "xenia/kernel/xam/xam_private.h"
@@ -777,9 +778,11 @@ DECLARE_XAM_EXPORT1(XamFree, kMemory, kImplemented);
 dword_result_t RtlSleep_entry(dword_t dwMilliseconds, dword_t bAlertable) {
   uint64_t delay{};
 
-  // Convert the delay time to 100-nanosecond intervals
-  delay = dwMilliseconds == -1 ? LLONG_MAX
-                               : static_cast<int64_t>(-10000) * dwMilliseconds;
+  // INFINITE is the relative 0x8000000000000000 (0x81721BC0), anything else
+  // is relative in 100-nanosecond intervals.
+  delay = dwMilliseconds == -1
+              ? uint64_t{0x8000000000000000}
+              : static_cast<uint64_t>(util::MillisecondsToWaitTicks(dwMilliseconds));
 
   X_STATUS result = xboxkrnl::KeDelayExecutionThread(MODE::UserMode, bAlertable,
                                                      &delay, nullptr);
@@ -924,36 +927,38 @@ dword_result_t GetCurrentThreadId_entry() {
 }
 DECLARE_XAM_EXPORT1(GetCurrentThreadId, kNone, kImplemented);
 
-qword_result_t XapiFormatTimeOut_entry(lpqword_t result,
+// 0x81722DA0: INFINITE gives no interval (NULL), anything else a relative
+// one written to *result, whose guest address comes back.
+dword_result_t XapiFormatTimeOut_entry(lpqword_t result,
                                        dword_t dwMilliseconds) {
   if (dwMilliseconds == -1) {
     return 0;
   }
-
-  *result = static_cast<int64_t>(-10000) * dwMilliseconds;
-  return result.host_address();
+  *result = static_cast<uint64_t>(util::MillisecondsToWaitTicks(dwMilliseconds));
+  return result.guest_address();
 }
 DECLARE_XAM_EXPORT1(XapiFormatTimeOut, kNone, kImplemented);
 
+// 0x81722140: waits again while alertable and alerted; a negative status sets
+// the last error and gives -1, any other status (0, 0x80, 0xC0, 0x102) comes
+// back as it is.
 dword_result_t WaitForSingleObjectEx_entry(dword_t hHandle,
                                            dword_t dwMilliseconds,
                                            dword_t bAlertable) {
-  // TODO(Gliniak): Figure it out to be less janky.
-  uint64_t timeout;
-  uint64_t* timeout_ptr = reinterpret_cast<uint64_t*>(
-      static_cast<uint64_t>(XapiFormatTimeOut_entry(&timeout, dwMilliseconds)));
+  uint64_t timeout =
+      static_cast<uint64_t>(util::MillisecondsToWaitTicks(dwMilliseconds));
+  uint64_t* timeout_ptr = dwMilliseconds == -1 ? nullptr : &timeout;
 
-  X_STATUS result =
-      xboxkrnl::NtWaitForSingleObjectEx(hHandle, 1, bAlertable, timeout_ptr);
-
-  while (bAlertable && result == X_STATUS_ALERTED) {
+  X_STATUS result;
+  do {
     result =
         xboxkrnl::NtWaitForSingleObjectEx(hHandle, 1, bAlertable, timeout_ptr);
+  } while (bAlertable && result == X_STATUS_ALERTED);
+
+  if (static_cast<int32_t>(result) < 0) {
+    RtlSetLastNTError_entry(result);
+    return static_cast<uint32_t>(-1);
   }
-
-  RtlSetLastNTError_entry(result);
-  result = -1;
-
   return result;
 }
 DECLARE_XAM_EXPORT1(WaitForSingleObjectEx, kNone, kImplemented);

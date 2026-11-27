@@ -19,6 +19,7 @@
 #include "xenia/kernel/guest_scheduler.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/shim_utils.h"
+#include "xenia/kernel/util/wait_timeout.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_threading.h"
 #include "xenia/kernel/xenumerator.h"
@@ -200,15 +201,7 @@ void XObject::SetAttributes(uint32_t obj_attributes_ptr) {
 }
 
 uint32_t XObject::TimeoutTicksToMs(int64_t timeout_ticks) {
-  if (timeout_ticks > 0) {
-    // NetDll_WSAWaitForMultipleEvents provides timeout in form of MS.
-    return (uint32_t)timeout_ticks;
-  } else if (timeout_ticks < 0) {
-    // Relative time.
-    return (uint32_t)(-timeout_ticks / 10000);  // Ticks -> MS
-  } else {
-    return 0;
-  }
+  return util::WaitTimeoutToMs(timeout_ticks, Clock::QueryGuestSystemTime());
 }
 
 namespace {

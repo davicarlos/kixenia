@@ -1491,19 +1491,23 @@ uint32_t xeNtQueueApcThread(uint32_t thread_handle, uint32_t apc_routine,
   return X_STATUS_SUCCESS;
 }
 
-uint32_t xeInsertQueueApcAndWake(XThread* thread, XAPC* apc, uint32_t arg1,
-                                 uint32_t arg2, cpu::ppc::PPCContext* context) {
-  if (!xeKeInsertQueueApc(apc, arg1, arg2, 0, context)) {
-    return 0;
-  }
-  // Awaken a sleeping alertable thread to process real apcs. A host thread gets
-  // a no-op user callback to break its wait, a fiber gets a scheduler poke so
-  // its alertable poll re-runs.
+// Awaken a sleeping alertable thread to process real apcs. A host thread gets
+// a no-op user callback to break its wait, a fiber gets a scheduler poke so
+// its alertable poll re-runs.
+static void WakeThreadForApc(XThread* thread, cpu::ppc::PPCContext* context) {
   if (thread->thread()) {
     thread->thread()->QueueUserCallback([]() {});
   } else {
     context->kernel_state->guest_scheduler()->WakeAll();
   }
+}
+
+uint32_t xeInsertQueueApcAndWake(XThread* thread, XAPC* apc, uint32_t arg1,
+                                 uint32_t arg2, cpu::ppc::PPCContext* context) {
+  if (!xeKeInsertQueueApc(apc, arg1, arg2, 0, context)) {
+    return 0;
+  }
+  WakeThreadForApc(thread, context);
   return 1;
 }
 dword_result_t NtQueueApcThread_entry(dword_t thread_handle,
@@ -1773,6 +1777,15 @@ dword_result_t KeInsertQueueApc_entry(pointer_t<XAPC> apc, lpvoid_t arg1,
   // thread.
   if (result && kernel_apc_to_self) {
     xeProcessKernelApcs(context);
+  } else if (result) {
+    // KiInsertQueueApc (kernel 17559, 0x80077FB0) wakes the target from an
+    // alertable wait for a user APC, or for a kernel APC.
+    auto target = XObject::GetNativeObject<XThread>(
+        context->kernel_state,
+        context->TranslateVirtual<X_KTHREAD*>(apc->thread_ptr));
+    if (target) {
+      WakeThreadForApc(target.get(), context);
+    }
   }
   return result;
 }

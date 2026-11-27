@@ -23,6 +23,7 @@
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/util/socket_params.h"
+#include "xenia/kernel/util/wait_timeout.h"
 #include "xenia/kernel/util/wsa_buffers.h"
 #include "xenia/kernel/util/xnaddr_platform.h"
 #include "xenia/kernel/util/xhttp_args.h"
@@ -767,7 +768,8 @@ dword_result_t NetDll_WSAWaitForMultipleEvents_entry(dword_t num_events,
     return ~0u;
   }
 
-  uint64_t timeout_wait = (uint64_t)timeout;
+  uint64_t timeout_wait =
+      static_cast<uint64_t>(util::MillisecondsToWaitTicks(timeout));
 
   X_STATUS result = 0;
   do {

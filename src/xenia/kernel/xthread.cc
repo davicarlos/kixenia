@@ -27,6 +27,7 @@
 #include "xenia/kernel/guest_scheduler.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/user_module.h"
+#include "xenia/kernel/util/wait_timeout.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_threading.h"
 
 DEFINE_bool(ignore_thread_priorities, false,
@@ -1294,19 +1295,9 @@ uint32_t XThread::SelfSuspend() {
 
 X_STATUS XThread::Delay(uint32_t processor_mode, uint32_t alertable,
                         uint64_t interval) {
-  int64_t timeout_ticks = interval;
-  uint32_t timeout_ms;
-  if (timeout_ticks > 0) {
-    // Absolute time, based on January 1, 1601.
-    // TODO(benvanik): convert time to relative time.
-    assert_always();
-    timeout_ms = 0;
-  } else if (timeout_ticks < 0) {
-    // Relative time.
-    timeout_ms = uint32_t(-timeout_ticks / 10000);  // Ticks -> MS
-  } else {
-    timeout_ms = 0;
-  }
+  // Relative when negative, an absolute FILETIME when positive.
+  uint32_t timeout_ms = util::WaitTimeoutToMs(static_cast<int64_t>(interval),
+                                              Clock::QueryGuestSystemTime());
 
   timeout_ms = Clock::ScaleGuestDurationMillis(timeout_ms);
 
