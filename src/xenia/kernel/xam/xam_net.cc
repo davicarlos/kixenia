@@ -631,6 +631,21 @@ dword_result_t NetDll_WSAGetOverlappedResult_entry(
     event->Wait(0, 0, false, nullptr);
   }
 
+  // A receive on a host socket completes on the I/O thread: with wait it is
+  // waited for here too, on its event or by polling without one.
+  while (wait && overlapped_ptr->internal == X_STATUS_PENDING &&
+         socket->HasHostOverlappedReceive(overlapped_ptr)) {
+    auto event = overlapped_ptr->event_handle
+                     ? kernel_state()->object_table()->LookupObject<XEvent>(
+                           overlapped_ptr->event_handle)
+                     : object_ref<XEvent>();
+    if (event) {
+      event->Wait(0, 0, false, nullptr);
+    } else {
+      GuestScheduler::SpinYield(std::chrono::milliseconds(1));
+    }
+  }
+
   // An overlapped this socket never took still reads as in progress.
   if (overlapped_ptr->internal == X_STATUS_PENDING) {
     XThread::SetLastError(uint32_t(X_WSAError::X_WSA_IO_INCOMPLETE));

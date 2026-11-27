@@ -20,6 +20,7 @@
 #include <optional>
 #include <queue>
 #include <span>
+#include <unordered_set>
 #include <vector>
 
 #include "xenia/base/byte_order.h"
@@ -176,6 +177,15 @@ class XSocket : public XObject {
                   XSOCKADDR_IN* from, xe::be<uint32_t>* from_len,
                   XWSAOVERLAPPED* overlapped);
   bool IsOverlappedPending(const XWSAOVERLAPPED* overlapped) const;
+  // An overlapped receive on a host TCP or UDP socket: completes on the I/O
+  // thread once data can be read, as xam 17559 accepts an overlapped on any
+  // socket (0x81745E48).
+  int HostOverlappedReceive(std::vector<std::span<uint8_t>> buffers,
+                            uint32_t flags, XSOCKADDR_IN* from,
+                            xe::be<uint32_t>* from_len,
+                            XWSAOVERLAPPED* overlapped);
+  // True while a host overlapped receive on |overlapped| has yet to complete.
+  bool HasHostOverlappedReceive(const XWSAOVERLAPPED* overlapped);
   // Completes the overlapped receives that are pending with WSAECANCELLED and
   // signals their events. Sends are done in the call, so only receives pend.
   void CancelOverlapped();
@@ -303,6 +313,9 @@ class XSocket : public XObject {
   // them on the I/O thread.
   struct OverlappedReceives;
   std::shared_ptr<OverlappedReceives> overlapped_receives_;
+  // Host overlapped receives still waiting for data.
+  std::mutex host_receives_mutex_;
+  std::unordered_set<const XWSAOVERLAPPED*> host_receives_;
   // Set by connect(), where send() goes.
   std::optional<net::Endpoint> system_link_peer_;
 };

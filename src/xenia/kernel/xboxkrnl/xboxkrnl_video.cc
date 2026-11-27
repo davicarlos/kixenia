@@ -695,9 +695,11 @@ void VdSwap_entry(
   uint32_t offset = 0;
   auto dwords = buffer_ptr.as_array<uint32_t>();
 
-  // Write in the GPU texture fetch.
-  dwords[offset++] =
-      xenos::MakePacketType0(gpu::XE_GPU_REG_SHADER_CONSTANT_FETCH_00_0, 6);
+  // Write in the GPU texture fetch, to fetch constant 15 as the kernel does.
+  dwords[offset++] = xenos::MakePacketType0(
+      gpu::XE_GPU_REG_SHADER_CONSTANT_FETCH_00_0 +
+          6 * xenos::kSwapTextureFetchConstant,
+      6);
   dwords[offset++] = gpu_fetch.dword_0;
   dwords[offset++] = gpu_fetch.dword_1;
   dwords[offset++] = gpu_fetch.dword_2;

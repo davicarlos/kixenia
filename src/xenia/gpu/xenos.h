@@ -24,6 +24,10 @@ namespace xenos {
 // 32-bit words).
 
 constexpr fourcc_t kSwapSignature = make_fourcc("SWAP");
+// VdSwap puts the frontbuffer's texture fetch constant in fetch constant 15
+// (kernel 17559, packet 0x0005485A at 0x800C8C08), leaving the title's
+// fetch constants 0 to 14 alone; the swap reads the frontbuffer from there.
+constexpr uint32_t kSwapTextureFetchConstant = 15;
 
 enum class ShaderType : uint32_t {
   kVertex = 0,

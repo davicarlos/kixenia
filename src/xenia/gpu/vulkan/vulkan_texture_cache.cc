@@ -1011,7 +1011,7 @@ VkImageView VulkanTextureCache::RequestSwapTexture(
     xenos::TextureFormat& format_out) {
   SCOPE_profile_cpu_f("gpu");
   const auto& regs = register_file();
-  xenos::xe_gpu_texture_fetch_t fetch = regs.GetTextureFetch(0);
+  xenos::xe_gpu_texture_fetch_t fetch = regs.GetTextureFetch(xenos::kSwapTextureFetchConstant);
   TextureKey key;
   BindingInfoFromFetchConstant(fetch, key, nullptr);
   if (!key.is_valid || key.base_page == 0 ||

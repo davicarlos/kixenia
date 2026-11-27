@@ -1358,8 +1358,8 @@ int XSocket::WSARecvFrom(std::vector<std::span<uint8_t>> buffers,
                          XWSAOVERLAPPED* overlapped) {
   if (overlapped) {
     if (!UsesSystemLink()) {
-      last_error_ = 10045;  // WSAEOPNOTSUPP
-      return -1;
+      return HostOverlappedReceive(std::move(buffers), flags, from, from_len,
+                                   overlapped);
     }
     if (!overlapped_receives_) {
       last_error_ = 10022;  // WSAEINVAL
@@ -1427,6 +1427,113 @@ int XSocket::WSARecvFrom(std::vector<std::span<uint8_t>> buffers,
     *from_len = native_from_len;
   }
   return received;
+}
+
+int XSocket::HostOverlappedReceive(std::vector<std::span<uint8_t>> buffers,
+                                   uint32_t flags, XSOCKADDR_IN* from,
+                                   xe::be<uint32_t>* from_len,
+                                   XWSAOVERLAPPED* overlapped) {
+  if (!udp_socket_ && !tcp_socket_) {
+    last_error_ = 10057;  // WSAENOTCONN
+    return -1;
+  }
+  if (receive_shutdown_) {
+    last_error_ = net::kWsaShutdown;
+    return -1;
+  }
+  // The event is only referenced; a bad one is WSASYSCALLFAILURE.
+  object_ref<XEvent> event;
+  if (overlapped->event_handle) {
+    event = kernel_state()->object_table()->LookupObject<XEvent>(
+        overlapped->event_handle);
+    if (!event) {
+      last_error_ = 10107;
+      return -1;
+    }
+    event->Reset();
+  }
+  overlapped->internal = X_STATUS_PENDING;
+  overlapped->internal_high = 0;
+  {
+    std::lock_guard lock(host_receives_mutex_);
+    host_receives_.insert(overlapped);
+  }
+
+  auto self = retain_object(this);
+  auto receive = [self, buffers = std::move(buffers), flags, from, from_len,
+                  overlapped,
+                  event](const asio::error_code& wait_ec) mutable {
+    uint32_t error = 0;
+    uint32_t out_flags = 0;
+    size_t bytes = 0;
+    if (wait_ec) {
+      error = AsioErrorToWSAError(wait_ec);
+    } else {
+      size_t size = 0;
+      for (const auto& buffer : buffers) {
+        size += buffer.size();
+      }
+      std::vector<uint8_t> data(size);
+      N_XSOCKADDR_IN native_from;
+      if (from) {
+        native_from = *from;
+      }
+      uint32_t native_from_len = sizeof(native_from);
+      const int received =
+          self->RecvFrom(data.data(), static_cast<uint32_t>(size), flags,
+                         &native_from, &native_from_len);
+      // A datagram too large for the buffers still fills them.
+      const bool truncated =
+          received < 0 && self->last_error_ == net::kWsaMessageSize;
+      if (received >= 0 || truncated) {
+        bytes = received >= 0 ? size_t(received) : size;
+        Scatter({data.data(), bytes}, buffers);
+        if (from) {
+          from->sin_family = native_from.sin_family;
+          from->sin_port = native_from.sin_port;
+          from->sin_addr = native_from.sin_addr;
+          std::memset(from->x_sin_zero, 0, sizeof(from->x_sin_zero));
+        }
+        if (from_len) {
+          *from_len = native_from_len;
+        }
+        if (truncated) {
+          error = net::kWsaMessageSize;
+          out_flags = kMsgPartial;
+        }
+      } else {
+        error = self->last_error_;
+      }
+    }
+    CompleteOverlapped(overlapped, error, static_cast<uint32_t>(bytes),
+                       out_flags);
+    {
+      std::lock_guard lock(self->host_receives_mutex_);
+      self->host_receives_.erase(overlapped);
+    }
+    if (event) {
+      event->Set(0, false);
+    }
+  };
+  // Started on the I/O thread, which owns the socket's asynchronous work.
+  asio::post(GetIoContext(), [self, receive = std::move(receive)]() mutable {
+    if (self->tcp_socket_) {
+      self->tcp_socket_->async_wait(asio::socket_base::wait_read,
+                                    std::move(receive));
+    } else if (self->udp_socket_) {
+      self->udp_socket_->async_wait(asio::socket_base::wait_read,
+                                    std::move(receive));
+    } else {
+      receive(asio::error::not_connected);
+    }
+  });
+  last_error_ = uint32_t(X_WSAError::X_WSA_IO_PENDING);
+  return -1;
+}
+
+bool XSocket::HasHostOverlappedReceive(const XWSAOVERLAPPED* overlapped) {
+  std::lock_guard lock(host_receives_mutex_);
+  return host_receives_.count(overlapped) != 0;
 }
 
 bool XSocket::IsOverlappedPending(const XWSAOVERLAPPED* overlapped) const {

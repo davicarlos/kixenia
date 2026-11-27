@@ -401,9 +401,30 @@ dword_result_t XamInputRawState_entry(dword_t user_index, dword_t flags,
 }
 DECLARE_XAM_EXPORT1(XamInputRawState, kInput, kSketchy);
 
+// XamInputControl (0x816F1B38): with a device, XInputdControl (kernel 17559,
+// 0x800F6EC0) only serves type 4 on a context of bus class 5; anything else is
+// STATUS_UNSUCCESSFUL, which xam turns into ERROR_GEN_FAILURE (31). No context
+// this emulator hands out is of class 5, so a present device answers 31 and an
+// absent one 1167.
 dword_result_t XamInputControl_entry(dword_t user_index, dword_t flags,
                                      lpvoid_t buffer) {
-  return X_ERROR_DEVICE_NOT_CONNECTED;
+  uint32_t device_type;
+  if (flags & 0x08) {
+    device_type = 3;
+  } else if (flags & 0x10) {
+    device_type = 1;
+  } else {
+    device_type = (flags & 0x20) ? 4 : 0;
+  }
+  const auto context = util::UserDeviceContext(
+      user_index, device_type,
+      user_index < 4 &&
+          kernel_state()->xam_state()->IsUserSignedIn(user_index),
+      cvars::allow_mic_initialization);
+  if (static_cast<int32_t>(context.status) < 0) {
+    return X_ERROR_DEVICE_NOT_CONNECTED;
+  }
+  return 31;  // ERROR_GEN_FAILURE
 }
 DECLARE_XAM_EXPORT1(XamInputControl, kInput, kSketchy);
 
