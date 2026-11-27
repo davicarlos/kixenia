@@ -59,10 +59,14 @@ dword_result_t XamContentGetLicenseMask_entry(lpdword_t mask_ptr,
   auto run = [mask_ptr](uint32_t& extended_error, uint32_t& length) {
     X_RESULT result = X_ERROR_FUNCTION_FAILED;
 
-    // Remark: This cannot be reflected as on console. Xenia can boot games
-    // directly and XBLA games can be repacked to ZAR. For these titles we must
-    // provide some license. Normally it should fail for OpticalDisc type.
-    if (kernel_state()->deployment_type_ != XDeploymentType::kOther) {
+    // xam 17559 (message 0x20017 -> 0x81682D90) asks the title's package for
+    // its licenses; a title without one, as one from a disc, gets
+    // ERROR_FUNCTION_FAILED (1627) and nothing is written. Xenia can boot an
+    // XBLA title from a folder or a ZAR, so the installed and downloaded kinds
+    // get the license_mask setting in place of the package's licenses.
+    const auto deployment = kernel_state()->deployment_type_;
+    if (deployment != XDeploymentType::kOther &&
+        deployment != XDeploymentType::kOpticalDisc) {
       // Each bit in the mask represents a granted license. Available licenses
       // seems to vary from game to game, but most appear to use bit 0 to
       // indicate if the game is purchased or not.
@@ -794,12 +798,26 @@ typedef struct {
 } X_SWAPDISC_ERROR_MESSAGE;
 static_assert_size(X_SWAPDISC_ERROR_MESSAGE, 12);
 
+// xam 17559 (0x81778FE8): a disc number below 1 or a NULL event or message
+// is 87, a swap already under way is 1627, and otherwise the swap starts in
+// the background (0x81779DB8) and the call returns 0; the event is set when
+// it is done. Here the disc dialog runs on its own host thread so the
+// title's thread goes on, as on a console.
+static std::atomic<bool> xam_swap_disc_running{false};
+
 dword_result_t XamSwapDisc_entry(
-    dword_t disc_number, pointer_t<X_KEVENT> completion_handle,
+    dword_t disc_number_param, pointer_t<X_KEVENT> completion_handle,
     pointer_t<X_SWAPDISC_ERROR_MESSAGE> error_message) {
+  const uint32_t disc_number = disc_number_param;
+  if (!completion_handle || !error_message) {
+    return X_ERROR_INVALID_PARAMETER;
+  }
   xex2_opt_execution_info* info = nullptr;
   kernel_state()->GetExecutableModule()->GetOptHeader(XEX_HEADER_EXECUTION_INFO,
                                                       &info);
+  if (!info) {
+    return X_ERROR_INVALID_PARAMETER;
+  }
 
   // Validate the requested disc number
   if (disc_number < 1 || disc_number > info->disc_count) {
@@ -808,12 +826,15 @@ dword_result_t XamSwapDisc_entry(
     return X_ERROR_INVALID_PARAMETER;
   }
 
-  auto completion_event = [completion_handle]() -> void {
-    auto kevent = xboxkrnl::xeKeSetEvent(completion_handle, 1, 0);
+  const uint32_t completion_address = completion_handle.guest_address();
+  auto completion_event = [completion_address]() -> void {
+    auto* kevent =
+        kernel_memory()->TranslateVirtual<X_KEVENT*>(completion_address);
+    xboxkrnl::xeKeSetEvent(kevent, 1, 0);
 
     // Release the completion handle
-    auto object = XObject::GetNativeObject<XEvent>(
-        kernel_state(), completion_handle, completion_handle->header.type);
+    auto object = XObject::GetNativeObject<XEvent>(kernel_state(), kevent,
+                                                   kevent->header.type);
     if (object) {
       object->Retain();
     }
@@ -824,6 +845,18 @@ dword_result_t XamSwapDisc_entry(
     return X_ERROR_SUCCESS;
   }
 
+  if (xam_swap_disc_running.exchange(true)) {
+    return X_ERROR_FUNCTION_FAILED;
+  }
+
+  std::u16string text_message;
+  if (error_message->stringTextPtr) {
+    text_message = xe::load_and_swap<std::u16string>(
+        kernel_state()->memory()->TranslateVirtual(
+            error_message->stringTextPtr));
+  }
+
+  std::thread([disc_number, info, text_message, completion_event]() {
   auto filesystem = kernel_state()->file_system();
   // Mount to Cdrom0 so the game: symlink points to the new disc
   auto mount_path = "\\Device\\Cdrom0";
@@ -832,9 +865,6 @@ dword_result_t XamSwapDisc_entry(
   if (filesystem->ResolvePath(mount_path) != NULL) {
     filesystem->UnregisterDevice(mount_path);
   }
-
-  std::u16string text_message = xe::load_and_swap<std::u16string>(
-      kernel_state()->memory()->TranslateVirtual(error_message->stringTextPtr));
 
   std::string error_dialog_message;
 
@@ -979,6 +1009,8 @@ dword_result_t XamSwapDisc_entry(
   }
 
   completion_event();
+  xam_swap_disc_running = false;
+  }).detach();
   return X_ERROR_SUCCESS;
 }
 DECLARE_XAM_EXPORT1(XamSwapDisc, kContent, kSketchy);

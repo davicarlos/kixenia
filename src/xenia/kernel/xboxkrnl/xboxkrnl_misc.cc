@@ -164,44 +164,39 @@ dword_result_t MicDeviceRequest_entry(pointer_t<X_MIC_DEVICE> device_ptr) {
          static_cast<uint32_t>(device_ptr->info.state.get()),
          static_cast<uint16_t>(device_ptr->info.request_type.get()),
          device_ptr->info.user_index.get());
-  if (device_ptr->info.user_index > XUserMaxUserCount) {
+  // Kernel 17559 (0x8014ADD0): a user from 4 up is STATUS_INVALID_PARAMETER
+  // and a type from 11 up STATUS_INVALID_DEVICE_REQUEST. Type 0 writes the
+  // state and returns at once; types 1 to 10 only join the device's queue
+  // (a DPC completes them) and return STATUS_PENDING, writing no state.
+  if (device_ptr->info.user_index >= XUserMaxUserCount) {
     return X_STATUS_INVALID_PARAMETER;
   }
-
-  if (device_ptr->info.request_type > XMicRequestType::MicUnk) {
+  if (static_cast<uint16_t>(device_ptr->info.request_type.get()) >= 11) {
     return X_STATUS_INVALID_DEVICE_REQUEST;
   }
 
-  device_ptr->info.state = cvars::allow_mic_initialization
-                               ? XMicState::MicConnected
-                               : XMicState::MicNotConnected;
-
-  switch (device_ptr->info.request_type) {
-    case XMicRequestType::MicGetStatus:
-      return X_ERROR_SUCCESS;
-    case XMicRequestType::MicStart:
-    case XMicRequestType::MicGetData:
-    case XMicRequestType::MicGetSampleRates:
-      break;
-    case XMicRequestType::MicGetCapabilities:
-      device_ptr->capabilities.features = 0x100;
-      device_ptr->capabilities.format_tag = 1;
-      device_ptr->capabilities.mic_color = 0;
-      break;
-    default:
-      break;
+  if (device_ptr->info.request_type == XMicRequestType::MicGetStatus) {
+    device_ptr->info.state = cvars::allow_mic_initialization
+                                 ? XMicState::MicConnected
+                                 : XMicState::MicNotConnected;
+    return X_ERROR_SUCCESS;
   }
 
-  // This should be handled by DPC.
-  if (device_ptr->info.completion_ptr) {
-    // Not sure what args should be put there, but seems like negative r4 causes
-    // instant bailout. For now leave it hardcoded to failure.
-    uint64_t args[] = {device_ptr.guest_address(),
-                       static_cast<uint64_t>(X_STATUS_UNSUCCESSFUL)};
+  if (device_ptr->info.request_type == XMicRequestType::MicGetCapabilities) {
+    device_ptr->capabilities.features = 0x100;
+    device_ptr->capabilities.format_tag = 1;
+    device_ptr->capabilities.mic_color = 0;
+  }
 
-    kernel_state()->processor()->Execute(
-        XThread::GetCurrentThread()->thread_state(),
-        device_ptr->info.completion_ptr, args, xe::countof(args));
+  // The completion runs later, never inside the call: as a kernel APC on the
+  // calling thread, (device, status) as the routine's arguments. No
+  // microphone answers, so it fails.
+  if (device_ptr->info.completion_ptr) {
+    if (auto thread = XThread::GetCurrentThread()) {
+      thread->EnqueueApc(device_ptr->info.completion_ptr,
+                         device_ptr.guest_address(), X_STATUS_UNSUCCESSFUL, 0,
+                         0);
+    }
   }
 
   return X_STATUS_PENDING;
