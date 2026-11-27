@@ -216,8 +216,8 @@ uint32_t XamUserReadProfileSettingsEx(
     be<uint64_t>* xuids, uint32_t setting_count, be<uint32_t>* setting_ids,
     uint32_t unused, be<uint32_t>* buffer_size_ptr, uint8_t* buffer,
     lpvoid_t overlapped_ptr) {
-  // must have at least 1 to 32 settings
-  if (setting_count < 1 || setting_count > 32) {
+  // must have at least 1 to 32 settings, and their ids (0x816B16F0)
+  if (setting_count < 1 || setting_count > 32 || !setting_ids) {
     return X_ERROR_INVALID_PARAMETER;
   }
 
@@ -360,14 +360,15 @@ dword_result_t XamUserReadProfileSettings_entry(
 }
 DECLARE_XAM_EXPORT1(XamUserReadProfileSettings, kUserProfiles, kImplemented);
 
+// xam 17559 (0x816B16A8): r9 is a value the request carries (+116) and the
+// size pointer comes in r10; XamUserReadProfileSettings calls it with r9 = 0.
 dword_result_t XamUserReadProfileSettingsEx_entry(
     dword_t title_id, dword_t user_index, dword_t xuid_count, lpqword_t xuids,
-    dword_t setting_count, lpdword_t setting_ids, lpdword_t buffer_size_ptr,
-    lpdword_t unkn_buffer_size_ptr, lpvoid_t buffer_ptr, lpvoid_t overlapped) {
-  return XamUserReadProfileSettingsEx(
-      title_id, user_index, xuid_count, xuids, setting_count, setting_ids, 0,
-      buffer_size_ptr ? buffer_size_ptr : unkn_buffer_size_ptr, buffer_ptr,
-      overlapped);
+    dword_t setting_count, lpdword_t setting_ids, dword_t flags,
+    lpdword_t buffer_size_ptr, lpvoid_t buffer_ptr, lpvoid_t overlapped) {
+  return XamUserReadProfileSettingsEx(title_id, user_index, xuid_count, xuids,
+                                      setting_count, setting_ids, flags,
+                                      buffer_size_ptr, buffer_ptr, overlapped);
 }
 DECLARE_XAM_EXPORT1(XamUserReadProfileSettingsEx, kUserProfiles, kImplemented);
 

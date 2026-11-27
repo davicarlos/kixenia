@@ -884,7 +884,13 @@ dword_result_t XeKeysAesCbcUsingKey_entry(lpvoid_t obscured_key,
 
   // Run CBC using deobscured key
   XeCryptAesKey_entry(&aes, key);
-  XeCryptAesCbc_entry(&aes, inp_ptr, inp_size, out_ptr, feed_ptr, encrypt);
+  // Kernel 17559 (0x801094E4) sends a NULL feed as a 0-byte block rather than
+  // failing; a zeroed local one stands in for it (SUPPOSED: what the
+  // hypervisor then chains from).
+  uint8_t zero_feed[16] = {};
+  XeCryptAesCbc(&aes, inp_ptr.as<uint8_t*>(), inp_size,
+                out_ptr.as<uint8_t*>(),
+                feed_ptr ? feed_ptr.as<uint8_t*>() : zero_feed, encrypt != 0);
 
   return X_STATUS_SUCCESS;
 }

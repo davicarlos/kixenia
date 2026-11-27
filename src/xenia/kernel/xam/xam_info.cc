@@ -216,9 +216,19 @@ dword_result_t keXamBuildResourceLocator(uint64_t module,
     path = fmt::format(u"section://{:X},{}#{}", (uint32_t)module, container,
                        resource);
   }
+  // As xam 17559 does (0x816C8A48): an empty buffer (a size of 0) is E_FAIL.
+  if (!buffer_ptr || !buffer_count) {
+    return X_E_FAIL;
+  }
   xe::string_util::copy_and_swap_truncating(buffer_ptr.as<char16_t*>(), path,
                                             buffer_count);
   return 0;
+}
+
+// A NULL string is the empty one, as xam uses an empty string (0x815F4A30)
+// for a missing resource.
+static std::u16string GuestU16OrEmpty(lpu16string_t str) {
+  return str ? str.value() : std::u16string();
 }
 
 dword_result_t XamBuildResourceLocator_entry(qword_t module,
@@ -226,8 +236,9 @@ dword_result_t XamBuildResourceLocator_entry(qword_t module,
                                              lpu16string_t resource,
                                              lpvoid_t buffer_ptr,
                                              dword_t buffer_count) {
-  return keXamBuildResourceLocator(module, container.value(), resource.value(),
-                                   buffer_ptr, buffer_count);
+  return keXamBuildResourceLocator(module, GuestU16OrEmpty(container),
+                                   GuestU16OrEmpty(resource), buffer_ptr,
+                                   buffer_count);
 }
 DECLARE_XAM_EXPORT1(XamBuildResourceLocator, kNone, kImplemented);
 
@@ -244,7 +255,7 @@ dword_result_t XamBuildGamercardResourceLocator_entry(lpu16string_t filename,
   const auto xam_module = kernel_state()->GetModule("xam", true);
 
   return keXamBuildResourceLocator(xam_module ? xam_module->hmodule_ptr() : 0,
-                                   u"gamercrd", filename.value(), buffer_ptr,
+                                   u"gamercrd", GuestU16OrEmpty(filename), buffer_ptr,
                                    buffer_count);
 }
 DECLARE_XAM_EXPORT1(XamBuildGamercardResourceLocator, kNone, kImplemented);
@@ -256,7 +267,7 @@ dword_result_t XamBuildSharedSystemResourceLocator_entry(lpu16string_t filename,
 
   // see notes inside XamBuildGamercardResourceLocator above
   return keXamBuildResourceLocator(xam_module ? xam_module->hmodule_ptr() : 0,
-                                   u"shrdres", filename.value(), buffer_ptr,
+                                   u"shrdres", GuestU16OrEmpty(filename), buffer_ptr,
                                    buffer_count);
 }
 DECLARE_XAM_EXPORT1(XamBuildSharedSystemResourceLocator, kNone, kImplemented);
@@ -716,6 +727,11 @@ DECLARE_XAM_EXPORT1(XamNavigateBack, kNone, kSketchy);
 
 uint32_t XamAllocImpl(uint32_t flags, uint32_t size,
                       xe::be<uint32_t>* out_ptr) {
+  // xam 17559 heap path (0x816E63F0, 0x816E5D58): no place for the pointer
+  // is E_INVALIDARG, an allocation that fails is E_OUTOFMEMORY.
+  if (!out_ptr) {
+    return X_E_INVALIDARG;
+  }
   if (flags & 0x00100000) {  // HEAP_ZERO_memory used unless this flag
     // do nothing!
     // maybe we ought to fill it with nonzero garbage, but otherwise this is a
@@ -729,7 +745,7 @@ uint32_t XamAllocImpl(uint32_t flags, uint32_t size,
   uint32_t ptr = kernel_state()->memory()->SystemHeapAlloc(size);
   *out_ptr = ptr;
 
-  return X_ERROR_SUCCESS;
+  return ptr ? X_ERROR_SUCCESS : 0x8007000E;  // E_OUTOFMEMORY
 }
 
 dword_result_t XamAlloc_entry(dword_t flags, dword_t size, lpdword_t out_ptr) {
@@ -737,8 +753,10 @@ dword_result_t XamAlloc_entry(dword_t flags, dword_t size, lpdword_t out_ptr) {
 }
 DECLARE_XAM_EXPORT1(XamAlloc, kMemory, kImplemented);
 
-static const unsigned short XamPhysicalProtTable[4] = {
-    X_PAGE_READONLY, X_PAGE_READWRITE | X_PAGE_NOCACHE, X_PAGE_READWRITE,
+// xam 17559's table at 0x815FBA64: {0x20000404, 0x204, 0x04, 0x404}.
+static const uint32_t XamPhysicalProtTable[4] = {
+    X_MEM_LARGE_PAGES | X_PAGE_WRITECOMBINE | X_PAGE_READWRITE,
+    X_PAGE_READWRITE | X_PAGE_NOCACHE, X_PAGE_READWRITE,
     X_PAGE_WRITECOMBINE | X_PAGE_READWRITE};
 
 dword_result_t XamAllocEx_entry(dword_t phys_flags, dword_t flags, dword_t size,
@@ -841,8 +859,9 @@ DECLARE_XAM_EXPORT1(GetLastError, kNone, kImplemented);
 
 dword_result_t GetModuleHandleA_entry(lpstring_t module_name) {
   xe::be<uint32_t> module_ptr = 0;
+  // NULL names the title's module (xam 0x8171C928 passes it on as is).
   const X_STATUS error_code = xe::kernel::xboxkrnl::XexGetModuleHandle(
-      module_name.value(), &module_ptr);
+      module_name ? module_name.value() : "", &module_ptr);
 
   if (XFAILED(error_code)) {
     RtlSetLastNTError_entry(error_code);

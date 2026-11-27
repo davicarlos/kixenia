@@ -1347,13 +1347,16 @@ dword_result_t XampXAuthStartup_entry(pointer_t<XAUTH_SETTINGS> setttings) {
 }
 DECLARE_XAM_EXPORT1(XampXAuthStartup, kNetworking, kStub);
 
+// xam 17559 (0x8180FFC8) takes one from the XAuth count and writes it to the
+// optional pointer, which may be NULL. XampXAuthStartup never succeeds here,
+// so the count only goes down. At 0 the console also cancels a pending
+// request and drops its title-terminate notification; neither exists here.
+static std::atomic<int32_t> xauth_count{0};
 void XampXAuthShutdown_entry(lpdword_t xauth_count_ptr) {
-  // reduce xauth_count by 1 and return current count. if xauth_count = 0 then
-  // check a pre set overlapped if result = X_ERROR_IO_PENDING and if true call
-  // XMsgCancelIORequest for that overlap with wait true, next call
-  // ExRegisterTitleTerminateNotification with same registor as XampXAuthStartup
-  // with create set false
-  *xauth_count_ptr = 0;
+  const int32_t count = --xauth_count;
+  if (xauth_count_ptr) {
+    *xauth_count_ptr = static_cast<uint32_t>(count);
+  }
 }
 DECLARE_XAM_EXPORT1(XampXAuthShutdown, kNetworking, kStub);
 

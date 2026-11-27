@@ -62,8 +62,10 @@ dword_result_t XamProfileOpen_entry(
 }
 DECLARE_XAM_EXPORT1(XamProfileOpen, kNone, kImplemented);
 
+// xam 17559 (0x816DC478): r4 is the device number itself, kept in the
+// creation info.
 dword_result_t XamProfileCreate_entry(
-    dword_t flags, lpdword_t device_id, qword_t xuid,
+    dword_t flags, dword_t device_id, qword_t xuid,
     pointer_t<X_XAMACCOUNTINFO> account,
     pointer_t<X_USER_PAYMENT_INFO> payment_info,
     pointer_t<X_PASSPORT_SESSION_TOKEN> user_token,
@@ -79,10 +81,7 @@ dword_result_t XamProfileCreate_entry(
 
   profile_info->flags = flags & 0x7fffffff;
 
-  if (device_id) {
-    *device_id = 0x1;
-    profile_info->device_id = *device_id;
-  }
+  profile_info->device_id = device_id;
 
   const uint64_t proper_xuid =
       xuid == 0 ? GenerateXuid() : static_cast<uint64_t>(xuid);

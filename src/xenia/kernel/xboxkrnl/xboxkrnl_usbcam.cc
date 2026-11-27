@@ -23,9 +23,18 @@ namespace xe {
 namespace kernel {
 namespace xboxkrnl {
 
+// Kernel 17559, 0x800E8240: the camera object lives in the title's buffer,
+// whose address comes back through handle_out; a buffer under 4760 bytes is
+// ERROR_OUTOFMEMORY.
 dword_result_t XUsbcamCreate_entry(dword_t buffer,
                                    dword_t buffer_size,  // 0x4B000 640x480?
                                    lpdword_t handle_out) {
+  if (buffer_size < 4760) {
+    return X_RESULT_FROM_WIN32(14);  // ERROR_OUTOFMEMORY
+  }
+  if (handle_out) {
+    *handle_out = buffer.value();
+  }
   // This function should return success.
   // It looks like it only allocates space for usbcam support.
   // returning error code might cause games to initialize incorrectly.
@@ -81,27 +90,21 @@ dword_result_t XUsbcamSetCaptureMode_entry(dword_t mode) {
 }
 DECLARE_XBOXKRNL_EXPORT1(XUsbcamSetCaptureMode, kNone, kImplemented);
 
-// A frame or a still picture into the title's buffer, with an optional
-// XOVERLAPPED: no frame ever comes.
-dword_result_t XUsbcamReadFrame_entry(lpvoid_t buffer, dword_t buffer_size,
-                                      lpdword_t timestamp,
-                                      pointer_t<XAM_OVERLAPPED> overlapped) {
-  if (overlapped) {
-    kernel_state()->CompleteOverlappedImmediate(overlapped,
-                                                X_ERROR_DEVICE_NOT_CONNECTED);
-    return X_ERROR_IO_PENDING;
-  }
+// Kernel 17559, 0x800E8690: (camera, buffer, size, callback, context). The
+// callback and context go into the camera's request; there is no XOVERLAPPED.
+// Without a camera it is 1167 and nothing is written.
+dword_result_t XUsbcamReadFrame_entry(dword_t camera, lpvoid_t buffer,
+                                      dword_t buffer_size, dword_t callback,
+                                      dword_t context) {
   return X_ERROR_DEVICE_NOT_CONNECTED;
 }
 DECLARE_XBOXKRNL_EXPORT1(XUsbcamReadFrame, kNone, kImplemented);
 
-dword_result_t XUsbcamSnapshot_entry(lpvoid_t buffer, dword_t buffer_size,
-                                     pointer_t<XAM_OVERLAPPED> overlapped) {
-  if (overlapped) {
-    kernel_state()->CompleteOverlappedImmediate(overlapped,
-                                                X_ERROR_DEVICE_NOT_CONNECTED);
-    return X_ERROR_IO_PENDING;
-  }
+// Kernel 17559, 0x800E8780: r3 is the camera and r4/r5 pick the picture's
+// format; the callback and its context come on the stack. Without a camera it
+// is 1167 and nothing is written.
+dword_result_t XUsbcamSnapshot_entry(dword_t camera, dword_t format,
+                                     dword_t format2) {
   return X_ERROR_DEVICE_NOT_CONNECTED;
 }
 DECLARE_XBOXKRNL_EXPORT1(XUsbcamSnapshot, kNone, kImplemented);
