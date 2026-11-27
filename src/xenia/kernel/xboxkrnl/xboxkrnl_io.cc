@@ -23,6 +23,7 @@
 #include "xenia/kernel/user_module.h"
 #include "xenia/kernel/util/disk_ioctl.h"
 #include "xenia/kernel/util/fsc_cache_count.h"
+#include "xenia/kernel/util/remove_io_completion.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_ob.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
@@ -578,17 +579,21 @@ dword_result_t NtRemoveIoCompletion_entry(
     dword_t handle, lpdword_t key_context, lpdword_t apc_context,
     pointer_t<X_IO_STATUS_BLOCK> io_status_block, lpqword_t timeout) {
   X_STATUS status = X_STATUS_SUCCESS;
-  uint32_t info = 0;
 
+  // As ObReferenceObjectByHandle does in kernel 17559 (0x8006BD74), a bad
+  // handle returns before the wait.
   auto port =
       kernel_state()->object_table()->LookupObject<XIOCompletion>(handle);
   if (!port) {
-    status = X_STATUS_INVALID_HANDLE;
+    return X_STATUS_INVALID_HANDLE;
   }
 
-  uint64_t timeout_ticks =
-      timeout ? static_cast<uint32_t>(*timeout)
-              : static_cast<uint64_t>(std::numeric_limits<int64_t>::min());
+  int64_t timeout_value = 0;
+  if (timeout) {
+    timeout_value = static_cast<int64_t>(timeout.value());
+  }
+  const uint64_t timeout_ticks = static_cast<uint64_t>(
+      util::RemoveIoCompletionWaitTicks(timeout ? &timeout_value : nullptr));
   XIOCompletion::IONotification notification;
   if (port->WaitForNotification(timeout_ticks, &notification)) {
     if (key_context) {

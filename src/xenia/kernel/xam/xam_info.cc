@@ -23,6 +23,7 @@
 #include "xenia/kernel/title_id_utils.h"
 #include "xenia/kernel/user_module.h"
 #include "xenia/kernel/util/extra_av_codecs.h"
+#include "xenia/kernel/util/feature_enabled.h"
 #include "xenia/kernel/util/last_action_press.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xam/xam.h"
@@ -71,12 +72,8 @@ namespace xam {
 // https://github.com/tpn/winsdk-10/blob/master/Include/10.0.14393.0/km/wdm.h#L15539
 typedef enum _MODE { KernelMode, UserMode, MaximumMode } MODE;
 
-dword_result_t XamFeatureEnabled_entry(qword_t feature_bit) {
-  const std::bitset<36> feature(0x40ffffffff);
-  if (feature.test(feature_bit)) {
-    return 1;
-  }
-  return 0;
+dword_result_t XamFeatureEnabled_entry(dword_t feature) {
+  return util::FeatureEnabled(feature);
 }
 DECLARE_XAM_EXPORT1(XamFeatureEnabled, kNone, kImplemented);
 

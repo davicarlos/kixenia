@@ -1745,14 +1745,15 @@ void SimpleForwardFreePool(PPCContext* context) {
   xboxkrnl::xeFreePool(context, static_cast<uint32_t>(context->r[3]));
 }
 
+// Kernel 17559, 0x80066538: KeReleaseMutant(mutant, 1, 1, 0) on the body.
 void DeleteMutant(PPCContext* context) {
-  // todo: this should call kereleasemutant with some specific args
-
-  xe::FatalError("DeleteMutant - need KeReleaseMutant(mutant, 1, 1, 0) ");
+  auto* mutant = context->TranslateVirtualGPR<X_KMUTANT*>(context->r[3]);
+  context->r[3] = xboxkrnl::xeKeReleaseMutant(mutant, 1, 1, 0);
 }
+// Kernel 17559, 0x80066BA0: a tail branch to KeCancelTimer on the body.
 void DeleteTimer(PPCContext* context) {
-  // todo: this should call KeCancelTimer
-  xe::FatalError("DeleteTimer - need KeCancelTimer(mutant, 1, 1, 0) ");
+  auto* timer = context->TranslateVirtualGPR<X_KTIMER*>(context->r[3]);
+  context->r[3] = xboxkrnl::xeKeCancelTimer(timer);
 }
 
 void DeleteIoCompletion(PPCContext* context) {}

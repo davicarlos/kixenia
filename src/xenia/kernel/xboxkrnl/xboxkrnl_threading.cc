@@ -815,9 +815,8 @@ void KeInitializeMutant_entry(pointer_t<X_KMUTANT> mutant_ptr,
 }
 DECLARE_XBOXKRNL_EXPORT1(KeInitializeMutant, kThreading, kImplemented);
 
-dword_result_t KeReleaseMutant_entry(pointer_t<X_KMUTANT> mutant_ptr,
-                                     dword_t increment, dword_t abandon,
-                                     dword_t wait) {
+uint32_t xeKeReleaseMutant(X_KMUTANT* mutant_ptr, uint32_t increment,
+                           uint32_t abandon, uint32_t wait) {
   auto mutant = XObject::GetNativeObject<XMutant>(kernel_state(), mutant_ptr,
                                                   MutantObject);
   if (!mutant) {
@@ -827,6 +826,12 @@ dword_result_t KeReleaseMutant_entry(pointer_t<X_KMUTANT> mutant_ptr,
   const int32_t previous_state = mutant_ptr->header.signal_state;
   mutant->ReleaseMutant(increment, abandon != 0, wait != 0);
   return static_cast<uint32_t>(previous_state);
+}
+
+dword_result_t KeReleaseMutant_entry(pointer_t<X_KMUTANT> mutant_ptr,
+                                     dword_t increment, dword_t abandon,
+                                     dword_t wait) {
+  return xeKeReleaseMutant(mutant_ptr, increment, abandon, wait);
 }
 DECLARE_XBOXKRNL_EXPORT1(KeReleaseMutant, kThreading, kImplemented);
 
@@ -2264,7 +2269,7 @@ dword_result_t KeSetTimer_entry(pointer_t<X_KTIMER> timer, qword_t due_time,
 DECLARE_XBOXKRNL_EXPORT1(KeSetTimer, kThreading, kImplemented);
 
 // Returns whether the timer was set.
-dword_result_t KeCancelTimer_entry(pointer_t<X_KTIMER> timer) {
+uint32_t xeKeCancelTimer(X_KTIMER* timer) {
   const uint32_t was_set = timer->header.inserted;
   if (was_set) {
     if (auto native = XObject::GetNativeObject<XTimer>(kernel_state(), timer)) {
@@ -2273,6 +2278,10 @@ dword_result_t KeCancelTimer_entry(pointer_t<X_KTIMER> timer) {
   }
   timer->header.inserted = 0;
   return was_set;
+}
+
+dword_result_t KeCancelTimer_entry(pointer_t<X_KTIMER> timer) {
+  return xeKeCancelTimer(timer);
 }
 DECLARE_XBOXKRNL_EXPORT1(KeCancelTimer, kThreading, kImplemented);
 
