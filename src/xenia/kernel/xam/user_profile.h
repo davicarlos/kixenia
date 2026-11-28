@@ -10,13 +10,16 @@
 #ifndef XENIA_KERNEL_XAM_USER_PROFILE_H_
 #define XENIA_KERNEL_XAM_USER_PROFILE_H_
 
+#include <cstring>
 #include <map>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
+#include "xenia/kernel/util/avatar_award.h"
 #include "xenia/kernel/xam/user_property.h"
 #include "xenia/kernel/xam/xam.h"
 #include "xenia/kernel/xam/xdbf/gpd_info_profile.h"
@@ -229,30 +232,86 @@ class UserProfile {
     return std::vector<uint8_t>(data.begin(), data.end());
   }
 
-  // The title's avatar awards as its GPD records them: how many it has, and
-  // the names of those earned.
+  // The title's avatar awards as its GPD records them: how many definitions it
+  // has and how many of them are earned (one per body type, as the xam counts
+  // them in 0x81921130), and the names of the awards earned, once per award,
+  // for display only.
   struct TitleAvatarAwards {
     uint32_t possible = 0;
+    uint32_t earned_count = 0;
     std::vector<std::string> earned;
   };
 
   TitleAvatarAwards GetTitleAvatarAwards(uint32_t title_id) const {
     TitleAvatarAwards awards;
+    std::set<uint16_t> named;
+    for (const auto& award : GetTitleAvatarAwardList(title_id)) {
+      ++awards.possible;
+      if (award.earned) {
+        ++awards.earned_count;
+      }
+      if (award.earned && named.insert(award.award_index).second) {
+        awards.earned.push_back(xe::to_utf8(award.name));
+      }
+    }
+    return awards;
+  }
+
+  // One avatar award definition of a title, as section 6 of its GPD has it.
+  struct AvatarAwardView {
+    uint64_t key = 0;  // the entry's XDBF key
+    uint8_t asset_id[16] = {};
+    uint16_t award_index = 0;
+    uint8_t body = 0;  // 1 masculine, 2 feminine, 3 both
+    uint32_t flags = 0;
+    bool earned = false;
+    bool secret = false;  // not earned and no 0x8 flag [deduced]
+    // FILETIME as the xam's record has it: 0 unless earned online (0x10000).
+    uint64_t unlock_time = 0;
+    uint32_t image_id = 0;
+    std::u16string name, desc, locked_desc;
+    std::vector<uint8_t> image;  // only earned ones have it in the GPD
+  };
+
+  // Every definition the title's GPD has, in the order xam 17559 enumerates
+  // them (last stored first, 0x8192A0F8).
+  std::vector<AvatarAwardView> GetTitleAvatarAwardList(
+      uint32_t title_id) const {
+    std::vector<AvatarAwardView> list;
     auto it = games_gpd_.find(title_id);
     if (it == games_gpd_.end() || !it->second.IsValid()) {
-      return awards;
+      return list;
     }
     // The getters only read; they aren't const because they hand out
     // pointers into the entries.
     auto& title_gpd = const_cast<GpdInfoTitle&>(it->second);
-    for (const uint32_t id : title_gpd.GetAvatarAwardIds()) {
-      ++awards.possible;
-      const auto* entry = title_gpd.GetAvatarAwardEntry(id);
-      if (entry && entry->is_earned()) {
-        awards.earned.push_back(xe::to_utf8(title_gpd.GetAvatarAwardName(id)));
+    namespace award_rules = util::avatar_award;
+    for (const uint64_t key :
+         award_rules::EnumerationOrder(title_gpd.GetAvatarAwardIds())) {
+      const auto* entry = title_gpd.GetAvatarAwardEntry(key);
+      if (!entry) {
+        continue;
       }
+      AvatarAwardView view;
+      view.key = key;
+      std::memcpy(view.asset_id, entry->asset_id, sizeof(view.asset_id));
+      view.award_index = award_rules::AwardIndex(entry->asset_id);
+      view.body = award_rules::BodyType(entry->asset_id);
+      view.flags = entry->flags;
+      view.earned = award_rules::IsEarned(view.flags);
+      view.secret = !view.earned && award_rules::IsSecret(view.flags);
+      view.unlock_time = view.earned ? award_rules::RecordUnlockTime(
+                                            view.flags, entry->unlock_time)
+                                      : 0;
+      view.image_id = entry->image_id;
+      view.name = title_gpd.GetAvatarAwardName(key);
+      view.desc = title_gpd.GetAvatarAwardDescription(key);
+      view.locked_desc = title_gpd.GetAvatarAwardUnachieved(key);
+      const auto image = title_gpd.GetImage(view.image_id);
+      view.image.assign(image.begin(), image.end());
+      list.push_back(std::move(view));
     }
-    return awards;
+    return list;
   }
 
   friend class UserTracker;

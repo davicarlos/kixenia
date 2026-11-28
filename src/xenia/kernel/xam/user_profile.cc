@@ -72,8 +72,15 @@ void UserProfile::LoadProfileGpds() {
     }
 
     // Use insert_or_assign to replace existing GPDs when reloading
-    games_gpd_.insert_or_assign(gpd->title_id,
-                                GpdInfoTitle(gpd->title_id, gpd_data));
+    auto [it, inserted] = games_gpd_.insert_or_assign(
+        gpd->title_id, GpdInfoTitle(gpd->title_id, gpd_data));
+    // Section 6 entries older builds keyed by the XGAA's raw+24 move to the
+    // xam's key; the next flush writes them back.
+    if (const uint32_t moved = it->second.MigrateAvatarAwardKeys()) {
+      XELOGI("Profile: moved {} avatar award entries of title {:08X} to the "
+             "xam's keys",
+             moved, static_cast<uint32_t>(gpd->title_id));
+    }
   }
 }
 

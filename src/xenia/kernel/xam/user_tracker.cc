@@ -15,6 +15,7 @@
 #include "third_party/fmt/include/fmt/format.h"
 #include "third_party/stb/stb_image.h"
 #include "xenia/kernel/kernel_state.h"
+#include "xenia/kernel/util/avatar_award.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xam/user_data.h"
 #include "xenia/kernel/xam/user_property.h"
@@ -155,40 +156,47 @@ bool UserTracker::AwardAvatarAsset(uint64_t xuid, uint32_t award_id) {
   const auto language = spa_data_->GetExistingLanguage(
       static_cast<XLanguage>(kernel_state()->xconfig()->ReadSetting<uint32_t>(
           kernel::XCONFIG_USER_CATEGORY, kernel::XCONFIG_USER_LANGUAGE)));
-  const AvatarAwardTableEntry* award = definitions.front();
-  title_gpd->AddAvatarAward(
-      award,
-      xe::to_utf16(spa_data_->GetStringTableEntry(language, award->label_id)),
-      xe::to_utf16(
-          spa_data_->GetStringTableEntry(language, award->description_id)),
-      xe::to_utf16(
-          spa_data_->GetStringTableEntry(language, award->unachieved_id)));
-  auto entry = title_gpd->GetAvatarAwardEntry(award_id);
-  if (!entry || entry->is_earned()) {
+
+  // As xam 17559 does it (0x8192B398 -> 0x8192A338): every definition of the
+  // award, so once per body type, gets its own entry, skipped when it has
+  // 0x20000 or 0x40000 already, else stamped with the time and 0x120000
+  // (0x10000 more for an online xuid), counted (method 13, 0x81921130) and
+  // given its image from the SPA (0x8190D838).
+  const uint64_t now = Clock::QueryGuestSystemTime();
+  const bool online = user->IsLiveEnabled();
+  util::avatar_award::BodyCounts earned;
+  for (const AvatarAwardTableEntry* award : definitions) {
+    title_gpd->AddAvatarAward(
+        award,
+        xe::to_utf16(spa_data_->GetStringTableEntry(language, award->label_id)),
+        xe::to_utf16(
+            spa_data_->GetStringTableEntry(language, award->description_id)),
+        xe::to_utf16(
+            spa_data_->GetStringTableEntry(language, award->unachieved_id)));
+    const uint64_t key = util::avatar_award::GpdKey(award->asset_id);
+    auto entry = title_gpd->GetAvatarAwardEntry(key);
+    if (!entry || !util::avatar_award::CanAward(entry->flags)) {
+      continue;
+    }
+    entry->flags = util::avatar_award::AwardedFlags(award->flags, online);
+    entry->unlock_time = now;
+    title_gpd->AddImage(award->image_id, spa_data_->GetIcon(award->image_id));
+    earned.Add(award->body_type());
+  }
+  if (!earned.all) {
     return false;
   }
-  entry->flags =
-      entry->flags | static_cast<uint32_t>(AchievementFlags::kAchieved);
-  entry->unlock_time = Clock::QueryGuestSystemTime();
-  title_gpd->AddImage(award->image_id, spa_data_->GetIcon(award->image_id));
 
-  // A title may define the award once per body type under the same id; it
-  // counts once, for each body type it is made for.
-  uint8_t body = 0;
-  for (const auto* definition : definitions) {
-    body |= definition->body_type();
-  }
-  title_info->all_avatar_awards.earned++;
-  if (body & 1) {
-    title_info->male_avatar_awards.earned++;
-  }
-  if (body & 2) {
-    title_info->female_avatar_awards.earned++;
-  }
+  title_info->all_avatar_awards.earned += static_cast<uint8_t>(earned.all);
+  title_info->male_avatar_awards.earned += static_cast<uint8_t>(earned.male);
+  title_info->female_avatar_awards.earned +=
+      static_cast<uint8_t>(earned.female);
+  // 0x81920360(r28, title, 16, 0, -1) in 0x8192120C.
   title_info->flags = title_info->flags | 0x10;
 
   XELOGI("Player: {} Earned Avatar Award: {}", user->name(),
-         spa_data_->GetStringTableEntry(language, award->label_id));
+         spa_data_->GetStringTableEntry(language,
+                                        definitions.front()->label_id));
   FlushUserData(xuid);
   return true;
 }
@@ -468,6 +476,18 @@ void UserTracker::UpdateTitleGpdFile() {
                                                       award->description_id)),
           xe::to_utf16(spa_data_->GetStringTableEntry(user_language,
                                                       award->unachieved_id)));
+      // Entries earned by older builds had their image stored under the
+      // XGAA's raw+32; give them the raw+24 one the award copies
+      // (0x8192A64C), since they can't be awarded again.
+      const auto* entry = game_gpd->second.GetAvatarAwardEntry(
+          util::avatar_award::GpdKey(award->asset_id));
+      if (entry &&
+          util::avatar_award::NeedsImage(
+              entry->flags,
+              !game_gpd->second.GetImage(award->image_id).empty())) {
+        game_gpd->second.AddImage(award->image_id,
+                                  spa_data_->GetIcon(award->image_id));
+      }
     }
 
     // Then add game icon
@@ -507,17 +527,15 @@ void UserTracker::UpdateProfileGpd() {
       title_data = user->dashboard_gpd_.GetTitleInfo(spa_data_->title_id());
     }
 
-    // How many avatar awards the title has, per body type, by award id.
-    std::map<uint32_t, uint8_t> award_bodies;
+    // How many avatar awards the title has: as the xam counts them, one per
+    // definition, and per body type it is made for.
+    util::avatar_award::BodyCounts possible;
     for (const auto* award : spa_data_->GetAvatarAwards()) {
-      award_bodies[award->id] |= award->body_type();
+      possible.Add(award->body_type());
     }
-    uint8_t all = 0, male = 0, female = 0;
-    for (const auto& [id, body] : award_bodies) {
-      all++;
-      male += (body & 1) ? 1 : 0;
-      female += (body & 2) ? 1 : 0;
-    }
+    const auto all = static_cast<uint8_t>(possible.all);
+    const auto male = static_cast<uint8_t>(possible.male);
+    const auto female = static_cast<uint8_t>(possible.female);
     if (title_data && title_data->all_avatar_awards.possible < all) {
       title_data->all_avatar_awards.possible = all;
       title_data->male_avatar_awards.possible = male;

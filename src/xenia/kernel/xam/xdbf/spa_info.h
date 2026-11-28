@@ -245,22 +245,30 @@ static_assert_size(AchievementTableEntry, 0x24);
 
 // One avatar award the title can give (the XGAA section, version 1). Read on
 // the SPAs of Kinect Adventures, Kinect Rush and Sonic Generations; xam 17559
-// loads the section next to XACH (0x8190DEE0) and finds an award by |id|
-// (0x8192B398). A title may list the same id twice, once per body type.
+// loads the section next to XACH (0x8190DEE0). The getters of its vtable
+// 0x816302EC name the fields. A title lists the same award once per body type:
+// the definitions share the award index (asset_id[4..5]), which is what the
+// title sends to award it (0x8192B398 compares it with vfunc+12).
 struct AvatarAwardTableEntry {
   // The asset's id: the part mask, then index and body type (the low nibble
   // of byte 7: 1 masculine, 2 feminine, 3 both), and the title id in the last
   // four bytes. The award's package in the title's AvatarAwards is named
   // after it, and so is the installed 0x9000 content.
   uint8_t asset_id[16];
-  xe::be<uint16_t> label_id;
-  xe::be<uint16_t> description_id;
-  xe::be<uint16_t> unachieved_id;
+  xe::be<uint16_t> label_id;        // vfunc+16, 0x81928190
+  xe::be<uint16_t> description_id;  // vfunc+20, 0x81927BB8
+  xe::be<uint16_t> unachieved_id;   // vfunc+24, 0x81927BC0
   xe::be<uint16_t> unk16;
-  xe::be<uint32_t> id;
-  xe::be<uint32_t> flags;  // 0x8: shown before it is earned, as in XACH
+  // The image in the SPA's image section (vfunc+28, 0x816DFA08); the award
+  // copies it into the title's GPD under the same id (0x8192A64C-0x8192A6AC).
   xe::be<uint32_t> image_id;
+  xe::be<uint32_t> flags;  // vfunc+32, 0x81927BC8; 0x8: shown before earned
+  // Unknown; 0x8192D558 copies it to +36 of the GPD entry.
+  xe::be<uint32_t> unk32;
 
+  uint16_t award_index() const {
+    return xe::load_and_swap<uint16_t>(asset_id + 4);
+  }
   uint8_t body_type() const { return asset_id[7] & 0xF; }
 };
 static_assert_size(AvatarAwardTableEntry, 0x24);
@@ -308,7 +316,10 @@ class SpaInfo : public XdbfFile {
   }
 
   // Every definition of the avatar award |id| (one per body type).
-  std::vector<const AvatarAwardTableEntry*> GetAvatarAwards(uint32_t id) const;
+  // The definitions of the award the title sends, by award index. The xam
+  // compares the title's u32 with the zero extended u16 (0x8192B430).
+  std::vector<const AvatarAwardTableEntry*> GetAvatarAwards(
+      uint32_t award_id) const;
   std::vector<const AvatarAwardTableEntry*> GetAvatarAwards() const {
     return avatar_awards_;
   }

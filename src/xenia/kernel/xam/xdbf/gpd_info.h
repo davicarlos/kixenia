@@ -81,15 +81,17 @@ struct X_XDBF_GPD_ACHIEVEMENT {
 };
 static_assert_size(X_XDBF_GPD_ACHIEVEMENT, 0x1C);
 
-// An avatar award in the title's GPD, keyed by the award's id. The layout is
-// the one profile tools read; the strings follow as in an achievement.
+// An avatar award definition in the title's GPD, one entry per XGAA
+// definition (so per body type), keyed as util::avatar_award::GpdKey. Written
+// by xam 17559's 0x8192D558 from the XGAA; the strings follow as in an
+// achievement.
 struct X_XDBF_GPD_AVATAR_AWARD {
-  xe::be<uint32_t> struct_size;
+  xe::be<uint32_t> struct_size;  // 0x2C
   uint8_t asset_id[16];  // as in the SPA: mask, index, body type, title id
-  xe::be<uint32_t> image_id;
-  xe::be<uint32_t> flags;  // AchievementFlags
+  xe::be<uint32_t> image_id;  // XGAA raw+24, the image's id in section 2
+  xe::be<uint32_t> flags;     // AchievementFlags
   xe::be<uint64_t> unlock_time;
-  xe::be<uint32_t> subcategory;
+  xe::be<uint32_t> unk36;  // XGAA raw+32, meaning unknown
   xe::be<uint32_t> colorizable;
   // wchar_t* name;
   // wchar_t* unlocked_description;

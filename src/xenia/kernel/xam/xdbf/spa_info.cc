@@ -134,10 +134,10 @@ void SpaInfo::LoadAvatarAwards() {
 }
 
 std::vector<const AvatarAwardTableEntry*> SpaInfo::GetAvatarAwards(
-    uint32_t id) const {
+    uint32_t award_id) const {
   std::vector<const AvatarAwardTableEntry*> found;
   for (const auto* award : avatar_awards_) {
-    if (award->id == id) {
+    if (uint32_t(award->award_index()) == award_id) {
       found.push_back(award);
     }
   }
