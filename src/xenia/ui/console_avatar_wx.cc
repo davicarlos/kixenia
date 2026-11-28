@@ -374,12 +374,18 @@ Pose PoseAt(const ConsoleAvatarModel& model, double t, double wave) {
   const double arm = 1.25 + 0.03 * std::sin(t * 1.1);
   set(kBoneShoulderL, AxisAngle(z, -arm) * AxisAngle(y, -0.12));
   set(kBoneElbowL, AxisAngle(y, -0.25));
+  // The wave: the upper arm out to the side a little below the shoulder,
+  // the forearm bent up from the elbow and swinging side to side. The right
+  // arm lies along -x in the T pose, so a positive turn about z lowers it
+  // and a negative one raises it. The forearm also turns about its length
+  // so the palm, facing down in the T pose, faces the viewer.
   const double wave_t = std::clamp(wave, 0.0, 1.0);
-  const double right_arm = arm + (-0.5 - arm) * wave_t;
+  const double right_arm = arm + (0.2 - arm) * wave_t;
   set(kBoneShoulderR, AxisAngle(z, right_arm) * AxisAngle(y, 0.12));
   set(kBoneElbowR,
       AxisAngle(y, 0.25 * (1 - wave_t)) *
-          AxisAngle(z, wave_t * (1.2 + 0.35 * std::sin(t * 8.0))));
+          AxisAngle(z, -wave_t * (1.6 + 0.3 * std::sin(t * 8.0))) *
+          AxisAngle(x, -1.5 * wave_t));
 
   Pose pose;
   pose.rot.resize(n);
