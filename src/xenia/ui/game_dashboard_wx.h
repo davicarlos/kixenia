@@ -123,6 +123,12 @@ class GameDashboard : public wxWindow {
   void SetAwardPreviewCallback(AwardPreviewCallback cb) {
     award_preview_cb_ = std::move(cb);
   }
+  // Whether the avatar item |asset_id| is installed, which an earned award
+  // is: tells which awards are earned when the profile doesn't list them.
+  void SetAwardInstalledCallback(
+      std::function<bool(const std::array<uint8_t, 16>& asset_id)> cb) {
+    award_installed_cb_ = std::move(cb);
+  }
 
  private:
   struct Slot {
@@ -218,6 +224,7 @@ class GameDashboard : public wxWindow {
   std::function<void(int)> context_menu_cb_;
   std::function<void()> avatar_clicked_cb_;
   AwardPreviewCallback award_preview_cb_;
+  std::function<bool(const std::array<uint8_t, 16>&)> award_installed_cb_;
 };
 
 }  // namespace ui

@@ -380,15 +380,38 @@ void GameDashboard::EnsureDetails(Slot& slot) {
   // from the icon.png of the award's package in the game's AvatarAwards,
   // read here, never while scanning the library. Only for a game in a
   // folder: next to an image or a package there may be another game.
-  const auto& awards = slot.item.avatar_award_list;
-  if (awards.empty()) {
+  std::string ext = slot.item.path.extension().string();
+  std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+  const bool in_folder = ext == ".xex";
+  auto& awards = slot.item.avatar_award_list;
+  // A profile lists a title's awards once the title ran here. Before that
+  // (or with a profile from elsewhere) the packages say what they are, and
+  // an installed item is an earned award.
+  const bool from_packages = awards.empty();
+  if (from_packages && !in_folder) {
     return;
   }
   std::vector<kernel::util::GameAvatarAward> packages;
-  std::string ext = slot.item.path.extension().string();
-  std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
-  if (ext == ".xex") {
+  if (in_folder) {
     packages = kernel::util::LoadGameAvatarAwards(slot.item.path.parent_path());
+  }
+  if (from_packages) {
+    for (const auto& package : packages) {
+      AvatarAward award;
+      std::copy(std::begin(package.asset_id), std::end(package.asset_id),
+                award.asset_id.begin());
+      award.name = wxString::FromUTF8(package.name);
+      if (award.name.empty()) {
+        award.name = wxString::FromUTF8(package.package_name);
+      }
+      award.text = wxString::FromUTF8(package.description);
+      award.body = package.asset_id[7] & 0x3;
+      award.earned = award_installed_cb_ && award_installed_cb_(award.asset_id);
+      awards.push_back(std::move(award));
+    }
+    if (awards.empty()) {
+      return;
+    }
   }
   slot.award_icons.assign(awards.size(), wxBitmap());
   slot.award_assets.assign(awards.size(), {});

@@ -148,6 +148,8 @@ class GameListPanel : public wxPanel {
   void RefreshConsoleAvatar();
   // The first AvatarAssetPack next to a game in the library.
   std::filesystem::path FindAvatarAssetPack() const;
+  // Whether the avatar item |asset_id| is installed (an earned award).
+  bool IsAvatarItemInstalled(const std::array<uint8_t, 16>& asset_id) const;
   // The console avatar wearing an award, for the dashboard's preview.
   std::shared_ptr<const ui::ConsoleAvatarModel> PreviewAvatarAward(
       const ui::GameDashboard::AvatarAward& award,

@@ -29,6 +29,11 @@ struct GameAvatarAward {
   std::string package_name;     // the .acp's name in AvatarAwards
   std::vector<uint8_t> icon_png;  // empty when the package has none
   std::vector<uint8_t> strb;      // empty when the package has none
+  // The package header's display name and description, in the user's
+  // language (user_language), else English. Used when the profile doesn't
+  // list the title's awards (never played here).
+  std::string name;
+  std::string description;
 };
 
 // Reads <game_dir>/AvatarAwards (the PIRS package xam 17559 opens as

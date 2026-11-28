@@ -17,12 +17,16 @@
 #include <system_error>
 
 #include "third_party/fmt/include/fmt/format.h"
+#include "xenia/base/cvar.h"
+#include "xenia/base/string.h"
 #include "xenia/kernel/util/avatar_award.h"
 #include "xenia/vfs/avatar_item_package.h"
 #include "xenia/vfs/devices/stfs_xbox.h"
 #include "xenia/vfs/devices/xcontent_container_device.h"
 #include "xenia/vfs/entry.h"
 #include "xenia/vfs/file.h"
+
+DECLARE_int32(user_language);
 
 namespace xe {
 namespace kernel {
@@ -86,6 +90,17 @@ void ReadPackageFiles(const std::vector<uint8_t>& package,
   }
   if (!vfs::ReadAvatarItemStrb(copy, award->asset_id, &award->strb)) {
     award->strb.clear();
+  }
+  if (auto header = vfs::XContentContainerDevice::ReadContainerHeader(copy)) {
+    const auto& metadata = header->content_metadata;
+    XLanguage language = XLanguage(cvars::user_language);
+    if (language == XLanguage::kInvalid ||
+        language >= XLanguage::kMaxLanguages ||
+        metadata.display_name(language).empty()) {
+      language = XLanguage::kEnglish;
+    }
+    award->name = xe::to_utf8(metadata.display_name(language));
+    award->description = xe::to_utf8(metadata.description(language));
   }
   std::error_code ec;
   std::filesystem::remove(copy, ec);

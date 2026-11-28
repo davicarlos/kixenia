@@ -44,6 +44,7 @@
 #include "xenia/kernel/xam/profile_manager.h"
 #include "xenia/kernel/xam/user_profile.h"
 #include "xenia/kernel/xam/xam_avatar_assets.h"
+#include "xenia/vfs/avatar_item_package.h"
 #include "xenia/kernel/xam/xam_state.h"
 #include "xenia/kernel/xam/xdbf/gpd_info_profile.h"
 #include "xenia/ui/avatar_editor_dialog_wx.h"
@@ -189,6 +190,10 @@ GameListPanel::GameListPanel(wxWindow* parent, EmulatorWindow* emulator_window)
   dashboard_->SetContextMenuCallback(
       [this](int index) { OnItemContextMenu(index); });
   dashboard_->SetAvatarClickedCallback([this]() { OpenAvatarEditor(); });
+  dashboard_->SetAwardInstalledCallback(
+      [this](const std::array<uint8_t, 16>& asset_id) {
+        return IsAvatarItemInstalled(asset_id);
+      });
   dashboard_->SetAwardPreviewCallback(
       [this](const ui::GameDashboard::AvatarAward& award,
              const std::vector<uint8_t>& strb, bool* stand_in) {
@@ -968,6 +973,30 @@ void GameListPanel::RefreshConsoleAvatar() {
   console_manifest_ = manifest;
   award_previews_.clear();
   dashboard_->SetConsoleAvatar(ui::PrepareConsoleAvatar(host));
+}
+
+bool GameListPanel::IsAvatarItemInstalled(
+    const std::array<uint8_t, 16>& asset_id) const {
+  auto* emulator = emulator_window_ ? emulator_window_->emulator() : nullptr;
+  auto* kernel_state = emulator ? emulator->kernel_state() : nullptr;
+  auto* content = kernel_state ? kernel_state->content_manager() : nullptr;
+  if (!content) {
+    return false;
+  }
+  // Avatar items (0x9000) are found by the asset id their header names; the
+  // title id is the id's last four bytes.
+  const uint32_t title_id = xe::load_and_swap<uint32_t>(&asset_id[12]);
+  for (const auto& data : content->ListContent(0, 0, title_id,
+                                               XContentType::kAvatarItem)) {
+    std::filesystem::path path;
+    uint8_t id[16];
+    if (content->GetPackageHostPath(0, data, &path) &&
+        vfs::ReadAvatarItemAssetId(path, id) &&
+        std::memcmp(id, asset_id.data(), 16) == 0) {
+      return true;
+    }
+  }
+  return false;
 }
 
 std::filesystem::path GameListPanel::FindAvatarAssetPack() const {
