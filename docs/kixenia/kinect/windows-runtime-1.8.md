@@ -1010,7 +1010,11 @@ Com exposição manual, grava 0x09, 0x2D, 0x2B = 0x2E e 0x2C (0x80155024–0x801
    - contar o início que chega com quadro em andamento.
 
    É a provável origem do "dropped" (9.3).
+
+   **Feito.** `src/xenia/kernel/util/kinect_stream_parser.h` reproduz o 0x8014F488 inteiro, inclusive o tipo em +2 lido em little-endian (o console troca a meia palavra em 0x8014F770: um início de profundidade são os bytes `00 71`). Também reproduz o cabeçalho em endereço ímpar ou partido entre pacotes, que é descartado porque `state+24` nunca avança. Com o Kinect 1473 de verdade foram 1800 quadros de profundidade e de cor sem perda. No emulador, às vezes um pacote ISO chega com os 4 primeiros bytes trocados por dados e o resto do cabeçalho certo, em rajadas de 3 ou 4 pacotes seguidos. Isso não acontece no `xenia-kinect-camera-test` e ainda não foi investigado.
 2. **`OnTransfer`** (mesmo arquivo, :655-690): tratar o status por pacote, aceitar o curto e não jogar fora a transferência inteira; parar após 16 erros seguidos, como em 0x801523EC.
+
+   **Feito** (`KinectIsoPacketErrors`): o 17º erro seguido aposenta a transferência e zera a contagem. Só uma transferência `COMPLETED` tem os pacotes lidos, porque no Windows uma transferência `ERROR` deixa os descritores da conclusão anterior.
 3. **`Initialize`** (:304-335):
    - lista de profundidade igual a 0x8017C6B8 (acrescentar 16←1, 18←0, 02←0, 24←1, 2D←1; tirar 17←0; 105 depois de 02);
    - 05←0 antes da cor;

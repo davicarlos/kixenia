@@ -32,6 +32,7 @@
 #include "xenia/base/mutex.h"
 #include "xenia/base/platform.h"
 #include "xenia/base/threading.h"
+#include "xenia/kernel/util/kinect_stream_parser.h"
 
 #include "third_party/libusb/libusb/libusb.h"
 
@@ -50,8 +51,6 @@ constexpr uint16_t kVendorId = 0x045E;
 constexpr uint16_t kCameraProductId = 0x02AE;
 constexpr unsigned char kColorEndpoint = 0x81;
 constexpr unsigned char kDepthEndpoint = 0x82;
-constexpr uint8_t kDepthStreamFlag = 0x70;
-constexpr uint8_t kColorStreamFlag = 0x80;
 constexpr int kTransfersPerStream = 8;
 constexpr int kPacketsPerTransfer = 32;
 constexpr uint32_t kMaxTransferWarnings = 8;
@@ -74,13 +73,10 @@ constexpr size_t kMaxReplyBytes = 0x200;
 constexpr int kMaxDrainedReplies = 16;
 constexpr unsigned int kDrainTimeoutMs = 100;
 
-// Packets and replies from the camera start with 'R', 'B'; commands sent to it
-// with 'G', 'M'.
+// Replies from the camera start with 'R', 'B'; commands sent to it with
+// 'G', 'M'.
 constexpr uint8_t kCameraMagic[2] = {'R', 'B'};
 constexpr uint8_t kHostMagic[2] = {'G', 'M'};
-// Added to the stream flag in the first and last packet of a frame.
-constexpr uint8_t kPacketFrameStart = 1;
-constexpr uint8_t kPacketFrameEnd = 5;
 
 // Camera commands.
 constexpr uint16_t kCommandReadRegister = 0x02;
@@ -147,92 +143,67 @@ struct CommandHeader {
 };
 static_assert(sizeof(CommandHeader) == 8);
 
-struct PacketHeader {
-  uint8_t magic[2];
-  uint8_t pad;
-  uint8_t flag;
-  uint8_t unknown1;
-  uint8_t sequence;
-  uint8_t unknown2;
-  uint8_t unknown3;
-  uint32_t timestamp;
-};
-static_assert(sizeof(PacketHeader) == 12);
 #pragma pack(pop)
 
-// Assembles frames from isochronous packets of one stream.
+// Assembles frames from isochronous packets of one stream, with the console's
+// parser (kernel 17559, 0x8014F488).
 class FrameAssembler {
  public:
-  FrameAssembler(uint8_t flag, size_t frame_bytes,
+  FrameAssembler(const char* name, size_t frame_bytes,
                  const std::function<void()>* on_frame)
-      : flag_(flag), frame_bytes_(frame_bytes), on_frame_(on_frame) {
-    building_.reserve(frame_bytes);
-  }
+      : name_(name), parser_(frame_bytes), on_frame_(on_frame) {}
 
   void AddPacket(const uint8_t* packet, size_t length) {
-    if (length < sizeof(PacketHeader)) {
-      return;
-    }
-    auto header = reinterpret_cast<const PacketHeader*>(packet);
-    if (std::memcmp(header->magic, kCameraMagic, sizeof(kCameraMagic)) != 0) {
-      return;
-    }
-    if (header->flag == (flag_ | kPacketFrameStart)) {
-      building_.clear();
-      synced_ = true;
-    } else if (!synced_ ||
-               header->sequence != static_cast<uint8_t>(sequence_ + 1)) {
-      // A packet got lost on the bus: the frame being built is dropped.
-      if (synced_) {
-        ++dropped_;
+    const uint32_t bad_headers = parser_.counters().bad_headers;
+    const uint32_t unknown_types = parser_.counters().unknown_types;
+    bool completed = false;
+    parser_.Feed(packet, length, [&](std::vector<uint8_t>& frame) {
+      {
+        std::lock_guard<xe_mutex> lock(mutex_);
+        latest_.swap(frame);
+        ++latest_sequence_;
       }
-      synced_ = false;
-      return;
+      completed = true;
+    });
+    // One count per packet: resyncing inside a bad packet tries every 'R'.
+    if (parser_.counters().bad_headers != bad_headers ||
+        parser_.counters().unknown_types != unknown_types) {
+      ++bad_packets_;
     }
-    sequence_ = header->sequence;
-    building_.insert(building_.end(), packet + sizeof(PacketHeader),
-                     packet + length);
-    if (building_.size() > frame_bytes_) {
-      // Drops a frame that is longer than expected.
-      ++dropped_;
-      building_.clear();
-      synced_ = false;
-      return;
-    }
-    if (header->flag == (flag_ | kPacketFrameEnd)) {
-      synced_ = false;
-      if (building_.size() == frame_bytes_) {
-        {
-          std::lock_guard<xe_mutex> lock(mutex_);
-          latest_.swap(building_);
-          ++latest_sequence_;
-        }
-        if (*on_frame_) {
-          (*on_frame_)();
-        }
-        ReportStats();
-      } else {
-        ++dropped_;
+    if (completed) {
+      if (*on_frame_) {
+        (*on_frame_)();
       }
+      ReportStats();
     }
   }
 
-  // Every 300 complete frames (10 s at 30 fps), how many were lost on the
-  // way: lost packets mean the bus is short of bandwidth for the stream.
+  // Every 300 frames (10 s at 30 fps), what the parser threw away on the way:
+  // frames cut short by a new start, bytes past the frame, packets out of
+  // sync, and the specials the camera sends.
   void ReportStats() {
-    if (++complete_ % 300 != 0) {
+    const auto& c = parser_.counters();
+    if (c.frames % 300 != 0) {
       return;
     }
-    const uint32_t dropped = dropped_;
-    dropped_ = 0;
-    if (dropped) {
-      XELOGW("Kinect: {} stream: 300 frames, {} dropped to lost packets",
-             flag_ == kDepthStreamFlag ? "depth" : "color", dropped);
-    } else if (complete_ % 1800 == 0) {
-      XELOGI("Kinect: {} stream: {} frames, none dropped",
-             flag_ == kDepthStreamFlag ? "depth" : "color", complete_);
+    const uint32_t restarts = c.restarts - reported_.restarts;
+    const uint32_t overflows = c.overflows - reported_.overflows;
+    const uint32_t out_of_sync = bad_packets_ - reported_bad_packets_;
+    reported_bad_packets_ = bad_packets_;
+    const uint32_t specials = c.specials - reported_.specials;
+    reported_ = c;
+    if (restarts || overflows || out_of_sync || specials) {
+      XELOGW(
+          "Kinect: {} stream: 300 frames; {} cut short, {} too long, {} "
+          "packets out of sync, {} specials (last {:04X})",
+          name_, restarts, overflows, out_of_sync, specials, c.last_special);
+    } else if (c.frames % 1800 == 0) {
+      XELOGI("Kinect: {} stream: {} frames, none dropped", name_, c.frames);
     }
   }
+
+  // A new session: called before any transfer of it is submitted.
+  void Reset() { parser_.Reset(); }
 
   uint32_t Copy(uint32_t after, std::vector<uint8_t>& out) {
     std::lock_guard<xe_mutex> lock(mutex_);
@@ -244,14 +215,12 @@ class FrameAssembler {
   }
 
  private:
-  const uint8_t flag_;
-  const size_t frame_bytes_;
+  const char* const name_;
+  kernel::util::KinectStreamParser parser_;
   const std::function<void()>* const on_frame_;
-  bool synced_ = false;
-  uint8_t sequence_ = 0;
-  uint32_t complete_ = 0;
-  uint32_t dropped_ = 0;
-  std::vector<uint8_t> building_;
+  kernel::util::KinectStreamCounters reported_;
+  uint32_t bad_packets_ = 0;
+  uint32_t reported_bad_packets_ = 0;
   xe_mutex mutex_;
   std::vector<uint8_t> latest_;
   uint32_t latest_sequence_ = 0;
@@ -350,8 +319,13 @@ class UsbCameraLibusb : public UsbCamera {
     stopping_ = false;
     in_flight_ = 0;
     tag_ = 0;
-    depth_.failed_transfers = 0;
-    color_.failed_transfers = 0;
+    for (IsoStream* stream : {&depth_, &color_}) {
+      stream->failed_transfers = 0;
+      stream->packet_errors = {};
+      stream->retired_transfers = 0;
+    }
+    depth_frames_.Reset();
+    color_frames_.Reset();
     bool opened;
     {
       std::lock_guard<xe_mutex> lock(close_mutex_);
@@ -399,6 +373,8 @@ class UsbCameraLibusb : public UsbCamera {
     std::vector<libusb_transfer*> transfers;
     std::vector<std::unique_ptr<uint8_t[]>> buffers;
     uint32_t failed_transfers = 0;
+    kernel::util::KinectIsoPacketErrors packet_errors;
+    uint32_t retired_transfers = 0;
   };
 
   void Close() {
@@ -660,13 +636,36 @@ class UsbCameraLibusb : public UsbCamera {
       XELOGW("Kinect: {} transfer status {}", is_depth ? "depth" : "color",
              static_cast<int>(transfer->status));
     }
-    if (transfer->status == LIBUSB_TRANSFER_COMPLETED) {
+    // Each packet on its own, as the console's completion does (0x801523EC):
+    // a bad packet is skipped, not the whole transfer, and short packets are
+    // parsed. Only a completed transfer has its packet descriptors filled in
+    // on every backend (on Windows an error leaves the previous ones).
+    if (transfer->status == LIBUSB_TRANSFER_COMPLETED && !self->stopping_) {
       const uint8_t* buffer = transfer->buffer;
       for (int i = 0; i < transfer->num_iso_packets; ++i) {
         const libusb_iso_packet_descriptor& packet =
             transfer->iso_packet_desc[i];
-        if (packet.status == LIBUSB_TRANSFER_COMPLETED) {
-          frames->AddPacket(buffer, packet.actual_length);
+        switch (stream.packet_errors.OnPacket(
+            packet.status == LIBUSB_TRANSFER_COMPLETED,
+            packet.status == LIBUSB_TRANSFER_CANCELLED)) {
+          case kernel::util::KinectIsoPacketAction::kParse:
+            if (packet.actual_length) {
+              frames->AddPacket(buffer, packet.actual_length);
+            }
+            break;
+          case kernel::util::KinectIsoPacketAction::kSkip:
+            break;
+          case kernel::util::KinectIsoPacketAction::kRetireTransfer:
+            // 17 bad packets in a row: the console does not queue this
+            // transfer again.
+            --self->in_flight_;
+            ++stream.retired_transfers;
+            XELOGW(
+                "Kinect: {} stream: 17 bad packets in a row (last status {}), "
+                "transfer retired ({} of {} retired)",
+                is_depth ? "depth" : "color", static_cast<int>(packet.status),
+                stream.retired_transfers, stream.transfers.size());
+            return;
         }
         buffer += packet.length;
       }
@@ -728,8 +727,8 @@ class UsbCameraLibusb : public UsbCamera {
   uint16_t tag_ = 0;
   UsbCameraCalibration calibration_;
   std::function<void()> on_frame_;
-  FrameAssembler depth_frames_{kDepthStreamFlag, kDepthFrameBytes, &on_frame_};
-  FrameAssembler color_frames_{kColorStreamFlag, kColorFrameBytes, &on_frame_};
+  FrameAssembler depth_frames_{"depth", kDepthFrameBytes, &on_frame_};
+  FrameAssembler color_frames_{"color", kColorFrameBytes, &on_frame_};
   IsoStream depth_;
   IsoStream color_;
   std::atomic<bool> running_ = false;
