@@ -15,6 +15,7 @@
 #include "xenia/base/cvar.h"
 #include "xenia/base/logging.h"
 #include "xenia/base/math.h"
+#include "xenia/kernel/util/avatar_award.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/user_module.h"
 #include "xenia/kernel/util/xex2_info.h"
@@ -645,58 +646,51 @@ DECLARE_XAM_EXPORT1(XamAvatarEndEnumAssets, kAvatars, kImplemented);
 // xuid in the manifest at +0x380 and five zero bytes after it). The old
 // signature was a guess. In the avatar editor the xam only broadcasts a
 // notification (0x80050018): not done here, and nothing is changed.
+// XamAvatarWearNow (xam 17559, 0x81674E60).
 dword_result_t XamAvatarWearNow_entry(
     dword_t user_index, lpvoid_t asset_id,
     pointer_t<XAM_OVERLAPPED> overlapped_ptr) {
-  X_HRESULT result = X_E_SUCCESS;
-  if (kernel_state()->title_id() != kAvatarEditorID) {
-    result = X_HRESULT(0x80070057);
-    const auto user_profile =
-        user_index < XUserMaxUserCount
-            ? kernel_state()->xam_state()->GetUserProfile(user_index)
-            : nullptr;
-    if (asset_id && user_profile) {
-      const uint32_t avatar_info_id = static_cast<uint32_t>(
-          UserSettingId::XPROFILE_GAMERCARD_AVATAR_INFO_1);
-      // The manifest is read into guest memory, as the settings are.
-      uint32_t address =
-          kernel_memory()->SystemHeapAlloc(avatar::kManifestSize);
-      if (!address) {
-        result = X_HRESULT(0x8007000E);
-      } else {
-        X_USER_PROFILE_SETTING setting_data = {};
-        setting_data.user_index = static_cast<uint32_t>(user_index);
-        setting_data.setting_id = avatar_info_id;
-        setting_data.data.type = X_USER_DATA_TYPE::BINARY;
-        setting_data.data.data.binary.size = kMaxUserDataSize;
-        setting_data.data.data.binary.ptr = 0;
-        kernel_state()->xam_state()->user_tracker()->GetUserSetting(
-            user_profile->xuid(), kDashboardID, avatar_info_id, &setting_data,
-            address);
-        if (!setting_data.data.data.binary.ptr) {
-          // No manifest stored: the error the xam's read gives (0x819824E0).
-          result = X_HRESULT(0x80990001);
-        } else {
-          uint8_t* manifest = kernel_memory()->TranslateVirtual<uint8_t*>(address);
-          bool changed = false;
-          result = avatar::WearPart(manifest, asset_id.as<const uint8_t*>(),
-                                    &changed);
-          if (XSUCCEEDED(result) && changed) {
-            xe::store_and_swap<uint64_t>(manifest + 0x380, user_profile->xuid());
-            std::memset(manifest + 0x388, 0, 5);
-            X_USER_PROFILE_SETTING write = {};
-            write.user_index = static_cast<uint32_t>(user_index);
-            write.setting_id = avatar_info_id;
-            write.data.type = X_USER_DATA_TYPE::BINARY;
-            write.data.data.binary.size = avatar::kManifestSize;
-            write.data.data.binary.ptr = address;
-            const UserSetting setting = UserSetting(&write);
-            kernel_state()->xam_state()->user_tracker()->UpsertSetting(
-                user_profile->xuid(), kDashboardID, &setting);
-          }
-        }
-        kernel_memory()->SystemHeapFree(address);
-      }
+  namespace award = util::avatar_award;
+  // In the avatar editor nothing is worn here: the xam hands {user, asset id}
+  // to the loaded apps and broadcasts it as 0x80050018 (0x81674E8C-0x81674F20),
+  // then completes and returns 0 even with an overlapped. The xam keeps the
+  // 20 bytes in an 8-slot ring; here each call gets its own, never freed.
+  if (kernel_state()->title_id() == kAvatarEditorID) {
+    const uint32_t slot = kernel_memory()->SystemHeapAlloc(20);
+    if (slot && asset_id) {
+      uint8_t* entry = kernel_memory()->TranslateVirtual<uint8_t*>(slot);
+      xe::store_and_swap<uint32_t>(entry, user_index);
+      std::memcpy(entry + 4, asset_id.as<const uint8_t*>(), 16);
+      kernel_state()->BroadcastNotification(
+          XNotificationID(award::kWearNowNotification), slot);
+    }
+    if (overlapped_ptr) {
+      kernel_state()->CompleteOverlappedImmediateEx(overlapped_ptr, 0, 0, 0);
+    }
+    return X_E_SUCCESS;
+  }
+  // Elsewhere the avatar app's handler (0x81982890) wears it on the profile,
+  // and saves it the way XamUserWriteProfileSettings does.
+  // XamUserGetXUID(user, 7) first (0x81982540): 0x80070057 for an index
+  // past the 4 users (0x816D848C), 0x80070525 for nobody signed in there.
+  X_HRESULT result = user_index < XUserMaxUserCount ? X_HRESULT(0x80070525)
+                                                    : X_E_INVALIDARG;
+  const auto user_profile =
+      user_index < XUserMaxUserCount
+          ? kernel_state()->xam_state()->GetUserProfile(user_index)
+          : nullptr;
+  if (!asset_id) {
+    result = X_E_INVALIDARG;  // the xam would fault
+  } else if (user_profile) {
+    bool changed = false;
+    result = kernel_state()->xam_state()->user_tracker()->WearAvatarAsset(
+        user_profile->xuid(), asset_id.as<const uint8_t*>(), &changed);
+    if (changed) {
+      const uint32_t user_index_bit = (1u << user_index) & 0xF;
+      kernel_state()->BroadcastNotification(
+          kXNotificationSystemProfileSettingChanged, user_index_bit);
+      kernel_state()->BroadcastNotification(kXNotificationSystemAvatarChanged,
+                                            user_index_bit);
     }
   }
   // As the xam completes it: the HRESULT, and 0x65B for a failure.

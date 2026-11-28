@@ -21,6 +21,7 @@
 #include "xenia/kernel/xam/user_property.h"
 #include "xenia/kernel/xam/user_settings.h"
 #include "xenia/kernel/xam/user_tracker.h"
+#include "xenia/kernel/xam/xam_avatar_assets.h"
 #include "xenia/kernel/xam/xdbf/gpd_info.h"
 #include "xenia/kernel/xconfig.h"
 
@@ -199,6 +200,38 @@ bool UserTracker::AwardAvatarAsset(uint64_t xuid, uint32_t award_id) {
                                         definitions.front()->label_id));
   FlushUserData(xuid);
   return true;
+}
+
+X_HRESULT UserTracker::WearAvatarAsset(uint64_t xuid, const uint8_t* asset_id,
+                                       bool* changed) {
+  namespace award = util::avatar_award;
+  *changed = false;
+  auto user = kernel_state()->xam_state()->GetUserProfile(xuid);
+  if (!user) {
+    return X_HRESULT(0x80070525);  // XamUserGetXUID: not signed in
+  }
+  // The read copies the setting only when it is 1000 bytes; a profile
+  // without one reads as size 0 and fails too (0x819824B4-0x819824E8).
+  std::vector<uint8_t> manifest = user->GetAvatarManifest();
+  if (manifest.size() != award::kManifestBytes) {
+    return X_HRESULT(award::kManifestSizeError);
+  }
+  bool worn = false;
+  const X_HRESULT result = avatar::WearPart(manifest.data(), asset_id, &worn);
+  if (XFAILED(result) || !worn) {
+    return result;
+  }
+  award::StampWearer(manifest.data(), user->xuid());
+  GpdInfo* gpd = user->GetGpd(kDashboardID);
+  if (!gpd) {
+    return X_E_FAIL;
+  }
+  const UserSetting setting(UserSettingId::XPROFILE_GAMERCARD_AVATAR_INFO_1,
+                            manifest);
+  gpd->UpsertSetting(&setting);
+  FlushUserData(xuid);
+  *changed = true;
+  return X_E_SUCCESS;
 }
 
 void UserTracker::FlushUserData(const uint64_t xuid) {

@@ -95,6 +95,14 @@ class UserTracker {
   std::pair<uint32_t, uint32_t> GetUserSubscriptionData(
       UserProfile* user) const;
 
+  // Avatar: XamAvatarWearNow's handler (xam 17559, 0x81982890) for the user
+  // |xuid|: puts the avatar asset |asset_id| on the profile's avatar and
+  // saves the manifest. |changed| is false when the manifest stays as it is
+  // (an asset for the other body). No check that the item is installed or
+  // the award earned, as in the xam.
+  X_HRESULT WearAvatarAsset(uint64_t xuid, const uint8_t* asset_id,
+                            bool* changed);
+
   // Titles
   void AddTitleToPlayedList();
   void AddTitleToPlayedList(uint64_t xuid);

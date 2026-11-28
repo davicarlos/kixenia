@@ -140,6 +140,11 @@ class GameDashboard : public wxWindow {
   void SetAwardPreviewCallback(AwardPreviewCallback cb) {
     award_preview_cb_ = std::move(cb);
   }
+  // Puts an earned award on the profile's avatar for good, as the console's
+  // XamAvatarWearNow does. Offered by a right click on the award.
+  void SetAwardWearCallback(std::function<void(const AvatarAward&)> cb) {
+    award_wear_cb_ = std::move(cb);
+  }
   // Whether the avatar item |asset_id| is installed, which an earned award
   // is: tells which awards are earned when the profile doesn't list them.
   void SetAwardInstalledCallback(
@@ -256,6 +261,7 @@ class GameDashboard : public wxWindow {
   std::function<void(int)> context_menu_cb_;
   std::function<void()> avatar_clicked_cb_;
   AwardPreviewCallback award_preview_cb_;
+  std::function<void(const AvatarAward&)> award_wear_cb_;
   std::function<bool(const std::array<uint8_t, 16>&)> award_installed_cb_;
 };
 

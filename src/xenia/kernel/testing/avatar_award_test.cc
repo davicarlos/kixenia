@@ -183,3 +183,25 @@ TEST_CASE("Avatar award: package and icon names", "[avatar_award]") {
   REQUIRE_FALSE(IsAcpIconName("icon.png.bak"));
   REQUIRE_FALSE(IsAcpIconName("asset.bin"));
 }
+
+namespace {
+
+TEST_CASE("Avatar award: wearing stamps the wearer (0x819827A4)",
+          "[avatar_award]") {
+  using namespace xe::kernel::util::avatar_award;
+  std::vector<uint8_t> manifest(kManifestBytes, 0xEE);
+  StampWearer(manifest.data(), 0x0009000012345678ull);
+  const uint8_t xuid[8] = {0x00, 0x09, 0x00, 0x00, 0x12, 0x34, 0x56, 0x78};
+  for (int i = 0; i < 8; ++i) {
+    REQUIRE(manifest[0x380 + i] == xuid[i]);
+  }
+  for (int i = 0; i < 5; ++i) {
+    REQUIRE(manifest[0x388 + i] == 0);
+  }
+  // The rest stays.
+  REQUIRE(manifest[0x37F] == 0xEE);
+  REQUIRE(manifest[0x38D] == 0xEE);
+  REQUIRE(kManifestBytes == 1000);
+}
+
+}  // namespace

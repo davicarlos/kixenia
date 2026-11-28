@@ -507,6 +507,23 @@ opcionais.
 - `UserProfile::SetAvatarManifest` gravando 0x63E80044 no `GpdInfoProfile` + `FlushUserData`, reusando a
   lógica de `XamAvatarWearNow` (`xam_avatar.cc:638-708`). Depois `RefreshConsoleAvatar`.
 
+**Feito (28/11).** Um clique direito num brinde ganho, no verso da capa, oferece "Vestir no avatar". Isso chama `UserTracker::WearAvatarAsset`, que o `XamAvatarWearNow` agora também usa.
+
+Prova do xam 17559 [PROVADO, com refutação adversarial]:
+- **No AvatarEditor (título 0x584D07D1).** O `XamAvatarWearNow` (0x81674E60) não veste nada. Ele grava `{user, asset id}` num anel de 8 entradas, chama `XamSendMessageToLoadedApps(0x8000000E, 0x80050018, &entrada)` e `XNotifyBroadcast(0x80050018, &entrada)`, completa o overlapped com 0 e devolve 0.
+- **Fora do editor.** Manda `{user, asset id}` ao app 0xF3 com a mensagem 0x600018. O tratador 0x81982890:
+  - chama `XamUserGetXUID(user, 7)`, que devolve 0x80070057 com índice ≥ 4 e 0x80070525 sem usuário;
+  - lê o setting 0x63E80044 do 0xFFFE07D1 e devolve 0x80990001 se ele não tiver exatamente 1000 bytes, o que vale também para perfil sem avatar;
+  - com corpo diferente, devolve S_OK sem gravar;
+  - com máscara 0xFFFFE003, devolve 0x80070057;
+  - aplica o registro da peça (0x8196D1B0);
+  - grava o xuid offline em +0x380 e zera 5 bytes em +0x388;
+  - grava pelo `XamUserWriteProfileSettings`.
+- O xam não exige o item instalado nem o brinde ganho. O painel só oferece vestir os ganhos.
+- Não está modelado: a atualização do ProfileAssetCache depois da gravação (0x81981FE0).
+
+Testado: compila, testes e smoke de 6 jogos. Não testado na tela, porque falta um perfil com brinde ganho e avatar próprio.
+
 ### Passo 9 (opcional) — Fidelidade do xam
 - `XamUserCreateAvatarAssetEnumerator_entry(dword user, dword title, qword xuid, dword flags, dword start,
   dword count, lpdword cb, lpdword handle)` com as regras da seção 2.2 (registros de 52/516, strings no fim

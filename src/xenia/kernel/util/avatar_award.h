@@ -184,6 +184,24 @@ inline bool IsAcpIconName(std::string_view name) {
   return EqualsNoCase(name, "icon.png");
 }
 
+// XamAvatarWearNow's handler (xam 17559, 0x81982890) reads the dashboard's
+// avatar setting and fails with 0x80990001 unless it is 1000 bytes, which a
+// profile with no avatar stored isn't either (0x819824B4).
+constexpr size_t kManifestBytes = 1000;
+constexpr uint32_t kManifestSizeError = 0x80990001;
+// Before writing it back it records the wearer's offline xuid at +0x380 and
+// zeroes the 5 bytes at +0x388 (0x819827A4).
+constexpr size_t kManifestWearerXuid = 0x380;
+constexpr size_t kManifestWearerTail = 0x388;
+inline void StampWearer(uint8_t* manifest, uint64_t offline_xuid) {
+  for (int i = 0; i < 8; ++i) {
+    manifest[kManifestWearerXuid + i] = uint8_t(offline_xuid >> (56 - 8 * i));
+  }
+  std::memset(manifest + kManifestWearerTail, 0, 5);
+}
+// XamAvatarWearNow's notification in the avatar editor (0x81674F14).
+constexpr uint32_t kWearNowNotification = 0x80050018;
+
 }  // namespace avatar_award
 
 }  // namespace util

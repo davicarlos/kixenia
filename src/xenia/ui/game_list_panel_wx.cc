@@ -200,6 +200,10 @@ GameListPanel::GameListPanel(wxWindow* parent, EmulatorWindow* emulator_window)
       [this](const std::array<uint8_t, 16>& asset_id) {
         return IsAvatarItemInstalled(asset_id);
       });
+  dashboard_->SetAwardWearCallback(
+      [this](const ui::GameDashboard::AvatarAward& award) {
+        WearAvatarAward(award);
+      });
   dashboard_->SetAwardPreviewCallback(
       [this](const ui::GameDashboard::AvatarAward& award,
              const std::vector<uint8_t>& strb, bool* stand_in) {
@@ -1329,6 +1333,50 @@ std::filesystem::path GameListPanel::FindAvatarAssetPack() const {
     }
   }
   return {};
+}
+
+void GameListPanel::WearAvatarAward(
+    const ui::GameDashboard::AvatarAward& award) {
+  auto* emulator = emulator_window_ ? emulator_window_->emulator() : nullptr;
+  auto* kernel_state = emulator ? emulator->kernel_state() : nullptr;
+  auto* xam_state = kernel_state ? kernel_state->xam_state() : nullptr;
+  if (!xam_state || emulator->is_title_open()) {
+    return;
+  }
+  auto* profiles = xam_state->profile_manager();
+  auto* profile = profiles ? profiles->GetProfile(uint8_t(0)) : nullptr;
+  if (!profile) {
+    wxMessageBox(_("Sign in to a profile to wear avatar awards."),
+                 _("Avatar award"), wxOK | wxICON_INFORMATION, this);
+    return;
+  }
+  bool changed = false;
+  const uint32_t result = xam_state->user_tracker()->WearAvatarAsset(
+      profile->xuid(), award.asset_id.data(), &changed);
+  if (result == X_HRESULT(kernel::util::avatar_award::kManifestSizeError)) {
+    // The profile has no avatar of its own yet (the one shown is a stand-in
+    // until a title asks for it).
+    wxMessageBox(_("This profile has no avatar yet. Make one in the Avatar "
+                   "Editor first."),
+                 _("Avatar award"), wxOK | wxICON_INFORMATION, this);
+    return;
+  }
+  if (XSUCCEEDED(result) && !changed) {
+    // The xam leaves the manifest as it is for an asset of the other body.
+    wxMessageBox(_("This award is made for the other body type."),
+                 _("Avatar award"), wxOK | wxICON_INFORMATION, this);
+    return;
+  }
+  if (XFAILED(result)) {
+    XELOGW("Dashboard: wearing award asset {:02X}{:02X}... failed ({:08X})",
+           award.asset_id[0], award.asset_id[1], result);
+    wxMessageBox(_("The avatar can't wear this award."), _("Avatar award"),
+                 wxOK | wxICON_WARNING, this);
+    return;
+  }
+  // The profile's avatar changed: build it again, and the previews with it.
+  award_previews_.clear();
+  RefreshConsoleAvatar();
 }
 
 std::shared_ptr<const ui::ConsoleAvatarModel> GameListPanel::PreviewAvatarAward(

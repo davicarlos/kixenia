@@ -19,6 +19,7 @@
 #include <wx/dcbuffer.h>
 #include <wx/dcmemory.h>
 #include <wx/graphics.h>
+#include <wx/menu.h>
 #include <wx/settings.h>
 
 #include "third_party/stb/stb_image.h"
@@ -1510,6 +1511,24 @@ void GameDashboard::OnMouse(wxMouseEvent& event) {
       });
     }
     return;
+  }
+  // A right click on an award of the turned card: wear it.
+  if (event.GetEventType() == wxEVT_RIGHT_UP && hover_award_ >= 0 &&
+      selection_ >= 0 && award_wear_cb_) {
+    const auto& list = slots_[selection_].item.avatar_award_list;
+    if (size_t(hover_award_) < list.size()) {
+      const AvatarAward award = list[hover_award_];
+      wxMenu menu;
+      const int wear_id = wxWindow::NewControlId();
+      menu.Append(wear_id, award.earned
+                               ? _("Wear on the avatar")
+                               : _("Wear on the avatar (earn it first)"));
+      menu.Enable(wear_id, award.earned);
+      if (GetPopupMenuSelectionFromUser(menu, pos) == wear_id) {
+        award_wear_cb_(award);
+      }
+      return;
+    }
   }
   const int card = HitTestCard(pos);
   if (card < 0) {

@@ -2048,6 +2048,27 @@ msgstr "Passe o mouse sobre um brinde para ver os detalhes e experimentá-lo."
 msgid "Trying on: %s"
 msgstr "Experimentando: %s"
 
+msgid "Wear on the avatar"
+msgstr "Vestir no avatar"
+
+msgid "Wear on the avatar (earn it first)"
+msgstr "Vestir no avatar (ganhe o brinde antes)"
+
+msgid "Sign in to a profile to wear avatar awards."
+msgstr "Entre num perfil para vestir brindes de avatar."
+
+msgid "Avatar award"
+msgstr "Brinde de avatar"
+
+msgid "This award is made for the other body type."
+msgstr "Este brinde é feito para o outro tipo de corpo."
+
+msgid "The avatar can't wear this award."
+msgstr "O avatar não pode vestir este brinde."
+
+msgid "This profile has no avatar yet. Make one in the Avatar Editor first."
+msgstr "Este perfil ainda não tem avatar. Crie um no editor de avatar antes."
+
 msgid "Trying on: %s (other body)"
 msgstr "Experimentando: %s (outro corpo)"
 

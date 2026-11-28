@@ -177,6 +177,8 @@ class GameListPanel : public wxPanel {
   // Whether the avatar item |asset_id| is installed (an earned award).
   bool IsAvatarItemInstalled(const std::array<uint8_t, 16>& asset_id) const;
   // The console avatar wearing an award, for the dashboard's preview.
+  // Puts an earned award on the profile's avatar (XamAvatarWearNow).
+  void WearAvatarAward(const ui::GameDashboard::AvatarAward& award);
   std::shared_ptr<const ui::ConsoleAvatarModel> PreviewAvatarAward(
       const ui::GameDashboard::AvatarAward& award,
       const std::vector<uint8_t>& strb, bool* stand_in);
