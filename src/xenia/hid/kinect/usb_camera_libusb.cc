@@ -34,6 +34,7 @@
 #include "xenia/base/platform.h"
 #include "xenia/base/threading.h"
 #include "xenia/kernel/util/kinect_register_lists.h"
+#include "xenia/kernel/util/kinect_startup.h"
 #include "xenia/kernel/util/kinect_stream_parser.h"
 
 #include "third_party/libusb/libusb/libusb.h"
@@ -43,6 +44,8 @@ namespace hid {
 namespace kinect {
 
 namespace {
+
+namespace kinect_startup = kernel::util::kinect_startup;
 
 class UsbCameraLibusb;
 
@@ -67,6 +70,9 @@ constexpr auto kCloseTimeout = std::chrono::seconds(2);
 constexpr auto kReplyPollInterval = std::chrono::milliseconds(1);
 constexpr auto kCloseWaitInterval = std::chrono::milliseconds(10);
 constexpr long kEventTimeoutUs = 50000;
+// How long to wait for the sensor to say it is ready (GM 0x8D); the console
+// waits without a limit.
+constexpr auto kReadyTimeout = std::chrono::seconds(10);
 
 // Command and reply buffers are bounded by the control transfer sizes.
 constexpr size_t kMaxCommandBytes = 0x400;
@@ -283,6 +289,14 @@ class UsbCameraLibusb : public UsbCamera {
       return false;
     }
     DrainReplies();
+    // The console's sequencer (17559, 0x8015200C): version and sensor
+    // description, then (through the xam) the field calibration, the fixed
+    // parameters and the algorithm parameters, then the ready poll.
+    if (!ReadFirmwareVersion()) {
+      XELOGE("Kinect: the camera doesn't answer commands");
+      return false;
+    }
+    ReadFieldCalibration();
     if (!ReadCalibration()) {
       XELOGE("Kinect: cannot read camera calibration");
       return false;
@@ -296,6 +310,8 @@ class UsbCameraLibusb : public UsbCamera {
       return false;
     }
     event_thread_->set_name("Kinect USB Events");
+
+    WaitUntilReady();
 
     // The registers go first and the isochronous streams after, as the
     // console does (9.5 item 3 of docs/kixenia/kinect/windows-runtime-1.8.md).
@@ -480,7 +496,9 @@ class UsbCameraLibusb : public UsbCamera {
     header->length = static_cast<uint16_t>(payload_bytes / 2);
     header->command = command;
     header->tag = tag_;
-    std::memcpy(out + sizeof(CommandHeader), payload, payload_bytes);
+    if (payload_bytes) {
+      std::memcpy(out + sizeof(CommandHeader), payload, payload_bytes);
+    }
     if (libusb_control_transfer(
             handle_, kVendorRequestOut, 0, 0, 0, out,
             static_cast<uint16_t>(sizeof(CommandHeader) + payload_bytes),
@@ -536,11 +554,107 @@ class UsbCameraLibusb : public UsbCamera {
     return true;
   }
 
+  // Sends a command of the sequencer as the console does: again while the
+  // reply fails or is shorter than |min_length|, up to four sends
+  // (0x80151F94). Returns the last reply's length, or -1.
+  int SendStep(uint16_t command, const void* payload, size_t payload_bytes,
+               uint8_t* reply, size_t reply_capacity, size_t min_length) {
+    int length = -1;
+    for (int attempt = 0; attempt < kinect_startup::kStepAttempts; ++attempt) {
+      length = SendCommand(command, payload, payload_bytes, reply,
+                           reply_capacity);
+      if (length >= static_cast<int>(min_length)) {
+        return length;
+      }
+    }
+    return length;
+  }
+
+  // Steps 0 and 1: GM 0x00 (version) and GM 0x80 (sensor description),
+  // both without payload. The console stops the sensor when they fail; here
+  // the camera is still used, without the version. False only when the
+  // first GM 0x00 gets no reply at all: a camera that doesn't answer isn't
+  // asked again and again while Reconnect holds close_mutex_.
+  bool ReadFirmwareVersion() {
+    uint8_t reply[kMaxReplyBytes];
+    int length = SendCommand(kinect_startup::kCommandVersion, nullptr, 0,
+                             reply, sizeof(reply));
+    if (length < 0) {
+      return false;
+    }
+    if (length < static_cast<int>(kinect_startup::kVersionReplyMin)) {
+      length = SendStep(kinect_startup::kCommandVersion, nullptr, 0, reply,
+                        sizeof(reply), kinect_startup::kVersionReplyMin);
+    }
+    if (length >= static_cast<int>(kinect_startup::kVersionReplyMin)) {
+      const size_t data = std::min<size_t>(
+          length - kinect_startup::kReplyStatusBytes,
+          calibration_.firmware_version.size());
+      std::memcpy(calibration_.firmware_version.data(),
+                  reply + kinect_startup::kReplyStatusBytes, data);
+      calibration_.has_firmware_version = true;
+      // Major, minor, build as PsCam code 13 orders them (+4, +5, +6).
+      XELOGI("Kinect: camera firmware {}.{} build {}",
+             calibration_.firmware_version[1],
+             calibration_.firmware_version[0],
+             kinect_startup::LoadLe16(calibration_.firmware_version.data() +
+                                      2));
+    } else {
+      XELOGW("Kinect: camera version (GM 0x00) not read ({})", length);
+    }
+    length = SendStep(kinect_startup::kCommandSensorInfo, nullptr, 0, reply,
+                      sizeof(reply), kinect_startup::kSensorInfoReplyMin);
+    calibration_.color_implementation = kinect_startup::ColorImplementation(
+        reply, length < 0 ? 0 : size_t(length));
+    if (!calibration_.color_implementation) {
+      XELOGW("Kinect: camera description (GM 0x80) not read ({})", length);
+    }
+    return true;
+  }
+
+  // Steps 7 to 9: GM 0x8D until the sensor says it is ready, 800 ms apart.
+  // The console asks for as long as it takes; here it gives up after
+  // kReadyTimeout and streams anyway.
+  void WaitUntilReady() {
+    const auto deadline = std::chrono::steady_clock::now() + kReadyTimeout;
+    uint8_t reply[kMaxReplyBytes];
+    int rounds = 0;
+    while (true) {
+      const int length =
+          SendStep(kinect_startup::kCommandStatus, nullptr, 0, reply,
+                   sizeof(reply), kinect_startup::kStatusReplyMin);
+      const auto status = kinect_startup::ParseStatusReply(
+          reply, length < 0 ? 0 : size_t(length));
+      if (status == kinect_startup::StatusReply::kReady) {
+        if (rounds) {
+          XELOGI("Kinect: camera ready after {} status polls", rounds + 1);
+        }
+        return;
+      }
+      if (status == kinect_startup::StatusReply::kFailed) {
+        XELOGW("Kinect: camera status (GM 0x8D) not read ({})", length);
+        return;
+      }
+      if (std::chrono::steady_clock::now() >= deadline) {
+        XELOGW("Kinect: camera not ready after {} status polls; streaming "
+               "anyway",
+               rounds + 1);
+        return;
+      }
+      ++rounds;
+      xe::threading::Sleep(
+          std::chrono::milliseconds(kinect_startup::kStatusPollMs));
+    }
+  }
+
+  // Steps 3 to 6: GM 0x04 with one word {0} (0x80152088), then the
+  // algorithm parameters 0x00, 0xC0 and 0x40, in the console's order.
   bool ReadCalibration() {
     uint8_t reply[kMaxReplyBytes];
-    const uint16_t fixed_payload[5] = {};
-    int length = SendCommand(kCommandReadFixedParameters, fixed_payload,
-                             sizeof(fixed_payload), reply, sizeof(reply));
+    const uint16_t fixed_payload[1] = {};
+    int length = SendStep(kCommandReadFixedParameters, fixed_payload,
+                          sizeof(fixed_payload), reply, sizeof(reply),
+                          kZeroPlaneOffset + 4 * sizeof(float));
     if (length < static_cast<int>(kZeroPlaneOffset + 4 * sizeof(float))) {
       return false;
     }
@@ -551,18 +665,9 @@ class UsbCameraLibusb : public UsbCamera {
     std::memcpy(&calibration_.reference_pixel_size, zero_plane + 12, 4);
 
     // Algorithm parameters for 640x480 at 30 fps, after a 2-byte prefix.
-    const uint16_t registration_payload[5] = {0x40, 0, 1, 30, 0};
-    length = SendCommand(kCommandReadAlgorithmParameters, registration_payload,
-                         sizeof(registration_payload), reply, sizeof(reply));
-    if (length != 2 + static_cast<int>(calibration_.registration.size())) {
-      return false;
-    }
-    std::memcpy(calibration_.registration.data(), reply + 2,
-                calibration_.registration.size());
-
     const uint16_t shift_payload[5] = {0x00, 0, 1, 30, 0};
-    length = SendCommand(kCommandReadAlgorithmParameters, shift_payload,
-                         sizeof(shift_payload), reply, sizeof(reply));
+    length = SendStep(kCommandReadAlgorithmParameters, shift_payload,
+                      sizeof(shift_payload), reply, sizeof(reply), 4);
     if (length < 4) {
       return false;
     }
@@ -572,15 +677,25 @@ class UsbCameraLibusb : public UsbCamera {
     // the offset as little-endian floats. Optional: without them the table is
     // built as the kernel does for values it doesn't trust.
     const uint16_t correction_payload[5] = {0xC0, 0, 1, 30, 0};
-    length = SendCommand(kCommandReadAlgorithmParameters, correction_payload,
-                         sizeof(correction_payload), reply, sizeof(reply));
+    length = SendStep(kCommandReadAlgorithmParameters, correction_payload,
+                      sizeof(correction_payload), reply, sizeof(reply),
+                      2 + 12);
     if (length >= 2 + 12) {
       std::memcpy(&calibration_.depth_scale, reply + 6, 4);
       std::memcpy(&calibration_.depth_offset, reply + 10, 4);
     } else {
       XELOGW("Kinect: depth correction not read ({}), using 1 and 0", length);
     }
-    ReadFieldCalibration();
+
+    const uint16_t registration_payload[5] = {0x40, 0, 1, 30, 0};
+    length = SendStep(kCommandReadAlgorithmParameters, registration_payload,
+                      sizeof(registration_payload), reply, sizeof(reply),
+                      2 + calibration_.registration.size());
+    if (length != 2 + static_cast<int>(calibration_.registration.size())) {
+      return false;
+    }
+    std::memcpy(calibration_.registration.data(), reply + 2,
+                calibration_.registration.size());
     return true;
   }
 

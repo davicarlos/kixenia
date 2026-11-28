@@ -42,6 +42,13 @@ struct UsbCameraCalibration {
   // big-endian floats first. Empty when the sensor has none.
   bool has_field_calibration = false;
   std::array<uint8_t, 48> field_calibration = {};
+  // GM 0x00's reply data (after the status), zero-padded: the firmware
+  // version PsCam code 13 reports (17559, 0x80151BF0). Empty when unread.
+  bool has_firmware_version = false;
+  std::array<uint8_t, 18> firmware_version = {};
+  // GM 0x80's u16 at data +4: the color sensor's register set, 2 or 4
+  // (0x80151C5C); 0 when unread.
+  uint16_t color_implementation = 0;
 };
 
 // A Kinect for Xbox 360 camera streaming 640x480 11-bit packed depth and

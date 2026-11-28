@@ -1027,6 +1027,16 @@ Com exposição manual, grava 0x09, 0x2D, 0x2B = 0x2E e 0x2C (0x80155024–0x801
    - mandar GM 0x00 e 0x80 (`SendCommand`, :486) antes do `ReadCalibration` e guardar as respostas;
    - depois, um laço com GM 0x8D até o bit 0x00080000, com 800 ms entre as tentativas, limite e aviso no log;
    - até 3 tentativas por comando.
+
+   **Feito.** As regras estão em `src/xenia/kernel/util/kinect_startup.h`, e `Initialize` segue a ordem do console:
+   - GM 0x00 → GM 0x80 → calibração de campo da flash → GM 0x04 com 1 palavra → 0x16 na ordem 0x00, 0xC0, 0x40 → GM 0x8D a cada 800 ms até o bit 0x00080000 → registradores → streams.
+   - Cada passo tem até 4 envios: o primeiro e mais 3 enquanto a contagem de falhas for ≤ 3 (0x80151F94).
+   - Diferenças do console:
+     - um GM 0x00 sem resposta encerra a abertura logo, em vez de repetir;
+     - falhas nos outros passos só geram aviso;
+     - a espera do 0x8D desiste depois de 10 s.
+   - No Kinect 1473 de verdade: firmware 5.1 build 4, conjunto de registradores de cor 4 e pronto já na primeira consulta.
+   - A versão e o conjunto ficam em `UsbCameraCalibration`, para o item 5.
 5. **PsCam código 13** (`src/xenia/kernel/xboxkrnl/xboxkrnl_pscam.cc:202-208` e :598-602): estrutura de 0x18 bytes com os campos e o BCD de 9.1, e 0xC00000A3 antes da identificação. Sem sensor, manter 5.1 e um u16 +8 coerente (≥ 0x201).
 6. **`XamNuiGetFanRate`** (`src/xenia/kernel/xam/xam_nui.cc:53` e :417-426): ler o registrador 0x2FB (ou 0x102 se a versão for < 0x201) e escalar para no máximo 100, não o 0x838.
 7. **Formato da profundidade** (`xboxkrnl_pscam.cc:596` e o tratamento do código 24): honrar o código 33 (empacotado 0x67200 contra 16 bits), o campo +4 do código 24 (mm pela tabela da seção 7) e os códigos 30 e 4.

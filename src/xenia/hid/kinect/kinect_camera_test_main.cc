@@ -318,6 +318,15 @@ int kinect_camera_test_main(const std::vector<std::string>& args) {
   } else {
     fmt::print("No depth field calibration in the sensor\n");
   }
+  if (calibration.has_firmware_version) {
+    const auto& v = calibration.firmware_version;
+    fmt::print("Firmware {}.{} build {} (GM 0x00), color register set {} "
+               "(GM 0x80)\n",
+               v[1], v[0], uint32_t(v[2] | v[3] << 8),
+               calibration.color_implementation);
+  } else {
+    fmt::print("Firmware version not read\n");
+  }
 
   if (!cvars::record_dir.empty()) {
     if (!WriteRecordingCalibration(cvars::record_dir, calibration)) {
