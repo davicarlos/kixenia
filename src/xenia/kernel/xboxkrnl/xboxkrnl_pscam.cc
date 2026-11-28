@@ -39,6 +39,7 @@
 #include "xenia/kernel/nui.h"
 #include "xenia/kernel/util/depth_table.h"
 #include "xenia/kernel/util/kinect_depth_output.h"
+#include "xenia/kernel/util/kinect_register_lists.h"
 #include "xenia/kernel/util/kinect_version.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
@@ -58,13 +59,19 @@ namespace {
 
 enum class PsCamCode : uint32_t {
   kGetState = 0,
+  // Starts with color mode 1 (0x801505D0).
+  kStartBayer = 1,
   kStop = 2,
   kReadFrame = 5,
   kVersion = 13,
   kRegistration = 14,
   kTimeSync = 15,
+  // The color mode to +4 and the depth mode to +8.
+  kGetModes = 18,
   kDepthTable = 24,
   kTiming = 25,
+  // Starts with the color mode at +0x1C: 1 Bayer, 3 YUV, other no color
+  // (0x801505C0).
   kStart = 27,
   // Unpacks a packed depth frame the title holds (0x80151748).
   kUnpackDepth = 30,
@@ -253,6 +260,20 @@ struct X_PSCAM_UNPACK_DEPTH_REQUEST {
   xe::be<uint32_t> length_ptr;
 };
 static_assert_size(X_PSCAM_UNPACK_DEPTH_REQUEST, 0x14);
+
+struct X_PSCAM_START_REQUEST {
+  xe::be<uint32_t> code;
+  xe::be<uint32_t> unknown_04[6];
+  xe::be<uint32_t> color_mode;
+};
+static_assert_size(X_PSCAM_START_REQUEST, 0x20);
+
+struct X_PSCAM_MODES_REQUEST {
+  xe::be<uint32_t> code;
+  xe::be<uint32_t> color_mode;
+  xe::be<uint32_t> depth_mode;
+};
+static_assert_size(X_PSCAM_MODES_REQUEST, 0xC);
 
 struct X_PSCAM_TIMING_REQUEST {
   xe::be<uint32_t> code;
@@ -516,8 +537,11 @@ class CameraService {
             camera->CopyDepthFrame(depth_sequence, packed_depth)) {
       depth_sequence = sequence;
     }
-    if (uint32_t sequence = camera->CopyColorFrame(color_sequence, bayer)) {
-      color_sequence = sequence;
+    // The preview shows Bayer frames; in another color mode it has none.
+    if (camera->color_mode() == kernel::util::kKinectColorModeBayer) {
+      if (uint32_t sequence = camera->CopyColorFrame(color_sequence, bayer)) {
+        color_sequence = sequence;
+      }
     }
     return true;
   }
@@ -556,6 +580,12 @@ class CameraService {
         break;
       case PsCamCode::kDepthPacked:
         size = sizeof(X_PSCAM_DEPTH_PACKED_REQUEST);
+        break;
+      case PsCamCode::kStart:
+        size = sizeof(X_PSCAM_START_REQUEST);
+        break;
+      case PsCamCode::kGetModes:
+        size = sizeof(X_PSCAM_MODES_REQUEST);
         break;
       case PsCamCode::kUnpackDepth:
         size = sizeof(X_PSCAM_UNPACK_DEPTH_REQUEST);
@@ -617,9 +647,34 @@ class CameraService {
             streaming_ ? kStateStreaming : kStateReady;
         return X_STATUS_SUCCESS;
       case PsCamCode::kStop:
-      case PsCamCode::kStart:
       case PsCamCode::kTimeSync:
         return X_STATUS_SUCCESS;
+      case PsCamCode::kStartBayer:
+      case PsCamCode::kStart: {
+        // 0x80150438: depth mode 3 and the color mode, whose register list
+        // picks the color format (0x801502E4).
+        const uint32_t mode =
+            code == PsCamCode::kStart
+                ? uint32_t(Guest<X_PSCAM_START_REQUEST>(request_ptr)->color_mode)
+                : kernel::util::kKinectColorModeBayer;
+        // The camera keeps its mode across titles: always ask, it does
+        // nothing when the mode is already set. The mode code 18 reports is
+        // the one the camera streams, as the console keeps ctx+516 only
+        // when the start goes through.
+        auto* camera = device_->camera();
+        if (!camera->SetColorMode(mode)) {
+          XELOGW("PsCamDeviceRequest: the camera can't stream color mode {}",
+                 mode);
+        }
+        color_mode_ = camera->color_mode();
+        return X_STATUS_SUCCESS;
+      }
+      case PsCamCode::kGetModes: {
+        auto modes = Guest<X_PSCAM_MODES_REQUEST>(request_ptr);
+        modes->color_mode = color_mode_;
+        modes->depth_mode = 3;
+        return X_STATUS_SUCCESS;
+      }
       case PsCamCode::kDepthPacked:
         // 0x8014CC6C: the word as it comes, no check.
         depth_packed_ = Guest<X_PSCAM_DEPTH_PACKED_REQUEST>(request_ptr)->packed;
@@ -815,9 +870,11 @@ class CameraService {
     namespace out = util::kinect_depth_output;
     // Depth stays packed when the title asked for it with code 33.
     const bool unpack = depth && out::KernelUnpacks(depth_packed_.load());
+    // Color comes as the camera streams it: 8-bit Bayer, or 16-bit UYVY in
+    // color mode 3.
     const uint32_t bytes =
         depth ? (unpack ? out::kUnpackedBytes : out::kPackedBytes)
-              : kColorFrameBytes;
+              : uint32_t(frame_.size());
     const uint32_t buffer = request->buffer_ptr;
     if (request->buffer_size < bytes || !IsGuestRange(buffer, bytes)) {
       read.status = X_STATUS_INVALID_PARAMETER;
@@ -838,7 +895,9 @@ class CameraService {
         std::memcpy(Guest<uint8_t>(buffer), frame_.data(), out::kPackedBytes);
       }
     } else {
-      if (!cvars::kinect_record_path.empty()) {
+      // Recordings hold Bayer frames.
+      if (!cvars::kinect_record_path.empty() &&
+          frame_.size() == kColorFrameBytes) {
         record_color_ = frame_;
       }
       ColorView view;
@@ -846,7 +905,8 @@ class CameraService {
         std::lock_guard<std::mutex> lock(view_mutex_);
         view = view_;
       }
-      if (view.identity()) {
+      // The window and the gains are applied to Bayer frames only.
+      if (view.identity() || bytes != kColorFrameBytes) {
         std::memcpy(Guest<uint8_t>(buffer), frame_.data(), bytes);
       } else {
         // Built aside: the title's buffer is read while it is written.
@@ -997,6 +1057,8 @@ class CameraService {
   // thread, read by the worker.
   std::atomic<uint32_t> depth_packed_ = 0;
   std::atomic<uint32_t> depth_table_mode_ = 0;
+  // Codes 1 and 27's color mode (ctx+516); the camera opens in Bayer.
+  uint32_t color_mode_ = kernel::util::kKinectColorModeBayer;
   uint32_t color_sequence_ = 0;
   std::vector<uint8_t> frame_;
   std::vector<uint8_t> record_color_;

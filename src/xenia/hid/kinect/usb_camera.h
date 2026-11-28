@@ -103,6 +103,15 @@ class UsbCamera {
     return false;
   }
 
+  // Streams color as the console's color mode asks (PsCam codes 1 and 27):
+  // 1 Bayer at 30 fps, 3 YUV 4:2:2 at 15 fps, anything else no color. False
+  // when the camera can't, which keeps streaming Bayer.
+  virtual bool SetColorMode(uint32_t mode) {
+    return mode == 1;
+  }
+  // The mode the color frames are in.
+  virtual uint32_t color_mode() const { return 1; }
+
   // Copies the newest complete frame if it is newer than `after`. Returns the
   // frame's sequence number, or 0 when there is no newer frame.
   virtual uint32_t CopyDepthFrame(uint32_t after,

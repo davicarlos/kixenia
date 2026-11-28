@@ -53,6 +53,34 @@ constexpr std::array<KinectRegisterWrite, 6> kKinectColorStartRegisters = {{
     {0x47, 0x00},  // Color mirroring off.
 }};
 
+// Color mode 3 (0x8017C6A0, picked at 0x801502F0): format 5 at 15 fps,
+// which is YUV 4:2:2 (UYVY) by libfreenect's register map.
+constexpr std::array<KinectRegisterWrite, 6> kKinectColorYuvStartRegisters = {{
+    {0x05, 0x00},  // Stop color.
+    {0x0C, 0x05},  // YUV 4:2:2.
+    {0x0D, 0x01},  // 640x480.
+    {0x0E, 0x0F},  // 15 fps.
+    {0x05, 0x01},  // Start color.
+    {0x47, 0x00},  // Color mirroring off.
+}};
+
+// The color modes codes 1 and 27 set (ctx+516): 1 Bayer, 3 YUV; any other
+// value writes no color register and streams no color (0x801502E4).
+constexpr uint32_t kKinectColorModeBayer = 1;
+constexpr uint32_t kKinectColorModeYuv = 3;
+// A frame's bytes in each mode, 640x480: 8-bit Bayer, 16-bit UYVY; 0 when
+// the mode streams no color.
+inline uint32_t KinectColorFrameBytes(uint32_t mode) {
+  switch (mode) {
+    case kKinectColorModeBayer:
+      return 640 * 480;
+    case kKinectColorModeYuv:
+      return 640 * 480 * 2;
+    default:
+      return 0;
+  }
+}
+
 // How the lists sit in the kernel image: {reg, value} as two big-endian u16.
 constexpr uint32_t KinectRegisterWord(const KinectRegisterWrite& w) {
   return uint32_t(w.reg) << 16 | w.value;

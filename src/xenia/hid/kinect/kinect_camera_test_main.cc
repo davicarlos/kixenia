@@ -66,6 +66,10 @@ DEFINE_double(beam_angle, 0.0,
 DEFINE_int32(stop_after_ms, -1,
              "With motor_test: stop the movement this long after starting it.",
              "Kinect");
+DEFINE_int32(color_mode, 1,
+             "The console's color mode to stream: 1 Bayer at 30 fps, 3 YUV "
+             "4:2:2 at 15 fps, 0 no color.",
+             "Kinect");
 DEFINE_int32(led, 3,
              "With motor_test: 1 off, 2 blinking green, 3 green, 4 red.",
              "Kinect");
@@ -328,6 +332,10 @@ int kinect_camera_test_main(const std::vector<std::string>& args) {
     fmt::print("Firmware version not read\n");
   }
 
+  if (cvars::color_mode != 1 && !cvars::record_dir.empty()) {
+    fmt::print(stderr, "Recordings hold Bayer color: use --color_mode=1\n");
+    return 1;
+  }
   if (!cvars::record_dir.empty()) {
     if (!WriteRecordingCalibration(cvars::record_dir, calibration)) {
       fmt::print(stderr, "Cannot write to {}\n", xe::path_to_utf8(cvars::record_dir));
@@ -365,6 +373,10 @@ int kinect_camera_test_main(const std::vector<std::string>& args) {
   uint32_t color_sequence = 0;
   uint32_t depth_frames = 0;
   uint32_t color_frames = 0;
+  if (cvars::color_mode != 1 &&
+      !camera->SetColorMode(uint32_t(cvars::color_mode))) {
+    fmt::print("Color mode {} not set\n", cvars::color_mode);
+  }
   const auto start = std::chrono::steady_clock::now();
   const auto deadline = start + std::chrono::seconds(cvars::seconds);
   while (std::chrono::steady_clock::now() < deadline) {
@@ -392,6 +404,19 @@ int kinect_camera_test_main(const std::vector<std::string>& args) {
       "{} frame callbacks\n",
       elapsed, depth_frames, depth_frames / elapsed, color_frames,
       color_frames / elapsed, callbacks.load());
+  if (!last_color.empty()) {
+    // In UYVY the even bytes are U and V, near 128 for a scene without
+    // strong colors, and the odd bytes are Y.
+    uint64_t even = 0, odd = 0;
+    for (size_t i = 0; i + 1 < last_color.size(); i += 2) {
+      even += last_color[i];
+      odd += last_color[i + 1];
+    }
+    const size_t pairs = last_color.size() / 2;
+    fmt::print("Color frame: {} bytes, mean of even bytes {:.1f}, of odd "
+               "bytes {:.1f}\n",
+               last_color.size(), double(even) / pairs, double(odd) / pairs);
+  }
   if (!cvars::record_dir.empty()) {
     fmt::print("Recorded {} frames into {}\n", recorded_frames,
                xe::path_to_utf8(cvars::record_dir));
@@ -410,7 +435,10 @@ int kinect_camera_test_main(const std::vector<std::string>& args) {
                      ? "written"
                      : "cannot write");
     }
-    if (!last_color.empty()) {
+    if (!last_color.empty() && last_color.size() != 640 * 480) {
+      fmt::print("Color not dumped: {} bytes is not a Bayer frame\n",
+                 last_color.size());
+    } else if (!last_color.empty()) {
       const std::string path = cvars::dump_prefix + "_color.pgm";
       fmt::print("{}: {}\n", path,
                  WritePgm(path, last_color.data(), last_color.size(), 255)
@@ -421,7 +449,8 @@ int kinect_camera_test_main(const std::vector<std::string>& args) {
 
   // Closing the camera stops its streams and returns it to its driver.
   camera.reset();
-  return depth_frames && color_frames ? 0 : 2;
+  // Color mode 0 streams no color.
+  return depth_frames && (color_frames || cvars::color_mode == 0) ? 0 : 2;
 }
 
 }  // namespace kinect

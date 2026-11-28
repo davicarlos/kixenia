@@ -1060,6 +1060,22 @@ Com exposição manual, grava 0x09, 0x2D, 0x2B = 0x2E e 0x2C (0x80155024–0x801
    - Código desconhecido devolve 0xC0000010 (0x8014D180).
    - O ritmo de esqueleto do KA com o sensor ficou igual ao de antes, num A/B no mesmo binário: 54 contra 53 registros em 120 s.
 8. **Modo de cor** (`xboxkrnl_pscam.cc:594`, código 27, e código 1): honrar os modos 0, 1 e 3 (listas 0x8017C688/0x8017C6A0) e não abrir o EP 0x81 no modo 0.
+
+   **Feito** [PROVADO, com refutação adversarial].
+   - **Códigos 1 e 27.** O código 1 inicia com modo de cor 1 (0x801505D0) e o 27 com o modo em +0x1C (0x801505C0). Os dois usam profundidade 3 e chegam em 0x80150438, que exige o estado 4 e grava `ctx+516/520`.
+   - **Listas por modo (0x801502E4).**
+     - Modo 1: 0x8017C688, Bayer a 30 fps.
+     - Modo 3: 0x8017C6A0, 0C←5 e 0E←0F.
+     - Outro modo: nenhum registrador de cor.
+   - **Código 18 (0x8014CDB4).** Devolve o modo de cor em +4 e o de profundidade em +8.
+   - **Medido no Kinect 1473.**
+     - O modo 3 entrega quadros de 614400 bytes (0x96000) a 15 fps em UYVY: convertido para RGB, deu a imagem certa.
+     - O modo 0 não entrega cor, e o modo 1 entrega Bayer a 30 fps.
+     - O KA e o DC3 pedem o modo 3 e o JD2019 o modo 1. Antes, todos recebiam Bayer.
+   - **Diferenças do Kixenia.**
+     - O modo é aplicado na hora, com os streams já abertos. Isso gera, uma vez, a rajada de pacotes deslocados do item 1.
+     - A janela e os ganhos do Kinect ID só valem para Bayer.
+     - A gravação de sessão guarda só quadros Bayer.
 9. **PsCam 8, 29 e 37** (`xboxkrnl_pscam.cc`): contadores com a semântica de 4904–5000 e o status dos especiais e do aquecimento em `ctx+20`.
 10. **Modelos** (`usb_camera_libusb.cc:50/289/297/792`, `usb_audio_libusb.cc:38/94-95/857-900`, `src/xenia/kernel/kinect/kinect_device.cc:96-140/237-255`, `xam_nui.cc:669-671/858-868`):
     - aceitar 02BF (com alt 1) e 02BE;

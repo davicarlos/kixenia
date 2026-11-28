@@ -41,4 +41,17 @@ TEST_CASE("Kinect registers: color mode 1 list as at 0x8017C688",
   }
 }
 
+TEST_CASE("Kinect registers: color mode 3 list as at 0x8017C6A0",
+          "[kinectregisters]") {
+  const uint32_t image[] = {0x00050000, 0x000C0005, 0x000D0001,
+                            0x000E000F, 0x00050001, 0x00470000};
+  for (size_t i = 0; i < kKinectColorYuvStartRegisters.size(); ++i) {
+    REQUIRE(KinectRegisterWord(kKinectColorYuvStartRegisters[i]) == image[i]);
+  }
+  REQUIRE(KinectColorFrameBytes(1) == 0x4B000);
+  REQUIRE(KinectColorFrameBytes(3) == 0x96000);
+  REQUIRE(KinectColorFrameBytes(0) == 0);
+  REQUIRE(KinectColorFrameBytes(2) == 0);
+}
+
 }  // namespace

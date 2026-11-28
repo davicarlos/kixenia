@@ -26,6 +26,7 @@
 #include <cstring>
 #include <functional>
 #include <mutex>
+#include <optional>
 #include <thread>
 #include <vector>
 
@@ -159,13 +160,26 @@ class FrameAssembler {
  public:
   FrameAssembler(const char* name, size_t frame_bytes,
                  const std::function<void()>* on_frame)
-      : name_(name), parser_(frame_bytes), on_frame_(on_frame) {}
+      : name_(name), on_frame_(on_frame) {
+    parser_.emplace(frame_bytes);
+  }
+
+  // Frames of another size from now on (the color mode changed); the frame
+  // kept so far is dropped.
+  void Reconfigure(size_t frame_bytes) {
+    std::lock_guard<xe_mutex> parser_lock(parser_mutex_);
+    parser_.emplace(frame_bytes);
+    reported_ = {};
+    std::lock_guard<xe_mutex> lock(mutex_);
+    latest_.clear();
+  }
 
   void AddPacket(const uint8_t* packet, size_t length) {
-    const uint32_t bad_headers = parser_.counters().bad_headers;
-    const uint32_t unknown_types = parser_.counters().unknown_types;
+    std::lock_guard<xe_mutex> parser_lock(parser_mutex_);
+    const uint32_t bad_headers = parser_->counters().bad_headers;
+    const uint32_t unknown_types = parser_->counters().unknown_types;
     bool completed = false;
-    parser_.Feed(packet, length, [&](std::vector<uint8_t>& frame) {
+    parser_->Feed(packet, length, [&](std::vector<uint8_t>& frame) {
       {
         std::lock_guard<xe_mutex> lock(mutex_);
         latest_.swap(frame);
@@ -174,8 +188,8 @@ class FrameAssembler {
       completed = true;
     });
     // One count per packet: resyncing inside a bad packet tries every 'R'.
-    if (parser_.counters().bad_headers != bad_headers ||
-        parser_.counters().unknown_types != unknown_types) {
+    if (parser_->counters().bad_headers != bad_headers ||
+        parser_->counters().unknown_types != unknown_types) {
       ++bad_packets_;
     }
     if (completed) {
@@ -190,7 +204,7 @@ class FrameAssembler {
   // frames cut short by a new start, bytes past the frame, packets out of
   // sync, and the specials the camera sends.
   void ReportStats() {
-    const auto& c = parser_.counters();
+    const auto& c = parser_->counters();
     if (c.frames % 300 != 0) {
       return;
     }
@@ -222,7 +236,10 @@ class FrameAssembler {
   }
 
   // A new session: called before any transfer of it is submitted.
-  void Reset() { parser_.Reset(); }
+  void Reset() {
+    std::lock_guard<xe_mutex> parser_lock(parser_mutex_);
+    parser_->Reset();
+  }
 
   uint32_t Copy(uint32_t after, std::vector<uint8_t>& out) {
     std::lock_guard<xe_mutex> lock(mutex_);
@@ -235,7 +252,9 @@ class FrameAssembler {
 
  private:
   const char* const name_;
-  kernel::util::KinectStreamParser parser_;
+  // Guards parser_ against Reconfigure, which runs off the event thread.
+  xe_mutex parser_mutex_;
+  std::optional<kernel::util::KinectStreamParser> parser_;
   const std::function<void()>* const on_frame_;
   kernel::util::KinectStreamCounters reported_;
   uint32_t bad_packets_ = 0;
@@ -324,10 +343,11 @@ class UsbCameraLibusb : public UsbCamera {
       XELOGE("Kinect: cannot start the depth stream");
       return false;
     }
-    if (!WriteRegisters(kernel::util::kKinectColorStartRegisters)) {
+    if (!WriteColorRegisters(color_mode_)) {
       XELOGE("Kinect: cannot start the color stream");
       return false;
     }
+    color_mode_applied_ = true;
     if (!StartIso(kDepthEndpoint, depth_) ||
         !StartIso(kColorEndpoint, color_)) {
       XELOGE("Kinect: cannot start the isochronous streams");
@@ -396,6 +416,47 @@ class UsbCameraLibusb : public UsbCamera {
                           std::vector<uint8_t>& bayer) override {
     return color_frames_.Copy(after, bayer);
   }
+
+  // The kernel writes the mode's list (0x801502D8): Bayer for 1, YUV for 3,
+  // nothing for any other mode, which keeps color stopped here.
+  bool WriteColorRegisters(uint32_t mode) {
+    switch (mode) {
+      case kernel::util::kKinectColorModeBayer:
+        return WriteRegisters(kernel::util::kKinectColorStartRegisters);
+      case kernel::util::kKinectColorModeYuv:
+        return WriteRegisters(kernel::util::kKinectColorYuvStartRegisters);
+      default:
+        return WriteRegisters({{0x05, 0x00}});
+    }
+  }
+
+  bool SetColorMode(uint32_t mode) override {
+    std::lock_guard<xe_mutex> lock(close_mutex_);
+    if (mode == color_mode_ && color_mode_applied_) {
+      return true;
+    }
+    if (mode != color_mode_) {
+      color_frames_.Reconfigure(std::max<size_t>(
+          kernel::util::KinectColorFrameBytes(mode), 1));
+      color_mode_ = mode;
+    }
+    // A camera that is away gets the mode when Initialize opens it again.
+    color_mode_applied_ = false;
+    if (!handle_ || !running_ || lost_) {
+      return true;
+    }
+    // Color stops first, as both lists start with 05<-0, so no frame of the
+    // old size gets into the new assembler.
+    if (!WriteRegisters({{0x05, 0x00}}) || !WriteColorRegisters(mode)) {
+      XELOGW("Kinect: color mode {} not set", mode);
+      return false;
+    }
+    color_mode_applied_ = true;
+    XELOGI("Kinect: color mode {}", mode);
+    return true;
+  }
+
+  uint32_t color_mode() const override { return color_mode_; }
 
  private:
   struct IsoStream {
@@ -868,6 +929,10 @@ class UsbCameraLibusb : public UsbCamera {
   std::function<void()> on_frame_;
   FrameAssembler depth_frames_{"depth", kDepthFrameBytes, &on_frame_};
   FrameAssembler color_frames_{"color", kColorFrameBytes, &on_frame_};
+  // The console's color mode (ctx+516); Bayer until a title sets another.
+  uint32_t color_mode_ = kernel::util::kKinectColorModeBayer;
+  // Whether the sensor got color_mode_'s registers.
+  bool color_mode_applied_ = true;
   IsoStream depth_;
   IsoStream color_;
   std::atomic<bool> running_ = false;
