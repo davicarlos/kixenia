@@ -78,6 +78,9 @@ class GameDashboard : public wxWindow {
     std::vector<AvatarAward> avatar_award_list;
     // The library's 64x64 title art, used when there is no cover.
     std::filesystem::path icon_path;
+    // The library's record of the awards the game ships
+    // (kernel::util::SaveAvatarAwardsRecord); empty when there is none.
+    std::filesystem::path award_record_dir;
   };
 
   explicit GameDashboard(wxWindow* parent);
@@ -98,6 +101,8 @@ class GameDashboard : public wxWindow {
   // The profile's console avatar, drawn in place of the dashboard's own
   // figure while set.
   void SetConsoleAvatar(std::shared_ptr<const ConsoleAvatarModel> model);
+  // The library wrote the award record of a release: read it again.
+  void AvatarAwardsRecorded(uint32_t title_id, uint32_t version);
 
   void SetSelectionChangedCallback(std::function<void()> cb) {
     selection_changed_cb_ = std::move(cb);
@@ -148,6 +153,8 @@ class GameDashboard : public wxWindow {
     // The awards' STRBs, by the same index; empty when the package isn't
     // there.
     std::vector<std::vector<uint8_t>> award_assets;
+    // The award list came from the library's record, not the profile.
+    bool award_list_from_record = false;
   };
 
   // Card rectangle (unscaled) for the selected card, from the window size.

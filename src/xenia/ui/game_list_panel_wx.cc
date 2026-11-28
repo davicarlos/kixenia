@@ -43,6 +43,7 @@
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/xam/profile_manager.h"
 #include "xenia/kernel/xam/user_profile.h"
+#include "xenia/kernel/util/game_avatar_awards.h"
 #include "xenia/kernel/xam/xam_avatar_assets.h"
 #include "xenia/vfs/avatar_item_package.h"
 #include "xenia/kernel/xam/xam_state.h"
@@ -343,6 +344,7 @@ void GameListPanel::Reload() {
   Repopulate();
   UpdateSearchPlaceholder();
   RefreshConsoleAvatar();
+  RecordMissingAvatarAwards();
   reveal_list();
 }
 
@@ -898,6 +900,7 @@ void GameListPanel::PopulateDashboard() {
     }
     if (library) {
       item.icon_path = library->IconPath(e.key());
+      item.award_record_dir = AwardRecordDir(e.key());
     }
     items.push_back(std::move(item));
   }
@@ -997,6 +1000,90 @@ bool GameListPanel::IsAvatarItemInstalled(
     }
   }
   return false;
+}
+
+GameListPanel::~GameListPanel() {
+  award_recorder_stop_ = true;
+  if (award_recorder_.joinable()) {
+    award_recorder_.join();
+  }
+}
+
+std::filesystem::path GameListPanel::AwardRecordDir(
+    const LibraryKey& key) const {
+  auto* library = emulator_window_ ? emulator_window_->game_library() : nullptr;
+  if (!library) {
+    return {};
+  }
+  return library->IconPath(key).parent_path() / "avatar_awards";
+}
+
+void GameListPanel::RecordMissingAvatarAwards() {
+  auto* library = emulator_window_ ? emulator_window_->game_library() : nullptr;
+  if (!library) {
+    return;
+  }
+  if (award_recorder_busy_) {
+    award_recorder_again_ = true;
+    return;
+  }
+  if (award_recorder_.joinable()) {
+    award_recorder_.join();
+  }
+  struct Job {
+    LibraryKey key;
+    std::filesystem::path game;
+    std::filesystem::path record;
+  };
+  std::vector<Job> jobs;
+  std::error_code ec;
+  for (const auto& entry : library->entries()) {
+    if (entry.paths.empty()) {
+      continue;
+    }
+    const auto record = AwardRecordDir(entry.key());
+    if (!std::filesystem::is_regular_file(record / "index.toml", ec)) {
+      jobs.push_back({entry.key(), entry.default_path().path, record});
+    }
+  }
+  if (jobs.empty()) {
+    return;
+  }
+  XELOGI("Dashboard: recording the avatar awards of {} games", jobs.size());
+  award_recorder_busy_ = true;
+  award_recorder_ = std::thread([this, jobs = std::move(jobs)]() {
+    for (const auto& job : jobs) {
+      if (award_recorder_stop_) {
+        break;
+      }
+      std::error_code ec;
+      // A game that isn't there now (an unplugged drive) is left for later.
+      if (!std::filesystem::exists(job.game, ec)) {
+        continue;
+      }
+      const auto awards = kernel::util::LoadAvatarAwardsOfGame(job.game);
+      if (!kernel::util::SaveAvatarAwardsRecord(job.record, awards)) {
+        XELOGW("Dashboard: can't record the avatar awards of {:08X}",
+               job.key.title_id);
+        continue;
+      }
+      if (!awards.empty()) {
+        XELOGI("Dashboard: {:08X} ships {} avatar awards", job.key.title_id,
+               awards.size());
+        const LibraryKey key = job.key;
+        CallAfter([this, key]() {
+          dashboard_->AvatarAwardsRecorded(key.title_id, key.version);
+        });
+      }
+    }
+    CallAfter([this]() {
+      award_recorder_busy_ = false;
+      if (award_recorder_again_) {
+        award_recorder_again_ = false;
+        RecordMissingAvatarAwards();
+      }
+    });
+  });
 }
 
 std::filesystem::path GameListPanel::FindAvatarAssetPack() const {

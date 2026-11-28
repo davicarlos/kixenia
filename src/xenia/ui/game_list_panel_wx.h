@@ -11,6 +11,7 @@
 #define XENIA_UI_GAME_LIST_PANEL_WX_H_
 
 #include <array>
+#include <atomic>
 #include <cstdint>
 #include <ctime>
 #include <filesystem>
@@ -18,6 +19,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include <wx/bitmap.h>
@@ -49,7 +51,7 @@ class GameListPanel : public wxPanel {
   using LaunchCallback = std::function<void(const std::filesystem::path&)>;
 
   GameListPanel(wxWindow* parent, EmulatorWindow* emulator_window);
-  ~GameListPanel() override = default;
+  ~GameListPanel() override;
 
   void Reload();
   void SetLaunchCallback(LaunchCallback cb) { launch_cb_ = std::move(cb); }
@@ -146,6 +148,12 @@ class GameListPanel : public wxPanel {
   // Builds the profile's console avatar for the dashboard, from its
   // manifest and an AvatarAssetPack found next to a game in the library.
   void RefreshConsoleAvatar();
+  // Records, in the background, the avatar awards of every library release
+  // that has no record yet (a game just added, or one from before records),
+  // so the dashboard never opens a game to show them.
+  void RecordMissingAvatarAwards();
+  // The folder of a release's award record in the library.
+  std::filesystem::path AwardRecordDir(const LibraryKey& key) const;
   // The first AvatarAssetPack next to a game in the library.
   std::filesystem::path FindAvatarAssetPack() const;
   // Whether the avatar item |asset_id| is installed (an earned award).
@@ -174,6 +182,12 @@ class GameListPanel : public wxPanel {
   // The manifest the console avatar was last built from, to build it again
   // only when it changes.
   std::vector<uint8_t> console_manifest_;
+  // The award recorder: one pass at a time; a request during a pass makes
+  // it run again after.
+  std::thread award_recorder_;
+  std::atomic<bool> award_recorder_stop_ = false;
+  std::atomic<bool> award_recorder_busy_ = false;
+  bool award_recorder_again_ = false;
   // Award previews already built for that manifest, by asset id, and
   // whether another avatar wears it.
   std::map<std::array<uint8_t, 16>,

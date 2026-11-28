@@ -334,6 +334,27 @@ void GameDashboard::SetConsoleAvatar(
   Refresh(false);
 }
 
+void GameDashboard::AvatarAwardsRecorded(uint32_t title_id,
+                                         uint32_t version) {
+  for (size_t i = 0; i < slots_.size(); ++i) {
+    Slot& slot = slots_[i];
+    if (slot.item.title_id != title_id || slot.item.version != version ||
+        !slot.details_loaded) {
+      continue;
+    }
+    if (int(i) == selection_) {
+      SetHoverAward(-1);
+    }
+    slot.details_loaded = false;
+    slot.award_icons.clear();
+    slot.award_assets.clear();
+    if (int(i) == selection_ && flip_target_ > 0.5) {
+      EnsureDetails(slot);
+    }
+  }
+  Refresh(false);
+}
+
 void GameDashboard::SetHoverAward(int award) {
   if (award == hover_award_) {
     return;
@@ -347,7 +368,15 @@ void GameDashboard::SetHoverAward(int award) {
     const auto& list = slot.item.avatar_award_list;
     if (size_t(award) < list.size() &&
         !(list[award].secret && !list[award].earned)) {
+      // The STRB is read from the record the first time it's needed.
       static const std::vector<uint8_t> none;
+      Slot& mutable_slot = slots_[selection_];
+      if (size_t(award) < mutable_slot.award_assets.size() &&
+          mutable_slot.award_assets[award].empty() &&
+          !slot.item.award_record_dir.empty()) {
+        mutable_slot.award_assets[award] = kernel::util::LoadAvatarAwardStrb(
+            slot.item.award_record_dir, list[award].asset_id.data());
+      }
       const auto& strb = size_t(award) < slot.award_assets.size()
                              ? slot.award_assets[award]
                              : none;
@@ -377,30 +406,25 @@ void GameDashboard::EnsureDetails(Slot& slot) {
   slot.details = LoadGameDetails(slot.item.path);
 
   // Award icons: the profile keeps an image for earned awards; the rest come
-  // from the icon.png of the award's package in the game's AvatarAwards,
-  // read here, never while scanning the library: next to a game in a
-  // folder, or inside the game's package. Not for a disc image, which isn't
-  // read here.
-  std::string ext = slot.item.path.extension().string();
-  std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
-  const bool in_folder = ext == ".xex";
-  const bool in_package = !in_folder && ext != ".iso" && ext != ".zar" &&
-                          ext != ".xbe";
+  // from the library's record of the game's AvatarAwards (the icon.png of
+  // each award's package), written once in the background when the game was
+  // added, so no game is opened here.
   auto& awards = slot.item.avatar_award_list;
-  // A profile lists a title's awards once the title ran here. Before that
-  // (or with a profile from elsewhere) the packages say what they are, and
-  // an installed item is an earned award.
-  const bool from_packages = awards.empty();
-  if (from_packages && !in_folder && !in_package) {
-    return;
+  if (slot.award_list_from_record) {
+    awards.clear();
+    slot.award_list_from_record = false;
   }
   std::vector<kernel::util::GameAvatarAward> packages;
-  if (in_folder) {
-    packages = kernel::util::LoadGameAvatarAwards(slot.item.path.parent_path());
-  } else if (in_package) {
-    packages = kernel::util::LoadPackagedGameAvatarAwards(slot.item.path);
+  if (!slot.item.award_record_dir.empty()) {
+    if (auto record =
+            kernel::util::LoadAvatarAwardsRecord(slot.item.award_record_dir)) {
+      packages = std::move(*record);
+    }
   }
-  if (from_packages) {
+  // A profile lists a title's awards once the title ran here. Before that
+  // (or with a profile from elsewhere) the record says what they are, and an
+  // installed item is an earned award.
+  if (awards.empty()) {
     for (const auto& package : packages) {
       AvatarAward award;
       std::copy(std::begin(package.asset_id), std::end(package.asset_id),
@@ -414,6 +438,7 @@ void GameDashboard::EnsureDetails(Slot& slot) {
       award.earned = award_installed_cb_ && award_installed_cb_(award.asset_id);
       awards.push_back(std::move(award));
     }
+    slot.award_list_from_record = !awards.empty();
     if (awards.empty()) {
       return;
     }
@@ -422,12 +447,11 @@ void GameDashboard::EnsureDetails(Slot& slot) {
   slot.award_assets.assign(awards.size(), {});
   for (size_t i = 0; i < awards.size(); ++i) {
     const std::vector<uint8_t>* png = nullptr;
-    for (auto& package : packages) {
+    for (const auto& package : packages) {
       if (std::memcmp(package.asset_id, awards[i].asset_id.data(), 16) == 0) {
         if (!package.icon_png.empty()) {
           png = &package.icon_png;
         }
-        slot.award_assets[i] = std::move(package.strb);
         break;
       }
     }

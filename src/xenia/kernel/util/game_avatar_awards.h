@@ -12,6 +12,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -47,6 +48,28 @@ std::vector<GameAvatarAward> LoadGameAvatarAwards(
 // the AvatarAwards inside it.
 std::vector<GameAvatarAward> LoadPackagedGameAvatarAwards(
     const std::filesystem::path& game_package);
+
+// The same for a disc image (.iso or .zar): the AvatarAwards on the disc.
+std::vector<GameAvatarAward> LoadDiscGameAvatarAwards(
+    const std::filesystem::path& image);
+
+// Whichever of the above fits the game's file: a default.xex in a folder,
+// a disc image or a package. Empty for an original Xbox game.
+std::vector<GameAvatarAward> LoadAvatarAwardsOfGame(
+    const std::filesystem::path& game_path);
+
+// The awards a game ships, kept in |dir| (a folder of the library entry) so
+// the game isn't opened again: index.toml lists them, and each one's icon and
+// STRB are files named after the asset id. A record with no awards says the
+// game was looked at and has none. Written whole or not at all.
+bool SaveAvatarAwardsRecord(const std::filesystem::path& dir,
+                            const std::vector<GameAvatarAward>& awards);
+// The record without the STRBs (read them with LoadAvatarAwardStrb), or
+// nullopt when the game wasn't looked at yet.
+std::optional<std::vector<GameAvatarAward>> LoadAvatarAwardsRecord(
+    const std::filesystem::path& dir);
+std::vector<uint8_t> LoadAvatarAwardStrb(const std::filesystem::path& dir,
+                                         const uint8_t asset_id[16]);
 
 }  // namespace util
 }  // namespace kernel
