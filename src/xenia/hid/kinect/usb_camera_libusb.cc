@@ -193,10 +193,21 @@ class FrameAssembler {
     const uint32_t specials = c.specials - reported_.specials;
     reported_ = c;
     if (restarts || overflows || out_of_sync || specials) {
-      XELOGW(
-          "Kinect: {} stream: 300 frames; {} cut short, {} too long, {} "
-          "packets out of sync, {} specials (last {:04X})",
-          name_, restarts, overflows, out_of_sync, specials, c.last_special);
+      // The first window always has a frame or two: the streams open in the
+      // middle of one of the camera's packets.
+      if (c.frames == 300) {
+        XELOGI(
+            "Kinect: {} stream: first 300 frames; {} cut short, {} too long, "
+            "{} packets out of sync, {} specials (last {:04X})",
+            name_, restarts, overflows, out_of_sync, specials,
+            c.last_special);
+      } else {
+        XELOGW(
+            "Kinect: {} stream: 300 frames; {} cut short, {} too long, {} "
+            "packets out of sync, {} specials (last {:04X})",
+            name_, restarts, overflows, out_of_sync, specials,
+            c.last_special);
+      }
     } else if (c.frames % 1800 == 0) {
       XELOGI("Kinect: {} stream: {} frames, none dropped", name_, c.frames);
     }
@@ -284,8 +295,12 @@ class UsbCameraLibusb : public UsbCamera {
     }
     event_thread_->set_name("Kinect USB Events");
 
-    if (!StartIso(kDepthEndpoint, depth_) ||
-        !WriteRegisters({{0x105, 0x00},     // Projector auto-cycle off.
+    // The registers go first and the isochronous streams after, as the
+    // console does (9.5 item 3 of docs/kixenia/kinect/windows-runtime-1.8.md).
+    // Starting the color sensor while the depth stream is already running
+    // makes the camera send a burst of packets whose 'RB' header is shifted
+    // or cut, which costs frames at startup.
+    if (!WriteRegisters({{0x105, 0x00},     // Projector auto-cycle off.
                          {0x06, 0x00},      // Stop depth.
                          {0x12, 0x03},      // 11-bit packed depth.
                          {0x13, 0x01},      // 640x480.
@@ -295,13 +310,17 @@ class UsbCameraLibusb : public UsbCamera {
       XELOGE("Kinect: cannot start the depth stream");
       return false;
     }
-    if (!StartIso(kColorEndpoint, color_) ||
-        !WriteRegisters({{0x0C, 0x00},      // Bayer.
+    if (!WriteRegisters({{0x0C, 0x00},      // Bayer.
                          {0x0D, 0x01},      // 640x480.
                          {0x0E, 0x1E},      // 30 fps.
                          {0x05, 0x01},      // Start color.
                          {0x47, 0x00}})) {  // Color mirroring off.
       XELOGE("Kinect: cannot start the color stream");
+      return false;
+    }
+    if (!StartIso(kDepthEndpoint, depth_) ||
+        !StartIso(kColorEndpoint, color_)) {
+      XELOGE("Kinect: cannot start the isochronous streams");
       return false;
     }
     XELOGI("Kinect: camera streaming via {}", backend_);
@@ -713,7 +732,7 @@ class UsbCameraLibusb : public UsbCamera {
       stream.transfers.push_back(transfer);
       stream.buffers.push_back(std::move(buffer));
       ++in_flight_;
-      if (libusb_submit_transfer(transfer) < 0) {
+        if (libusb_submit_transfer(transfer) < 0) {
         --in_flight_;
         return false;
       }

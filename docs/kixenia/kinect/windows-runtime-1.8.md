@@ -1011,7 +1011,9 @@ Com exposição manual, grava 0x09, 0x2D, 0x2B = 0x2E e 0x2C (0x80155024–0x801
 
    É a provável origem do "dropped" (9.3).
 
-   **Feito.** `src/xenia/kernel/util/kinect_stream_parser.h` reproduz o 0x8014F488 inteiro, inclusive o tipo em +2 lido em little-endian (o console troca a meia palavra em 0x8014F770: um início de profundidade são os bytes `00 71`). Também reproduz o cabeçalho em endereço ímpar ou partido entre pacotes, que é descartado porque `state+24` nunca avança. Com o Kinect 1473 de verdade foram 1800 quadros de profundidade e de cor sem perda. No emulador, às vezes um pacote ISO chega com os 4 primeiros bytes trocados por dados e o resto do cabeçalho certo, em rajadas de 3 ou 4 pacotes seguidos. Isso não acontece no `xenia-kinect-camera-test` e ainda não foi investigado.
+   **Feito.** `src/xenia/kernel/util/kinect_stream_parser.h` reproduz o 0x8014F488 inteiro, inclusive o tipo em +2 lido em little-endian (o console troca a meia palavra em 0x8014F770: um início de profundidade são os bytes `00 71`). Também reproduz o cabeçalho em endereço ímpar ou partido entre pacotes, que é descartado porque `state+24` nunca avança. Com o Kinect 1473 de verdade foram 1800 quadros de profundidade e de cor sem perda. Às vezes um pacote ISO chegava com os 4 primeiros bytes trocados por dados e o resto do cabeçalho certo, ou com o 'RB' em +4, em rajadas de 3 ou 4 pacotes seguidos.
+
+   **Causa** (medida enchendo cada slot com um padrão antes de cada `submit`): o padrão é sobrescrito, então os bytes vêm do USB e não de corrupção de memória do host. Acontece também no `xenia-kinect-camera-test`, cerca de 0,25 s depois do início, junto nos dois streams. É quando o Kixenia ligava a cor com a profundidade já correndo. Gravando todos os registradores antes de abrir os isócronos, como o console faz (item 3), sobram só os 2 ou 3 primeiros pacotes (a captura começa no meio de um pacote do sensor) e o primeiro quadro pela metade. Em 5 rodadas, a ordem antiga deu de 0 a 13 pacotes ruins; a nova deu sempre 3.
 2. **`OnTransfer`** (mesmo arquivo, :655-690): tratar o status por pacote, aceitar o curto e não jogar fora a transferência inteira; parar após 16 erros seguidos, como em 0x801523EC.
 
    **Feito** (`KinectIsoPacketErrors`): o 17º erro seguido aposenta a transferência e zera a contagem. Só uma transferência `COMPLETED` tem os pacotes lidos, porque no Windows uma transferência `ERROR` deixa os descritores da conclusão anterior.
@@ -1019,6 +1021,8 @@ Com exposição manual, grava 0x09, 0x2D, 0x2B = 0x2E e 0x2C (0x80155024–0x801
    - lista de profundidade igual a 0x8017C6B8 (acrescentar 16←1, 18←0, 02←0, 24←1, 2D←1; tirar 17←0; 105 depois de 02);
    - 05←0 antes da cor;
    - gravar os registradores **antes** de `StartIso`.
+
+   **Feito em parte:** os registradores agora vão antes de `StartIso` (ver o item 1). A lista igual à do 0x8017C6B8 e o 05←0 ainda faltam.
 4. **`Initialize`**:
    - mandar GM 0x00 e 0x80 (`SendCommand`, :486) antes do `ReadCalibration` e guardar as respostas;
    - depois, um laço com GM 0x8D até o bit 0x00080000, com 800 ms entre as tentativas, limite e aviso no log;
