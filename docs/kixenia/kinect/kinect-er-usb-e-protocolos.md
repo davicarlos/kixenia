@@ -39,7 +39,7 @@ Cada comando grava um **modo** (um byte no estado do motor, ponteiro em `DAT_B81
 | 0x803B | `FUN_B8120` | 5 | alvo = arg2 (já limitado a ±30), subestado 4; só rearma se o modo ou o alvo mudarem. É o ângulo em relação ao horizonte, pelo acelerômetro |
 | 0x8034 | `FUN_B81A0` | 1 | alvo = arg2 (±60), mesma estrutura. Provavelmente a posição do motor em contagens |
 | 0x8035 | `FUN_B82E0` | 2 | 20 e arg2. Provavelmente movimento por tempo ou velocidade |
-| 0x8033 | `FUN_B8280` | 3 | 20 e 900, subestado 7. É a varredura de calibração até os limites; depois dela, os limites do 0x803B passam a ±30 (`0xB7E04`) |
+| 0x8033 | `FUN_B8280` | 3 | 20 e 900, subestado 7. **Corrigido (28/11):** não é varredura até os limites. É o "parar" que o console manda (kernel 17559, Mca 0x24 → 0x80107B68). Medido num 1473: para o motor onde ele está |
 | 0x803A | `FUN_B7E40` | — | só limpa o flag de execução se `FUN_B7D20()` indicar motor parado; senão falha. Por isso o Xenia para o motor mirando o ângulo atual |
 | 0x8037 | `FUN_B8920` | — | recebe exatamente 0x44 bytes (senão status 3), e o callback `DAT_B89A0` aplica: gravar o bloco de parâmetros do motor |
 | 0x8038 | `FUN_B89C0` | — | aloca e preenche 0x44 bytes (`FUN_B6C00`) e devolve; falha com 0x80 (+30000): ler o bloco de parâmetros ou calibração |

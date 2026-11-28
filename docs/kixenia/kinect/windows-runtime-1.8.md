@@ -1106,4 +1106,8 @@ Com exposição manual, grava 0x09, 0x2D, 0x2B = 0x2E e 0x2C (0x80155024–0x801
      - O status vira os flags do 1473: bit 0 enquanto move (status 4) e 0x4 uma vez ao parar.
      - Com ele, `XamNuiCameraGetTiltControllerType` devolve 1.
      - Não foram modelados a máquina de estados nem o aprendizado de limites por travamento do kernel.
-   - **Parar o 1473.** O console manda **CEMD 0x8033**, sem argumento e sem reapontar (Mca 0x24 → 0x80107B68) [PROVADO]. A leitura do firmware que chamava o 0x8033 de varredura até os limites nunca foi medida. Por isso o 0x8033 fica atrás de `kinect_motor_stop_8033` (desligado) até um teste supervisionado no sensor.
+   - **Parar o 1473.** O console manda **CEMD 0x8033**, sem argumento e sem reapontar (Mca 0x24 → 0x80107B68) [PROVADO]. A leitura do firmware que chamava o 0x8033 de varredura até os limites nunca foi medida. **Medido no Kinect 1473 (28/11)**, com o firmware 1.2.810.0 da atualização 17559: o 0x8033 para o motor onde ele está.
+     - O motor ia de −12° para 20°. Mandado 400 ms depois do início, o 0x8033 o parou em −7°, e ele ficou lá.
+     - Os flags passaram de 3 (movendo) para 1 e, em cerca de 1 s, para 0.
+     - Não houve varredura até os limites, então a leitura do firmware estava errada.
+     - `kinect_motor_stop_8033` passou a vir ligado.

@@ -30,10 +30,9 @@
 
 #include "third_party/libusb/libusb/libusb.h"
 
-DEFINE_bool(kinect_motor_stop_8033, false,
+DEFINE_bool(kinect_motor_stop_8033, true,
             "Stop the Kinect 1473's tilt motor as the console does, with "
-            "command 0x8033. Off: aim it at the angle it's at. Experimental: "
-            "watch the sensor the first time.",
+            "command 0x8033. Off: aim it at the angle it's at instead.",
             "Kinect");
 
 namespace xe {
@@ -386,10 +385,11 @@ class UsbAudioLibusb : public UsbAudio {
   }
 
   // The console stops the motor with CEMD 0x8033 and no argument (kernel
-  // 17559, Mca request 0x24 -> 0x80107B68). A reading of the motor firmware
-  // took 0x8033 for a sweep to the mechanical limits, which no test has
-  // settled; until one does, the default aims the motor at the angle it's at
-  // (the firmware's 0x803A fails while the motor moves).
+  // 17559, Mca request 0x24 -> 0x80107B68). On a Kinect 1473 it stops the
+  // motor where it is: on the way from -12 to 20 degrees it stopped at -7
+  // and stayed, its flags going from 3 (moving) to 1 and to 0 within about a
+  // second. The fallback aims the motor at the angle it's at (the firmware's
+  // 0x803A fails while the motor moves).
   bool StopMovement() override {
     if (cvars::kinect_motor_stop_8033) {
       std::lock_guard<std::mutex> lock(mutex_);
