@@ -40,6 +40,7 @@
 #include "xenia/kernel/util/depth_table.h"
 #include "xenia/kernel/util/kinect_depth_output.h"
 #include "xenia/kernel/util/kinect_register_lists.h"
+#include "xenia/kernel/util/kinect_stats.h"
 #include "xenia/kernel/util/kinect_version.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
@@ -63,6 +64,8 @@ enum class PsCamCode : uint32_t {
   kStartBayer = 1,
   kStop = 2,
   kReadFrame = 5,
+  // The counters, at fixed offsets (0x8014CF04).
+  kStats = 8,
   kVersion = 13,
   kRegistration = 14,
   kTimeSync = 15,
@@ -70,6 +73,10 @@ enum class PsCamCode : uint32_t {
   kGetModes = 18,
   kDepthTable = 24,
   kTiming = 25,
+  // The status of the last sensor event to +4 (0x8014CE50).
+  kStatus = 29,
+  // The counters' three blocks, as long as the title asks (0x8014CFA8).
+  kStatBlocks = 37,
   // Starts with the color mode at +0x1C: 1 Bayer, 3 YUV, other no color
   // (0x801505C0).
   kStart = 27,
@@ -479,6 +486,13 @@ class CameraService {
         Guest<X_PSCAM_STATE_REQUEST>(request_ptr)->state = kStateAbsent;
         return X_STATUS_SUCCESS;
       }
+      // Code 29 answers without a device too, with the status in +4
+      // (0x8014CE68).
+      if (code == PsCamCode::kStatus) {
+        *Guest<xe::be<uint32_t>>(request_ptr + 4) =
+            uint32_t(X_STATUS_DEVICE_NOT_CONNECTED);
+        return X_STATUS_SUCCESS;
+      }
       return X_STATUS_DEVICE_NOT_CONNECTED;
     }
 
@@ -584,6 +598,15 @@ class CameraService {
       case PsCamCode::kStart:
         size = sizeof(X_PSCAM_START_REQUEST);
         break;
+      case PsCamCode::kStats:
+        size = util::kinect_stats::kCode8RequestBytes;
+        break;
+      case PsCamCode::kStatus:
+        size = 8;
+        break;
+      case PsCamCode::kStatBlocks:
+        size = util::kinect_stats::kCode37RequestBytes;
+        break;
       case PsCamCode::kGetModes:
         size = sizeof(X_PSCAM_MODES_REQUEST);
         break;
@@ -669,6 +692,20 @@ class CameraService {
         color_mode_ = camera->color_mode();
         return X_STATUS_SUCCESS;
       }
+      case PsCamCode::kStatus:
+        // ctx+20: the specials and the warm-up set it, briefly; Kixenia has
+        // neither, so it reads 0.
+        *Guest<xe::be<uint32_t>>(request_ptr + 4) = 0;
+        return X_STATUS_SUCCESS;
+      case PsCamCode::kStats:
+        util::kinect_stats::WriteCode8(Stats(), Guest<uint8_t>(request_ptr));
+        return X_STATUS_SUCCESS;
+      case PsCamCode::kStatBlocks:
+        util::kinect_stats::WriteCode37(
+            util::kinect_stats::ContextImage(Stats()),
+            Guest<uint8_t>(request_ptr),
+            util::kinect_stats::kCode37RequestBytes);
+        return X_STATUS_SUCCESS;
       case PsCamCode::kGetModes: {
         auto modes = Guest<X_PSCAM_MODES_REQUEST>(request_ptr);
         modes->color_mode = color_mode_;
@@ -828,6 +865,34 @@ class CameraService {
     return values;
   }
 
+  // The counters codes 8 and 37 hand out: the reads completed here, the
+  // camera's packet counts.
+  util::kinect_stats::Stats Stats() const {
+    const auto packets = device_->camera()->packet_stats();
+    util::kinect_stats::Stats stats;
+    stats.depth.delivered = depth_delivered_.load();
+    stats.color.delivered = color_delivered_.load();
+    // The kernel counts as starts only the frames that took a title's
+    // buffer (0x8014F8C0), the others as having none (0x8014D724). Here a
+    // frame takes a buffer when it is handed to a read: the rest of the
+    // starts the parser saw had none.
+    auto split = [](uint32_t starts, uint32_t delivered,
+                    util::kinect_stats::StreamStats& s) {
+      s.starts = delivered;
+      s.no_buffer = starts > delivered ? starts - delivered : 0;
+    };
+    split(packets.depth_starts, stats.depth.delivered, stats.depth);
+    split(packets.color_starts, stats.color.delivered, stats.color);
+    stats.depth.middles = packets.depth_middles;
+    stats.depth.ends = packets.depth_ends;
+    stats.color.middles = packets.color_middles;
+    stats.color.ends = packets.color_ends;
+    stats.out_of_sync = packets.out_of_sync;
+    stats.overflows = packets.overflows;
+    stats.restarts = packets.restarts;
+    return stats;
+  }
+
   // Code 30 (0x80151748): unpacks a frame from the title's memory.
   X_STATUS UnpackTitleDepth(uint32_t request_ptr) {
     namespace out = util::kinect_depth_output;
@@ -927,6 +992,7 @@ class CameraService {
              depth ? "depth" : "color", sequence, buffer);
     }
     read.bytes = bytes;
+    ++(depth ? depth_delivered_ : color_delivered_);
     Complete(read);
     return true;
   }
@@ -1057,6 +1123,9 @@ class CameraService {
   // thread, read by the worker.
   std::atomic<uint32_t> depth_packed_ = 0;
   std::atomic<uint32_t> depth_table_mode_ = 0;
+  // Reads completed with a frame (ctx+4904, +4944).
+  std::atomic<uint32_t> depth_delivered_ = 0;
+  std::atomic<uint32_t> color_delivered_ = 0;
   // Codes 1 and 27's color mode (ctx+516); the camera opens in Bayer.
   uint32_t color_mode_ = kernel::util::kKinectColorModeBayer;
   uint32_t color_sequence_ = 0;

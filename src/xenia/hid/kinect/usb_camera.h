@@ -51,6 +51,14 @@ struct UsbCameraCalibration {
   uint16_t color_implementation = 0;
 };
 
+// What the packet parser counted for each stream (kernel 17559's ctx+4916
+// to +4924 and +4956 to +4964), and for both (+4984, +4988, +4996).
+struct UsbCameraPacketStats {
+  uint32_t depth_starts = 0, depth_middles = 0, depth_ends = 0;
+  uint32_t color_starts = 0, color_middles = 0, color_ends = 0;
+  uint32_t out_of_sync = 0, overflows = 0, restarts = 0;
+};
+
 // A Kinect for Xbox 360 camera streaming 640x480 11-bit packed depth and
 // 640x480 Bayer color at 30 fps.
 class UsbCamera {
@@ -111,6 +119,10 @@ class UsbCamera {
   }
   // The mode the color frames are in.
   virtual uint32_t color_mode() const { return 1; }
+
+  // The packet parser's counts since the camera opened; zeros when there is
+  // no parser (a recording).
+  virtual UsbCameraPacketStats packet_stats() const { return {}; }
 
   // Copies the newest complete frame if it is newer than `after`. Returns the
   // frame's sequence number, or 0 when there is no newer frame.

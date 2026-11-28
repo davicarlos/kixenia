@@ -1077,6 +1077,19 @@ Com exposição manual, grava 0x09, 0x2D, 0x2B = 0x2E e 0x2C (0x80155024–0x801
      - A janela e os ganhos do Kinect ID só valem para Bayer.
      - A gravação de sessão guarda só quadros Bayer.
 9. **PsCam 8, 29 e 37** (`xboxkrnl_pscam.cc`): contadores com a semântica de 4904–5000 e o status dos especiais e do aquecimento em `ctx+20`.
+
+   **Feito** (`src/xenia/kernel/util/kinect_stats.h`).
+   - **Código 29 (0x8014CE50).** Devolve `ctx+20` em +4. Sem dispositivo, põe 0xC000009D em +4 e o status continua 0.
+   - **Código 8 (0x8014CF04).** Zera 156 bytes de +4 e copia os contadores para offsets fixos:
+     - +32/+36: entregues de cor e de profundidade;
+     - +76/+80/+88: fora de sincronia, excesso e reinícios;
+     - +96/+100: com erro;
+     - +128/+132: sem buffer;
+     - +136…+156: inícios, meios e fins.
+   - **Código 37 (0x8014CFA8).** Copia os blocos de `ctx+4900/4940/4980` para +4/+44/+84. O tamanho de cada cópia é a palavra que o próprio título deixou ali, e as palavras 4900/4940/4980 nunca são gravadas.
+   - **Outros contadores.** `ctx+5000` (u16) conta falhas de `MmAllocatePhysicalMemory` (0x8014DB00). 4928–4936 e 4968–4976 vêm da leitura de controle da câmera de cor (0x8014C690). 4992 nunca é gravado. No Kixenia todos ficam em 0.
+   - **Inícios.** O kernel só conta os quadros que pegaram buffer do título (0x8014F8C0). O Kixenia conta os quadros entregues e põe o restante dos inícios do parser em "sem buffer".
+   - Nenhum jogo da biblioteca nem a dashboard usam esses códigos: os acertos de import no `dash.xex` eram dados.
 10. **Modelos** (`usb_camera_libusb.cc:50/289/297/792`, `usb_audio_libusb.cc:38/94-95/857-900`, `src/xenia/kernel/kinect/kinect_device.cc:96-140/237-255`, `xam_nui.cc:669-671/858-868`):
     - aceitar 02BF (com alt 1) e 02BE;
     - criar um backend Detroit no 02B0 para o 1414 e devolver o tipo 1;

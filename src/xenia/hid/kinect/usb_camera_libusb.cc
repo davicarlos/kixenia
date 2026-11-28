@@ -168,6 +168,8 @@ class FrameAssembler {
   // kept so far is dropped.
   void Reconfigure(size_t frame_bytes) {
     std::lock_guard<xe_mutex> parser_lock(parser_mutex_);
+    // The counts go on across modes, as the console's only grow.
+    carried_ = Sum(carried_, parser_->counters());
     parser_.emplace(frame_bytes);
     reported_ = {};
     std::lock_guard<xe_mutex> lock(mutex_);
@@ -235,6 +237,27 @@ class FrameAssembler {
     }
   }
 
+  kernel::util::KinectStreamCounters counters() const {
+    std::lock_guard<xe_mutex> parser_lock(parser_mutex_);
+    return Sum(carried_, parser_->counters());
+  }
+
+  static kernel::util::KinectStreamCounters Sum(
+      const kernel::util::KinectStreamCounters& a,
+      const kernel::util::KinectStreamCounters& b) {
+    kernel::util::KinectStreamCounters c = b;
+    c.frames += a.frames;
+    c.starts += a.starts;
+    c.middles += a.middles;
+    c.ends += a.ends;
+    c.specials += a.specials;
+    c.unknown_types += a.unknown_types;
+    c.bad_headers += a.bad_headers;
+    c.overflows += a.overflows;
+    c.restarts += a.restarts;
+    return c;
+  }
+
   // A new session: called before any transfer of it is submitted.
   void Reset() {
     std::lock_guard<xe_mutex> parser_lock(parser_mutex_);
@@ -253,8 +276,10 @@ class FrameAssembler {
  private:
   const char* const name_;
   // Guards parser_ against Reconfigure, which runs off the event thread.
-  xe_mutex parser_mutex_;
+  mutable xe_mutex parser_mutex_;
   std::optional<kernel::util::KinectStreamParser> parser_;
+  // What the parsers before the last Reconfigure counted.
+  kernel::util::KinectStreamCounters carried_;
   const std::function<void()>* const on_frame_;
   kernel::util::KinectStreamCounters reported_;
   uint32_t bad_packets_ = 0;
@@ -457,6 +482,22 @@ class UsbCameraLibusb : public UsbCamera {
   }
 
   uint32_t color_mode() const override { return color_mode_; }
+
+  UsbCameraPacketStats packet_stats() const override {
+    const auto depth = depth_frames_.counters();
+    const auto color = color_frames_.counters();
+    UsbCameraPacketStats stats;
+    stats.depth_starts = depth.starts;
+    stats.depth_middles = depth.middles;
+    stats.depth_ends = depth.ends;
+    stats.color_starts = color.starts;
+    stats.color_middles = color.middles;
+    stats.color_ends = color.ends;
+    stats.out_of_sync = depth.unknown_types + color.unknown_types;
+    stats.overflows = depth.overflows + color.overflows;
+    stats.restarts = depth.restarts + color.restarts;
+    return stats;
+  }
 
  private:
   struct IsoStream {
