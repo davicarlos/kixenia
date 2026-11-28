@@ -245,6 +245,8 @@ class GameDashboard : public wxWindow {
   // The console avatar wearing the award under the pointer, drawn in place
   // of the profile's while set, and what it wears.
   std::shared_ptr<const ConsoleAvatarModel> preview_avatar_;
+  // When it was shown: an award's animation starts from its first frame.
+  double preview_started_ = 0;
   wxString preview_label_;
 
   wxTimer timer_;

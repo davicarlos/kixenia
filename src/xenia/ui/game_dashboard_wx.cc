@@ -423,6 +423,7 @@ void GameDashboard::SetHoverAward(int award) {
   }
   if (preview != preview_avatar_) {
     preview_avatar_ = std::move(preview);
+    preview_started_ = clock_;
     console_frame_clock_ = -1;
   }
   preview_label_ = label;
@@ -1387,14 +1388,18 @@ void GameDashboard::DrawPlayer(wxGraphicsContext* gc) const {
       preview_avatar_ ? preview_avatar_.get() : console_avatar_.get();
   if (model) {
     // About 20 frames a second is enough for the idle motion, and keeps the
-    // carousel smooth.
-    const wxSize size(std::max(4, r.width), std::max(4, r.height));
+    // carousel smooth. An award being tried on plays its animation from the
+    // start, and gets room to the sides: an animated prop's root walks (the
+    // Pixar Adventurer's ball reaches past the figure).
+    const int width = preview_avatar_ ? int(r.width * 1.8) : r.width;
+    const double frame_x = cx - width / 2.0;
+    const double time = preview_avatar_ ? clock_ - preview_started_ : clock_;
+    const wxSize size(std::max(4, width), std::max(4, r.height));
     if (console_frame_clock_ < 0 || size != console_frame_size_ ||
         clock_ - console_frame_clock_ > 0.05) {
       double ground = 0, scale = 1;
       const wxImage image = RenderConsoleAvatar(
-          *model, size.x, size.y, clock_, yaw, wave_, &ground,
-          &scale);
+          *model, size.x, size.y, time, yaw, wave_, &ground, &scale);
       console_frame_ = wxBitmap(image);
       console_frame_size_ = size;
       console_frame_clock_ = clock_;
@@ -1408,7 +1413,7 @@ void GameDashboard::DrawPlayer(wxGraphicsContext* gc) const {
                                                wxColour(0, 0, 0, 110),
                                                wxColour(0, 0, 0, 0)));
     gc->DrawEllipse(cx - k * 0.3, gy - k * 0.06, k * 0.6, k * 0.12);
-    gc->DrawBitmap(console_frame_, r.x, r.y, r.width, r.height);
+    gc->DrawBitmap(console_frame_, frame_x, r.y, size.x, size.y);
   } else {
     DrawAvatar(gc, wxRect2DDouble(r.x, r.y, r.width, r.height), avatar_,
                clock_, yaw, wave_);
