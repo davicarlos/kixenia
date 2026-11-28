@@ -20,13 +20,15 @@ namespace kernel {
 namespace util {
 
 // One award package (.acp) of a title's AvatarAwards: the asset id its header
-// names (0x3E1) and the icon.png inside it. The header's thumbnail and texts
+// names (0x3E1), the icon.png inside it and the asset's STRB, which is what
+// an installed avatar item holds (vfs/avatar_item_package.h). The header's thumbnail and texts
 // aren't used: some packages have no thumbnail, and the texts come from the
 // GPD/SPA.
 struct GameAvatarAward {
   uint8_t asset_id[16] = {};
   std::string package_name;     // the .acp's name in AvatarAwards
   std::vector<uint8_t> icon_png;  // empty when the package has none
+  std::vector<uint8_t> strb;      // empty when the package has none
 };
 
 // Reads <game_dir>/AvatarAwards (the PIRS package xam 17559 opens as

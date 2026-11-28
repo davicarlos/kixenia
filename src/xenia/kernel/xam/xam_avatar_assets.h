@@ -13,6 +13,7 @@
 #include <array>
 #include <cstdint>
 #include <filesystem>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -166,11 +167,17 @@ struct HostAvatar {
   std::vector<HostAvatarBone> bones;
 };
 
+// STRBs of avatar items by asset id, for assets that aren't installed (the
+// awards a game ships, before they are earned).
+using HostAssetMap = std::map<std::array<uint8_t, 16>, std::vector<uint8_t>>;
+
 // Builds every component of |manifest| into |out| through guest memory the
 // way GetAssets fills a title's buffers. Needs the AvatarAssetPack: the
-// running title's, avatar_asset_package, or |fallback_package|.
+// running title's, avatar_asset_package, or |fallback_package|. Assets in
+// |extra_assets| are taken from there before the installed items.
 bool BuildHostAvatar(const uint8_t* manifest, HostAvatar* out,
-                     const std::filesystem::path& fallback_package = {});
+                     const std::filesystem::path& fallback_package = {},
+                     const HostAssetMap* extra_assets = nullptr);
 
 }  // namespace avatar
 }  // namespace xam

@@ -2042,5 +2042,11 @@ msgstr "Obtido em %s"
 msgid "Both"
 msgstr "Ambos"
 
-msgid "Point at an award to see it."
-msgstr "Passe o mouse sobre um brinde para ver os detalhes."
+msgid "Point at an award to see it and try it on."
+msgstr "Passe o mouse sobre um brinde para ver os detalhes e experimentá-lo."
+
+msgid "Trying on: %s"
+msgstr "Experimentando: %s"
+
+msgid "Trying on: %s (other body)"
+msgstr "Experimentando: %s (outro corpo)"

@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <cmath>
 #include <cstring>
 #include <ctime>
@@ -188,6 +189,11 @@ GameListPanel::GameListPanel(wxWindow* parent, EmulatorWindow* emulator_window)
   dashboard_->SetContextMenuCallback(
       [this](int index) { OnItemContextMenu(index); });
   dashboard_->SetAvatarClickedCallback([this]() { OpenAvatarEditor(); });
+  dashboard_->SetAwardPreviewCallback(
+      [this](const ui::GameDashboard::AvatarAward& award,
+             const std::vector<uint8_t>& strb, bool* stand_in) {
+        return PreviewAvatarAward(award, strb, stand_in);
+      });
   dashboard_->Hide();
 
   // Derive sizes from the panel's actual font so the layout grows with the
@@ -952,32 +958,95 @@ void GameListPanel::RefreshConsoleAvatar() {
     return;
   }
 
+  avatar::HostAvatar host;
+  if (!avatar::BuildHostAvatar(manifest.data(), &host,
+                               FindAvatarAssetPack())) {
+    XELOGW("Dashboard: no console avatar (no AvatarAssetPack found)");
+    dashboard_->SetConsoleAvatar(nullptr);
+    return;
+  }
+  console_manifest_ = manifest;
+  award_previews_.clear();
+  dashboard_->SetConsoleAvatar(ui::PrepareConsoleAvatar(host));
+}
+
+std::filesystem::path GameListPanel::FindAvatarAssetPack() const {
   // The system's asset pack ships with Kinect titles (and avatar
   // titles); take the first one next to a game in the library.
-  std::filesystem::path package;
   if (auto* library = emulator_window_->game_library()) {
     std::error_code ec;
     for (const auto& game : library->entries()) {
       for (const auto& path : game.paths) {
         const auto candidate = path.path.parent_path() / "AvatarAssetPack";
         if (std::filesystem::is_regular_file(candidate, ec)) {
-          package = candidate;
-          break;
+          return candidate;
         }
-      }
-      if (!package.empty()) {
-        break;
       }
     }
   }
-  avatar::HostAvatar host;
-  if (!avatar::BuildHostAvatar(manifest.data(), &host, package)) {
-    XELOGW("Dashboard: no console avatar (no AvatarAssetPack found)");
-    dashboard_->SetConsoleAvatar(nullptr);
-    return;
+  return {};
+}
+
+std::shared_ptr<const ui::ConsoleAvatarModel> GameListPanel::PreviewAvatarAward(
+    const ui::GameDashboard::AvatarAward& award,
+    const std::vector<uint8_t>& strb, bool* stand_in) {
+  namespace avatar = kernel::xam::avatar;
+  *stand_in = false;
+  auto* emulator = emulator_window_ ? emulator_window_->emulator() : nullptr;
+  // Built in guest memory, like the avatar itself.
+  if (!emulator || emulator->is_title_open() ||
+      console_manifest_.size() != avatar::kManifestSize) {
+    return nullptr;
   }
-  console_manifest_ = manifest;
-  dashboard_->SetConsoleAvatar(ui::PrepareConsoleAvatar(host));
+  if (auto found = award_previews_.find(award.asset_id);
+      found != award_previews_.end()) {
+    *stand_in = found->second.second;
+    return found->second.first;
+  }
+  // The asset id's byte 7 holds the bodies it's made for. An award for the
+  // other body is tried on by an avatar of that body.
+  std::vector<uint8_t> manifest = console_manifest_;
+  const uint32_t bodies = award.asset_id[7] & 0x3;
+  bool other = false;
+  if (bodies && !(avatar::ManifestBodyType(manifest.data()) & bodies)) {
+    const uint32_t body = (bodies & 1) ? 1 : 2;
+    auto& stand_in_manifest = stand_in_manifests_[body];
+    if (stand_in_manifest.size() != avatar::kManifestSize) {
+      stand_in_manifest.assign(avatar::kManifestSize, 0);
+      if (!avatar::RandomManifests(stand_in_manifest.data(), 1, body)) {
+        stand_in_manifest.clear();
+        return nullptr;
+      }
+    }
+    manifest = stand_in_manifest;
+    other = true;
+  }
+  bool changed = false;
+  std::shared_ptr<const ui::ConsoleAvatarModel> model;
+  if (XSUCCEEDED(avatar::WearPart(manifest.data(), award.asset_id.data(),
+                                  &changed)) &&
+      changed) {
+    avatar::HostAssetMap assets;
+    if (!strb.empty()) {
+      assets.emplace(award.asset_id, strb);
+    }
+    avatar::HostAvatar host;
+    const auto start = std::chrono::steady_clock::now();
+    if (avatar::BuildHostAvatar(manifest.data(), &host, FindAvatarAssetPack(),
+                                &assets)) {
+      model = ui::PrepareConsoleAvatar(host);
+    }
+    XELOGI("Dashboard: award preview built in {} ms",
+           std::chrono::duration_cast<std::chrono::milliseconds>(
+               std::chrono::steady_clock::now() - start)
+               .count());
+  } else {
+    XELOGW("Dashboard: the avatar can't wear award asset {:02X}{:02X}...",
+           award.asset_id[0], award.asset_id[1]);
+  }
+  award_previews_[award.asset_id] = {model, other};
+  *stand_in = other;
+  return model;
 }
 
 std::filesystem::path GameListPanel::AvatarPath() const {

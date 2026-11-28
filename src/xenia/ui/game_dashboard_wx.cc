@@ -263,6 +263,7 @@ void GameDashboard::SetItems(std::vector<Item> items) {
       if (!same) {
         slot.details_loaded = false;
         slot.award_icons.clear();
+        slot.award_assets.clear();
       }
     }
     slot.item = std::move(item);
@@ -271,6 +272,7 @@ void GameDashboard::SetItems(std::vector<Item> items) {
   selection_ = slots_.empty() ? -1 : 0;
   scroll_ = std::max(0, selection_);
   flip_ = flip_target_ = 0.0;
+  SetHoverAward(-1);
   StartAnimation();
   Refresh(false);
 }
@@ -285,6 +287,7 @@ void GameDashboard::SetSelection(int index, bool notify) {
     selection_ = index;
     // A new card arrives face up.
     flip_ = flip_target_ = 0.0;
+    SetHoverAward(-1);
     if (!notify) {
       scroll_ = index;
     }
@@ -312,6 +315,8 @@ void GameDashboard::SetFlipped(bool flipped) {
   flip_target_ = flipped ? 1.0 : 0.0;
   if (flipped) {
     EnsureDetails(slots_[selection_]);
+  } else {
+    SetHoverAward(-1);
   }
   StartAnimation();
 }
@@ -326,6 +331,41 @@ void GameDashboard::SetConsoleAvatar(
     std::shared_ptr<const ConsoleAvatarModel> model) {
   console_avatar_ = std::move(model);
   console_frame_clock_ = -1;
+  Refresh(false);
+}
+
+void GameDashboard::SetHoverAward(int award) {
+  if (award == hover_award_) {
+    return;
+  }
+  hover_award_ = award;
+  std::shared_ptr<const ConsoleAvatarModel> preview;
+  wxString label;
+  // A secret award isn't shown before it is earned, on the avatar either.
+  if (award >= 0 && selection_ >= 0 && award_preview_cb_) {
+    const Slot& slot = slots_[selection_];
+    const auto& list = slot.item.avatar_award_list;
+    if (size_t(award) < list.size() &&
+        !(list[award].secret && !list[award].earned)) {
+      static const std::vector<uint8_t> none;
+      const auto& strb = size_t(award) < slot.award_assets.size()
+                             ? slot.award_assets[award]
+                             : none;
+      bool stand_in = false;
+      preview = award_preview_cb_(list[award], strb, &stand_in);
+      if (preview) {
+        label = stand_in ? wxString::Format(_("Trying on: %s (other body)"),
+                                            list[award].name)
+                         : wxString::Format(_("Trying on: %s"),
+                                            list[award].name);
+      }
+    }
+  }
+  if (preview != preview_avatar_) {
+    preview_avatar_ = std::move(preview);
+    console_frame_clock_ = -1;
+  }
+  preview_label_ = label;
   Refresh(false);
 }
 
@@ -351,19 +391,20 @@ void GameDashboard::EnsureDetails(Slot& slot) {
     packages = kernel::util::LoadGameAvatarAwards(slot.item.path.parent_path());
   }
   slot.award_icons.assign(awards.size(), wxBitmap());
+  slot.award_assets.assign(awards.size(), {});
   for (size_t i = 0; i < awards.size(); ++i) {
     const std::vector<uint8_t>* png = nullptr;
+    for (auto& package : packages) {
+      if (std::memcmp(package.asset_id, awards[i].asset_id.data(), 16) == 0) {
+        if (!package.icon_png.empty()) {
+          png = &package.icon_png;
+        }
+        slot.award_assets[i] = std::move(package.strb);
+        break;
+      }
+    }
     if (awards[i].earned && !awards[i].image.empty()) {
       png = &awards[i].image;
-    } else {
-      for (const auto& package : packages) {
-        if (!package.icon_png.empty() &&
-            std::memcmp(package.asset_id, awards[i].asset_id.data(), 16) ==
-                0) {
-          png = &package.icon_png;
-          break;
-        }
-      }
     }
     if (png) {
       const wxBitmapBundle bundle = DecodePngIcon(*png, 128);
@@ -1020,7 +1061,7 @@ void GameDashboard::DrawCardBack(wxGraphicsContext* gc, Slot& slot,
       }
     } else {
       gc->SetFont(MakeFont(unit * 0.8, false, true), kTextDim);
-      gc->DrawText(_("Point at an award to see it."), x, y);
+      gc->DrawText(_("Point at an award to see it and try it on."), x, y);
       y += unit * 1.05;
     }
     y += unit * 0.5;
@@ -1158,7 +1199,9 @@ void GameDashboard::DrawPlayer(wxGraphicsContext* gc) const {
 
   // A gentle sway towards the carousel and back.
   const double yaw = 0.45 + 0.35 * std::sin(clock_ * 0.6);
-  if (console_avatar_) {
+  const ConsoleAvatarModel* model =
+      preview_avatar_ ? preview_avatar_.get() : console_avatar_.get();
+  if (model) {
     // About 20 frames a second is enough for the idle motion, and keeps the
     // carousel smooth.
     const wxSize size(std::max(4, r.width), std::max(4, r.height));
@@ -1166,7 +1209,7 @@ void GameDashboard::DrawPlayer(wxGraphicsContext* gc) const {
         clock_ - console_frame_clock_ > 0.05) {
       double ground = 0, scale = 1;
       const wxImage image = RenderConsoleAvatar(
-          *console_avatar_, size.x, size.y, clock_, yaw, wave_, &ground,
+          *model, size.x, size.y, clock_, yaw, wave_, &ground,
           &scale);
       console_frame_ = wxBitmap(image);
       console_frame_size_ = size;
@@ -1207,6 +1250,18 @@ void GameDashboard::DrawPlayer(wxGraphicsContext* gc) const {
   gc->DrawRoundedRectangle(px, py, plate_w, plate_h, plate_h / 2);
   gc->DrawText(name, px + fh * 0.7, py + fh * 0.25);
 
+  // What the avatar is trying on, under its feet.
+  if (preview_avatar_ && !preview_label_.empty()) {
+    gc->SetFont(MakeFont(fh * 0.8, true), kText);
+    double lw = 0, lh = 0;
+    gc->GetTextExtent(preview_label_, &lw, &lh);
+    const double lx = cx - lw / 2 - fh * 0.6;
+    const double ly = floor + fh * 0.5;
+    FillRoundRect(gc, wxRect2DDouble(lx, ly, lw + fh * 1.2, lh + fh * 0.4),
+                  (lh + fh * 0.4) / 2, wxColour(10, 14, 24, 200));
+    gc->DrawText(preview_label_, lx + fh * 0.6, ly + fh * 0.2);
+  }
+
   // The console avatar is the profile's; the dashboard's editor only
   // changes its own figure.
   if (avatar_hover_ && !console_avatar_) {
@@ -1238,10 +1293,7 @@ void GameDashboard::OnMouse(wxMouseEvent& event) {
         }
       }
     }
-    if (award != hover_award_) {
-      hover_award_ = award;
-      Refresh(false);
-    }
+    SetHoverAward(award);
     const int card = on_avatar ? -1 : HitTestCard(pos);
     if (on_avatar != avatar_hover_ || card != hover_card_) {
       avatar_hover_ = on_avatar;

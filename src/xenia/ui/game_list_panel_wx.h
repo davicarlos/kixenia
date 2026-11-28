@@ -15,6 +15,8 @@
 #include <ctime>
 #include <filesystem>
 #include <functional>
+#include <map>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -144,6 +146,12 @@ class GameListPanel : public wxPanel {
   // Builds the profile's console avatar for the dashboard, from its
   // manifest and an AvatarAssetPack found next to a game in the library.
   void RefreshConsoleAvatar();
+  // The first AvatarAssetPack next to a game in the library.
+  std::filesystem::path FindAvatarAssetPack() const;
+  // The console avatar wearing an award, for the dashboard's preview.
+  std::shared_ptr<const ui::ConsoleAvatarModel> PreviewAvatarAward(
+      const ui::GameDashboard::AvatarAward& award,
+      const std::vector<uint8_t>& strb, bool* stand_in);
   std::filesystem::path AvatarPath() const;
 
   EmulatorWindow* emulator_window_;
@@ -164,6 +172,14 @@ class GameListPanel : public wxPanel {
   // The manifest the console avatar was last built from, to build it again
   // only when it changes.
   std::vector<uint8_t> console_manifest_;
+  // Award previews already built for that manifest, by asset id, and
+  // whether another avatar wears it.
+  std::map<std::array<uint8_t, 16>,
+           std::pair<std::shared_ptr<const ui::ConsoleAvatarModel>, bool>>
+      award_previews_;
+  // Avatars that try on awards made for the other body, by body type (1
+  // male, 2 female), made once a session.
+  std::array<std::vector<uint8_t>, 3> stand_in_manifests_;
   wxPanel* loading_panel_ = nullptr;
   // The pane's share of the width. Kept as a fraction rather than a pixel
   // count so folding it away, or resizing the window while it is folded,

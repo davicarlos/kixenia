@@ -18,6 +18,7 @@
 
 #include "third_party/fmt/include/fmt/format.h"
 #include "xenia/kernel/util/avatar_award.h"
+#include "xenia/vfs/avatar_item_package.h"
 #include "xenia/vfs/devices/stfs_xbox.h"
 #include "xenia/vfs/devices/xcontent_container_device.h"
 #include "xenia/vfs/entry.h"
@@ -47,7 +48,8 @@ bool ReadWhole(vfs::Entry* entry, std::vector<uint8_t>* out) {
 
 // The .acp is a package inside a package: the device only mounts host files,
 // so it is copied out to a temporary file first.
-std::vector<uint8_t> ReadIconOfPackage(const std::vector<uint8_t>& package) {
+void ReadPackageFiles(const std::vector<uint8_t>& package,
+                      GameAvatarAward* award) {
   // Another process may be doing the same: a random tag keeps them apart.
   static const uint32_t tag = std::random_device()();
   static std::atomic<uint32_t> serial = 0;
@@ -61,10 +63,10 @@ std::vector<uint8_t> ReadIconOfPackage(const std::vector<uint8_t>& package) {
     if (!out.good()) {
       std::error_code ec;
       std::filesystem::remove(copy, ec);
-      return {};
+      return;
     }
   }
-  std::vector<uint8_t> icon;
+  std::vector<uint8_t>& icon = award->icon_png;
   {
     std::unique_ptr<vfs::Device> device =
         vfs::XContentContainerDevice::CreateContentDevice("", copy);
@@ -82,9 +84,11 @@ std::vector<uint8_t> ReadIconOfPackage(const std::vector<uint8_t>& package) {
       }
     }
   }
+  if (!vfs::ReadAvatarItemStrb(copy, award->asset_id, &award->strb)) {
+    award->strb.clear();
+  }
   std::error_code ec;
   std::filesystem::remove(copy, ec);
-  return icon;
 }
 
 }  // namespace
@@ -121,7 +125,7 @@ std::vector<GameAvatarAward> LoadGameAvatarAwards(
       continue;
     }
     award.package_name = child->name();
-    award.icon_png = ReadIconOfPackage(package);
+    ReadPackageFiles(package, &award);
     awards.push_back(std::move(award));
   }
   return awards;

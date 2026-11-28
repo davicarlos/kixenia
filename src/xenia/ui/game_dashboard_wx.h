@@ -111,6 +111,18 @@ class GameDashboard : public wxWindow {
   void SetAvatarClickedCallback(std::function<void()> cb) {
     avatar_clicked_cb_ = std::move(cb);
   }
+  // The console avatar wearing an award, for the preview shown while the
+  // pointer is on the award: given the award and its STRB (from the game's
+  // AvatarAwards, empty when not found). Sets |stand_in| when the profile's
+  // avatar can't wear it (an award for the other body) and another avatar
+  // wears it. Null when there is nothing to show.
+  using AwardPreviewCallback =
+      std::function<std::shared_ptr<const ConsoleAvatarModel>(
+          const AvatarAward& award, const std::vector<uint8_t>& strb,
+          bool* stand_in)>;
+  void SetAwardPreviewCallback(AwardPreviewCallback cb) {
+    award_preview_cb_ = std::move(cb);
+  }
 
  private:
   struct Slot {
@@ -127,6 +139,9 @@ class GameDashboard : public wxWindow {
     // profile's image for earned ones, else the icon.png of the award's
     // package in the game's AvatarAwards. Loaded with the details.
     std::vector<wxBitmap> award_icons;
+    // The awards' STRBs, by the same index; empty when the package isn't
+    // there.
+    std::vector<std::vector<uint8_t>> award_assets;
   };
 
   // Card rectangle (unscaled) for the selected card, from the window size.
@@ -155,6 +170,8 @@ class GameDashboard : public wxWindow {
   void DrawHud(wxGraphicsContext* gc, const wxSize& size) const;
   void DrawPlayer(wxGraphicsContext* gc) const;
 
+  // The award under the pointer (-1 for none), and the avatar previewing it.
+  void SetHoverAward(int award);
   void StartAnimation();
   void OnTimer();
   void OnPaint(wxPaintEvent& event);
@@ -189,6 +206,10 @@ class GameDashboard : public wxWindow {
   // The award icons of the turned card and the award under the pointer.
   mutable std::vector<wxRect2DDouble> award_rects_;
   int hover_award_ = -1;
+  // The console avatar wearing the award under the pointer, drawn in place
+  // of the profile's while set, and what it wears.
+  std::shared_ptr<const ConsoleAvatarModel> preview_avatar_;
+  wxString preview_label_;
 
   wxTimer timer_;
 
@@ -196,6 +217,7 @@ class GameDashboard : public wxWindow {
   std::function<void(int)> activated_cb_;
   std::function<void(int)> context_menu_cb_;
   std::function<void()> avatar_clicked_cb_;
+  AwardPreviewCallback award_preview_cb_;
 };
 
 }  // namespace ui

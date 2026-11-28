@@ -494,9 +494,20 @@ std::optional<std::span<const uint8_t>> FindInstalledAsset(const uint8_t* id) {
   return std::nullopt;
 }
 
+// The assets BuildHostAvatar was given, while it builds.
+const HostAssetMap* host_extra_assets = nullptr;
+
 // The STRB file of an asset: stock assets from the pack, titles' own assets
 // from guest memory (their IDs carry the address, see SetCustomAsset).
 std::optional<std::span<const uint8_t>> FindAsset(const uint8_t* id) {
+  if (host_extra_assets) {
+    std::array<uint8_t, 16> key;
+    std::memcpy(key.data(), id, 16);
+    if (auto found = host_extra_assets->find(key);
+        found != host_extra_assets->end() && !found->second.empty()) {
+      return std::span<const uint8_t>(found->second);
+    }
+  }
   uint32_t source = id[6] & 0xF;
   if (source == 0) {
     if (!LoadAssetPack()) {
@@ -2828,7 +2839,12 @@ void DecodeHostTexture(HostAvatarTexture* t) {
 }  // namespace
 
 bool BuildHostAvatar(const uint8_t* manifest, HostAvatar* out,
-                     const std::filesystem::path& package) {
+                     const std::filesystem::path& package,
+                     const HostAssetMap* extra_assets) {
+  host_extra_assets = extra_assets;
+  struct ClearExtra {
+    ~ClearExtra() { host_extra_assets = nullptr; }
+  } clear_extra;
   if (!package.empty() && fallback_package.empty()) {
     fallback_package = package;
   }
