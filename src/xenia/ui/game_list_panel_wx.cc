@@ -15,6 +15,8 @@
 #include <cmath>
 #include <cstring>
 #include <ctime>
+#include <fstream>
+#include <iterator>
 #include <unordered_map>
 
 #include <wx/button.h>
@@ -32,6 +34,8 @@
 #include <wx/splitter.h>
 #include <wx/stattext.h>
 
+#include "third_party/fmt/include/fmt/format.h"
+#include "third_party/tomlplusplus/toml.hpp"
 #include "xenia/app/emulator_window.h"
 #include "xenia/app/game_compat_db.h"
 #include "xenia/base/chrono.h"
@@ -45,13 +49,14 @@
 #include "xenia/kernel/xam/user_profile.h"
 #include "xenia/kernel/util/game_avatar_awards.h"
 #include "xenia/kernel/xam/xam_avatar_assets.h"
-#include "xenia/vfs/avatar_item_package.h"
 #include "xenia/kernel/xam/xam_state.h"
 #include "xenia/kernel/xam/xdbf/gpd_info_profile.h"
 #include "xenia/ui/avatar_editor_dialog_wx.h"
 #include "xenia/ui/compat_display_wx.h"
 #include "xenia/ui/console_avatar_wx.h"
 #include "xenia/ui/icon_decode.h"
+#include "xenia/vfs/avatar_item_package.h"
+#include "xenia/vfs/devices/xcontent_container_device.h"
 
 // <windows.h> renames GetCharWidth to GetCharWidthW, which hides wxDC's.
 #ifdef GetCharWidth
@@ -344,6 +349,7 @@ void GameListPanel::Reload() {
   Repopulate();
   UpdateSearchPlaceholder();
   RefreshConsoleAvatar();
+  LoadDashboardTheme();
   RecordMissingAvatarAwards();
   reveal_list();
 }
@@ -691,13 +697,17 @@ CompatState GameListPanel::GetEntryCompatState(const Entry& e) const {
 }
 
 void GameListPanel::OnItemContextMenu(int index) {
-  if (index < 0 || index >= static_cast<int>(visible_indices_.size())) {
+  // On the dashboard, away from the cards: only the background.
+  if (index < 0 || index >= static_cast<int>(visible_indices_.size()) ||
+      visible_indices_[index] >= entries_.size()) {
+    if (dashboard_mode_) {
+      wxMenu menu;
+      AppendBackgroundMenu(menu);
+      ShowContextMenu(menu);
+    }
     return;
   }
   size_t idx = visible_indices_[index];
-  if (idx >= entries_.size()) {
-    return;
-  }
   const Entry& entry = entries_[idx];
 
   // Everything else a title affords lives in the info pane; the menu keeps
@@ -758,7 +768,14 @@ void GameListPanel::OnItemContextMenu(int index) {
         Reload();
       },
       remove->GetId());
+  if (dashboard_mode_) {
+    menu.AppendSeparator();
+    AppendBackgroundMenu(menu);
+  }
+  ShowContextMenu(menu);
+}
 
+void GameListPanel::ShowContextMenu(wxMenu& menu) {
   // 2px upward offset puts the cursor in the menu's top padding so X11's
   // trailing right-release doesn't activate the first item.
   // TODO(has207): retest on wxWidgets update — drop if PopupMenu starts
@@ -766,6 +783,169 @@ void GameListPanel::OnItemContextMenu(int index) {
   wxPoint pos = ScreenToClient(wxGetMousePosition());
   pos.y -= 2;
   PopupMenu(&menu, pos);
+}
+
+std::filesystem::path GameListPanel::DashboardThemeDir() const {
+  auto* emulator = emulator_window_ ? emulator_window_->emulator() : nullptr;
+  if (!emulator) {
+    return {};
+  }
+  return emulator->storage_root() / "kixenia" / "dashboard_theme";
+}
+
+void GameListPanel::AppendBackgroundMenu(wxMenu& menu) {
+  namespace kutil = kernel::util;
+  std::string current;
+  const auto theme_dir = DashboardThemeDir();
+  if (!theme_dir.empty()) {
+    try {
+      const auto t = toml::parse_file(
+          xe::path_to_utf8(theme_dir / "theme.toml"));
+      current = t["source"].value_or(std::string());
+    } catch (const toml::parse_error&) {
+    }
+  }
+  auto* sub = new wxMenu;
+  auto add = [&](const wxString& label, const std::string& source,
+                 std::function<void()> apply) {
+    auto* item = sub->AppendRadioItem(wxID_ANY, label);
+    item->Check(source == current);
+    menu.Bind(
+        wxEVT_MENU, [apply = std::move(apply)](wxCommandEvent&) { apply(); },
+        item->GetId());
+  };
+  add(_("Default"), std::string(), [this]() {
+    SetDashboardTheme(std::string(), std::string(), {});
+  });
+  add(_("Selected game's art"), "game-art", [this]() {
+    SetDashboardTheme(std::string(), "game-art", {});
+  });
+  // The themes games ship, from the library's records.
+  bool any = false;
+  auto* library = emulator_window_ ? emulator_window_->game_library() : nullptr;
+  if (library) {
+    for (const auto& entry : library->entries()) {
+      const auto record = kutil::LoadThemesRecord(ThemeRecordDir(entry.key()));
+      if (!record) {
+        continue;
+      }
+      for (size_t i = 0; i < record->size(); ++i) {
+        const auto& theme = (*record)[i];
+        if (theme.game_art) {
+          continue;
+        }
+        const std::string source = fmt::format(
+            "game:{:08X}:{:08X}:{}", entry.title_id, entry.version, i);
+        if (!any) {
+          sub->AppendSeparator();
+          any = true;
+        }
+        add(wxString::FromUTF8(theme.name.empty() ? entry.name : theme.name),
+            source, [this, theme, source]() {
+              std::vector<std::vector<uint8_t>> wallpapers;
+              for (const auto& file : theme.wallpapers) {
+                std::ifstream in(file, std::ios::binary);
+                wallpapers.emplace_back(std::istreambuf_iterator<char>(in),
+                                        std::istreambuf_iterator<char>());
+              }
+              SetDashboardTheme(theme.name, source, wallpapers);
+            });
+      }
+    }
+  }
+  // Themes installed in the content folder: <xuid>/<title>/00030000/<file>.
+  auto* emulator = emulator_window_ ? emulator_window_->emulator() : nullptr;
+  if (emulator) {
+    bool separated = false;
+    std::error_code ec;
+    for (const auto& xuid :
+         std::filesystem::directory_iterator(emulator->content_root(), ec)) {
+      std::error_code ec2;
+      for (const auto& title :
+           std::filesystem::directory_iterator(xuid.path(), ec2)) {
+        const auto themes_dir = title.path() / "00030000";
+        std::error_code ec3;
+        if (!std::filesystem::is_directory(themes_dir, ec3)) {
+          continue;
+        }
+        for (const auto& file :
+             std::filesystem::directory_iterator(themes_dir, ec3)) {
+          if (!file.is_regular_file(ec3) ||
+              !kutil::LooksLikeThemePackage(file.path())) {
+            continue;
+          }
+          auto header =
+              vfs::XContentContainerDevice::ReadContainerHeader(file.path());
+          std::string name =
+              header ? xe::to_utf8(header->content_metadata.display_name(
+                           XLanguage::kEnglish))
+                     : std::string();
+          if (name.empty()) {
+            name = xe::path_to_utf8(file.path().filename());
+          }
+          if (!separated) {
+            sub->AppendSeparator();
+            separated = true;
+          }
+          const std::string source =
+              "installed:" + xe::path_to_utf8(file.path());
+          add(wxString::FromUTF8(name), source,
+              [this, path = file.path(), source]() {
+                if (auto theme = kutil::ReadThemePackage(path)) {
+                  SetDashboardTheme(theme->name, source, theme->wallpapers);
+                }
+              });
+        }
+      }
+    }
+  }
+  menu.AppendSubMenu(sub, _("Dashboard background"));
+}
+
+void GameListPanel::SetDashboardTheme(
+    const std::string& name, const std::string& source,
+    const std::vector<std::vector<uint8_t>>& wallpapers) {
+  const auto dir = DashboardThemeDir();
+  if (dir.empty()) {
+    return;
+  }
+  std::error_code ec;
+  std::filesystem::remove_all(dir, ec);
+  if (!wallpapers.empty() || !source.empty()) {
+    std::filesystem::create_directories(dir, ec);
+    for (size_t i = 0; i < wallpapers.size(); ++i) {
+      std::ofstream out(dir / fmt::format("{}.jpg", i + 1),
+                        std::ios::binary | std::ios::trunc);
+      out.write(reinterpret_cast<const char*>(wallpapers[i].data()),
+                wallpapers[i].size());
+    }
+    toml::table t;
+    t.insert("name", name);
+    t.insert("source", source);
+    t.insert("count", int64_t(wallpapers.size()));
+    std::ofstream out(dir / "theme.toml", std::ios::trunc);
+    out << t;
+  }
+  LoadDashboardTheme();
+}
+
+void GameListPanel::LoadDashboardTheme() {
+  std::vector<std::filesystem::path> files;
+  bool game_art = false;
+  const auto dir = DashboardThemeDir();
+  if (!dir.empty()) {
+    try {
+      const auto t = toml::parse_file(xe::path_to_utf8(dir / "theme.toml"));
+      game_art = t["source"].value_or(std::string()) == "game-art";
+      const int64_t count = t["count"].value_or(int64_t(0));
+      for (int64_t i = 1; i <= count && i <= 16; ++i) {
+        files.push_back(dir / fmt::format("{}.jpg", i));
+      }
+    } catch (const toml::parse_error&) {
+    }
+  }
+  dashboard_->SetWallpapers(files);
+  dashboard_->SetFollowGameArt(game_art);
 }
 
 const GameListPanel::Entry* GameListPanel::SelectedEntry() const {
@@ -901,6 +1081,7 @@ void GameListPanel::PopulateDashboard() {
     if (library) {
       item.icon_path = library->IconPath(e.key());
       item.award_record_dir = AwardRecordDir(e.key());
+      item.background_art = GameArtPath(e.key());
     }
     items.push_back(std::move(item));
   }
@@ -1009,6 +1190,26 @@ GameListPanel::~GameListPanel() {
   }
 }
 
+std::filesystem::path GameListPanel::GameArtPath(const LibraryKey& key) const {
+  if (auto record = kernel::util::LoadThemesRecord(ThemeRecordDir(key))) {
+    for (const auto& theme : *record) {
+      if (theme.game_art && !theme.wallpapers.empty()) {
+        return theme.wallpapers.front();
+      }
+    }
+  }
+  return {};
+}
+
+std::filesystem::path GameListPanel::ThemeRecordDir(
+    const LibraryKey& key) const {
+  auto* library = emulator_window_ ? emulator_window_->game_library() : nullptr;
+  if (!library) {
+    return {};
+  }
+  return library->IconPath(key).parent_path() / "themes";
+}
+
 std::filesystem::path GameListPanel::AwardRecordDir(
     const LibraryKey& key) const {
   auto* library = emulator_window_ ? emulator_window_->game_library() : nullptr;
@@ -1033,7 +1234,8 @@ void GameListPanel::RecordMissingAvatarAwards() {
   struct Job {
     LibraryKey key;
     std::filesystem::path game;
-    std::filesystem::path record;
+    std::filesystem::path record;  // empty when the awards are recorded
+    std::filesystem::path themes;  // empty when the themes are recorded
   };
   std::vector<Job> jobs;
   std::error_code ec;
@@ -1041,15 +1243,23 @@ void GameListPanel::RecordMissingAvatarAwards() {
     if (entry.paths.empty()) {
       continue;
     }
-    const auto record = AwardRecordDir(entry.key());
-    if (!std::filesystem::is_regular_file(record / "index.toml", ec)) {
-      jobs.push_back({entry.key(), entry.default_path().path, record});
+    auto record = AwardRecordDir(entry.key());
+    auto themes = ThemeRecordDir(entry.key());
+    if (std::filesystem::is_regular_file(record / "index.toml", ec)) {
+      record.clear();
+    }
+    if (std::filesystem::is_regular_file(themes / "index.toml", ec)) {
+      themes.clear();
+    }
+    if (!record.empty() || !themes.empty()) {
+      jobs.push_back({entry.key(), entry.default_path().path, record, themes});
     }
   }
   if (jobs.empty()) {
     return;
   }
-  XELOGI("Dashboard: recording the avatar awards of {} games", jobs.size());
+  XELOGI("Dashboard: recording the avatar awards and themes of {} games",
+         jobs.size());
   award_recorder_busy_ = true;
   award_recorder_ = std::thread([this, jobs = std::move(jobs)]() {
     for (const auto& job : jobs) {
@@ -1059,6 +1269,24 @@ void GameListPanel::RecordMissingAvatarAwards() {
       std::error_code ec;
       // A game that isn't there now (an unplugged drive) is left for later.
       if (!std::filesystem::exists(job.game, ec)) {
+        continue;
+      }
+      if (!job.themes.empty()) {
+        const auto themes = kernel::util::LoadThemesOfGame(job.game);
+        if (!kernel::util::SaveThemesRecord(job.themes, themes)) {
+          XELOGW("Dashboard: can't record the themes of {:08X}",
+                 job.key.title_id);
+        } else if (!themes.empty()) {
+          XELOGI("Dashboard: {:08X} ships {} dashboard themes or art",
+                 job.key.title_id, themes.size());
+          const LibraryKey key = job.key;
+          CallAfter([this, key]() {
+            dashboard_->SetBackgroundArt(key.title_id, key.version,
+                                         GameArtPath(key));
+          });
+        }
+      }
+      if (job.record.empty()) {
         continue;
       }
       const auto awards = kernel::util::LoadAvatarAwardsOfGame(job.game);

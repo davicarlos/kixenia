@@ -15,6 +15,7 @@
 #include <array>
 #include <filesystem>
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -81,6 +82,9 @@ class GameDashboard : public wxWindow {
     // The library's record of the awards the game ships
     // (kernel::util::SaveAvatarAwardsRecord); empty when there is none.
     std::filesystem::path award_record_dir;
+    // The game's own background (nxebg.jpg of its nxeart), empty when it
+    // has none or it isn't recorded yet.
+    std::filesystem::path background_art;
   };
 
   explicit GameDashboard(wxWindow* parent);
@@ -101,6 +105,14 @@ class GameDashboard : public wxWindow {
   // The profile's console avatar, drawn in place of the dashboard's own
   // figure while set.
   void SetConsoleAvatar(std::shared_ptr<const ConsoleAvatarModel> model);
+  // A theme's wallpapers (JPEG files) drawn as the background, one after
+  // another, as the 17559 dashboard shows a theme; none for the plain one.
+  void SetWallpapers(const std::vector<std::filesystem::path>& files);
+  // Draws the selected game's own background, as the 17559 dashboard does
+  // for the game in the tray, over the wallpapers or the plain background.
+  void SetFollowGameArt(bool follow);
+  void SetBackgroundArt(uint32_t title_id, uint32_t version,
+                        const std::filesystem::path& art);
   // The library wrote the award record of a release: read it again.
   void AvatarAwardsRecorded(uint32_t title_id, uint32_t version);
 
@@ -219,6 +231,17 @@ class GameDashboard : public wxWindow {
   // The award icons of the turned card and the award under the pointer.
   mutable std::vector<wxRect2DDouble> award_rects_;
   int hover_award_ = -1;
+  // The theme's wallpapers, and the same scaled to cover the window.
+  std::vector<wxImage> wallpapers_;
+  mutable std::vector<wxBitmap> wallpaper_frames_;
+  mutable wxSize wallpaper_size_;
+  bool follow_game_art_ = false;
+  // Game backgrounds scaled to the window, by file, and the one shown and
+  // the one it fades from.
+  mutable std::map<std::filesystem::path, wxBitmap> art_frames_;
+  mutable wxSize art_size_;
+  mutable std::filesystem::path art_shown_, art_previous_;
+  mutable double art_changed_ = -10;
   // The console avatar wearing the award under the pointer, drawn in place
   // of the profile's while set, and what it wears.
   std::shared_ptr<const ConsoleAvatarModel> preview_avatar_;

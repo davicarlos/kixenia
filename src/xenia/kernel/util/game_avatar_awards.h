@@ -71,6 +71,46 @@ std::optional<std::vector<GameAvatarAward>> LoadAvatarAwardsRecord(
 std::vector<uint8_t> LoadAvatarAwardStrb(const std::filesystem::path& dir,
                                          const uint8_t asset_id[16]);
 
+// A dashboard theme (content type 0x00030000): what changes the background
+// of the 17559 dashboard. Its package holds Wallpaper1..4 (JPEG, 1280x720)
+// and DashStyle. Some games ship one, as a reward, next to their files
+// (PowerUp Heroes: media/Theme/PUH_Theme).
+//
+// A game's own art (nxeart, The King of Fighters XIII) is the same kind of
+// package with nxebg.jpg, the background the dashboard shows behind the game
+// while it is selected, and nxeslot.jpg: that is |game_art|, and its one
+// wallpaper is nxebg.
+struct GameTheme {
+  std::string name;  // the package header's display name
+  std::string file;  // where it was found, relative to the game
+  std::vector<std::vector<uint8_t>> wallpapers;
+  bool game_art = false;
+};
+
+// The theme in a package on the host, nullopt when it isn't a theme.
+std::optional<GameTheme> ReadThemePackage(const std::filesystem::path& path);
+// True when the file starts like a theme package (a quick look at the
+// header, for listing installed content).
+bool LooksLikeThemePackage(const std::filesystem::path& path);
+
+// The themes a game ships: looked for in the game's folder, package or disc,
+// a few levels down: every file of a folder; on a disc or in a package the
+// files at the top and the ones with "theme" in their path.
+std::vector<GameTheme> LoadThemesOfGame(const std::filesystem::path& game_path);
+
+// The same record as the awards', for themes: index.toml and the wallpapers
+// as <theme>_<n>.jpg. LoadThemesRecord gives the wallpapers' paths instead
+// of their bytes.
+struct RecordedTheme {
+  std::string name;
+  std::vector<std::filesystem::path> wallpapers;
+  bool game_art = false;
+};
+bool SaveThemesRecord(const std::filesystem::path& dir,
+                      const std::vector<GameTheme>& themes);
+std::optional<std::vector<RecordedTheme>> LoadThemesRecord(
+    const std::filesystem::path& dir);
+
 }  // namespace util
 }  // namespace kernel
 }  // namespace xe

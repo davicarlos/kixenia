@@ -38,6 +38,8 @@ class wxButton;
 class wxChoice;
 class wxSplitterWindow;
 
+class wxMenu;
+
 namespace xe {
 namespace app {
 
@@ -154,6 +156,22 @@ class GameListPanel : public wxPanel {
   void RecordMissingAvatarAwards();
   // The folder of a release's award record in the library.
   std::filesystem::path AwardRecordDir(const LibraryKey& key) const;
+  // The same for the dashboard themes the release ships.
+  std::filesystem::path ThemeRecordDir(const LibraryKey& key) const;
+  // The release's own background (nxebg of its nxeart), from that record.
+  std::filesystem::path GameArtPath(const LibraryKey& key) const;
+  // Where the dashboard keeps the theme chosen as its background: its
+  // wallpapers and theme.toml (name and source).
+  std::filesystem::path DashboardThemeDir() const;
+  // The "Dashboard background" submenu: the plain background, the themes
+  // games ship and the ones installed.
+  void AppendBackgroundMenu(wxMenu& menu);
+  // Keeps |wallpapers| as the background and shows them; none for the
+  // plain background.
+  void SetDashboardTheme(const std::string& name, const std::string& source,
+                         const std::vector<std::vector<uint8_t>>& wallpapers);
+  void LoadDashboardTheme();
+  void ShowContextMenu(wxMenu& menu);
   // The first AvatarAssetPack next to a game in the library.
   std::filesystem::path FindAvatarAssetPack() const;
   // Whether the avatar item |asset_id| is installed (an earned award).

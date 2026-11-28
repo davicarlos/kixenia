@@ -12,10 +12,12 @@
 #include <algorithm>
 #include <atomic>
 #include <cstddef>
+#include <cstring>
 #include <fstream>
 #include <iterator>
 #include <memory>
 #include <random>
+#include <span>
 #include <system_error>
 
 #include "third_party/fmt/include/fmt/format.h"
@@ -363,6 +365,310 @@ std::optional<std::vector<GameAvatarAward>> LoadAvatarAwardsRecord(
 std::vector<uint8_t> LoadAvatarAwardStrb(const std::filesystem::path& dir,
                                          const uint8_t asset_id[16]) {
   return ReadFile(dir / (IdHex(asset_id) + ".strb"));
+}
+
+namespace {
+
+constexpr size_t kThemeMinSize = 0x10000;
+constexpr size_t kThemeMaxSize = 64 * 1024 * 1024;
+constexpr int kThemeSearchDepth = 4;
+// Enough for any game's folder; past it the search stops.
+constexpr size_t kThemeSearchMaxFiles = 20000;
+
+// A content package header: the magic and the content type (0x344).
+bool IsThemeHeader(const uint8_t* data, size_t size) {
+  if (size < 0x348) {
+    return false;
+  }
+  const bool magic = !std::memcmp(data, "CON ", 4) ||
+                     !std::memcmp(data, "LIVE", 4) ||
+                     !std::memcmp(data, "PIRS", 4);
+  return magic && xe::load_and_swap<uint32_t>(data + 0x344) ==
+                      uint32_t(XContentType::kTheme);
+}
+
+bool ReadHead(vfs::Entry* entry, uint8_t* out, size_t size) {
+  vfs::File* file = nullptr;
+  if (entry->Open(vfs::FileAccess::kFileReadData, &file) != X_STATUS_SUCCESS) {
+    return false;
+  }
+  size_t read = 0;
+  const X_STATUS status = file->ReadSync(std::span<uint8_t>(out, size), 0,
+                                         &read);
+  file->Destroy();
+  return status == X_STATUS_SUCCESS && read == size;
+}
+
+// Inside a disc or a package only the files at the top and the ones that say
+// they are a theme, by their name or a folder's, are opened: reading the
+// header of every file there (thousands, through the package's blocks) takes
+// minutes. The games seen ship them as media/Theme/PUH_Theme,
+// media/theme/shapeuplaytheme and nxeart (The King of Fighters XIII, at the
+// top of the disc).
+bool NamedLikeTheme(std::string_view path) {
+  constexpr std::string_view kWord = "theme";
+  for (size_t i = 0; i + kWord.size() <= path.size(); ++i) {
+    if (avatar_award::EqualsNoCase(path.substr(i, kWord.size()), kWord)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+bool StartsWithNoCase(std::string_view name, std::string_view prefix) {
+  return name.size() >= prefix.size() &&
+         avatar_award::EqualsNoCase(name.substr(0, prefix.size()), prefix);
+}
+
+void FindThemesOnDevice(vfs::Entry* dir, const std::string& prefix, int depth,
+                        size_t* files, std::vector<GameTheme>* out) {
+  for (const auto& child : dir->children()) {
+    if (*files >= kThemeSearchMaxFiles) {
+      return;
+    }
+    const std::string path = prefix + child->name();
+    if (child->attributes() & vfs::kFileAttributeDirectory) {
+      if (depth < kThemeSearchDepth) {
+        FindThemesOnDevice(child.get(), path + "/", depth + 1, files, out);
+      }
+      continue;
+    }
+    ++*files;
+    if (child->size() < kThemeMinSize || child->size() > kThemeMaxSize ||
+        (depth > 0 && !NamedLikeTheme(path))) {
+      continue;
+    }
+    uint8_t head[0x348];
+    if (!ReadHead(child.get(), head, sizeof(head)) ||
+        !IsThemeHeader(head, sizeof(head))) {
+      continue;
+    }
+    std::vector<uint8_t> data;
+    if (!ReadWhole(child.get(), &data)) {
+      continue;
+    }
+    static const uint32_t tag = std::random_device()();
+    static std::atomic<uint32_t> serial = 0;
+    const std::filesystem::path copy =
+        std::filesystem::temp_directory_path() /
+        fmt::format("xenia-theme-{:08X}-{}", tag, serial.fetch_add(1));
+    if (WriteFile(copy, data)) {
+      if (auto theme = ReadThemePackage(copy)) {
+        theme->file = path;
+        out->push_back(std::move(*theme));
+      }
+    }
+    std::error_code ec;
+    std::filesystem::remove(copy, ec);
+  }
+}
+
+}  // namespace
+
+bool LooksLikeThemePackage(const std::filesystem::path& path) {
+  std::ifstream in(path, std::ios::binary);
+  uint8_t head[0x348];
+  return in.read(reinterpret_cast<char*>(head), sizeof(head)) &&
+         IsThemeHeader(head, sizeof(head));
+}
+
+std::optional<GameTheme> ReadThemePackage(const std::filesystem::path& path) {
+  if (!LooksLikeThemePackage(path)) {
+    return std::nullopt;
+  }
+  std::unique_ptr<vfs::Device> device =
+      vfs::XContentContainerDevice::CreateContentDevice("", path);
+  if (!device || !device->Initialize()) {
+    return std::nullopt;
+  }
+  vfs::Entry* root = device->ResolvePath("");
+  if (!root) {
+    return std::nullopt;
+  }
+  // Wallpaper1, Wallpaper2...: in their order. A game's art has nxebg.
+  std::vector<std::pair<std::string, vfs::Entry*>> files;
+  vfs::Entry* art = nullptr;
+  for (const auto& child : root->children()) {
+    if (child->attributes() & vfs::kFileAttributeDirectory) {
+      continue;
+    }
+    if (StartsWithNoCase(child->name(), "wallpaper")) {
+      files.emplace_back(child->name(), child.get());
+    } else if (StartsWithNoCase(child->name(), "nxebg")) {
+      art = child.get();
+    }
+  }
+  std::sort(files.begin(), files.end());
+  GameTheme theme;
+  if (files.empty() && art) {
+    files.emplace_back(art->name(), art);
+    theme.game_art = true;
+  }
+  for (const auto& [name, entry] : files) {
+    std::vector<uint8_t> data;
+    if (ReadWhole(entry, &data) && !data.empty()) {
+      theme.wallpapers.push_back(std::move(data));
+    }
+  }
+  if (theme.wallpapers.empty()) {
+    return std::nullopt;
+  }
+  if (auto header = vfs::XContentContainerDevice::ReadContainerHeader(path)) {
+    const auto& metadata = header->content_metadata;
+    XLanguage language = XLanguage(cvars::user_language);
+    if (language == XLanguage::kInvalid ||
+        language >= XLanguage::kMaxLanguages ||
+        metadata.display_name(language).empty()) {
+      language = XLanguage::kEnglish;
+    }
+    theme.name = xe::to_utf8(metadata.display_name(language));
+  }
+  if (theme.name.empty()) {
+    theme.name = path.filename().string();
+  }
+  return theme;
+}
+
+std::vector<GameTheme> LoadThemesOfGame(
+    const std::filesystem::path& game_path) {
+  std::vector<GameTheme> themes;
+  std::string ext = game_path.extension().string();
+  std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+  if (ext == ".xbe") {
+    return themes;
+  }
+  if (ext == ".xex") {
+    const std::filesystem::path dir = game_path.parent_path();
+    std::error_code ec;
+    size_t files = 0;
+    for (auto it = std::filesystem::recursive_directory_iterator(
+             dir, std::filesystem::directory_options::skip_permission_denied,
+             ec);
+         !ec && it != std::filesystem::recursive_directory_iterator();
+         it.increment(ec)) {
+      if (it.depth() >= kThemeSearchDepth) {
+        it.disable_recursion_pending();
+      }
+      if (!it->is_regular_file(ec) || ++files > kThemeSearchMaxFiles) {
+        if (files > kThemeSearchMaxFiles) {
+          break;
+        }
+        continue;
+      }
+      // Loose files: every one's header is read, which is quick.
+      const auto size = it->file_size(ec);
+      if (ec || size < kThemeMinSize || size > kThemeMaxSize) {
+        ec.clear();
+        continue;
+      }
+      if (auto theme = ReadThemePackage(it->path())) {
+        theme->file =
+            std::filesystem::relative(it->path(), dir, ec).generic_string();
+        themes.push_back(std::move(*theme));
+      }
+    }
+    return themes;
+  }
+  std::unique_ptr<vfs::Device> device;
+  if (ext == ".iso") {
+    device = std::make_unique<vfs::DiscImageDevice>("", game_path);
+  } else if (ext == ".zar") {
+    device = std::make_unique<vfs::DiscZarchiveDevice>("", game_path);
+  } else {
+    device = vfs::XContentContainerDevice::CreateContentDevice("", game_path);
+  }
+  if (!device || !device->Initialize()) {
+    return themes;
+  }
+  if (vfs::Entry* root = device->ResolvePath("")) {
+    size_t files = 0;
+    FindThemesOnDevice(root, "", 0, &files, &themes);
+  }
+  return themes;
+}
+
+bool SaveThemesRecord(const std::filesystem::path& dir,
+                      const std::vector<GameTheme>& themes) {
+  std::error_code ec;
+  const std::filesystem::path work = dir.string() + ".new";
+  std::filesystem::remove_all(work, ec);
+  std::filesystem::create_directories(work, ec);
+  if (ec) {
+    return false;
+  }
+  toml::array list;
+  for (size_t t = 0; t < themes.size(); ++t) {
+    toml::array wallpapers;
+    for (size_t w = 0; w < themes[t].wallpapers.size(); ++w) {
+      const std::string name = fmt::format("{}_{}.jpg", t, w + 1);
+      if (!WriteFile(work / name, themes[t].wallpapers[w])) {
+        std::filesystem::remove_all(work, ec);
+        return false;
+      }
+      wallpapers.push_back(name);
+    }
+    toml::table entry;
+    if (themes[t].game_art) {
+      entry.insert("game_art", true);
+    }
+    entry.insert("name", themes[t].name);
+    entry.insert("file", themes[t].file);
+    entry.insert("wallpapers", std::move(wallpapers));
+    list.push_back(std::move(entry));
+  }
+  toml::table index;
+  index.insert("count", int64_t(themes.size()));
+  index.insert("theme", std::move(list));
+  {
+    std::ofstream out(work / "index.toml", std::ios::trunc);
+    out << index;
+    out.close();
+    if (!out.good()) {
+      std::filesystem::remove_all(work, ec);
+      return false;
+    }
+  }
+  std::filesystem::remove_all(dir, ec);
+  std::filesystem::rename(work, dir, ec);
+  return !ec;
+}
+
+std::optional<std::vector<RecordedTheme>> LoadThemesRecord(
+    const std::filesystem::path& dir) {
+  const std::filesystem::path index_path = dir / "index.toml";
+  std::error_code ec;
+  if (!std::filesystem::is_regular_file(index_path, ec)) {
+    return std::nullopt;
+  }
+  toml::table index;
+  try {
+    index = toml::parse_file(index_path.string());
+  } catch (const toml::parse_error&) {
+    return std::nullopt;
+  }
+  std::vector<RecordedTheme> themes;
+  if (const auto* list = index["theme"].as_array()) {
+    for (const auto& node : *list) {
+      const auto* t = node.as_table();
+      if (!t) {
+        continue;
+      }
+      RecordedTheme theme;
+      theme.name = (*t)["name"].value_or(std::string());
+      theme.game_art = (*t)["game_art"].value_or(false);
+      if (const auto* wallpapers = (*t)["wallpapers"].as_array()) {
+        for (const auto& w : *wallpapers) {
+          if (auto name = w.value<std::string>()) {
+            theme.wallpapers.push_back(dir / *name);
+          }
+        }
+      }
+      if (!theme.wallpapers.empty()) {
+        themes.push_back(std::move(theme));
+      }
+    }
+  }
+  return themes;
 }
 
 }  // namespace util

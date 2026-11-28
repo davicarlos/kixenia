@@ -334,6 +334,37 @@ void GameDashboard::SetConsoleAvatar(
   Refresh(false);
 }
 
+void GameDashboard::SetWallpapers(
+    const std::vector<std::filesystem::path>& files) {
+  wallpapers_.clear();
+  wallpaper_frames_.clear();
+  for (const auto& file : files) {
+    wxImage image = DecodeImageFile(file);
+    if (image.IsOk() && image.GetWidth() > 0 && image.GetHeight() > 0) {
+      wallpapers_.push_back(std::move(image));
+    }
+  }
+  Refresh(false);
+}
+
+void GameDashboard::SetFollowGameArt(bool follow) {
+  follow_game_art_ = follow;
+  art_frames_.clear();
+  art_shown_.clear();
+  art_previous_.clear();
+  Refresh(false);
+}
+
+void GameDashboard::SetBackgroundArt(uint32_t title_id, uint32_t version,
+                                     const std::filesystem::path& art) {
+  for (auto& slot : slots_) {
+    if (slot.item.title_id == title_id && slot.item.version == version) {
+      slot.item.background_art = art;
+    }
+  }
+  Refresh(false);
+}
+
 void GameDashboard::AvatarAwardsRecorded(uint32_t title_id,
                                          uint32_t version) {
   for (size_t i = 0; i < slots_.size(); ++i) {
@@ -784,6 +815,107 @@ void GameDashboard::DrawBackground(wxGraphicsContext* gc,
   gc->SetBrush(
       gc->CreateLinearGradientBrush(0, 0, 0, size.y, kBgTop, kBgBottom));
   gc->DrawRectangle(0, 0, size.x, size.y);
+
+  // A theme: its wallpapers in turn, each held a while and faded into the
+  // next, darkened so the cards and text stay readable.
+  if (!wallpapers_.empty() && size.x > 0 && size.y > 0) {
+    if (wallpaper_size_ != size ||
+        wallpaper_frames_.size() != wallpapers_.size()) {
+      wallpaper_frames_.clear();
+      for (const auto& image : wallpapers_) {
+        // Cover the window, cropping what is over.
+        const double k = std::max(double(size.x) / image.GetWidth(),
+                                  double(size.y) / image.GetHeight());
+        const int w = std::max(1, int(std::ceil(image.GetWidth() * k)));
+        const int h = std::max(1, int(std::ceil(image.GetHeight() * k)));
+        wxImage scaled = image.Scale(w, h, wxIMAGE_QUALITY_HIGH);
+        scaled = scaled.GetSubImage(
+            wxRect((w - size.x) / 2, (h - size.y) / 2, size.x, size.y));
+        wallpaper_frames_.emplace_back(scaled);
+      }
+      wallpaper_size_ = size;
+    }
+    constexpr double kHold = 30.0, kFade = 2.0;
+    const size_t n = wallpaper_frames_.size();
+    const double t = clock_ / kHold;
+    const size_t current = size_t(t) % n;
+    const double into = (t - std::floor(t)) * kHold;
+    gc->DrawBitmap(wallpaper_frames_[current], 0, 0, size.x, size.y);
+    if (n > 1 && into > kHold - kFade) {
+      const double a = (into - (kHold - kFade)) / kFade;
+      gc->BeginLayer(a);
+      gc->DrawBitmap(wallpaper_frames_[(current + 1) % n], 0, 0, size.x,
+                     size.y);
+      gc->EndLayer();
+    }
+    gc->SetBrush(gc->CreateLinearGradientBrush(
+        0, 0, 0, size.y, wxColour(6, 10, 20, 110), wxColour(4, 6, 12, 190)));
+    gc->DrawRectangle(0, 0, size.x, size.y);
+  }
+
+  // The selected game's own background, faded in over the last one.
+  if (follow_game_art_ && size.x > 0 && size.y > 0) {
+    if (art_size_ != size) {
+      art_frames_.clear();
+      art_size_ = size;
+    }
+    const std::filesystem::path wanted =
+        selection_ >= 0 ? slots_[selection_].item.background_art
+                        : std::filesystem::path();
+    if (wanted != art_shown_) {
+      art_previous_ = art_shown_;
+      art_shown_ = wanted;
+      art_changed_ = clock_;
+    }
+    auto frame = [&](const std::filesystem::path& path) -> const wxBitmap* {
+      if (path.empty()) {
+        return nullptr;
+      }
+      auto it = art_frames_.find(path);
+      if (it == art_frames_.end()) {
+        if (art_frames_.size() > 6) {
+          art_frames_.clear();
+        }
+        wxBitmap bitmap;
+        const wxImage image = DecodeImageFile(path);
+        if (image.IsOk() && image.GetWidth() > 0 && image.GetHeight() > 0) {
+          const double k = std::max(double(size.x) / image.GetWidth(),
+                                    double(size.y) / image.GetHeight());
+          const int w = std::max(1, int(std::ceil(image.GetWidth() * k)));
+          const int h = std::max(1, int(std::ceil(image.GetHeight() * k)));
+          bitmap = wxBitmap(image.Scale(w, h, wxIMAGE_QUALITY_HIGH)
+                                .GetSubImage(wxRect((w - size.x) / 2,
+                                                    (h - size.y) / 2, size.x,
+                                                    size.y)));
+        }
+        it = art_frames_.emplace(path, bitmap).first;
+      }
+      return it->second.IsOk() ? &it->second : nullptr;
+    };
+    const double fade = std::clamp((clock_ - art_changed_) / 0.6, 0.0, 1.0);
+    const wxBitmap* previous = fade < 1.0 ? frame(art_previous_) : nullptr;
+    const wxBitmap* shown = frame(art_shown_);
+    if (previous) {
+      gc->BeginLayer(1.0 - fade);
+      gc->DrawBitmap(*previous, 0, 0, size.x, size.y);
+      gc->EndLayer();
+    }
+    if (shown) {
+      gc->BeginLayer(fade);
+      gc->DrawBitmap(*shown, 0, 0, size.x, size.y);
+      gc->EndLayer();
+    }
+    if (previous || shown) {
+      const double a = std::max(previous ? 1.0 - fade : 0.0,
+                                shown ? fade : 0.0);
+      gc->BeginLayer(a);
+      gc->SetBrush(gc->CreateLinearGradientBrush(0, 0, 0, size.y,
+                                                 wxColour(6, 10, 20, 110),
+                                                 wxColour(4, 6, 12, 190)));
+      gc->DrawRectangle(0, 0, size.x, size.y);
+      gc->EndLayer();
+    }
+  }
 
   // A slow glow drifting behind the carousel, tinted by the selected title.
   const wxColour accent =

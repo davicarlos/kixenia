@@ -2050,3 +2050,9 @@ msgstr "Experimentando: %s"
 
 msgid "Trying on: %s (other body)"
 msgstr "Experimentando: %s (outro corpo)"
+
+msgid "Dashboard background"
+msgstr "Fundo do painel"
+
+msgid "Selected game's art"
+msgstr "Arte do jogo selecionado"
