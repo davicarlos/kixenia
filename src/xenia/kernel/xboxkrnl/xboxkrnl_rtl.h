@@ -23,6 +23,10 @@ void xeRtlInitializeCriticalSection(X_RTL_CRITICAL_SECTION* cs,
 X_STATUS xeRtlInitializeCriticalSectionAndSpinCount(X_RTL_CRITICAL_SECTION* cs,
                                                     uint32_t cs_ptr,
                                                     uint32_t spin_count);
+// RtlEnterCriticalSection and RtlLeaveCriticalSection for HLE code running on
+// a guest thread: the wait is the guest's, so other fibers keep running.
+void xeRtlEnterCriticalSection(X_RTL_CRITICAL_SECTION* cs);
+void xeRtlLeaveCriticalSection(X_RTL_CRITICAL_SECTION* cs);
 
 }  // namespace xboxkrnl
 }  // namespace kernel

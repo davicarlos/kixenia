@@ -34,6 +34,7 @@
 #include "xenia/kernel/xboxkrnl/xboxkrnl_error.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_memory.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_modules.h"
+#include "xenia/kernel/xboxkrnl/xboxkrnl_rtl.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_threading.h"
 #include "xenia/kernel/xconfig.h"
 #include "xenia/kernel/xenumerator.h"
@@ -47,6 +48,14 @@
 #include "third_party/fmt/include/fmt/xchar.h"
 
 DECLARE_path(avatar_asset_package);
+
+DEFINE_path(system_update_path, "",
+            "The folder of an extracted Xbox 360 system update ($SystemUpdate: "
+            "dash.xex, AvatarEditor.xex, dash.ExtraAVCodecs.xex...), where "
+            "system images titles ask for are looked up, as the console looks "
+            "in its system update cache. Empty: the folder of "
+            "avatar_asset_package.",
+            "General");
 
 DEFINE_int32(avpack, 8,
              "Video modes\n"
@@ -711,20 +720,23 @@ static void LaunchTitle(std::string path, std::string_view d_drive_path,
 }
 
 // Where a system image is: the folder of the running system title
-// (\\SystemRoot), or the system update whose avatar package is configured
-// (avatar_asset_package is <$SystemUpdate>/FFFE07DF00000002), mounted for the
-// launch. The console looks in its flash and system update cache (0x8168CAB8).
+// (\\SystemRoot), or the system update folder (system_update_path, else the
+// one of avatar_asset_package, <$SystemUpdate>/FFFE07DF00000002), mounted
+// for the load. The console looks in its flash and system update cache
+// (0x8168CAB8).
 static std::string FindSystemImage(std::string_view name) {
   auto* file_system = kernel_state()->file_system();
   const std::string in_root = fmt::format("\\SystemRoot\\{}", name);
   if (file_system->ResolvePath(in_root)) {
     return in_root;
   }
-  if (cvars::avatar_asset_package.empty()) {
+  const std::filesystem::path folder =
+      !cvars::system_update_path.empty()
+          ? cvars::system_update_path
+          : cvars::avatar_asset_package.parent_path();
+  if (folder.empty()) {
     return {};
   }
-  const std::filesystem::path folder =
-      cvars::avatar_asset_package.parent_path();
   if (!std::filesystem::exists(folder / std::filesystem::path(name))) {
     return {};
   }
@@ -1200,32 +1212,121 @@ void XamGetActiveDashAppInfo_entry(pointer_t<X_DASH_APP_INFO> dash_app) {
 }
 DECLARE_XAM_EXPORT1(XamGetActiveDashAppInfo, kNone, kImplemented);
 
-// O emulador não tem o cache Xdf de downloads do sistema, então a carga do
-// XEX de codecs falha como no console sem o arquivo: 0x80070490 com *out = 0.
-// O Just Dance Disney Party guarda esse HRESULT e, negativo, não cria o
-// tocador de vídeo.
+// The codec DLLs ship in the system update next to dash.xex. xam 17559 loads
+// them from its Xdf cache (XdfLoadXexFromCache(name, 8, 0), 0x8168ECD0)
+// into the title's process and hands out export 1; here they are found as
+// the other system images (FindSystemImage) and loaded as XexLoadImage loads
+// a DLL, DllMain included. Without the system update the load fails as on a
+// console without the file, 0x80070490 with *out = 0, and Just Dance Disney
+// Party then makes no video player.
+static uint32_t LoadExtraAVCodecsModule(std::string_view name,
+                                        uint32_t* hmodule) {
+  const std::string path = FindSystemImage(name);
+  if (path.empty()) {
+    return X_E_NOTFOUND;
+  }
+  auto module = kernel_state()->GetModule(path);
+  object_ref<UserModule> user_module;
+  if (!module) {
+    // A failed load gives the NTSTATUS as an HRESULT (| 0x10000000).
+    user_module = kernel_state()->LoadUserModule(path);
+    if (!user_module) {
+      XELOGW("XamLoadExtraAVCodecs: {} did not load", name);
+      return X_STATUS_UNSUCCESSFUL | 0x10000000;
+    }
+    const X_RESULT finished =
+        kernel_state()->FinishLoadingUserModule(user_module);
+    if (XFAILED(finished)) {
+      XELOGW("XamLoadExtraAVCodecs: {} did not finish loading ({:08X})", name,
+             finished);
+      kernel_state()->UnloadUserModule(user_module);
+      return finished | 0x10000000;
+    }
+    // The last unload releases it, as XexUnloadImage does.
+    *hmodule = user_module.release()->hmodule_ptr();
+  } else {
+    *hmodule = module->hmodule_ptr();
+  }
+  ++kernel_memory()
+        ->TranslateVirtual<X_LDR_DATA_TABLE_ENTRY*>(*hmodule)
+        ->load_count;
+  XELOGI("XamLoadExtraAVCodecs: {} loaded", name);
+  return X_E_SUCCESS;
+}
+
+static uint32_t ResolveExtraAVCodecs(uint32_t hmodule, uint32_t* proc) {
+  auto module = XModule::GetFromHModule(
+      kernel_state(), kernel_memory()->TranslateVirtual(hmodule));
+  *proc = module ? module->GetProcAddressByOrdinal(1) : 0;
+  return *proc ? X_STATUS_SUCCESS : X_STATUS_PROCEDURE_NOT_FOUND;
+}
+
+// XexUnloadImage's rule: the module goes with its last reference.
+static void UnloadExtraAVCodecsModule(uint32_t hmodule) {
+  auto module = XModule::GetFromHModule(
+      kernel_state(), kernel_memory()->TranslateVirtual(hmodule));
+  if (!module || module->module_type() == XModule::ModuleType::kKernelModule) {
+    return;
+  }
+  auto ldr_data =
+      kernel_memory()->TranslateVirtual<X_LDR_DATA_TABLE_ENTRY*>(hmodule);
+  if (--ldr_data->load_count == 0) {
+    module->Release();
+    kernel_state()->UnloadUserModule(object_ref<UserModule>(
+        reinterpret_cast<UserModule*>(module.release())));
+  }
+}
+
+// The descriptor's critical section, as the console's +12: a guest one, so
+// that a thread waiting for another's load (which runs the DLL's DllMain)
+// leaves the other fibers running.
+static xboxkrnl::X_RTL_CRITICAL_SECTION* ExtraAVCodecsLock(
+    util::ExtraAVCodecsState& state) {
+  static std::mutex init_mutex;  // runs no guest code
+  std::lock_guard<std::mutex> init_lock(init_mutex);
+  if (!state.lock) {
+    constexpr uint32_t kCriticalSectionBytes = 28;
+    state.lock = kernel_memory()->SystemHeapAlloc(kCriticalSectionBytes);
+    xboxkrnl::xeRtlInitializeCriticalSection(
+        kernel_memory()->TranslateVirtual<xboxkrnl::X_RTL_CRITICAL_SECTION*>(
+            state.lock),
+        state.lock);
+  }
+  return kernel_memory()->TranslateVirtual<xboxkrnl::X_RTL_CRITICAL_SECTION*>(
+      state.lock);
+}
+
+// |out| is the guest's output word, or null.
 static uint32_t LoadExtraAVCodecsCommon(util::ExtraAVCodecsState& state,
-                                        lpdword_t out) {
-  static std::mutex mutex;
-  std::lock_guard<std::mutex> lock(mutex);
+                                        std::string_view name,
+                                        xe::be<uint32_t>* out) {
+  auto* lock = ExtraAVCodecsLock(state);
+  xboxkrnl::xeRtlEnterCriticalSection(lock);
   uint32_t value = 0;
   uint32_t result = util::LoadExtraAVCodecs(
-      state, out ? &value : nullptr, [](uint32_t*) { return X_E_NOTFOUND; },
-      [](uint32_t, uint32_t*) { return X_STATUS_PROCEDURE_NOT_FOUND; },
-      [](uint32_t) {});
+      state, out ? &value : nullptr,
+      [name](uint32_t* hmodule) {
+        return LoadExtraAVCodecsModule(name, hmodule);
+      },
+      ResolveExtraAVCodecs, UnloadExtraAVCodecsModule);
   if (out) {
     *out = value;
   }
+  xboxkrnl::xeRtlLeaveCriticalSection(lock);
   return result;
 }
 
 static void UnloadExtraAVCodecsCommon(util::ExtraAVCodecsState& state) {
-  util::UnloadExtraAVCodecs(state, [](uint32_t) {});
+  auto* lock = ExtraAVCodecsLock(state);
+  xboxkrnl::xeRtlEnterCriticalSection(lock);
+  util::UnloadExtraAVCodecs(state, UnloadExtraAVCodecsModule);
+  xboxkrnl::xeRtlLeaveCriticalSection(lock);
 }
 
 dword_result_t XamLoadExtraAVCodecs_entry(lpdword_t out) {
   return LoadExtraAVCodecsCommon(
-      kernel_state()->xam_state()->extra_av_codecs_, out);
+      kernel_state()->xam_state()->extra_av_codecs_, "dash.ExtraAVCodecs.xex",
+      out ? reinterpret_cast<xe::be<uint32_t>*>(out.host_address()) : nullptr);
 }
 DECLARE_XAM_EXPORT1(XamLoadExtraAVCodecs, kNone, kImplemented);
 
@@ -1236,7 +1337,8 @@ DECLARE_XAM_EXPORT1(XamUnloadExtraAVCodecs, kNone, kImplemented);
 
 dword_result_t XamLoadExtraAVCodecs2_entry(lpdword_t out) {
   return LoadExtraAVCodecsCommon(
-      kernel_state()->xam_state()->extra_av_codecs2_, out);
+      kernel_state()->xam_state()->extra_av_codecs2_,
+      "dash.ExtraAVCodecs2.xex", out ? reinterpret_cast<xe::be<uint32_t>*>(out.host_address()) : nullptr);
 }
 DECLARE_XAM_EXPORT1(XamLoadExtraAVCodecs2, kNone, kImplemented);
 
@@ -1244,6 +1346,7 @@ void XamUnloadExtraAVCodecs2_entry() {
   UnloadExtraAVCodecsCommon(kernel_state()->xam_state()->extra_av_codecs2_);
 }
 DECLARE_XAM_EXPORT1(XamUnloadExtraAVCodecs2, kNone, kImplemented);
+
 
 void XampWebInstrumentationSetProfileCounts_entry(dword_t live_profiles,
                                                   dword_t local_profiles,

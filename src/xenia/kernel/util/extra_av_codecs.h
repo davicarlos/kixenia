@@ -23,6 +23,8 @@ struct ExtraAVCodecsState {
   uint32_t module = 0;
   uint32_t proc = 0;
   uint32_t refcount = 0;
+  // The descriptor's critical section (+12), a guest one; 0 until made.
+  uint32_t lock = 0;
 };
 
 constexpr uint32_t kExtraAVCodecsEPointer = 0x80004003;

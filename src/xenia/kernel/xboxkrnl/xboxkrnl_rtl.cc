@@ -592,6 +592,12 @@ void RtlEnterCriticalSection_entry(pointer_t<X_RTL_CRITICAL_SECTION> cs) {
     XELOGE("Null critical section in RtlEnterCriticalSection!");
     return;
   }
+  xeRtlEnterCriticalSection(cs);
+}
+DECLARE_XBOXKRNL_EXPORT2(RtlEnterCriticalSection, kNone, kImplemented,
+                         kHighFrequency);
+
+void xeRtlEnterCriticalSection(X_RTL_CRITICAL_SECTION* cs) {
   CriticalSectionPrefetchW(&cs->lock_count);
   uint32_t cur_thread = XThread::GetCurrentThread()->guest_object();
   uint32_t spin_count = cs->header.absolute * 256;
@@ -615,16 +621,13 @@ void RtlEnterCriticalSection_entry(pointer_t<X_RTL_CRITICAL_SECTION> cs) {
 
   if (xe::atomic_inc(&cs->lock_count) != 0) {
     // Create a full waiter.
-    xeKeWaitForSingleObject(reinterpret_cast<void*>(cs.host_address()), 8, 0, 0,
-                            nullptr);
+    xeKeWaitForSingleObject(reinterpret_cast<void*>(cs), 8, 0, 0, nullptr);
   }
 
   assert_true(cs->owning_thread == 0);
   cs->owning_thread = cur_thread;
   cs->recursion_count = 1;
 }
-DECLARE_XBOXKRNL_EXPORT2(RtlEnterCriticalSection, kNone, kImplemented,
-                         kHighFrequency);
 
 dword_result_t RtlTryEnterCriticalSection_entry(
     pointer_t<X_RTL_CRITICAL_SECTION> cs) {
@@ -658,6 +661,12 @@ void RtlLeaveCriticalSection_entry(pointer_t<X_RTL_CRITICAL_SECTION> cs) {
     XELOGE("Null critical section in RtlLeaveCriticalSection!");
     return;
   }
+  xeRtlLeaveCriticalSection(cs);
+}
+DECLARE_XBOXKRNL_EXPORT2(RtlLeaveCriticalSection, kNone, kImplemented,
+                         kHighFrequency);
+
+void xeRtlLeaveCriticalSection(X_RTL_CRITICAL_SECTION* cs) {
   // Retail RtlLeaveCriticalSection does not check ownership, it just
   // decrements. A non-owner leave is a caller error but titles rely on it, so
   // log not assert.
@@ -667,7 +676,8 @@ void RtlLeaveCriticalSection_entry(pointer_t<X_RTL_CRITICAL_SECTION> cs) {
         "RtlLeaveCriticalSection {:08X} left by non-owner (owner {:08X}, "
         "caller "
         "{:08X})",
-        cs.guest_address(), uint32_t(cs->owning_thread.m_ptr), leaving_thread);
+        kernel_memory()->HostToGuestVirtual(cs),
+        uint32_t(cs->owning_thread.m_ptr), leaving_thread);
   }
 
   // Drop recursion count - if it isn't zero we still have the lock.
@@ -683,11 +693,9 @@ void RtlLeaveCriticalSection_entry(pointer_t<X_RTL_CRITICAL_SECTION> cs) {
   cs->owning_thread = 0;
   if (xe::atomic_dec(&cs->lock_count) != -1) {
     // There were waiters - wake one of them.
-    xeKeSetEvent(reinterpret_cast<X_KEVENT*>(cs.host_address()), 1, 0);
+    xeKeSetEvent(reinterpret_cast<X_KEVENT*>(cs), 1, 0);
   }
 }
-DECLARE_XBOXKRNL_EXPORT2(RtlLeaveCriticalSection, kNone, kImplemented,
-                         kHighFrequency);
 
 struct X_TIME_FIELDS {
   xe::be<uint16_t> year;
