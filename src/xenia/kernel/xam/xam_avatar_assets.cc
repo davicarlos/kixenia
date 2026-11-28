@@ -159,6 +159,20 @@ uint8_t* TranslateVirtual(uint32_t address) {
   return kernel_state()->memory()->TranslateVirtual<uint8_t*>(address);
 }
 
+// After writing guest memory from the host: raises the physical memory
+// callbacks for the range, so the GPU drops what it cached of it.
+void NotifyHostWrite(uint32_t address, uint32_t length) {
+  if (!address || !length) {
+    return;
+  }
+  auto* heap = kernel_state()->memory()->LookupHeap(address);
+  if (heap && heap->heap_type() == HeapType::kGuestPhysical) {
+    static_cast<PhysicalHeap*>(heap)->TriggerCallbacks(
+        xe::global_critical_region::AcquireDirect(), address, length, true,
+        true, true, true);
+  }
+}
+
 bool IsNullId(const uint8_t* id) {
   for (uint32_t i = 0; i < 16; ++i) {
     if (id[i]) {
@@ -2684,6 +2698,12 @@ X_HRESULT GetAssets(const uint8_t* manifest, uint16_t component_mask,
       }
     }
   }
+  // The buffers were written through host pointers: tell the watchers of
+  // guest memory (the GPU's copies of it) they changed, as file reads into
+  // guest memory do (XFile::Read). Otherwise a title's textures and vertices
+  // can be drawn from what the GPU uploaded from these pages before.
+  NotifyHostWrite(result_buffer_ptr, buffers.result_size);
+  NotifyHostWrite(gpu_resource_buffer_ptr, buffers.gpu_size);
   return built ? X_E_SUCCESS : X_E_FAIL;
 }
 
