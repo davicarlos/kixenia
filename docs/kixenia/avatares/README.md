@@ -393,3 +393,62 @@ faces, o avatar ficava branco.
 
 **Correção:** o `XamAvatarInitialize` sempre guarda os parâmetros. O
 `BuildHostAvatar` do painel monta no modo do host e restaura o anterior.
+
+## Brindes com animação (28/11)
+
+Dos 66 brindes nos pacotes `AvatarAwards` dos jogos da biblioteca, só dois trazem animação:
+- **Pixar Adventurer**, do Kinect Rush;
+- **Kinect Sports Champ Trophy**, do Kinect Sports Ultimate Collection.
+
+Os outros são roupas e acessórios: blocos 8, 3, 7 e 4.
+
+Os dois são **adereços animados**:
+- o descritor tem categoria `0x1000` (o bit do corpo/adereço do `GetAssets`) e corpo 3 (os dois tipos);
+- os blocos são 8, 3 (modelo do adereço), **5** (esqueleto do adereço), 7 e **1** (animação).
+
+A animação mexe **no avatar inteiro** e no adereço junto: é a cena que o painel do console toca quando o avatar está com o item.
+
+**Cabeçalho do bloco 1** (0x28 bytes, little-endian; são os campos que o `LoadAnimation` copia para +0x5964…):
+
+| Campo | Rush | Trophy | Significado |
+|---|---|---|---|
+| +0x00 | 355 | 569 | quadros |
+| +0x04 | 15,0 | 25,0 | quadros por segundo (≈ 23,7 s e 22,8 s) |
+| +0x08 | 71 | 71 | ossos do avatar (o esqueleto padrão) |
+| +0x0C | 9 | 1 | ossos do adereço (o bloco 5) |
+| +0x10 | 3 | 3 | trilhas da terceira lista |
+| +0x14 | 5 | 5 | pares da quarta lista |
+| +0x18, +0x20, +0x1C | | | fim das listas A, B e C nos dados |
+| +0x24 | | | tamanho dos dados |
+
+**Os dados:**
+
+- Lista A tem 71 trilhas para o avatar. A lista B traz os ossos do adereço. A lista C tem 3 trilhas de 2 quantizações; o mais provável é que sejam as do rosto, mas isso não foi conferido.
+- Cada lista começa com um cabeçalho: 0xF6E bytes nas listas A e B, 0x76 na C. Nele vêm as quantizações de cada trilha: posição, rotação e escala, cada uma com escala, origem e 3 larguras de 6 bits.
+- Depois do cabeçalho vêm os **quadros-chave densos**: um por quadro, com todos os campos de largura diferente de zero. Os bits são lidos em little-endian, como no `BitReader`.
+- Conferido pelo tamanho: 355 × 1 877 bits fecha exatamente com a lista A do Rush, e o mesmo vale para as listas B e C.
+
+**A ordem dentro de cada quadro:**
+- os ossos vão de 0 a 70; a trilha k do arquivo é o osso 70 − k, a mesma inversão que o xam faz ao copiar;
+- dentro do osso, posição, rotação e escala, e em cada uma x, y, z.
+
+Essa ordem deixa as curvas suaves: o salto médio entre quadros é 0,026 da faixa, contra cerca de 0,33 nas outras ordens.
+
+**Os valores:**
+- valor = origem + n × escala × passo da rede hexagonal, com os mesmos deslocamentos de linha e camada ímpar dos vértices;
+- a rotação é um vetor de meio-ângulo, convertido como no `RotationVectorToQuaternion`;
+- a escala fica em 1.
+
+**Conferido no Rush:**
+- no primeiro quadro, os ombros (20 e 22) têm ±0,6 em z, cerca de 1,2 rad, o que baixa os braços da pose em T;
+- os dedos (51–70) dobram em z;
+- os cotovelos (25 e 28) dobram em y;
+- os ossos 31/34 giram só em x (torção do antebraço);
+- a raiz (0) é a única com posição.
+
+**Falta:**
+- o conteúdo da lista C e dos pares;
+- como o esqueleto do bloco 5 prende o adereço à mão;
+- tocar isso no painel.
+
+As 60 animações do pacote do sistema usam o mesmo bloco 1 e devem seguir o mesmo formato, o que daria ao painel a animação de espera de verdade.
