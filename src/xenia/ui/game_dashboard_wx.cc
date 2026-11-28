@@ -378,22 +378,27 @@ void GameDashboard::EnsureDetails(Slot& slot) {
 
   // Award icons: the profile keeps an image for earned awards; the rest come
   // from the icon.png of the award's package in the game's AvatarAwards,
-  // read here, never while scanning the library. Only for a game in a
-  // folder: next to an image or a package there may be another game.
+  // read here, never while scanning the library: next to a game in a
+  // folder, or inside the game's package. Not for a disc image, which isn't
+  // read here.
   std::string ext = slot.item.path.extension().string();
   std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
   const bool in_folder = ext == ".xex";
+  const bool in_package = !in_folder && ext != ".iso" && ext != ".zar" &&
+                          ext != ".xbe";
   auto& awards = slot.item.avatar_award_list;
   // A profile lists a title's awards once the title ran here. Before that
   // (or with a profile from elsewhere) the packages say what they are, and
   // an installed item is an earned award.
   const bool from_packages = awards.empty();
-  if (from_packages && !in_folder) {
+  if (from_packages && !in_folder && !in_package) {
     return;
   }
   std::vector<kernel::util::GameAvatarAward> packages;
   if (in_folder) {
     packages = kernel::util::LoadGameAvatarAwards(slot.item.path.parent_path());
+  } else if (in_package) {
+    packages = kernel::util::LoadPackagedGameAvatarAwards(slot.item.path);
   }
   if (from_packages) {
     for (const auto& package : packages) {

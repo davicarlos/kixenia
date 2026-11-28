@@ -43,6 +43,11 @@ struct GameAvatarAward {
 std::vector<GameAvatarAward> LoadGameAvatarAwards(
     const std::filesystem::path& game_dir);
 
+// The same for a game in a package (Games on Demand, Xbox Live Arcade):
+// the AvatarAwards inside it.
+std::vector<GameAvatarAward> LoadPackagedGameAvatarAwards(
+    const std::filesystem::path& game_package);
+
 }  // namespace util
 }  // namespace kernel
 }  // namespace xe

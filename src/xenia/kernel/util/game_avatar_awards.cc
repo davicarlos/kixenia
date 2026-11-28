@@ -108,14 +108,12 @@ void ReadPackageFiles(const std::vector<uint8_t>& package,
 
 }  // namespace
 
-std::vector<GameAvatarAward> LoadGameAvatarAwards(
-    const std::filesystem::path& game_dir) {
+namespace {
+
+// The awards of an AvatarAwards package on the host.
+std::vector<GameAvatarAward> LoadAwardsPackage(
+    const std::filesystem::path& path) {
   std::vector<GameAvatarAward> awards;
-  const std::filesystem::path path = game_dir / "AvatarAwards";
-  std::error_code ec;
-  if (!std::filesystem::is_regular_file(path, ec)) {
-    return awards;
-  }
   std::unique_ptr<vfs::Device> device =
       vfs::XContentContainerDevice::CreateContentDevice("", path);
   if (!device || !device->Initialize()) {
@@ -143,6 +141,52 @@ std::vector<GameAvatarAward> LoadGameAvatarAwards(
     ReadPackageFiles(package, &award);
     awards.push_back(std::move(award));
   }
+  return awards;
+}
+
+}  // namespace
+
+std::vector<GameAvatarAward> LoadGameAvatarAwards(
+    const std::filesystem::path& game_dir) {
+  const std::filesystem::path path = game_dir / "AvatarAwards";
+  std::error_code ec;
+  if (!std::filesystem::is_regular_file(path, ec)) {
+    return {};
+  }
+  return LoadAwardsPackage(path);
+}
+
+std::vector<GameAvatarAward> LoadPackagedGameAvatarAwards(
+    const std::filesystem::path& game_package) {
+  std::unique_ptr<vfs::Device> device =
+      vfs::XContentContainerDevice::CreateContentDevice("", game_package);
+  if (!device || !device->Initialize()) {
+    return {};
+  }
+  vfs::Entry* entry = device->ResolvePath("AvatarAwards");
+  std::vector<uint8_t> data;
+  if (!entry || (entry->attributes() & vfs::kFileAttributeDirectory) ||
+      !ReadWhole(entry, &data)) {
+    return {};
+  }
+  device.reset();
+  // Like the .acp inside it, the package is opened from a host file.
+  static const uint32_t tag = std::random_device()();
+  static std::atomic<uint32_t> serial = 0;
+  const std::filesystem::path copy =
+      std::filesystem::temp_directory_path() /
+      fmt::format("xenia-avatar-awards-{:08X}-{}", tag, serial.fetch_add(1));
+  std::vector<GameAvatarAward> awards;
+  {
+    std::ofstream out(copy, std::ios::binary | std::ios::trunc);
+    out.write(reinterpret_cast<const char*>(data.data()), data.size());
+    out.close();
+    if (out.good()) {
+      awards = LoadAwardsPackage(copy);
+    }
+  }
+  std::error_code ec;
+  std::filesystem::remove(copy, ec);
   return awards;
 }
 
