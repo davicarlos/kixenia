@@ -130,6 +130,7 @@ KinectDevice::KinectDevice() {
   // The console's own measurement of its microphone array, for the
   // firmware's array processing. Optional.
   audio_ = hid::kinect::UsbAudio::Open();
+  detroit_ = hid::kinect::UsbMotor::OpenDetroit();
   if (audio_ && !cvars::kinect_audio_calibration_path.empty()) {
     SendAudioCalibration();
   }
@@ -178,7 +179,8 @@ void KinectDevice::WatchConnection() {
       break;
     }
     const bool lost = (camera_ && !camera_->connected()) ||
-                      (audio_ && !audio_->connected());
+                      (audio_ && !audio_->connected()) ||
+                      (detroit_ && !detroit_->connected());
     if (!lost && !disconnected_) {
       continue;
     }
@@ -219,6 +221,15 @@ bool KinectDevice::Reconnect() {
   if (audio_ && !cvars::kinect_audio_calibration_path.empty()) {
     SendAudioCalibration();
   }
+  // The 1414's motor comes back with a new device number: open it again.
+  if (detroit_) {
+    auto motor = hid::kinect::UsbMotor::OpenDetroit();
+    if (!motor) {
+      return false;
+    }
+    std::lock_guard<std::mutex> lock(audio_mutex_);
+    detroit_ = std::move(motor);
+  }
   return !camera_ || camera_->Reconnect();
 }
 
@@ -236,21 +247,33 @@ void KinectDevice::OnFrame() {
 
 bool KinectDevice::SetTiltAngle(int32_t degrees) {
   std::lock_guard<std::mutex> lock(audio_mutex_);
+  if (detroit_) {
+    return detroit_->SetTiltAngle(degrees);
+  }
   return audio_ && audio_->SetTiltAngle(degrees);
 }
 
 bool KinectDevice::StopTilt() {
   std::lock_guard<std::mutex> lock(audio_mutex_);
+  if (detroit_) {
+    return detroit_->StopMovement();
+  }
   return audio_ && audio_->StopMovement();
 }
 
 bool KinectDevice::ReadMotorState(hid::kinect::UsbAudio::State& state) {
   std::lock_guard<std::mutex> lock(audio_mutex_);
+  if (detroit_) {
+    return detroit_->ReadState(state);
+  }
   return audio_ && audio_->ReadState(state);
 }
 
 bool KinectDevice::SetLed(hid::kinect::UsbAudio::Led led) {
   std::lock_guard<std::mutex> lock(audio_mutex_);
+  if (detroit_) {
+    return detroit_->SetLed(led);
+  }
   return audio_ && audio_->SetLed(led);
 }
 

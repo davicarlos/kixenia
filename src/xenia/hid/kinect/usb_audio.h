@@ -111,6 +111,24 @@ class UsbAudio {
 // afterwards.
 bool LoadAudioFirmware(const std::vector<uint8_t>& image);
 
+// Model 1414's motor, LED and accelerometer, on their own USB device
+// (045E:02B0 or 02AF, "Detroit"), driven with control transfers as kernel
+// 17559's DetroitDeviceRequest does (util/kinect_detroit.h). Not run on a
+// 1414 yet.
+class UsbMotor {
+ public:
+  // Returns nullptr when there is no 1414 motor.
+  static std::unique_ptr<UsbMotor> OpenDetroit();
+
+  virtual ~UsbMotor() = default;
+  // False once the device went away from the bus; open it again then.
+  virtual bool connected() const { return true; }
+  virtual bool SetTiltAngle(int32_t degrees) = 0;
+  virtual bool StopMovement() = 0;
+  virtual bool SetLed(UsbAudio::Led led) = 0;
+  virtual bool ReadState(UsbAudio::State& state) = 0;
+};
+
 }  // namespace kinect
 }  // namespace hid
 }  // namespace xe

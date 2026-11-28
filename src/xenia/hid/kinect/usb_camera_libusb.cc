@@ -34,6 +34,7 @@
 #include "xenia/base/mutex.h"
 #include "xenia/base/platform.h"
 #include "xenia/base/threading.h"
+#include "xenia/kernel/util/kinect_models.h"
 #include "xenia/kernel/util/kinect_register_lists.h"
 #include "xenia/kernel/util/kinect_startup.h"
 #include "xenia/kernel/util/kinect_stream_parser.h"
@@ -54,7 +55,6 @@ void CloseOpenCameras();
 void UnregisterOpenCamera(UsbCameraLibusb* camera);
 
 constexpr uint16_t kVendorId = 0x045E;
-constexpr uint16_t kCameraProductId = 0x02AE;
 constexpr unsigned char kColorEndpoint = 0x81;
 constexpr unsigned char kDepthEndpoint = 0x82;
 constexpr int kTransfersPerStream = 8;
@@ -104,8 +104,10 @@ constexpr size_t kFieldCalibrationDataOffset = 8;
 // Zero plane values in the fixed parameters: four floats.
 constexpr size_t kZeroPlaneOffset = 94;
 
-// Opens the first device with the product ID, logging why it can't be opened.
-libusb_device_handle* OpenDevice(libusb_context* context, uint16_t product_id) {
+// Opens the first Kinect camera (02AE first, then 02BF), logging why it can't
+// be opened; |product_id| gets the one opened.
+libusb_device_handle* OpenDevice(libusb_context* context,
+                                 uint16_t* product_id = nullptr) {
   libusb_device** devices;
   const ssize_t count = libusb_get_device_list(context, &devices);
   if (count < 0) {
@@ -115,17 +117,21 @@ libusb_device_handle* OpenDevice(libusb_context* context, uint16_t product_id) {
   }
   libusb_device_handle* handle = nullptr;
   bool found = false;
+  for (const uint16_t wanted : {kernel::util::kinect_models::kCameraPid,
+                                kernel::util::kinect_models::kCameraAltPid}) {
   for (ssize_t i = 0; i < count && !handle; ++i) {
     libusb_device_descriptor descriptor;
     if (libusb_get_device_descriptor(devices[i], &descriptor) < 0 ||
-        descriptor.idVendor != kVendorId ||
-        descriptor.idProduct != product_id) {
+        descriptor.idVendor != kVendorId || descriptor.idProduct != wanted) {
       continue;
     }
     found = true;
     const int result = libusb_open(devices[i], &handle);
+    if (result >= 0 && product_id) {
+      *product_id = wanted;
+    }
     if (result < 0) {
-      XELOGW("Kinect: cannot open USB device {:04X} ({})", product_id,
+      XELOGW("Kinect: cannot open USB device {:04X} ({})", wanted,
              libusb_error_name(result));
       if (result == LIBUSB_ERROR_ACCESS) {
         XELOGW(
@@ -136,9 +142,10 @@ libusb_device_handle* OpenDevice(libusb_context* context, uint16_t product_id) {
       handle = nullptr;
     }
   }
+  }
   libusb_free_device_list(devices, 1);
   if (!found) {
-    XELOGW("Kinect: USB device {:04X} not found", product_id);
+    XELOGW("Kinect: camera (USB 045E:02AE or 02BF) not found");
   }
   return handle;
 }
@@ -318,7 +325,7 @@ class UsbCameraLibusb : public UsbCamera {
     static_cast<void>(use_usbdk);
     backend_ = "usbfs";
 #endif
-    handle_ = OpenDevice(context_, kCameraProductId);
+    handle_ = OpenDevice(context_, &product_id_);
     if (!handle_) {
       return false;
     }
@@ -331,6 +338,15 @@ class UsbCameraLibusb : public UsbCamera {
       XELOGE("Kinect: cannot claim the camera interface ({})",
              libusb_error_name(claim_result));
       return false;
+    }
+    // 02BF streams from alternate setting 1 (17559, 0x801504CC).
+    if (kernel::util::kinect_models::CameraUsesAltSetting1(product_id_)) {
+      const int alt_result = libusb_set_interface_alt_setting(handle_, 0, 1);
+      if (alt_result < 0) {
+        XELOGE("Kinect: cannot select the camera's alternate setting 1 ({})",
+               libusb_error_name(alt_result));
+        return false;
+      }
     }
     DrainReplies();
     // The console's sequencer (17559, 0x8015200C): version and sensor
@@ -550,6 +566,11 @@ class UsbCameraLibusb : public UsbCamera {
       stream->buffers.clear();
     }
     if (handle_) {
+      // Back to the setting without bandwidth (0x801506DC).
+      if (kernel::util::kinect_models::CameraUsesAltSetting1(product_id_) &&
+          !lost_) {
+        libusb_set_interface_alt_setting(handle_, 0, 0);
+      }
       libusb_release_interface(handle_, 0);
       libusb_close(handle_);
       handle_ = nullptr;
@@ -938,8 +959,13 @@ class UsbCameraLibusb : public UsbCamera {
   }
 
   bool StartIso(unsigned char endpoint, IsoStream& stream) {
+    // On 02BF the streams' packets are those of alternate setting 1.
     const int packet_size =
-        libusb_get_max_iso_packet_size(libusb_get_device(handle_), endpoint);
+        kernel::util::kinect_models::CameraUsesAltSetting1(product_id_)
+            ? libusb_get_max_alt_packet_size(libusb_get_device(handle_), 0, 1,
+                                             endpoint)
+            : libusb_get_max_iso_packet_size(libusb_get_device(handle_),
+                                             endpoint);
     if (packet_size <= 0) {
       return false;
     }
@@ -964,6 +990,8 @@ class UsbCameraLibusb : public UsbCamera {
 
   libusb_context* context_ = nullptr;
   libusb_device_handle* handle_ = nullptr;
+  // 02AE, or 02BF.
+  uint16_t product_id_ = kernel::util::kinect_models::kCameraPid;
   const char* backend_ = "libusb";
   uint16_t tag_ = 0;
   UsbCameraCalibration calibration_;
@@ -1033,7 +1061,7 @@ std::string ReadSerialNumber() {
     return {};
   }
   std::string serial_number;
-  if (libusb_device_handle* handle = OpenDevice(context, kCameraProductId)) {
+  if (libusb_device_handle* handle = OpenDevice(context)) {
     libusb_device_descriptor descriptor;
     unsigned char serial[64];
     if (libusb_get_device_descriptor(libusb_get_device(handle), &descriptor) ==

@@ -23,10 +23,18 @@
 #include <thread>
 #include <vector>
 
+#include "xenia/kernel/util/kinect_models.h"
+#include "xenia/base/cvar.h"
 #include "xenia/base/logging.h"
 #include "xenia/base/threading.h"
 
 #include "third_party/libusb/libusb/libusb.h"
+
+DEFINE_bool(kinect_motor_stop_8033, false,
+            "Stop the Kinect 1473's tilt motor as the console does, with "
+            "command 0x8033. Off: aim it at the angle it's at. Experimental: "
+            "watch the sensor the first time.",
+            "Kinect");
 
 namespace xe {
 namespace hid {
@@ -35,7 +43,7 @@ namespace kinect {
 namespace {
 
 constexpr uint16_t kVendorId = 0x045E;
-constexpr uint16_t kAudioProductId = 0x02AD;
+// 02AD, or 02BE (kinect_models::IsAudioPid).
 constexpr unsigned char kCommandEndpoint = 0x01;
 constexpr unsigned char kReplyEndpoint = 0x81;
 constexpr unsigned int kBulkTimeoutMs = 1000;
@@ -92,7 +100,7 @@ libusb_device_handle* OpenAudioDevice(libusb_context* context,
     libusb_device_descriptor descriptor;
     if (libusb_get_device_descriptor(devices[i], &descriptor) < 0 ||
         descriptor.idVendor != kVendorId ||
-        descriptor.idProduct != kAudioProductId) {
+        !kernel::util::kinect_models::IsAudioPid(descriptor.idProduct)) {
       continue;
     }
     libusb_config_descriptor* config;
@@ -233,6 +241,7 @@ struct FirmwareCommand {
 constexpr uint32_t kCommandLed = 0x10;
 constexpr uint32_t kCommandReadStatus = 0x8032;
 constexpr uint32_t kCommandSetTilt = 0x803B;
+constexpr uint32_t kCommandStop = 0x8033;
 // Messages to the audio processing (see UsbAudio::SendAudioMessage).
 constexpr uint32_t kCommandMessageStart = 0x133;
 constexpr uint32_t kCommandMessageBlock = 0x134;
@@ -376,9 +385,17 @@ class UsbAudioLibusb : public UsbAudio {
            ReadReply();
   }
 
-  // The firmware's 0x803A command fails while the motor moves; aiming it at
-  // the angle it's at stops it there instead.
+  // The console stops the motor with CEMD 0x8033 and no argument (kernel
+  // 17559, Mca request 0x24 -> 0x80107B68). A reading of the motor firmware
+  // took 0x8033 for a sweep to the mechanical limits, which no test has
+  // settled; until one does, the default aims the motor at the angle it's at
+  // (the firmware's 0x803A fails while the motor moves).
   bool StopMovement() override {
+    if (cvars::kinect_motor_stop_8033) {
+      std::lock_guard<std::mutex> lock(mutex_);
+      return Send(kCommandStop, 0, 0, offsetof(FirmwareCommand, arg2)) &&
+             ReadReply();
+    }
     State state;
     return ReadState(state) && SetTiltAngle(state.tilt_angle);
   }

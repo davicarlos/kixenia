@@ -35,7 +35,8 @@ namespace kinect {
 // On the console the kernel owns the sensor's three USB functions: the camera
 // (PsCamDeviceRequest), the audio device, which also drives model 1473's motor
 // (McaDeviceRequest), and model 1414's hub with its own motor
-// (DetroitDeviceRequest). Here the audio device drives the motor of both.
+// (DetroitDeviceRequest). Here too: the 1414's motor device when there is
+// one, else the audio device.
 class KinectDevice {
  public:
   KinectDevice();
@@ -53,7 +54,12 @@ class KinectDevice {
   // Called from a camera thread whenever a frame arrives.
   void SetFrameListener(std::function<void()> listener);
 
-  // Model 1473's motor, LED and accelerometer, through the audio device.
+  // XamNuiCameraGetTiltControllerType's answer: 1 with model 1414's motor
+  // (Detroit), 2 otherwise, as a 1473's (Mca) or a recording's.
+  uint32_t tilt_controller_type() const { return detroit_ ? 1 : 2; }
+
+  // The motor, LED and accelerometer: model 1414's own device when there is
+  // one, else model 1473's through the audio device.
   bool SetTiltAngle(int32_t degrees);
   bool StopTilt();
   bool ReadMotorState(hid::kinect::UsbAudio::State& state);
@@ -84,6 +90,8 @@ class KinectDevice {
 
   std::unique_ptr<hid::kinect::UsbCamera> camera_;
   std::unique_ptr<hid::kinect::UsbAudio> audio_;
+  // Model 1414's motor, which has a device of its own.
+  std::unique_ptr<hid::kinect::UsbMotor> detroit_;
   bool is_recording_ = false;
   std::mutex listener_mutex_;
   std::function<void()> frame_listener_;

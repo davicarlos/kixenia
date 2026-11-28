@@ -10,6 +10,7 @@ if(WIN32 OR (UNIX AND NOT APPLE))
   target_sources(xenia-hid-kinect PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/usb_audio_libusb.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/usb_camera_libusb.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/usb_motor_detroit_libusb.cc
   )
   target_link_libraries(xenia-hid-kinect PUBLIC libusb)
 

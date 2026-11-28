@@ -667,7 +667,12 @@ DECLARE_XAM_EXPORT1(XamWriteBiometricData, kNone, kImplemented);
 // motor (McaDeviceRequest), 0 without a sensor. Without the motor itself, a
 // recording, the tilt is simulated as a 1473's.
 dword_result_t XamNuiCameraGetTiltControllerType_entry() {
-  return kernel_state()->nui()->IsDeviceReady() ? 2 : 0;
+  auto* nui = kernel_state()->nui();
+  if (!nui->IsDeviceReady()) {
+    return 0;
+  }
+  auto* device = nui->device();
+  return device ? device->tilt_controller_type() : 2;
 }
 DECLARE_XAM_EXPORT1(XamNuiCameraGetTiltControllerType, kNone, kImplemented);
 

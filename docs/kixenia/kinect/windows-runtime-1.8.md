@@ -1094,3 +1094,16 @@ Com exposição manual, grava 0x09, 0x2D, 0x2B = 0x2E e 0x2C (0x80155024–0x801
     - aceitar 02BF (com alt 1) e 02BE;
     - criar um backend Detroit no 02B0 para o 1414 e devolver o tipo 1;
     - `StopMovement` → CEMD 0x8033.
+
+   **Feito, sem teste nos sensores 1414 e 02BF** (`kinect_models.h`, `kinect_detroit.h`, `usb_motor_detroit_libusb.cc`).
+   - **Câmera 02BF.** Aceita depois do 02AE. Seleciona a interface alternativa 1 antes dos streams, mede os pacotes por ela e volta à 0 ao fechar (0x801504CC, 0x801506DC).
+   - **Áudio.** O 02BE é aceito como o 02AD (0x800FDE24). O 02C3 não é, porque o kernel não o conhece.
+   - **Motor do 1414 (Detroit, 02B0/02AF).** Transferências de controle:
+     - 0x40/0x31 com o ângulo em meio grau, com a trava de ±66 de 0x3314C;
+     - 0x40/0x30 para parar;
+     - 0x40/0x06 para o LED, pela tabela de 0x8180CD08;
+     - 0xC0/0x32 com 10 bytes de estado (acelerômetro BE, ângulo >> 1), lido a cada 15 ms com médias de 30 e 60 leituras.
+     - O status vira os flags do 1473: bit 0 enquanto move (status 4) e 0x4 uma vez ao parar.
+     - Com ele, `XamNuiCameraGetTiltControllerType` devolve 1.
+     - Não foram modelados a máquina de estados nem o aprendizado de limites por travamento do kernel.
+   - **Parar o 1473.** O console manda **CEMD 0x8033**, sem argumento e sem reapontar (Mca 0x24 → 0x80107B68) [PROVADO]. A leitura do firmware que chamava o 0x8033 de varredura até os limites nunca foi medida. Por isso o 0x8033 fica atrás de `kinect_motor_stop_8033` (desligado) até um teste supervisionado no sensor.
