@@ -338,3 +338,44 @@ Cada jogo rodou 90 s com a gravação `kinect_rec_aovivo2`, com `allow_avatar_in
 - O mínimo que destrava os jogos: um **manifesto padrão** por perfil (avatarsyscore, 0x600003) e respostas coerentes do avatarcore, sobretudo `GetAssets` (0x81969848) e `LoadAnimation` (0x81968390), em vez de stubs que não preenchem nada.
 - **Os dados existem:** o `AvatarAssetPack` que os jogos trazem é o pacote do sistema. O Xenia pode montá-lo como `\System??\AvatarAssetPack` (de um jogo, ou copiado uma vez para a pasta de dados) e ler o `AvatarAssetPack.toc`.
 - Próximos passos da engenharia reversa: o resto do formato do `.toc` (os leitores 0x8197E238 e 0x8197D400 e os métodos do objeto 0x81B4B1FC), o carregamento em 0x81968D88/0x81969490, o gerador de avatar aleatório (método +0x34 do leitor), que mostra como montar um manifesto válido, e o avatarsyscore (0x81981740).
+
+## AvatarEditor.xex no emulador (27/11)
+
+O editor de avatar da atualização 17559 roda no Kixenia. Use
+`--avatar_asset_package=<$SystemUpdate>/FFFE07DF00000002` e abra o
+`AvatarEditor.xex`. Ele monta o avatar pelo `GetAssets` (6 componentes, os
+formatos e as texturas do rosto) e mostra a tela do editor.
+
+**O que ele desenha:**
+- Shader de pixel das roupas e do corpo: `C45069093C5A1275`.
+- Shader de pixel da cabeça: `FB79EB740C314B1F`.
+- Fórmulas, deduzidas do microcódigo:
+  - corpo e roupas: `cor = mistura(difusa, R·c210 + G·c211 + B·c212, máscara.a)`,
+    depois a estampa por cima pelo alfa dela, vezes a oclusão do vértice;
+  - rosto: seis camadas `mistura(anterior, R·cor + G + B·pele, a)`, na ordem
+    base, `0xB`, boca, olho, barba e sobrancelha. As cores do manifesto estão
+    em c215–c223, na ordem pele, cabelo, lábios, olhos, sobrancelhas, sombra,
+    barba e as cores 7 e 8.
+- Luz que ele passa:
+  - ambiente c4 = 0,55;
+  - c0/c1 = 0,4 de (0,5, 0,612, −0,612), com sombra (tf14/tf15);
+  - c2/c3 = (0,2, 0,1, 0,05) de (0,342, 0, 0,94);
+  - c100/c101 = (0,1, 0,1, 0,2) de (1, 0, 0);
+  - borda c5 = (0,902, 0,737, 0,557), com expoente 1.
+- Shader de vértice: os pesos ficam em +0x10 (8_8_8_8 normalizado) e os ossos
+  em +0x14 (8_8_8_8 inteiro). As matrizes 3×4 de cada osso vêm de um buffer
+  de vértices montado pelo editor (fetch 94, com 144 matrizes).
+- O alvo de cor é 8_8_8_8 com MSAA 4×. A sombra é uma profundidade 24_8
+  resolvida (tf15).
+
+**Defeito:** o avatar sai quase branco, com manchas cor de pele em triângulos
+(rosto, mangas, barra da calça).
+- Conferido como certo:
+  - os vértices que a GPU recebe são idênticos byte a byte aos do `GetAssets`;
+  - as matrizes dos ossos formam uma pose coerente;
+  - o mesmo avatar desenhado no host com as fórmulas acima sai certo;
+  - com `async_shader_compilation=false` o defeito é igual.
+- Avisar a GPU depois do `GetAssets` (commit 451f9a005) não mudou nada.
+- O defeito está na execução desses shaders pela GPU emulada. Suspeitas: a
+  leitura da profundidade 24_8 como textura no mapa de sombra (as manchas) e
+  a amostragem das texturas difusas (o branco).
