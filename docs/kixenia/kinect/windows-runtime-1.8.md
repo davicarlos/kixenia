@@ -1044,7 +1044,21 @@ Com exposição manual, grava 0x09, 0x2D, 0x2B = 0x2E e 0x2C (0x80155024–0x801
    - Diferença do console: o Kixenia sempre responde, sem o 0xC00000A3.
    - O Kinect Adventures e o Dance Central 3 chamam o código 13 com um buffer zerado de pelo menos 32 bytes.
 6. **`XamNuiGetFanRate`** (`src/xenia/kernel/xam/xam_nui.cc:53` e :417-426): ler o registrador 0x2FB (ou 0x102 se a versão for < 0x201) e escalar para no máximo 100, não o 0x838.
+
+   **Fora do escopo** (decisão do usuário, 28/11): a ventoinha do sensor fica com o sistema operacional do host; o `XamNuiGetFanRate` continua como está.
 7. **Formato da profundidade** (`xboxkrnl_pscam.cc:596` e o tratamento do código 24): honrar o código 33 (empacotado 0x67200 contra 16 bits), o campo +4 do código 24 (mm pela tabela da seção 7) e os códigos 30 e 4.
+
+   **Feito** (`src/xenia/kernel/util/kinect_depth_output.h`) [PROVADO, com refutação adversarial].
+   - **O sentido do código 33 é o contrário do que se supunha.** O kernel só desempacota quando a flag (+0x1C → `ctx+7664`) é **0** (0x8014F180 `bf eq` pula o 0x80151748).
+     - Os jogos mandam 1. Recebem a profundidade empacotada (0x67200 bytes, completada com esse tamanho) e chamam o **código 30** com fonte = destino para desempacotar.
+     - Visto no KA, no JD2019 e no DC3.
+   - **Desempacotamento (0x801512A0).** Amostras de 11 bits em big-endian, do bit mais alto para u16 BE, com máscara 0x7FF. **O 2047 é mantido**: o Kixenia trocava por 0.
+   - **Código 30 (0x80151748).**
+     - Lê fonte em +4, tamanho em +8, destino em +12 e ponteiro do tamanho em +16.
+     - Espaço < 0x96000 dá 0xC000000D; tamanho ≠ 0x67200 dá 0xC0000001. Nos dois casos `*tamanho = 0`.
+   - **Tabela do kernel.** Com o +4 do código 24 (`ctx+800`, gravado só se o código der certo) ≠ 1, cada palavra vira `tabela[w < 2048 ? w : 0]`. A tabela é a do kernel (0x8014DDD8, entradas 1 a 2047).
+   - Código desconhecido devolve 0xC0000010 (0x8014D180).
+   - O ritmo de esqueleto do KA com o sensor ficou igual ao de antes, num A/B no mesmo binário: 54 contra 53 registros em 120 s.
 8. **Modo de cor** (`xboxkrnl_pscam.cc:594`, código 27, e código 1): honrar os modos 0, 1 e 3 (listas 0x8017C688/0x8017C6A0) e não abrir o EP 0x81 no modo 0.
 9. **PsCam 8, 29 e 37** (`xboxkrnl_pscam.cc`): contadores com a semântica de 4904–5000 e o status dos especiais e do aquecimento em `ctx+20`.
 10. **Modelos** (`usb_camera_libusb.cc:50/289/297/792`, `usb_audio_libusb.cc:38/94-95/857-900`, `src/xenia/kernel/kinect/kinect_device.cc:96-140/237-255`, `xam_nui.cc:669-671/858-868`):

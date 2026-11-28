@@ -38,6 +38,7 @@
 #include "xenia/kernel/kinect/kinect_device.h"
 #include "xenia/kernel/nui.h"
 #include "xenia/kernel/util/depth_table.h"
+#include "xenia/kernel/util/kinect_depth_output.h"
 #include "xenia/kernel/util/kinect_version.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
@@ -65,8 +66,11 @@ enum class PsCamCode : uint32_t {
   kDepthTable = 24,
   kTiming = 25,
   kStart = 27,
-  // Sent after the depth table with +0x1C = 1; its meaning isn't known.
-  kUnknown33 = 33,
+  // Unpacks a packed depth frame the title holds (0x80151748).
+  kUnpackDepth = 30,
+  // +0x1C: nonzero leaves depth frames packed for the title to unpack
+  // (ctx+7664, read at 0x8014F180). Titles send 1.
+  kDepthPacked = 33,
   kSetColorSettings = 35,
   kGetColorSettings = 36,
   // The depth field calibration to run with: 48 bytes from +0x04
@@ -100,12 +104,7 @@ constexpr uint32_t kNoCompletionRoutine = 0xFFFFFFFF;
 constexpr uint32_t kFrameWidth = 640;
 constexpr uint32_t kFrameHeight = 480;
 constexpr uint32_t kFramePeriodMicroseconds = 33333;
-// Depth comes unpacked, 640x480 big-endian 16-bit words: titles also take it
-// packed (0x67200 bytes) and mark it so (4D53090F at 0x82F4C2B0).
-constexpr uint32_t kDepthFrameBytes = kFrameWidth * kFrameHeight * 2;
 constexpr uint32_t kColorFrameBytes = kFrameWidth * kFrameHeight;
-// The raw depth the sensor sends for no depth.
-constexpr uint16_t kNoDepthRaw = 0x7FF;
 
 // libfreenect's registration constants (src/registration.c).
 constexpr uint16_t kShiftToDepthPixelConst = 10;
@@ -230,11 +229,30 @@ static_assert_size(X_PSCAM_REGISTRATION_REQUEST, 0x10B0);
 // The table from raw depth to millimeters; without it titles take raw = mm.
 struct X_PSCAM_DEPTH_TABLE_REQUEST {
   xe::be<uint32_t> code;
-  xe::be<uint32_t> unknown_04;
+  // 1: depth frames the kernel unpacks keep the raw samples; anything else
+  // maps them through the kernel's table (ctx+800).
+  xe::be<uint32_t> table_mode;
   xe::be<uint32_t> table_ptr;
   xe::be<uint32_t> entry_count;
 };
 static_assert_size(X_PSCAM_DEPTH_TABLE_REQUEST, 0x10);
+
+struct X_PSCAM_DEPTH_PACKED_REQUEST {
+  xe::be<uint32_t> code;
+  xe::be<uint32_t> unknown_04[6];
+  xe::be<uint32_t> packed;
+};
+static_assert_size(X_PSCAM_DEPTH_PACKED_REQUEST, 0x20);
+
+struct X_PSCAM_UNPACK_DEPTH_REQUEST {
+  xe::be<uint32_t> code;
+  xe::be<uint32_t> source_ptr;
+  xe::be<uint32_t> source_length;
+  xe::be<uint32_t> destination_ptr;
+  // In: the destination's room; out: the bytes written.
+  xe::be<uint32_t> length_ptr;
+};
+static_assert_size(X_PSCAM_UNPACK_DEPTH_REQUEST, 0x14);
 
 struct X_PSCAM_TIMING_REQUEST {
   xe::be<uint32_t> code;
@@ -536,6 +554,12 @@ class CameraService {
       case PsCamCode::kTiming:
         size = sizeof(X_PSCAM_TIMING_REQUEST);
         break;
+      case PsCamCode::kDepthPacked:
+        size = sizeof(X_PSCAM_DEPTH_PACKED_REQUEST);
+        break;
+      case PsCamCode::kUnpackDepth:
+        size = sizeof(X_PSCAM_UNPACK_DEPTH_REQUEST);
+        break;
       case PsCamCode::kSetColorSettings:
       case PsCamCode::kGetColorSettings:
         size = sizeof(X_PSCAM_COLOR_SETTINGS_REQUEST);
@@ -595,8 +619,13 @@ class CameraService {
       case PsCamCode::kStop:
       case PsCamCode::kStart:
       case PsCamCode::kTimeSync:
-      case PsCamCode::kUnknown33:
         return X_STATUS_SUCCESS;
+      case PsCamCode::kDepthPacked:
+        // 0x8014CC6C: the word as it comes, no check.
+        depth_packed_ = Guest<X_PSCAM_DEPTH_PACKED_REQUEST>(request_ptr)->packed;
+        return X_STATUS_SUCCESS;
+      case PsCamCode::kUnpackDepth:
+        return UnpackTitleDepth(request_ptr);
       case PsCamCode::kVersion: {
         // The camera's own version, or a Kinect 1473's when it wasn't read.
         // The console fails the code with 0xC00000A3 until GM 0x80 is
@@ -678,8 +707,9 @@ class CameraService {
         return X_STATUS_SUCCESS;
       }
       default:
+        // The table's default entry (0x8014D180).
         XELOGW("PsCamDeviceRequest: unsupported code {}", uint32_t(code));
-        return X_STATUS_NOT_SUPPORTED;
+        return X_STATUS_INVALID_DEVICE_REQUEST;
     }
   }
 
@@ -709,6 +739,17 @@ class CameraService {
                       util::kDepthTableEntries * sizeof(uint16_t))) {
       return X_STATUS_INVALID_PARAMETER;
     }
+    const auto values = util::BuildDepthTable(DepthTableParams());
+    auto table = Guest<xe::be<uint16_t>>(table_ptr);
+    for (uint32_t raw = 0; raw < util::kDepthTableEntries; ++raw) {
+      table[raw] = values[raw];
+    }
+    // Kept only once the table is written (0x8014D040).
+    depth_table_mode_ = request->table_mode;
+    return X_STATUS_SUCCESS;
+  }
+
+  util::DepthTableParams DepthTableParams() const {
     const auto& calibration = device_->camera()->calibration();
     util::DepthTableParams params;
     params.dcmos_emitter_distance = calibration.dcmos_emitter_distance;
@@ -720,33 +761,43 @@ class CameraService {
     const auto field = kernel_state_->nui()->GetLoadedDepthCalibration();
     params.field_scale = std::bit_cast<float>(field[0]);
     params.field_offset = std::bit_cast<float>(field[1]);
-    const auto values = util::BuildDepthTable(params);
-    auto table = Guest<xe::be<uint16_t>>(table_ptr);
-    for (uint32_t raw = 0; raw < util::kDepthTableEntries; ++raw) {
-      table[raw] = values[raw];
-    }
-    return X_STATUS_SUCCESS;
+    return params;
   }
 
-  // Big-endian 11-bit samples, from the high bit, into big-endian words.
-  // Pixels without depth (2047) come as 0, which the depth table maps to no
-  // distance.
-  static void UnpackDepth(const std::vector<uint8_t>& packed, uint8_t* out) {
-    uint32_t bits = 0;
-    int bit_count = 0;
-    size_t in = 0;
-    for (size_t i = 0; i < kFrameWidth * kFrameHeight; ++i) {
-      while (bit_count < 11) {
-        bits = (bits << 8) | packed[in++];
-        bit_count += 8;
-      }
-      bit_count -= 11;
-      uint16_t raw = uint16_t((bits >> bit_count) & 0x7FF);
-      if (raw == kNoDepthRaw) {
-        raw = 0;
-      }
-      xe::store_and_swap<uint16_t>(out + i * 2, raw);
+  // The kernel's own table (0x8014DDD8, ctx+804): entries 0 to 2047 of the
+  // one code 24 hands out, built from the same calibration. Built per use,
+  // by the title's thread (code 30) and the worker alike.
+  std::vector<uint16_t> KernelDepthTable() const {
+    auto values = util::BuildDepthTable(DepthTableParams());
+    values.resize(util::kinect_depth_output::kKernelTableEntries);
+    return values;
+  }
+
+  // Code 30 (0x80151748): unpacks a frame from the title's memory.
+  X_STATUS UnpackTitleDepth(uint32_t request_ptr) {
+    namespace out = util::kinect_depth_output;
+    auto request = Guest<X_PSCAM_UNPACK_DEPTH_REQUEST>(request_ptr);
+    const uint32_t source = request->source_ptr;
+    const uint32_t source_length = request->source_length;
+    const uint32_t destination = request->destination_ptr;
+    const uint32_t length_ptr = request->length_ptr;
+    if (!IsGuestRange(length_ptr, 4)) {
+      return X_STATUS_INVALID_PARAMETER;
     }
+    auto length_word = Guest<xe::be<uint32_t>>(length_ptr);
+    uint32_t length = *length_word;
+    // The checks come first; the buffers are read only when they pass.
+    if (length >= out::kUnpackedBytes && source_length == out::kPackedBytes &&
+        (!IsGuestRange(source, out::kPackedBytes) ||
+         !IsGuestRange(destination, out::kUnpackedBytes))) {
+      return X_STATUS_INVALID_PARAMETER;
+    }
+    const auto table = KernelDepthTable();
+    const uint32_t status = out::UnpackCall(
+        Guest<uint8_t>(source), source_length, Guest<uint8_t>(destination),
+        &length, depth_table_mode_.load(), table.data());
+    *length_word = length;
+    return X_STATUS(status);
   }
 
   // Completes a read with the newest frame of its stream; false when there's
@@ -761,7 +812,12 @@ class CameraService {
     }
     last = sequence;
     auto request = Guest<X_PSCAM_READ_REQUEST>(read.request_ptr);
-    const uint32_t bytes = depth ? kDepthFrameBytes : kColorFrameBytes;
+    namespace out = util::kinect_depth_output;
+    // Depth stays packed when the title asked for it with code 33.
+    const bool unpack = depth && out::KernelUnpacks(depth_packed_.load());
+    const uint32_t bytes =
+        depth ? (unpack ? out::kUnpackedBytes : out::kPackedBytes)
+              : kColorFrameBytes;
     const uint32_t buffer = request->buffer_ptr;
     if (request->buffer_size < bytes || !IsGuestRange(buffer, bytes)) {
       read.status = X_STATUS_INVALID_PARAMETER;
@@ -772,7 +828,15 @@ class CameraService {
     // memory watches made 4D5308C9 lose the floor it had found.
     if (depth) {
       Record();
-      UnpackDepth(frame_, Guest<uint8_t>(buffer));
+      if (unpack) {
+        uint32_t length = out::kUnpackedBytes;
+        const auto table = KernelDepthTable();
+        out::UnpackCall(frame_.data(), uint32_t(frame_.size()),
+                        Guest<uint8_t>(buffer), &length,
+                        depth_table_mode_.load(), table.data());
+      } else {
+        std::memcpy(Guest<uint8_t>(buffer), frame_.data(), out::kPackedBytes);
+      }
     } else {
       if (!cvars::kinect_record_path.empty()) {
         record_color_ = frame_;
@@ -928,6 +992,11 @@ class CameraService {
 
   // Worker only.
   uint32_t depth_sequence_ = 0;
+  // Code 33's flag (ctx+7664) and code 24's table mode (ctx+800); both 0 at
+  // the start, as the console clears them (0x80150838). Set by the title's
+  // thread, read by the worker.
+  std::atomic<uint32_t> depth_packed_ = 0;
+  std::atomic<uint32_t> depth_table_mode_ = 0;
   uint32_t color_sequence_ = 0;
   std::vector<uint8_t> frame_;
   std::vector<uint8_t> record_color_;
