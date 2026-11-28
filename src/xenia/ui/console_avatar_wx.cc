@@ -29,6 +29,7 @@ namespace ui {
 namespace {
 
 using kernel::xam::avatar::HostAvatar;
+using kernel::xam::avatar::HostAvatarBone;
 using kernel::xam::avatar::HostAvatarMesh;
 
 constexpr double kPi = 3.14159265358979323846;
@@ -65,6 +66,51 @@ struct Mat3 {
     return r;
   }
 };
+
+Mat3 Transpose(const Mat3& a) {
+  Mat3 r;
+  for (int i = 0; i < 3; ++i) {
+    for (int j = 0; j < 3; ++j) {
+      r.m[i][j] = a.m[j][i];
+    }
+  }
+  return r;
+}
+
+struct Quat {
+  double x = 0, y = 0, z = 0, w = 1;
+};
+
+Mat3 QuatToMat(const Quat& q_in) {
+  const double l =
+      std::sqrt(q_in.x * q_in.x + q_in.y * q_in.y + q_in.z * q_in.z +
+                q_in.w * q_in.w);
+  if (l < 1e-12) {
+    return {};
+  }
+  const double x = q_in.x / l, y = q_in.y / l, z = q_in.z / l,
+               w = q_in.w / l;
+  Mat3 r;
+  r.m[0][0] = 1 - 2 * (y * y + z * z);
+  r.m[0][1] = 2 * (x * y - z * w);
+  r.m[0][2] = 2 * (x * z + y * w);
+  r.m[1][0] = 2 * (x * y + z * w);
+  r.m[1][1] = 1 - 2 * (x * x + z * z);
+  r.m[1][2] = 2 * (y * z - x * w);
+  r.m[2][0] = 2 * (x * z - y * w);
+  r.m[2][1] = 2 * (y * z + x * w);
+  r.m[2][2] = 1 - 2 * (x * x + y * y);
+  return r;
+}
+
+// Between two key frames: normalized linear, the shorter way round.
+Quat Nlerp(const Quat& a, Quat b, double t) {
+  if (a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w < 0) {
+    b = {-b.x, -b.y, -b.z, -b.w};
+  }
+  return {a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t,
+          a.z + (b.z - a.z) * t, a.w + (b.w - a.w) * t};
+}
 
 // Rotation of |angle| radians about the unit |axis|.
 Mat3 AxisAngle(const V3& axis_in, double angle) {
@@ -179,6 +225,7 @@ struct Mesh {
   std::vector<Vertex> verts;
   std::vector<uint32_t> indices;
   Material material;
+  bool prop = false;  // skinned to the prop's skeleton
 };
 
 struct Bone {
@@ -190,6 +237,15 @@ struct Bone {
   // or narrows the bones of the belly, chest, neck and limbs, each only
   // around itself.
   V3 scale{1, 1, 1};
+  // In the model's space (the stock skeleton has none; a prop's may).
+  Mat3 rest_rotation;
+};
+
+// A key of an item's animation for one bone, local to the parent and on
+// top of the rest pose.
+struct Key {
+  V3 position;
+  Quat rotation;
 };
 
 }  // namespace
@@ -199,6 +255,12 @@ class ConsoleAvatarModel {
   std::vector<std::vector<Texture>> textures;  // per component
   std::vector<Mesh> meshes;
   std::vector<Bone> bones;
+  // A prop with a skeleton of its own, and the animation it carries for
+  // the avatar and itself (frames x bones keys).
+  std::vector<Bone> prop_bones;
+  uint32_t frames = 0;
+  double fps = 15;
+  std::vector<Key> body_keys, prop_keys;
   // Height of the figure arms down and the middle of it, for fitting.
   double top = 1.5, bottom = 0, half_width = 0.4;
 };
@@ -345,6 +407,9 @@ struct Pose {
   std::vector<Mat3> rot;  // per bone, model space, the scale included
   std::vector<Mat3> turn;  // the same without the scale, for normals
   std::vector<V3> origin, moved;  // rest joint and where it went
+  // The prop's bones, the same way.
+  std::vector<Mat3> prop_rot;
+  std::vector<V3> prop_origin, prop_moved;
 };
 
 Mat3 ScaleMat(const V3& s) {
@@ -356,36 +421,64 @@ Mat3 ScaleMat(const V3& s) {
 }
 
 // Rotations per bone about its joint, applied down the hierarchy.
+// The key of |bone| at |time| seconds into the looping animation, between
+// the two frames around it.
+Key KeyAt(const std::vector<Key>& keys, uint32_t frames, size_t bones,
+          size_t bone, double fps, double time) {
+  const double at = std::fmod(std::max(0.0, time) * fps, double(frames));
+  const uint32_t f0 = std::min(uint32_t(at), frames - 1);
+  const uint32_t f1 = (f0 + 1) % frames;
+  const double t = at - f0;
+  const Key& a = keys[size_t(f0) * bones + bone];
+  const Key& b = keys[size_t(f1) * bones + bone];
+  return {a.position + (b.position - a.position) * t,
+          Nlerp(a.rotation, b.rotation, t)};
+}
+
 Pose PoseAt(const ConsoleAvatarModel& model, double t, double wave) {
   const size_t n = model.bones.size();
   std::vector<Mat3> local(n);
+  std::vector<V3> shift(n);
+  const bool animated = model.frames && model.body_keys.size() ==
+                                            size_t(model.frames) * n;
   auto set = [&](int bone, const Mat3& m) {
     if (bone >= 0 && size_t(bone) < n) {
       local[bone] = m;
     }
   };
-  const double breathe = std::sin(t * 2.0);
+  if (animated) {
+    // The item's animation: every bone's rotation, and the root's move.
+    for (size_t b = 0; b < n; ++b) {
+      const Key key = KeyAt(model.body_keys, model.frames, n, b, model.fps, t);
+      local[b] = QuatToMat(key.rotation);
+      shift[b] = key.position;
+    }
+    wave = 0;
+  }
+  const double breathe = animated ? 0 : std::sin(t * 2.0);
   const double sway = std::sin(t * 0.7);
   const V3 x(1, 0, 0), y(0, 1, 0), z(0, 0, 1);
-  set(kBoneSpine, AxisAngle(x, 0.01 * breathe) * AxisAngle(z, 0.015 * sway));
-  set(kBoneHead, AxisAngle(y, 0.2 * std::sin(t * 0.45)) *
-                     AxisAngle(x, 0.05 * std::sin(t * 0.9 + 1)));
-  // Arms down from the T pose, elbows a little bent and the hands forward.
-  const double arm = 1.25 + 0.03 * std::sin(t * 1.1);
-  set(kBoneShoulderL, AxisAngle(z, -arm) * AxisAngle(y, -0.12));
-  set(kBoneElbowL, AxisAngle(y, -0.25));
-  // The wave: the upper arm out to the side a little below the shoulder,
-  // the forearm bent up from the elbow and swinging side to side. The right
-  // arm lies along -x in the T pose, so a positive turn about z lowers it
-  // and a negative one raises it. The forearm also turns about its length
-  // so the palm, facing down in the T pose, faces the viewer.
-  const double wave_t = std::clamp(wave, 0.0, 1.0);
-  const double right_arm = arm + (0.2 - arm) * wave_t;
-  set(kBoneShoulderR, AxisAngle(z, right_arm) * AxisAngle(y, 0.12));
-  set(kBoneElbowR,
-      AxisAngle(y, 0.25 * (1 - wave_t)) *
-          AxisAngle(z, -wave_t * (1.6 + 0.3 * std::sin(t * 8.0))) *
-          AxisAngle(x, -1.5 * wave_t));
+  if (!animated) {
+    set(kBoneSpine, AxisAngle(x, 0.01 * breathe) * AxisAngle(z, 0.015 * sway));
+    set(kBoneHead, AxisAngle(y, 0.2 * std::sin(t * 0.45)) *
+                       AxisAngle(x, 0.05 * std::sin(t * 0.9 + 1)));
+    // Arms down from the T pose, elbows a little bent and the hands forward.
+    const double arm = 1.25 + 0.03 * std::sin(t * 1.1);
+    set(kBoneShoulderL, AxisAngle(z, -arm) * AxisAngle(y, -0.12));
+    set(kBoneElbowL, AxisAngle(y, -0.25));
+    // The wave: the upper arm out to the side a little below the shoulder,
+    // the forearm bent up from the elbow and swinging side to side. The right
+    // arm lies along -x in the T pose, so a positive turn about z lowers it
+    // and a negative one raises it. The forearm also turns about its length
+    // so the palm, facing down in the T pose, faces the viewer.
+    const double wave_t = std::clamp(wave, 0.0, 1.0);
+    const double right_arm = arm + (0.2 - arm) * wave_t;
+    set(kBoneShoulderR, AxisAngle(z, right_arm) * AxisAngle(y, 0.12));
+    set(kBoneElbowR,
+        AxisAngle(y, 0.25 * (1 - wave_t)) *
+            AxisAngle(z, -wave_t * (1.6 + 0.3 * std::sin(t * 8.0))) *
+            AxisAngle(x, -1.5 * wave_t));
+  }
 
   Pose pose;
   pose.rot.resize(n);
@@ -397,12 +490,12 @@ Pose PoseAt(const ConsoleAvatarModel& model, double t, double wave) {
     pose.origin[b] = bone.rest;
     if (bone.parent < 0 || size_t(bone.parent) >= b) {
       pose.turn[b] = local[b];
-      pose.moved[b] = bone.rest;
+      pose.moved[b] = bone.rest + shift[b];
     } else {
       const int p = bone.parent;
       // The joint follows the parent; the bone turns about it.
-      pose.moved[b] =
-          pose.moved[p] + pose.turn[p] * (bone.rest - pose.origin[p]);
+      pose.moved[b] = pose.moved[p] +
+                      pose.turn[p] * (bone.rest - pose.origin[p] + shift[b]);
       pose.turn[b] = pose.turn[p] * local[b];
     }
     pose.rot[b] =
@@ -411,7 +504,71 @@ Pose PoseAt(const ConsoleAvatarModel& model, double t, double wave) {
   if (n) {
     pose.overall = std::clamp(model.bones[0].scale.y, 0.5, 1.5);
   }
+  // The prop: each bone turns by its key after its rest rotation relative
+  // to the parent, and moves by the key's position on top of its rest
+  // offset; the root's is in the avatar's space.
+  const size_t pn = model.prop_bones.size();
+  const bool prop_animated =
+      model.frames && model.prop_keys.size() == size_t(model.frames) * pn;
+  pose.prop_rot.resize(pn);
+  pose.prop_origin.resize(pn);
+  pose.prop_moved.resize(pn);
+  std::vector<Mat3> world(pn);
+  for (size_t b = 0; b < pn; ++b) {
+    const Bone& bone = model.prop_bones[b];
+    Key key;
+    if (prop_animated) {
+      key = KeyAt(model.prop_keys, model.frames, pn, b, model.fps, t);
+    }
+    const Mat3 turn = QuatToMat(key.rotation);
+    if (bone.parent < 0 || size_t(bone.parent) >= b) {
+      world[b] = bone.rest_rotation * turn;
+      pose.prop_moved[b] = bone.rest + key.position;
+    } else {
+      const Bone& parent = model.prop_bones[bone.parent];
+      const Mat3 to_parent = Transpose(parent.rest_rotation);
+      world[b] = world[bone.parent] * (to_parent * bone.rest_rotation) * turn;
+      pose.prop_moved[b] =
+          pose.prop_moved[bone.parent] +
+          world[bone.parent] *
+              (to_parent * (bone.rest - parent.rest) + key.position);
+    }
+    pose.prop_rot[b] = world[b] * Transpose(bone.rest_rotation);
+    pose.prop_origin[b] = bone.rest;
+  }
   return pose;
+}
+
+// A vertex moved by its bones: the avatar's, or the prop's for its meshes.
+void SkinVertex(const ConsoleAvatarModel& model, const Pose& pose,
+                const Mesh& mesh, const Vertex& v, V3* p_out, V3* n_out) {
+  V3 p, n;
+  for (int j = 0; j < 4; ++j) {
+    if (v.weights[j] <= 0) {
+      continue;
+    }
+    if (mesh.prop) {
+      if (pose.prop_rot.empty()) {
+        p = p + v.p * v.weights[j];
+        n = n + v.n * v.weights[j];
+        continue;
+      }
+      const size_t b = std::min<size_t>(v.bones[j], pose.prop_rot.size() - 1);
+      p = p + (pose.prop_moved[b] +
+               pose.prop_rot[b] * (v.p - pose.prop_origin[b])) *
+                  v.weights[j];
+      n = n + (pose.prop_rot[b] * v.n) * v.weights[j];
+      continue;
+    }
+    const size_t b = std::min<size_t>(v.bones[j], pose.rot.size() - 1);
+    p = p + (pose.moved[b] + pose.rot[b] * (v.p - pose.origin[b])) *
+                v.weights[j];
+    const V3& sc = model.bones[b].scale;
+    n = n + (pose.turn[b] * V3(v.n.x / sc.x, v.n.y / sc.y, v.n.z / sc.z)) *
+                v.weights[j];
+  }
+  *p_out = p;
+  *n_out = n;
 }
 
 constexpr int kSuperSample = 2;
@@ -449,17 +606,7 @@ wxImage Render(const ConsoleAvatarModel& model, int out_w, int out_h,
     for (size_t i = 0; i < mesh.verts.size(); ++i) {
       const Vertex& v = mesh.verts[i];
       V3 p, n;
-      for (int j = 0; j < 4; ++j) {
-        if (v.weights[j] <= 0) {
-          continue;
-        }
-        const size_t b = std::min<size_t>(v.bones[j], pose.rot.size() - 1);
-        p = p + (pose.moved[b] + pose.rot[b] * (v.p - pose.origin[b])) *
-                    v.weights[j];
-        const V3& sc = model.bones[b].scale;
-        n = n + (pose.turn[b] * V3(v.n.x / sc.x, v.n.y / sc.y, v.n.z / sc.z)) *
-                    v.weights[j];
-      }
+      SkinVertex(model, pose, mesh, v, &p, &n);
       p = turn * (p * pose.overall);
       n = Normalize(turn * n);
       const double persp = kCameraDistance / (kCameraDistance - p.z);
@@ -633,6 +780,33 @@ std::shared_ptr<const ConsoleAvatarModel> PrepareConsoleAvatar(
   if (model->bones.empty()) {
     model->bones.push_back({});
   }
+  for (const HostAvatarBone& b : avatar.prop_bones) {
+    Bone bone;
+    bone.parent = b.parent < avatar.prop_bones.size() ? int(b.parent) : -1;
+    bone.rest =
+        V3(b.rest_position[0], b.rest_position[1], b.rest_position[2]);
+    bone.rest_rotation = QuatToMat({b.rest_rotation[0], b.rest_rotation[1],
+                                    b.rest_rotation[2], b.rest_rotation[3]});
+    model->prop_bones.push_back(bone);
+  }
+  const auto& animation = avatar.animation;
+  if (animation.frames && animation.body_bones == model->bones.size() &&
+      animation.prop_bones == model->prop_bones.size()) {
+    auto keys = [](const std::vector<kernel::xam::avatar::HostAnimationKey>&
+                       in,
+                   std::vector<Key>* out) {
+      out->reserve(in.size());
+      for (const auto& k : in) {
+        out->push_back({V3(k.position[0], k.position[1], k.position[2]),
+                        {k.rotation[0], k.rotation[1], k.rotation[2],
+                         k.rotation[3]}});
+      }
+    };
+    keys(animation.body, &model->body_keys);
+    keys(animation.prop, &model->prop_keys);
+    model->frames = animation.frames;
+    model->fps = animation.fps;
+  }
   double top = -1e9, bottom = 1e9;
   for (const auto& m : avatar.meshes) {
     if (m.component >= model->textures.size()) {
@@ -640,6 +814,7 @@ std::shared_ptr<const ConsoleAvatarModel> PrepareConsoleAvatar(
     }
     Mesh mesh;
     mesh.material = BuildMaterial(m, model->textures[m.component]);
+    mesh.prop = avatar.components[m.component].mask == 0x1000;
     mesh.verts.resize(m.positions.size());
     for (size_t i = 0; i < m.positions.size(); ++i) {
       Vertex& v = mesh.verts[i];
@@ -672,18 +847,19 @@ std::shared_ptr<const ConsoleAvatarModel> PrepareConsoleAvatar(
   if (model->meshes.empty()) {
     return nullptr;
   }
-  // The fit is for the posed figure: height and weight change its size.
-  const Pose pose = PoseAt(*model, 0, 0);
-  for (const Mesh& mesh : model->meshes) {
-    for (const Vertex& v : mesh.verts) {
-      double y = 0;
-      for (int j = 0; j < 4; ++j) {
-        const size_t b = std::min<size_t>(v.bones[j], pose.rot.size() - 1);
-        y += (pose.moved[b] + pose.rot[b] * (v.p - pose.origin[b])).y *
-             v.weights[j] * pose.overall;
+  // The fit is for the posed figure: height and weight change its size,
+  // and an animation (with its prop) may reach higher.
+  const int samples = model->frames ? 24 : 1;
+  for (int sample = 0; sample < samples; ++sample) {
+    const Pose pose =
+        PoseAt(*model, sample * model->frames / model->fps / samples, 0);
+    for (const Mesh& mesh : model->meshes) {
+      for (const Vertex& v : mesh.verts) {
+        V3 p, n;
+        SkinVertex(*model, pose, mesh, v, &p, &n);
+        top = std::max(top, p.y * pose.overall);
+        bottom = std::min(bottom, p.y * pose.overall);
       }
-      top = std::max(top, y);
-      bottom = std::min(bottom, y);
     }
   }
   model->top = top;

@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <map>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -161,11 +162,37 @@ struct HostAvatarBone {
   std::array<float, 4> rotation = {0, 0, 0, 1};
   std::array<float, 3> scale = {1, 1, 1};
 };
+// A key of an item's animation (block 1) for one bone: local to its
+// parent, on top of the rest pose (the position added to the rest offset,
+// the rotation after the rest rotation).
+struct HostAnimationKey {
+  std::array<float, 3> position = {};
+  std::array<float, 4> rotation = {0, 0, 0, 1};
+  std::array<float, 3> scale = {1, 1, 1};
+};
+// The animation an animated prop carries: the whole avatar (the stock
+// skeleton's bones) and the prop's own skeleton, a key per bone and frame.
+struct HostAvatarAnimation {
+  float fps = 30.0f;
+  uint32_t frames = 0;
+  uint32_t body_bones = 0, prop_bones = 0;
+  std::vector<HostAnimationKey> body;  // frames * body_bones
+  std::vector<HostAnimationKey> prop;  // frames * prop_bones
+};
 struct HostAvatar {
   std::vector<HostAvatarComponent> components;
   std::vector<HostAvatarMesh> meshes;
   std::vector<HostAvatarBone> bones;
+  // A prop with a skeleton of its own (component 0x1000): its bones, the
+  // meshes of that component skinned to them, and its animation.
+  std::vector<HostAvatarBone> prop_bones;
+  HostAvatarAnimation animation;
 };
+
+// Decodes the animation block (STRB block 1) of an item; |block| is the
+// block's body.
+bool DecodeHostAnimation(std::span<const uint8_t> block,
+                         HostAvatarAnimation* out);
 
 // STRBs of avatar items by asset id, for assets that aren't installed (the
 // awards a game ships, before they are earned).

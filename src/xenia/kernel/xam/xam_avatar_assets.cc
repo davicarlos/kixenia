@@ -496,6 +496,10 @@ std::optional<std::span<const uint8_t>> FindInstalledAsset(const uint8_t* id) {
 
 // The assets BuildHostAvatar was given, while it builds.
 const HostAssetMap* host_extra_assets = nullptr;
+// Set while the emulator's UI builds an avatar (BuildHostAvatar): props
+// with a skeleton of their own are then built like any other component,
+// for the UI to pose with the item's animation.
+bool host_build_props = false;
 
 // The STRB file of an asset: stock assets from the pack, titles' own assets
 // from guest memory (their IDs carry the address, see SetCustomAsset).
@@ -1946,9 +1950,11 @@ void RotationVectorToQuaternion(const float v[3], float q[4]) {
   q[3] = std::cos(angle);
 }
 
-bool ReadStockSkeleton(std::vector<Bone>* bones) {
-  std::span<const uint8_t> data(skinning_version < 2 ? kStockSkeletonV1
-                                                      : kStockSkeletonV2);
+// The block 5 stream (0x81970830): the count, the quantizations and a
+// record per bone. The stock skeleton is one; a prop's block 5 holds one
+// after a 0x1C byte header.
+bool ReadSkeletonStream(std::span<const uint8_t> data,
+                        std::vector<Bone>* bones) {
   BitReader bits(data);
   uint32_t count = bits.Read(0, 32);
   if (!count || count > kMaxBones) {
@@ -1986,6 +1992,13 @@ bool ReadStockSkeleton(std::vector<Bone>* bones) {
     }
   }
   return true;
+}
+
+bool ReadStockSkeleton(std::vector<Bone>* bones) {
+  return ReadSkeletonStream(skinning_version < 2
+                                ? std::span<const uint8_t>(kStockSkeletonV1)
+                                : std::span<const uint8_t>(kStockSkeletonV2),
+                            bones);
 }
 
 // 0x8196F260: each bone's child is the last bone that names it as parent,
@@ -2654,7 +2667,8 @@ X_HRESULT GetAssets(const uint8_t* manifest, uint16_t component_mask,
       if (built >= kMaxParts) {
         continue;
       }
-      if (xe::load_and_swap<uint16_t>(&part.record[0x10]) == kBodyComponent) {
+      if (xe::load_and_swap<uint16_t>(&part.record[0x10]) == kBodyComponent &&
+          !host_build_props) {
         XELOGW("Avatar: props with a skeleton (0x81966C98) aren't built");
         continue;
       }
@@ -2838,6 +2852,107 @@ void DecodeHostTexture(HostAvatarTexture* t) {
 
 }  // namespace
 
+namespace {
+
+// A list of tracks of an animation (the same lists LoadAnimation reads the
+// headers of): after its header, a key frame per frame, every track's
+// fields of non-zero width packed one after another, the bones in order
+// (the list's last entry first, as xam stores them) and for each one the
+// position, the rotation vector and the scale, x, y and z.
+bool DecodeAnimationTracks(std::span<const uint8_t> data, size_t header_size,
+                           uint32_t frames, uint32_t expected,
+                           std::vector<HostAnimationKey>* out) {
+  if (data.size() < header_size) {
+    return false;
+  }
+  BitReader header(data.subspan(0, header_size));
+  const uint32_t count = header.Read(0x20, 32);
+  if (count != expected || 0x40 + uint64_t(count) * 3 * 0x92 >
+                               uint64_t(header_size) * 8) {
+    return false;
+  }
+  // Per bone (in bone order) its three quantizations.
+  std::vector<BoneQuantization> quantizations(size_t(count) * 3);
+  uint64_t frame_bits = 0;
+  for (uint32_t k = 0; k < count; ++k) {
+    const uint32_t bone = count - 1 - k;
+    for (uint32_t j = 0; j < 3; ++j) {
+      BoneQuantization& q = quantizations[bone * 3 + j];
+      ReadBoneQuantization(header, 0x40 + (uint64_t(k) * 3 + j) * 0x92, &q);
+      for (uint32_t c = 0; c < 3; ++c) {
+        frame_bits += q.width[c];
+      }
+    }
+  }
+  if (header_size * 8 + frame_bits * frames > data.size() * 8) {
+    return false;
+  }
+  BitReader keys(data.subspan(header_size));
+  out->resize(size_t(frames) * count);
+  uint64_t at = 0;
+  for (uint32_t f = 0; f < frames; ++f) {
+    for (uint32_t bone = 0; bone < count; ++bone) {
+      HostAnimationKey& key = (*out)[size_t(f) * count + bone];
+      float v[3][3];
+      for (uint32_t j = 0; j < 3; ++j) {
+        DequantizeBoneVector(keys, &at, quantizations[bone * 3 + j], v[j]);
+      }
+      float q[4];
+      RotationVectorToQuaternion(v[1], q);
+      for (uint32_t c = 0; c < 3; ++c) {
+        key.position[c] = v[0][c];
+        key.scale[c] = v[2][c];
+      }
+      for (uint32_t c = 0; c < 4; ++c) {
+        key.rotation[c] = q[c];
+      }
+    }
+  }
+  return true;
+}
+
+}  // namespace
+
+bool DecodeHostAnimation(std::span<const uint8_t> block,
+                         HostAvatarAnimation* out) {
+  if (block.size() < 0x28) {
+    return false;
+  }
+  // The header 0x81977310 copies into the title's animation: frames, frames
+  // per second, the avatar's and the prop's bone counts, the third list's
+  // and the pairs' counts, where the lists end and the data's size.
+  BitReader header(block.subspan(0, 0x28));
+  const uint32_t frames = header.Read(0x00, 32);
+  const uint32_t fps_bits = header.Read(0x20, 32);
+  float fps;
+  std::memcpy(&fps, &fps_bits, 4);
+  const uint32_t body_bones = header.Read(0x40, 32);
+  const uint32_t prop_bones = header.Read(0x60, 32);
+  const uint32_t first = header.Read(0xC0, 32);
+  const uint32_t second = header.Read(0x100, 32);
+  const uint32_t size = header.Read(0x120, 32);
+  if (!frames || frames > 100000 || body_bones > kMaxBones ||
+      prop_bones > kMaxBones || first > second || 0x28 + size_t(size) >
+      block.size() || second > size) {
+    return false;
+  }
+  const auto data = block.subspan(0x28, size);
+  HostAvatarAnimation animation;
+  animation.frames = frames;
+  animation.fps = (fps > 0.0f && fps < 1000.0f) ? fps : 15.0f;
+  animation.body_bones = body_bones;
+  animation.prop_bones = prop_bones;
+  if (!DecodeAnimationTracks(data.subspan(0, first), 0xF6E, frames,
+                             body_bones, &animation.body) ||
+      (prop_bones &&
+       !DecodeAnimationTracks(data.subspan(first, second - first), 0xF6E,
+                              frames, prop_bones, &animation.prop))) {
+    return false;
+  }
+  *out = std::move(animation);
+  return true;
+}
+
 bool BuildHostAvatar(const uint8_t* manifest, HostAvatar* out,
                      const std::filesystem::path& package,
                      const HostAssetMap* extra_assets) {
@@ -2869,7 +2984,21 @@ bool BuildHostAvatar(const uint8_t* manifest, HostAvatar* out,
     }
   } restore{saved_version, saved_skinning, saved_mode};
   auto* memory = kernel_state()->memory();
-  constexpr uint16_t kAllComponents = 0x1FFF & ~kBodyComponent;
+  // A prop with a skeleton (0x1000) is built too, for its animation.
+  const uint8_t* prop_record = nullptr;
+  for (uint32_t i = 0, n = CountManifestParts(manifest); i < n; ++i) {
+    const uint8_t* record = manifest + kManifestParts + i * 0x20;
+    if (xe::load_and_swap<uint16_t>(record + 0x10) == kBodyComponent) {
+      prop_record = record;
+      break;
+    }
+  }
+  const uint16_t kAllComponents =
+      prop_record ? uint16_t(0x1FFF) : uint16_t(0x1FFF & ~kBodyComponent);
+  host_build_props = true;
+  struct ClearProps {
+    ~ClearProps() { host_build_props = false; }
+  } clear_props;
   uint32_t result_size = 0, gpu_size = 0;
   GetAssetsResultSize(kAllComponents, &result_size, &gpu_size);
   const uint32_t result = memory->SystemHeapAlloc(result_size, 0x10);
@@ -3007,6 +3136,41 @@ bool BuildHostAvatar(const uint8_t* manifest, HostAvatar* out,
         }
       }
       out->bones.push_back(host_bone);
+    }
+    // The prop's skeleton (block 5: a 0x1C byte header, then a skeleton
+    // stream like the stock one) and the animation (block 1).
+    if (prop_record) {
+      std::vector<StrbBlockView> blocks;
+      auto file = FindAsset(prop_record);
+      if (file && ParseStrb(*file, &blocks)) {
+        for (const auto& block : blocks) {
+          if (block.type == 5 && block.body.size() > 0x1C) {
+            std::vector<Bone> prop;
+            if (ReadSkeletonStream(block.body.subspan(0x1C), &prop)) {
+              for (const Bone& bone : prop) {
+                HostAvatarBone host_bone;
+                host_bone.parent = bone.parent;
+                for (uint32_t k = 0; k < 4; ++k) {
+                  if (k < 3) {
+                    host_bone.rest_position[k] = bone.position[k];
+                    host_bone.position[k] = bone.position[k];
+                  }
+                  host_bone.rest_rotation[k] = bone.rotation[k];
+                  host_bone.rotation[k] = bone.rotation[k];
+                }
+                out->prop_bones.push_back(host_bone);
+              }
+            }
+          } else if (block.type == kStrbBlockAnimation) {
+            if (!DecodeHostAnimation(block.body, &out->animation)) {
+              XELOGW("Avatar: the prop's animation couldn't be decoded");
+              out->animation = {};
+            }
+          }
+        }
+      }
+      XELOGI("Avatar: prop with {} bones, animation of {} frames",
+             out->prop_bones.size(), out->animation.frames);
     }
   }
   if (result) {

@@ -446,9 +446,26 @@ Essa ordem deixa as curvas suaves: o salto médio entre quadros é 0,026 da faix
 - os ossos 31/34 giram só em x (torção do antebraço);
 - a raiz (0) é a única com posição.
 
+**O adereço:**
+- **Esqueleto (bloco 5):** um cabeçalho de 0x1C bytes (tamanhos e contagens), depois um fluxo de esqueleto igual ao padrão (`ReadSkeletonStream`). O troféu tem 1 osso; a bola da Pixar tem 9.
+- **Posição:** não fica preso a um osso do avatar. A raiz anda no espaço do modelo, como a raiz do avatar.
+- **Chaves:** seguem a regra do avatar.
+  - Posição: deslocamento somado ao repouso local.
+  - Rotação: aplicada depois da rotação de repouso local, porque os ossos 5–8 da bola têm rotação de repouso e chave zero.
+
+**No painel (28/11):**
+- **Montagem:** `BuildHostAvatar` monta também o componente 0x1000 quando o manifesto o tem. Faz isso só no host, pela flag `host_build_props`; para os jogos, o `GetAssets` continua pulando o adereço.
+- **Leitura:** lê o bloco 5 e decodifica o bloco 1 com `DecodeHostAnimation`.
+- **Desenho:** `console_avatar_wx` toca a animação em laço, interpolando entre quadros (nlerp), e prende as malhas do adereço ao esqueleto dele. Com animação, a pose inventada e o aceno ficam de fora.
+- **Enquadramento:** amostra 24 quadros, para o adereço erguido caber.
+
+**Conferido em imagens:**
+- **Champ Trophy:** o avatar ergue o troféu e o segura pelas alças com as duas mãos.
+- **Pixar Adventurer:** o avatar brinca com a bola da Pixar e a chuta.
+
 **Falta:**
-- o conteúdo da lista C e dos pares;
-- como o esqueleto do bloco 5 prende o adereço à mão;
-- tocar isso no painel.
+- o conteúdo da lista C (3 trilhas de 2 quantizações: x/z e uma rotação em y, talvez a câmera) e dos pares;
+- começar a animação do quadro 0 quando o brinde é apontado (hoje entra no meio, pelo relógio do painel);
+- o avatar se desloca pelo movimento da raiz e pode sair das bordas do quadro.
 
 As 60 animações do pacote do sistema usam o mesmo bloco 1 e devem seguir o mesmo formato, o que daria ao painel a animação de espera de verdade.
