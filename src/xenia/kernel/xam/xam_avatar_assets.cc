@@ -2832,6 +2832,26 @@ bool BuildHostAvatar(const uint8_t* manifest, HostAvatar* out,
   if (!package.empty() && fallback_package.empty()) {
     fallback_package = package;
   }
+  // Built for the host: the stock skinning and coordinates, whatever the
+  // last title asked for in XamAvatarInitialize, and put back after.
+  uint32_t saved_version, saved_skinning, saved_mode;
+  {
+    std::lock_guard<std::mutex> lock(state_mutex);
+    saved_version = initialize_version;
+    saved_skinning = skinning_version;
+    saved_mode = coordinate_mode;
+    skinning_version = 2;
+    coordinate_mode = 1;
+  }
+  struct Restore {
+    uint32_t version, skinning, mode;
+    ~Restore() {
+      std::lock_guard<std::mutex> lock(state_mutex);
+      initialize_version = version;
+      skinning_version = skinning;
+      coordinate_mode = mode;
+    }
+  } restore{saved_version, saved_skinning, saved_mode};
   auto* memory = kernel_state()->memory();
   constexpr uint16_t kAllComponents = 0x1FFF & ~kBodyComponent;
   uint32_t result_size = 0, gpu_size = 0;

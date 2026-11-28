@@ -53,11 +53,14 @@ dword_result_t XamAvatarInitialize_entry(
     lpdword_t unk5,             // data segment ptr
     dword_t unk6                // flags - 0x00300000, 0x30, etc
 ) {
+  // xam 17559 (0x816755E8) has no case for the avatar editor here: it sends
+  // the parameters to the avatar app like any title's. The editor passes
+  // version 4 and coordinate mode 0, and without them its avatar was built
+  // with z the other way round, so it showed the inside of the figure.
+  avatar::SetInitializeParameters(coordinate_system, unk2);
   if (kernel_state()->title_id() == kAvatarEditorID) {
     return X_STATUS_SUCCESS;
   }
-
-  avatar::SetInitializeParameters(coordinate_system, unk2);
   return cvars::allow_avatar_initialization ? X_STATUS_SUCCESS : ~0u;
 }
 DECLARE_XAM_EXPORT1(XamAvatarInitialize, kAvatars, kImplemented);

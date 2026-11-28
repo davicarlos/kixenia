@@ -368,14 +368,28 @@ formatos e as texturas do rosto) e mostra a tela do editor.
 - O alvo de cor é 8_8_8_8 com MSAA 4×. A sombra é uma profundidade 24_8
   resolvida (tf15).
 
-**Defeito:** o avatar sai quase branco, com manchas cor de pele em triângulos
-(rosto, mangas, barra da calça).
-- Conferido como certo:
-  - os vértices que a GPU recebe são idênticos byte a byte aos do `GetAssets`;
-  - as matrizes dos ossos formam uma pose coerente;
-  - o mesmo avatar desenhado no host com as fórmulas acima sai certo;
-  - com `async_shader_compilation=false` o defeito é igual.
-- Avisar a GPU depois do `GetAssets` (commit 451f9a005) não mudou nada.
-- O defeito está na execução desses shaders pela GPU emulada. Suspeitas: a
-  leitura da profundidade 24_8 como textura no mapa de sombra (as manchas) e
-  a amostragem das texturas difusas (o branco).
+**Defeito (corrigido no commit seguinte a 995ddcf0e):** o avatar saía quase
+branco, com manchas cor de pele em triângulos (rosto, mangas, barra da calça).
+
+**Causa:** o `XamAvatarInitialize` do emulador retornava cedo para o título do
+editor (0x584D07D1) sem guardar os parâmetros. O xam 17559 (0x816755E8) não
+tem esse caso especial. O editor passa versão 4 e modo de coordenadas 0, e
+sem isso o `GetAssets` montava o avatar com o z invertido.
+
+**Efeito na tela:** com o z invertido, o descarte de faces traseiras tirava
+as faces mais próximas da câmera. Sobrava a frente vista por dentro, e as
+camadas internas ganhavam no teste de profundidade: o corpo sobre a camisa,
+o interior da boca sobre o rosto. Com o brilho de borda no máximo nessas
+faces, o avatar ficava branco.
+
+**Como foi achado:**
+- Desligar a sombra (b128) não mudava nada.
+- Com as texturas pintadas de vermelho, o avatar ficava salmão: as texturas
+  eram lidas e um termo claro se somava por cima.
+- Sem o brilho de borda, aparecia o corpo por cima das roupas.
+- O estado de profundidade chegava intacto (LEQUAL, escrita ligada).
+- Uma rasterização na CPU com os buffers reais de cada desenho mostrava a
+  camisa por cima do corpo, mas vista de costas.
+
+**Correção:** o `XamAvatarInitialize` sempre guarda os parâmetros. O
+`BuildHostAvatar` do painel monta no modo do host e restaura o anterior.
