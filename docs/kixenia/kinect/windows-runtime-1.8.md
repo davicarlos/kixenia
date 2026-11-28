@@ -1038,6 +1038,11 @@ Com exposição manual, grava 0x09, 0x2D, 0x2B = 0x2E e 0x2C (0x80155024–0x801
    - No Kinect 1473 de verdade: firmware 5.1 build 4, conjunto de registradores de cor 4 e pronto já na primeira consulta.
    - A versão e o conjunto ficam em `UsbCameraCalibration`, para o item 5.
 5. **PsCam código 13** (`src/xenia/kernel/xboxkrnl/xboxkrnl_pscam.cc:202-208` e :598-602): estrutura de 0x18 bytes com os campos e o BCD de 9.1, e 0xC00000A3 antes da identificação. Sem sensor, manter 5.1 e um u16 +8 coerente (≥ 0x201).
+
+   **Feito** (`src/xenia/kernel/util/kinect_version.h`). O código 13 devolve os 18 bytes de 0x8014CC78 a partir da versão que o GM 0x00 leu.
+   - Sem versão lida, usa a de um 1473 (5.1 build 4, u16 +8 = 0x205).
+   - Diferença do console: o Kixenia sempre responde, sem o 0xC00000A3.
+   - O Kinect Adventures e o Dance Central 3 chamam o código 13 com um buffer zerado de pelo menos 32 bytes.
 6. **`XamNuiGetFanRate`** (`src/xenia/kernel/xam/xam_nui.cc:53` e :417-426): ler o registrador 0x2FB (ou 0x102 se a versão for < 0x201) e escalar para no máximo 100, não o 0x838.
 7. **Formato da profundidade** (`xboxkrnl_pscam.cc:596` e o tratamento do código 24): honrar o código 33 (empacotado 0x67200 contra 16 bits), o campo +4 do código 24 (mm pela tabela da seção 7) e os códigos 30 e 4.
 8. **Modo de cor** (`xboxkrnl_pscam.cc:594`, código 27, e código 1): honrar os modos 0, 1 e 3 (listas 0x8017C688/0x8017C6A0) e não abrir o EP 0x81 no modo 0.

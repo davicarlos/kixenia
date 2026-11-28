@@ -38,6 +38,7 @@
 #include "xenia/kernel/kinect/kinect_device.h"
 #include "xenia/kernel/nui.h"
 #include "xenia/kernel/util/depth_table.h"
+#include "xenia/kernel/util/kinect_version.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 #include "xenia/kernel/xthread.h"
@@ -93,9 +94,7 @@ enum PsCamStream : uint32_t {
 };
 
 // Titles test for version 5 with a nonzero minor before using the
-// registration reply (4D53090F at 0x82F4BE38).
-constexpr uint8_t kDriverVersionMajor = 5;
-constexpr uint8_t kDriverVersionMinor = 1;
+// registration reply (4D53090F at 0x82F4BE38): a Kinect 1473 reports 5.1.
 
 constexpr uint32_t kNoCompletionRoutine = 0xFFFFFFFF;
 constexpr uint32_t kFrameWidth = 640;
@@ -199,13 +198,16 @@ struct X_PSCAM_COLOR_SETTINGS_REQUEST {
 };
 static_assert_size(X_PSCAM_COLOR_SETTINGS_REQUEST, 0x78);
 
+// Code 13 (17559, 0x8014CC78) writes 18 bytes from +4: the firmware
+// version GM 0x00 read (util::kinect_version::PsCamVersionReply).
 struct X_PSCAM_VERSION_REQUEST {
   xe::be<uint32_t> code;
   uint8_t major;
   uint8_t minor;
-  uint8_t unknown_06[2];
+  uint8_t version[16];
+  uint8_t unknown_16[2];
 };
-static_assert_size(X_PSCAM_VERSION_REQUEST, 0x8);
+static_assert_size(X_PSCAM_VERSION_REQUEST, 0x18);
 
 // Color-depth registration. 4D53090F (0x82F4B840) reads the 29 words and the
 // shift parameters at the end; the block between isn't read by any title.
@@ -596,9 +598,19 @@ class CameraService {
       case PsCamCode::kUnknown33:
         return X_STATUS_SUCCESS;
       case PsCamCode::kVersion: {
+        // The camera's own version, or a Kinect 1473's when it wasn't read.
+        // The console fails the code with 0xC00000A3 until GM 0x80 is
+        // answered (ctx+5004); here a version is always there.
+        namespace kv = kernel::util::kinect_version;
+        const auto& calibration = device_->camera()->calibration();
+        kv::FirmwareVersion firmware = kv::DefaultFirmwareVersion();
+        if (calibration.has_firmware_version) {
+          std::memcpy(firmware.data(), calibration.firmware_version.data(),
+                      firmware.size());
+        }
+        const auto reply = kv::PsCamVersionReply(firmware);
         auto version = Guest<X_PSCAM_VERSION_REQUEST>(request_ptr);
-        version->major = kDriverVersionMajor;
-        version->minor = kDriverVersionMinor;
+        std::memcpy(&version->major, reply.data(), reply.size());
         return X_STATUS_SUCCESS;
       }
       case PsCamCode::kRegistration:
