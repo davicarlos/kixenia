@@ -19,6 +19,7 @@
 #include "xenia/hid/kinect/usb_camera.h"
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cstdlib>
@@ -32,6 +33,7 @@
 #include "xenia/base/mutex.h"
 #include "xenia/base/platform.h"
 #include "xenia/base/threading.h"
+#include "xenia/kernel/util/kinect_register_lists.h"
 #include "xenia/kernel/util/kinect_stream_parser.h"
 
 #include "third_party/libusb/libusb/libusb.h"
@@ -300,21 +302,13 @@ class UsbCameraLibusb : public UsbCamera {
     // Starting the color sensor while the depth stream is already running
     // makes the camera send a burst of packets whose 'RB' header is shifted
     // or cut, which costs frames at startup.
-    if (!WriteRegisters({{0x105, 0x00},     // Projector auto-cycle off.
-                         {0x06, 0x00},      // Stop depth.
-                         {0x12, 0x03},      // 11-bit packed depth.
-                         {0x13, 0x01},      // 640x480.
-                         {0x14, 0x1E},      // 30 fps.
-                         {0x06, 0x02},      // Start depth.
-                         {0x17, 0x00}})) {  // Depth mirroring off.
+    // The kernel 17559's lists (kinect_register_lists.h): the depth one
+    // leaves depth mirroring (0x17) as the firmware has it.
+    if (!WriteRegisters(kernel::util::kKinectDepthStartRegisters)) {
       XELOGE("Kinect: cannot start the depth stream");
       return false;
     }
-    if (!WriteRegisters({{0x0C, 0x00},      // Bayer.
-                         {0x0D, 0x01},      // 640x480.
-                         {0x0E, 0x1E},      // 30 fps.
-                         {0x05, 0x01},      // Start color.
-                         {0x47, 0x00}})) {  // Color mirroring off.
+    if (!WriteRegisters(kernel::util::kKinectColorStartRegisters)) {
       XELOGE("Kinect: cannot start the color stream");
       return false;
     }
@@ -515,6 +509,17 @@ class UsbCameraLibusb : public UsbCamera {
       xe::threading::Sleep(kReplyPollInterval);
     }
     return -1;
+  }
+
+  template <size_t N>
+  bool WriteRegisters(
+      const std::array<kernel::util::KinectRegisterWrite, N>& writes) {
+    for (const auto& w : writes) {
+      if (!WriteRegisters({{w.reg, w.value}})) {
+        return false;
+      }
+    }
+    return true;
   }
 
   bool WriteRegisters(

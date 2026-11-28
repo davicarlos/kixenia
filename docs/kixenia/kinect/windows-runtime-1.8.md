@@ -1022,7 +1022,7 @@ Com exposição manual, grava 0x09, 0x2D, 0x2B = 0x2E e 0x2C (0x80155024–0x801
    - 05←0 antes da cor;
    - gravar os registradores **antes** de `StartIso`.
 
-   **Feito em parte:** os registradores agora vão antes de `StartIso` (ver o item 1). A lista igual à do 0x8017C6B8 e o 05←0 ainda faltam.
+   **Feito.** As listas estão em `src/xenia/kernel/util/kinect_register_lists.h`: profundidade igual à de 0x8017C6B8 (11 pares, sem o 0x17) e cor no modo 1 igual à de 0x8017C688 (com o 05←0). Os registradores vão antes de `StartIso` (ver o item 1). Lidos de volta no Kinect 1473: 02=0, 16=1, 17=0 (o padrão do firmware já é sem espelhamento), 18=0, 24=1, 2D=1, 105=0, 47=0, com 30 fps nos dois streams.
 4. **`Initialize`**:
    - mandar GM 0x00 e 0x80 (`SendCommand`, :486) antes do `ReadCalibration` e guardar as respostas;
    - depois, um laço com GM 0x8D até o bit 0x00080000, com 800 ms entre as tentativas, limite e aviso no log;
