@@ -565,7 +565,7 @@ Mecanismo [PROVADO]:
   - 0x8D (0x8015619C);
   - 0x02, leitura de registrador (0x801561E8);
   - **0x95**: lote de registradores (0x80152A70–0x80152AF0, `li 9,-27392` = 0x9500). O payload é uma contagem seguida de pares `{reg | 0x8000 para escrita, valor}`, até 12 por lote. A fila fica em `ctx+6492` e cabe 46 entradas (0x80152960 enfileira leituras, 0x80152988 enfileira escritas);
-  - **o kernel não tem envio de GM 0x03** (escrita simples de registrador).
+  - ~~o kernel não tem envio de GM 0x03~~ **[CORRIGIDO na seção 9.2]**: o kernel envia GM 0x03 um par por vez, com o cabeçalho constante `li 9,768` (0x801528A8/0x80152838), pelas listas 0x8017C6B8 (profundidade), 0x8017C688 e 0x8017C6A0 (cor). A varredura anterior só olhou os construtores que trocam os bytes do comando recebido.
 
 **Comparação com `usb_camera_libusb.cc`** (`Initialize` e `ReadCalibration`):
 
@@ -577,7 +577,7 @@ Mecanismo [PROVADO]:
 | 0x16 na ordem 0x00, 0xC0, 0x40 | na ordem 0x40, 0x00, 0xC0 | mesmos dados. A ordem não deve importar [DEDUÇÃO] |
 | GM 0x8D em laço até o bit 0x80000 (800 ms entre as tentativas) | **não espera** | [DEDUÇÃO] é um bit de "pronto" do sensor (projetor ou pipeline de profundidade). O Kixenia escreve os registradores e liga os streams sem essa espera |
 | 3 tentativas por passo | uma tentativa | |
-| registradores por lote GM 0x95, num mapa próprio (abaixo) | GM 0x03 um a um, no mapa do Windows e do libfreenect (0x105, 0x06, 0x12, 0x13, 0x14, 0x17, 0x0C, 0x0D, 0x0E, 0x05, 0x47) | o Kixenia funciona num Kinect real com o mapa do Windows (seção 7). Não está provado se o firmware trata os dois mapas como o mesmo espaço |
+| GM 0x03 um a um pelas listas 0x8017C6B8/0x8017C688/0x8017C6A0 (mesmo mapa do Windows) **e** lote GM 0x95 no mapa do sensor de cor (corrigido na seção 9.2) | GM 0x03 um a um, no mapa do Windows e do libfreenect (0x105, 0x06, 0x12, 0x13, 0x14, 0x17, 0x0C, 0x0D, 0x0E, 0x05, 0x47) | o Kixenia funciona num Kinect real com o mapa do Windows (seção 7). Não está provado se o firmware trata os dois mapas como o mesmo espaço |
 | arquivo 0x3E00 na flash (via xam) | não lê | ver 8.1 |
 
 ### 8.3 Registradores 0x15 e 0x2EF no Xbox
@@ -585,7 +585,7 @@ Mecanismo [PROVADO]:
 [PROVADO] **O kernel 17559 não grava nenhum dos dois**:
 - **Implementação 2** (tabela de funções 0x8017CCC4): as 46 chamadas aos enfileiradores 0x80152988 (escrita) e 0x80152960 (leitura) têm o registrador constante (`li r4`). São 0x01, 0x02, 0x03, 0x04, 0x07, 0x08, 0x09, 0x0B, 0x0D, 0x21, 0x2B–0x2E, 0x105, 0x106, 0x125, 0x147, 0x153–0x158, 0x19D, 0x226, 0x227, 0x22E, 0x22F, 0x237–0x239, 0x23B, 0x257, 0x258, 0x25B–0x25D. Nenhum é 0x15 nem 0x2EF.
 - **Implementação 4** (0x8017CBEC): usa uma lista de entradas de 6 bytes (0x80155678 = escrita de 16 bits; 0x80155600 = escrita indireta de 8 bits por 0xFF80/0xFF81; 0x80155570 e 0x801555B8 = leituras por 0xFF83 e 0xFF82, a mesma janela do GM 0x96 do Windows). Só aparecem registradores do ISP (≥ 0x3000 e 0xFFxx). As tabelas 0x8017C7F8, 0x8017C830, 0x8017CA18, 0x8017CAA8 e 0x8017CAD0 não têm nenhum registrador < 0x1000.
-- Não há `li rX, 0x2EF` em 0x80148000–0x80160000, nem construtor de GM 0x03 no kernel.
+- Não há `li rX, 0x2EF` em 0x80148000–0x80160000. ~~nem construtor de GM 0x03 no kernel~~ **[CORRIGIDO na seção 9.2]**: há o emissor de listas GM 0x03 em 0x801528A8, mas nenhuma das três listas contém 0x15 nem 0x2EF, então a conclusão desta seção continua de pé.
 - No xam, a única escrita GM 0x03 (por 0x81984F88, chamada em 0x817FCC18) grava o **registrador 0x102**.
 
 **O Kixenia também não grava** 0x15 nem 0x2EF (as listas de `WriteRegisters` estão em `usb_camera_libusb.cc:310–325`). Nesse ponto ele **coincide com o console**: os dois deixam o sensor nos valores padrão do firmware.
@@ -599,7 +599,7 @@ Mecanismo [PROVADO]:
 ### 8.4 Os 4 bytes não usados da resposta 0xC0 no Windows
 
 [PROVADO] **O Windows não pede o parâmetro 0xC0**:
-- No `kinectcamera.sys`, o montador do GM 0x16 (RVA 0x670) tem **uma única chamada**, em RVA 0x2811, com ParamID **0x40** (`mov $0x40, %r8d` em 0x127FE na VA). Não há outro caminho que monte o comando 0x16.
+- No `kinectcamera.sys`, o montador do GM 0x16 (RVA 0x670) tem **uma única chamada**, em RVA 0x2811. ~~com ParamID 0x40~~ **[CORRIGIDO na seção 9.1]**: três ParamIDs chegam a essa chamada, 0x00 (0x126BD/0x126C0), 0x40 (0x127FE) e 0x06 (0x12E76). O **0xC0 continua ausente**, e a conclusão abaixo não muda.
 - O passthrough de GM cru (IOCTL 0x22003C) **não é usado** pelo runtime: a constante 0x0022003C não aparece no `Kinect10.dll` x64, no x86, no `kinectcamera.sys` nem no `KinectManagementService.exe`. A lista de IOCTLs imediatos do `Kinect10.dll` x64 vai de 0x22000C a 0x2200A8 sem o 0x22003C.
   - O "`ReadParametersFromDevice`" da tabela 2.6 é a leitura por 0x220058, 0x22005C e 0x220060, não o passthrough. A marca [DED] daquela linha fica refutada.
 - A sequência de bytes do payload `{0xC0, 0, 1, 30, 0}` também não aparece em nenhum dos quatro binários.
@@ -618,3 +618,413 @@ Mecanismo [PROVADO]:
   - o que significam a resposta do GM 0x80 e o bit 0x80000 do GM 0x8D;
   - por que o kernel usa um mapa de registradores (GM 0x95) diferente do mapa do Windows;
   - os 4 bytes da resposta 0xC0.
+
+## 9. Sequenciador, registradores, streams e modelos (continuação)
+
+Kernel 17559 (base 0x80040000), xam 17559 (base 0x815F0000), `kinectcamera.sys` 1.6.0.476 (ImageBase 0x10000), `Kinect10.dll` x64 (ImageBase 0x180000000). Entram aqui só os achados com status PROVADO ou DEDUÇÃO depois da verificação cruzada. **Foram descartados 3 achados REFUTADOS**, todos sobre streams: o cabeçalho dividido entre pacotes ISO que seria acumulado em `state+24`, o contador de quadros incrementado "em todo início" e o callback de trace do "código 16". Quando a verificação corrigiu um detalhe, o texto abaixo já traz a versão corrigida.
+
+Correções nas seções anteriores (marcadas no próprio texto):
+- **8.2 (linha do GM 0x03 e tabela) e 8.3:** o kernel envia, sim, GM 0x03 (ver 9.2).
+- **8.4:** o montador do GM 0x16 do Windows recebe três ParamIDs, não um (ver 9.1).
+
+### 9.1 Sequenciador: GM 0x00, 0x80 e 0x8D
+
+**Montador comum** [PROVADO]. Os três comandos saem pelo montador sem payload 0x8014E8D8, que:
+- faz `memset` de 1024 bytes;
+- grava 'GM' (`li 9,18253` = 0x474D em 0x8014E908) e a contagem 0 em +2 (0x8014E910);
+- grava o comando com os bytes trocados (bswap16) em +4 (0x8014E900–0x8014E918).
+
+Os pontos de envio são o passo 0 (0x8015203C, `li 4,0`), o passo 1 (0x8015206C, `li 4,128`) e os passos 7/8 (0x801520E4, `li 4,141`). O parser 0x80151B70 lê o tamanho em +1026 deslocado 1 bit (0x80151B90/0x80151B98), lê os dados a partir de +1034 (0x80151BF8) e converte de LE para BE com `lhbrx`/`lwbrx`.
+
+**GM 0x00 (versão).**
+- [PROVADO] A resposta precisa ter ≥ 18 bytes (0x80151BF0). Mapeamento, com os dados LE contados a partir do fim do status (0x80151C08–0x80151C54):
+
+  | Resposta | Destino no ctx |
+  |---|---|
+  | byte 0 | `+593` |
+  | byte 1 | `+592` |
+  | u16 +2 | `+594` |
+  | u32 +4 | `+596` |
+  | u16 +8 | `+600` |
+  | byte 12 / byte 13 | `+604` / `+605` |
+  | u16 +14 | `+606` |
+  | u16 +16 | `+608` |
+
+- [DEDUÇÃO] O u16 +10 nem é lido nem é guardado: o parser só calcula os offsets +0, +2, +4, +8, +12, +13, +14 e +16. `ctx+602` não tem nenhum escritor no kernel. Uma varredura D-form de 0x80040000 a 0x801B0000 só acha o `lhz 602(r30)` em 0x8014CCB4. Os bytes de +18 em diante são ignorados.
+- [PROVADO] O Windows manda o mesmo comando e usa o mesmo layout:
+  - o roteiro de inicialização em `.data` RVA 0xA348 é `02 06 07 06 04 20 4B 22 00`, armado em 0x3C6EC. Decodificado: GM 0x00 → GM 0x01 → GM 0x06 {3} → GM 0x01 → GM 0x16/0x00 → GM 0x16/0x40 → GM 0x16/0x06 → GM 0x04 {0};
+  - o parser em 0x1122B–0x11298 copia +0 → 0x6AB, +1 → 0x6AA, +2 → 0x6AC, +4 → 0x6AE, +8 → 0x6B2, +12/13 → 0x6B6/0x6B7, +14 → 0x6B8 e +16 → 0x6BA. Ele também pula o +10 e nunca escreve em 0x6B4;
+  - o IOCTL 0x220038 (0x3D924/0x3D9A8) devolve 18 bytes a partir de +0x6AA;
+  - o `Kinect10.dll` lê esses bytes (0x1800BFFD6, tamanho 0x14) e os copia para o início do bloco de calibração de 0x3138 bytes (0x1800C05ED–0x1800C05FF).
+
+**PsCam código 13 (versão)** [PROVADO]. Fica em 0x8014CC78, que é a entrada 13 da tabela 0x8014CA90 (em 0x8014CAC4).
+- Exige ctx ≠ 0 e `ctx+5004 ≠ 0`. Sem isso devolve **0xC00000A3** (0x8014CDA8).
+- Escreve 22 bytes (+4…+21), em BE:
+
+  | Saída | Valor |
+  |---|---|
+  | +4 | byte 1 da resposta |
+  | +5 | byte 0 |
+  | +6 | u16 +2 |
+  | +8 | u32 +4 |
+  | +12 | u16 +8 |
+  | +14 | `ctx+602` (sempre 0) |
+  | +16 | BCD(byte 12) |
+  | +17 | BCD(byte 13) |
+  | +18 | BCD(hi)·100 + BCD(lo) do u16 +14 |
+  | +20 | BCD(hi)·100 + BCD(lo) do u16 +16 |
+
+  O BCD de um byte é `(b>>4)·10 + (b&15)` (0x8014CCBC–0x8014CDA0).
+- [DEDUÇÃO] Nomes dos campos, pelo `XnVersions` do OpenNI e não pelo binário: {minor, **major**, build, chip, FPGA, system}, seguidos de data e hora da build. O +4 é o major: o comentário em `xboxkrnl_pscam.cc:93-94` diz que o 4D53090F testa major 5 com minor ≠ 0.
+
+**Quem usa o código 13 no xam** [PROVADO]:
+1. 0x817FA3F4/0x817FA400 compara os campos de data (+16/+17/+18/+20 → `lbz 145/144`, `lhz 146/148`) com três u32 do McaDeviceRequest código 2 (0x81982DB0, 96 bytes; `li 7,2` em 0x81982DDC). Com o resultado, escolhe um código de estado de 1 a 8 e formata uma linha com `_snprintf` (0x817FA710), usando o formato em 0x8160C2B4 (`K:%02d:...:%12s`). As strings vizinhas são `NATALDEVICEPACKAGE` e `natal\fwversions.txt`.
+2. 0x817FAAB8–0x817FAAD0 copia 5 palavras da resposta para um campo com marca 4. A marca 3 (0x817FAAF8) é o mesmo campo +224 num caminho alternativo, não um registro irmão.
+3. 0x819851AC–0x81985224 usa o código 13 só como sonda de "pronto" e depois manda GM cru 0x05 com 2 bytes de resposta, testando se ela vale 10.
+
+[DEDUÇÃO] Essa comparação verifica se o firmware da câmera, o do áudio e o pacote `fwversions.txt` são consistentes.
+
+**Limiares do u16 +8 (`ctx+600`)** [PROVADO]:
+- (a) **Código 46** (0x8014C8A8, entrada 46 → 0x8014D04C → `bl` em 0x8014D05C). O seletor no pedido +4 decide:
+
+  | Seletor | Resultado |
+  |---|---|
+  | < 1 | tabela de 4 bytes (0x8017C510 ou +4) |
+  | 1 | tabelas +8/+96/+168/+256 (72 ou 84 bytes), conforme `ctx+600 ≥ 0x201` e `ctx+6452` |
+  | 256 | +328/+344 (16 bytes) |
+  | outro | 0xC000000D |
+
+  O xam chama o código 46 em 0x816F9B68 e 0x816F9BC4.
+- (b) **Propriedade 2104 (ventoinha).** Lê por GM 0x02 o registrador **0x2FB** se a versão for ≥ 0x201, senão **0x102** (0x801561C4–0x801561E4; `bl 0x8014E938` com r4 = 2). Depois escala o valor (0x80155B90–0x80155BF8): com 0x102, o valor 1 vira 100; com 0x2FB, (v+50)/100. Nos dois casos limita a 100.
+- (c) **Tabelas de 2100/2101/2105.** Abaixo de 514 usa a base, de 514 a 515 usa +36, de 516 em diante usa +72 (0x80155C08, 0x80155C78).
+
+**GM 0x80 (passo 1)** [PROVADO].
+- Exige ≥ 16 bytes (0x80151C5C). Guarda u32 +0 → `+610`, u16 +4 → `+614` e u16 +6…+14 → `+616…+624`.
+- Pelo u16 +4:
+  - **2** → 0x801548B0 (`ctx+7648 = 0x8017CCC4`), `ctx+378 = 1`, `ctx+498 = 0`;
+  - **4** → 0x801531F0 (`ctx+7648 = 0x8017CBEC`, mais 6456 = 140, 6460 = 128, 6462 = 128, 6466 = 217), `ctx+378 = 0`, `ctx+498 = 2`;
+  - outro valor: não instala nenhuma tabela.
+- Em todos os casos grava `ctx+5004 = 1` (0x80151CD8/0x80151CFC), o que libera os códigos 13 e 46.
+- Fora o u16 +4, nenhum campo é lido de volta (varredura D-form do kernel inteiro). Os bytes 378/498 são os modos de saúde do 'RB' (ver 9.3).
+- [DEDUÇÃO] O u16 +4 é o tipo do sensor de cor. A implementação 2 programa registradores no layout do MT9M111/112 (Kinect 1414). A implementação 4 programa variáveis no espaço do MT9M114: 0x80152BC4 grava 0xC80E = 500 e 0x80152BD4 grava 0xC810 = 600. O nome dos sensores vem de datasheets externos.
+
+**GM 0x8D (passos 7, 8 e 9)** [PROVADO].
+- O passo 7 (0x801520CC) grava `KeTimeStampBundle.TickCount` (`*(0x801B0EE0+16)`, export 173) em `ctx+512`, força o passo 8 e envia o 0x8D com timeout de 1000 ms.
+- O parser do passo 8 (0x80151F30) exige ≥ 18 bytes. Com o bit **0x00080000** do u32 LE +0 ligado vai ao passo 10; senão vai ao passo 9.
+- O passo 9 (0x801520EC → 0x80150D18) grava `ctx+560 = 3` e arma `UsbdSetTimer(ctx+536, 800)`. Na expiração, 0x80150CE0 zera a palavra de status (+1536) e o parser do passo 9 volta ao 8 (`li 27,8` em 0x80151F6C).
+- Uma resposta curta ou com erro repete o mesmo passo até 3 vezes e depois falha com 0xC000009C (0x80151F94–0x80151FB4).
+- **Não há limite de voltas 8↔9**: o único acesso a `512(r31)` é o `stw` em 0x801520DC. O TickCount relido em 0x80151F58–0x80151F64 vai para uma variável de pilha morta.
+
+**Campos do 0x8D pelo código 20 (ler propriedade)** [DEDUÇÃO].
+- Na tabela 0x80155FA8 (id − 2001):
+  - 2001–2031 → 0x8015614C (GM 0x83);
+  - 2100–2103 e 2105 → 0x80156194 (GM 0x8D);
+  - 2104 → 0x801561C4.
+- O parser 0x80155E48 não verifica o tamanho (os 18 bytes vêm do 0x80151F30). Ele lê:
+
+  | Propriedade | Origem | Conversão |
+  |---|---|---|
+  | 2100 | byte do u16 +8 | tabela 0x80155C78 |
+  | 2101 | byte do u16 +10 | tabela 0x80155C08 |
+  | 2102 | bit 1 do u32 +0 | — |
+  | 2103 | s16 +14 | `extsh` |
+  | 2105 | byte do u16 +16 | tabela 0x80155C08 |
+
+- Valores ≥ 255 devolvem 0xC000009C (0x80155ED4). O u32 +0 cobre os bytes 0–3, então o byte +2 (onde fica o bit 0x80000) é lido. Os bytes +4…+7 e +12/+13 não são lidos.
+- A implementação 2 recusa a propriedade 2105 (0x80154880–0x801548A8). A implementação 4 recusa 2006 e 2008–2012 (0x801531C0–0x801531EC).
+- As curvas têm 17 pontos e são interpoladas por `(t[i]·(16−f) + t[i+1]·f + 8) >> 4` (0x80155C40–0x80155C70):
+
+  | Propriedade | Variantes (do primeiro ao 17º ponto) |
+  |---|---|
+  | 2100 | 603→320, 735→187, 604→258 |
+  | 2101/2105 | 1028→51, 1150→64, 1034→54 |
+
+  O 0 que aparece em seguida é preenchimento: nunca é indexado, porque b < 255.
+- [DEDUÇÃO] As curvas são temperaturas (NTC); o bit 0x80000 indicaria "emissor estável" e o bit 1 um alarme. O xam lê a 2102 como booleano e a grava no global 0x81AD1408 (0x817FCFA4–0x817FCFD4). Também empacota 2100/2101/2102/2104 num u64 de telemetria (0x816B6660–0x816B6780). `XamNuiGetFanRate` (0x816F9BF0) é a propriedade 2104.
+
+**O Windows não manda GM 0x80 nem GM 0x8D** [PROVADO].
+- 'GM' (0x4D47) só aparece em 10 montadores (0x106BD … 0x12302). Cada montador sem payload ou de 1 palavra tem um único ponto de chamada:
+  - 0x12718 → 0x10AF8: cmd 0 e cmd 1;
+  - 0x1262E → 0x10720: cmd 6 {3} e cmd 4 {0};
+  - 0x11F94 → 0x107B4: cmd 0x22;
+  - 0x130BB → 0x10B74: cmd 3.
+- Nenhum desses caminhos leva 0x80 nem 0x8D. A string `Chip:` do `Kinect10.dll` (0x22D06) pertence ao handshake de segurança.
+- [PROVADO] O montador do GM 0x16 (0x10670) tem um único ponto de chamada (0x12811), mas recebe três ParamIDs:
+  - **0x00**: estado 04 → `+0x6BC` (0x1116E);
+  - **0x40**: estado 0x20 → `+0x6BE…`;
+  - **0x06**: estado 0x4B. Lê quatro floats em +0x492…+0x49E; os de 0x492 e 0x49A são multiplicados por `[0x195DC]`. Os resultados vão para `+0x39C0…+0x39CC` (0x10F18–0x10F72).
+- [DEDUÇÃO] Pela nomenclatura do OpenNI, o GM 0x01 seria KEEP_ALIVE e o GM 0x06 {3} seria SET_MODE/SOFT_RESET.
+- [PROVADO] A espera do Windows é genérica: até 80.000 leituras IN (0x13880; contador `+0x3998` em 0x114EA/0x1155E). Uma falha só gera o trace 0x63 e avança `ctx+0x80` (0x130D1/0x13110), sem repetir o comando.
+
+### 9.2 Registradores: GM 0x03 e GM 0x95
+
+**O kernel envia GM 0x03** [PROVADO]. O emissor 0x801528A8:
+- grava `li 8,512` em +2 (2 palavras) e `li 9,768` em +4 (comando 3 no fio);
+- copia `{reg, valor}` da lista, com os bytes trocados, para +8/+10;
+- avança a lista em 4 e decrementa `ctx+580`.
+
+O parser 0x801527F8 repete o envio até a contagem zerar e então chama `ctx+584`. Cada par tem timeout de 1000 ms (0x80150CC8).
+
+**Lista de profundidade** [PROVADO] (0x8017C6B8, chamada em 0x801503C8–0x801503EC quando `ctx+520 == 3`, com `ctx+7756 = 1`):
+
+`06←0, 12←3, 13←1, 14←1E, 16←1, 18←0, 02←0, 105←0, 24←1, 2D←1, 06←2`
+
+- Com `ctx+520 == 0`, só o primeiro par vai (0x80150404–0x80150420).
+- Com outro valor, devolve 0xC000000D.
+- O par {06,0} em 0x8017C6E4 não tem referência.
+- **O kernel não grava 0x17.**
+
+**Listas de cor** [PROVADO], 6 pares, escolhidas por `ctx+516` em 0x801502E4–0x80150328:
+
+| Modo | Lista |
+|---|---|
+| 1 (0x8017C688) | `05←0, 0C←0, 0D←1, 0E←1E, 05←1, 47←0` |
+| 3 (0x8017C6A0) | `05←0, 0C←5, 0D←1, 0E←0F, 05←1, 47←0` |
+| outro | nenhuma escrita (vai direto para 0x801501E8) |
+
+Com o modo 0, o EP 0x81 nem é aberto (0x80150144).
+
+**Disparo e sequência de início.**
+- [PROVADO] Na fila de trabalho (tabela 0x8014D234/0x8014D24C):
+  - o código 1 vai para 0x801505D0, com (profundidade = 3, cor = 1);
+  - o código 27 vai para 0x801505C0, com (3, `*(pedido+28)`);
+  - os dois chegam a 0x80150438, que exige o estado 4 e grava 516/520.
+- [PROVADO] Se `ctx+12 ≠ 0`, envia antes SET_INTERFACE (bmRequestType 1, bRequest 11, wValue 1 no fio; 0x801504CC–0x8015053C).
+- [DEDUÇÃO] A sequência completa é:
+  1. lista de profundidade;
+  2. lista de cor;
+  3. slot 0 da implementação;
+  4. slot 1;
+  5. **GM 0x22** (callback 0x80151140, builder 0x8014E9F8 em 0x80151174/0x80151190, porque 0x08/0x0B foram gravados);
+  6. 0x80151000 → 0x801501E8: abre os EPs 0x81/0x82 (0x80150150/0x80150188) e grava o estado 2.
+
+**Parada** [DEDUÇÃO]. O código 2 (0x801506B8) exige o estado 2, grava `ctx+16 = 5`, envia SET_INTERFACE com wValue 0 se `ctx+12`, e fecha os endpoints. Não foi achada escrita de registrador, mas o caminho 0x80150848 (callback GM pendente em `ctx+1544`) e as chamadas indiretas (`bctrl` em 0x8014EB84/0x8014FB3C) não foram analisados. O Kixenia grava 06←0 e 05←0 ao fechar (`usb_camera_libusb.cc:407`), como o Windows.
+
+**Implementação 2: só GM 0x95** [PROVADO].
+- A tabela 0x8017CCC4 tem 7 slots: 0x801542C0, 0x801548C0, 0x80155478, 0x80154500, 0x801553F8, 0x801543D0, 0x80154880.
+- Chamadores por `ctx+7648`:
+
+  | Slot | Chamador |
+  |---|---|
+  | +0 | 0x80150D58 |
+  | +4 | 0x80150DCC / 0x80150F70 |
+  | +8 | 0x80150E00 |
+  | +12 | 0x80151264 |
+  | +16 | 0x8014D480 / 0x80150E60 |
+  | +20 | 0x80151A24 / 0x80151AAC |
+  | +24 | 0x8014D45C (código 20) |
+
+- Escritas por 0x80152988 (`ori 0x8000`, fila de 46 entradas) e leituras por 0x80152960. O lote vai por 0x80152A70 (`li 9,-27392` = 0x9500), com no máximo 12 pares por lote (0x80152A8C).
+
+**Lote de início da implementação 2, modo 1** [PROVADO] (valores recalculados a partir do código):
+
+`238←0440; 0D←0008; 21←8000; 04←1280; 03←1024; 07←654; 08←95; 0B←70; 239←1302; 257←612; 258←736; 25C←1510; 25D←1A15; 23B←1254; 02←104; 01←28; 125←5; 105←3; 147←1030; 19D←3CAE; 153..158←2B1E,6247,9E80,C6B8,E1D5,EB10; 106←7482; 22E←1044; 22F←9100; 226←730C; 227←730C; 237←8080`
+
+- O slot 0 grava 0x238 (0x801542F4); o callback 0x80150EC0 preenche os padrões em `ctx+6212` e chama o slot 1.
+- A tabela de modos fica em 0x8004F2D8.
+- O perfil vem de 0x8017CC50 e a gama de 0x8017CC14.
+- 0x106 = `(flags & 0x3400) | 0x4082` (0x80154DD4).
+- 0x22E/0x22F em 0x80154E50–0x80154E6C; 0x226/0x227 por `bl` em 0x80154F1C/0x80154F38; 0x237 por 0x801545E8.
+- No modo 3: 0x21←0, 0x02←106, 0x07←220.
+
+**Implementação 2 fora do início** [PROVADO]:
+
+| Código | Rota | Efeito |
+|---|---|---|
+| 35 | 0x80150D68 | exige o estado 2, copia 92 bytes para `ctx+6304` e chama o slot 1 com r4 = 0: regrava só o que mudou |
+| 36 | 0x80150E10 → slot 4 | lê 0x2D/0x2B/0x2C/0x09/0x25B; o callback 0x80155178 pode regravar 0x237, o perfil e 0x106 |
+| 39 | slot 4 | a mesma leitura do 36 |
+| 42 | 0x801519E0 | subestado `ctx+7668`: pulso 0x0D←0x18 e depois 0x0D←0x08 (slot 5) |
+| 15 | 0x8014C628 | GM 0x22 com callback 0x8014C608 → 0x80151240 → slot 3 (0x08/0x0B) |
+
+Com exposição manual, grava 0x09, 0x2D, 0x2B = 0x2E e 0x2C (0x80155024–0x80155114).
+
+**Dois espaços de registradores** [DEDUÇÃO].
+- O GM 0x02/0x03 endereça parâmetros do firmware PS1080: é o mesmo mapa do Windows e do libfreenect, e o xam grava o 0x102 por GM 0x03.
+- O GM 0x95 endereça o CMOS de cor, com páginas no estilo MT9M11x (0x0xx, 0x1xx, 0x2xx). O mesmo número tem papéis incompatíveis: 0x105 vale 0 por 0x03 e 3 por 0x95; 0x0D é resolução por 0x03 e pulso de reset por 0x95.
+
+**Comparação com o Kixenia.**
+- [PROVADO] O Kixenia grava `105←0, 06←0, 12←3, 13←1, 14←1E, 06←2, 17←0` (`usb_camera_libusb.cc:319-325`) e a cor `0C←0, 0D←1, 0E←1E, 05←1, 47←0` (:330-334).
+  - Em relação ao console, faltam **16←1, 18←0, 02←0, 24←1 e 2D←1**, sobra 17←0, e a ordem do 0x105 é diferente.
+  - Na cor, falta o 05←0 inicial.
+  - Não há nenhum GM 0x95.
+- [DEDUÇÃO] Pelos nomes do OpenNI: 0x16 = filtro de buracos, 0x2D = GMC, 0x18 = decimação, 0x02 = registro em hardware; o 0x24 não tem nome confiável. Se os padrões do firmware forem outros, 0x16 e 0x2D mudam o conteúdo da profundidade.
+- [DEDUÇÃO] A falta do lote GM 0x95 não muda a profundidade, mas pode mudar a aparência da cor (AE/AWB, gama, flicker, janela 1280×1024 e fase do Bayer). O Windows e o libfreenect obtêm cor utilizável sem esse lote. Dá para medir isso sem risco lendo os parâmetros com o `ReadParameter` (:368) num sensor real.
+
+### 9.3 Streams isócronos e o parser de pacotes
+
+**Transferências e endpoints** [PROVADO].
+- Cada stream tem **6 transferências × 8 pacotes**. Cada pacote pede `2 × (wMaxPacketSize & 0x7FF)` bytes, e cada buffer tem ×16 (0x801525F8–0x8015274C; alocação em 0x80152240).
+- A profundidade é o stream 4 (EP 0x82, pipe `ctx+68`, conclusão 0x80152388). A cor é o stream 2 (EP 0x81, `ctx+64`, conclusão 0x801524C0).
+- `UsbdOpenEndpoint(...,2,...)` em 0x8015015C/0x80150190.
+- [DEDUÇÃO] O ×2 corresponde a 2 transações por microframe, o que dá cerca de 6 ms em voo.
+- O Kixenia usa 8 × 32 pacotes (`usb_camera_libusb.cc:55-56`), cerca de 32 ms: **mais folga que o console**. Um quadro perdido a cada 300 não vem da falta de transferências.
+
+**Conclusão isócrona por pacote** [PROVADO] (0x801523EC–0x80152438; cor em 0x80152524–0x801525E8).
+- Um pacote com status ≥ 0 ou igual a 0xC0050003 vai ao parser, se o comprimento for ≠ 0 e o estado for 2.
+- 0xC0000120 é ignorado.
+- Outro erro descarta **só aquele pacote** e soma 1 aos bytes `ctx+6208` (profundidade) ou `ctx+6209` (cor). Um pacote bom zera o contador.
+- Com mais de 16 erros seguidos, chama 0x8014ECB0(ctx, 0xC000009C) e não reenfileira a transferência.
+- O Kixenia descarta a **transferência inteira** quando o status ≠ COMPLETED (:663).
+
+**Parser** [PROVADO], 0x8014F488, estado em `ctx+200+60·stream`.
+- Exige 'RB' (`cmplwi 0x4252` em 0x8014F73C).
+- Usa o **tamanho em +6 (u16 BE), entre 12 e 2047** (0x8014F744–0x8014F74C), para saber quantos bytes de payload consumir.
+- Tipos (bytes +2/+3, árvore em 0x8014F7A8–0x8014F968):
+
+  | Tipo | Significado |
+  |---|---|
+  | 0x7100 / 0x8100 | início |
+  | 0x7200 / 0x8200 | meio |
+  | 0x7500 / 0x8500 | fim |
+  | **0xDEAD / 0xF31F / 0xFADE** | especiais |
+  | outro | fora de sincronia (`state+4 = 1`, `ctx+4984`++) |
+
+- **Não lê o byte +5 (sequência)**: só lê +0, +2, +4 e +6.
+- **Especiais** [PROVADO] (0x8014F980–0x8014F994 → 0x8014F218): o payload é descartado e o quadro em montagem continua. No primeiro especial, ou se passaram mais de 3000 ms desde o último, grava `ctx+20`:
+
+  | Especial | Status |
+  |---|---|
+  | 0xDEAD | 0xC00000C2 |
+  | 0xF31F | 0xC0051200 |
+  | 0xFADE | 0xC0051204 |
+  | (com `ctx+32 ≠ 0`) | 0xC000009D |
+
+  Em seguida dispara o DPC. O status é lido pelo **PsCam 29** (0x8014CE50) e é transitório: todo início regrava `ctx+20` (0x8014F818–0x8014F82C). O Windows só conta os especiais (+0x8F0/+0x8F4/+0x8F8, VA 0x13E5E–0x13E7D).
+- **Conclusão** [PROVADO] (0x8014F654–0x8014F6A8): exige `state+20 == 0` e o fim já visto. A cor sai quando o usado ≥ a capacidade do título; a profundidade sai com o usado ≥ min(capacidade, 0x67200).
+- **Quadros incompletos são descartados** [PROVADO]. Um início com buffer pendurado soma 1 a `ctx+4996` e reusa o buffer com usado = 0 (0x8014F88C–0x8014F8E8). O excesso de bytes soma 1 a `ctx+4988`. Fora de sincronia, procura o próximo 'R' (0x8014FA08–0x8014FA74).
+- **Saúde do 'RB'** [PROVADO] (0x8014F2F8). Mantém uma janela de 32 bits de "pacote ISO não começa com RB"; o limiar é popcount ≥ 20. A ação depende do modo `state+58`, gravado pelo GM 0x80:
+
+  | Implementação | Cor | Profundidade |
+  |---|---|---|
+  | 2 | modo 1: agenda o código 42 (0x801518D0) | modo 0: zera a janela |
+  | 4 | modo 0: zera a janela | modo 2: conta pacotes até 48000 e grava 0xC000009C/9D com DPC |
+
+- **Windows** [PROVADO] (VA 0x13D44–0x13D7B). Cada pacote ISO precisa ter ≥ 12 bytes, 'RB' e **+6 == comprimento ISO**; senão é descartado (+0x8D0/+0x8CC/+0x8D4). Um início com quadro em andamento aborta o anterior com 0xBAD0 (0x14078). O Windows também não lê o byte +5.
+- **Kixenia** (`FrameAssembler`, :172-218): faz o contrário dos dois drivers. Exige `sequence+1`, ignora o +6, só reconhece o início e o fim e não trata os especiais. Um início no meio de um quadro limpa `building_` sem contar.
+
+**Buffer, formatos e estado** [PROVADO].
+- O buffer é o do título:
+  - o código 5 (0x8014D124) põe o pedido na lista `ctx+124` e devolve 259;
+  - 0x8014D5F0 pega o pedido no início do quadro;
+  - sem pedido, o quadro é ignorado e contado (4912/4952).
+- O Kixenia entrega o último quadro pronto (`latest_`), então pode entregar um quadro que o console perderia.
+- **Profundidade.** Por padrão sai **empacotada em 11 bits (0x67200 bytes)**.
+  - O código 33 (0x8014CC64, `ctx+7664`) liga o desempacotamento para 16 bits (0x80151748 → 0x801512A0, saída 0x96000).
+  - Com `ctx+800 ≠ 1` (campo +4 do código 24, 0x8014D020), cada valor passa pela tabela de mm em `ctx+804`.
+  - O código 30 chama a mesma rotina; o código 4 (0x80150838) zera os dois flags.
+  - O Kixenia sempre entrega 0x96000 em disparidade e ignora os códigos 33, 24 (+4), 30 e 4.
+- **Cor** [DEDUÇÃO nos nomes]: modo 1 = Bayer 640×480 a 30 fps; modo 3 = YUV a 15 fps; modo 0 = sem cor. O Kixenia ignora o modo do código 27 (`xboxkrnl_pscam.cc:594`) e não trata o código 1.
+- **Aquecimento de 5 s** [PROVADO] (0x80152110–0x8015211C, callback 0x80152148). Com `ctx+7784 = 1`, o início grava 0xC00000A3 em `ctx+20`, e só o início de cor (0x8100) pega buffer.
+- **SET_INTERFACE alt 1 só no PID 0x02BF** [PROVADO] (`cmplwi 703` em 0x8014FD2C, `stw 28,12(31)` em 0x8014FE84). O kernel exige velocidade high (0x8014FCF4).
+- **Estatísticas** [PROVADO]. O código 8 (0x8014CF04) copia 4904–5000 para o pedido; o código 37 (0x8014CFA8) copia os blocos. Os "inícios" contam só os quadros que obtiveram buffer.
+- [DEDUÇÃO] Causas prováveis do "N dropped" no Kixenia:
+  - (a) especiais no meio do quadro;
+  - (b) transferência inteira descartada;
+  - (c) bytes além de 12 + tamanho no pacote ISO;
+  - (d) latência do laço de eventos (`kEventTimeoutUs = 50000`, :68).
+
+  Para diagnosticar, registrar o tipo e o +6 de cada pacote que quebra a sequência.
+
+### 9.4 Modelos (1414, 1473, Kinect for Windows)
+
+**Drivers e match** [PROVADO].
+- O reconhecimento chama PsCam (0x800D6568 → 0x8014EDC0), depois Mca (0x800D6588 → 0x800FDE00) e depois Detroit (0x800D65A8 → 0x80156228).
+- Exports: PsCam 781 = 0x8014CA08, Mca 782 = 0x800FF388, Detroit 783 = 0x801581C8.
+- Câmera: **045E:02AE ou 02BF** (tabela 0x8014EE14; só os índices 0 e 17 levam a `li 3,1`).
+- Áudio Mca: **02AD ou 02BE**, com subclasse e protocolo 0. Os PIDs 02BB, 02C3, 02C2 e 02B5 não aparecem como imediato de dispositivo de função. Os 0x2C3 vistos antes eram palavras de `.rdata`.
+- Detroit (G = 0x801AD7C0, só se `G+196 == 0`): 02AF (`G+192 = 0`) ou 02B0 (`G+192 = (bcdDevice hi == 2)`).
+
+**Versão do hardware** [PROVADO] (`UsbdGetNatalHardwareVersion`). Um hub de classe 9 com 045E:02B5/02C2 registra a versão **2** (0x800D6214–0x800D6250). O Detroit registra o hub pai do 02AF/02B0 como versão **1** (0x80158884–0x8015888C). Os dois passam por 0x800D9490, que grava 0x80186668/0x80186670. O hub NEC 0409:005A não é testado.
+
+**Abertura no 02BF** [PROVADO]. Percorre o descritor: interface 0 alt 0, depois alt 1 com 0x81 e depois 0x82 (0x8014FD40–0x8014FDF4). No 02AE usa `UsbdGetEndpointDescriptor` (0x8014FE0C). Nos dois casos o pai precisa ser o hub Natal (0x8014FD10).
+
+**Detroit (motor do 1414)** [PROVADO].
+- O despachante 0x80157E50–0x80157EE8 monta o setup assim:
+  - bmRequestType = código & 0xE3;
+  - bRequest = (código >> 8) & 0xFF;
+  - wValue = +24 (bit 0x08);
+  - wIndex = +26 (bit 0x04);
+  - wLength/buffer = +28/+32 (bit 0x10).
+- Envia por `UsbdQueueAsyncTransfer` com timeout de 5000 ms. Os internos são 0xF0908 (espera), 0xF0200 e 0xF0C00 (reset de porta).
+- Comandos:
+
+  | Comando | Pedido USB |
+  |---|---|
+  | ângulo | 0x40/0x31, wValue = 2·ângulo (0x801577A0); o 0x3314C prende o alvo em [G+856, G+852] |
+  | estado | 0xC0/0x32 len 10 (0x332D4, 0x80159164) |
+  | LED | 0x40/0x06 (0x648) |
+  | 0x33040 | 0x40/0x30, alvo sentinela 0x20000 ([DEDUÇÃO] parar) |
+  | 0x336D0 | 0xC0/0x36 len 2 |
+  | 0x770D4 | 0xC0/0x70 (número de série) |
+
+- Estado (10 bytes em G+865): bytes 2..7 = acelerômetro; byte 8 = ângulo em meio grau (`srawi 1`; ×0,5 em 0x80156438); byte 9 = estado do motor.
+- O filtro é feito no kernel: média /30 e /60 (0x80156454–0x8015647C, 0x801578F0–0x80157918).
+- [DEDUÇÃO] O Detroit avisa a câmera com PsCam 19 / GM 0x86 {0x200 ou 0} (0x80156DB4–0x80156E1C) e valida os limites mecânicos (0xC005120A/0xC0051209, 0x80156EA4–0x80156F54).
+
+**Mca (motor do 1473)** [PROVADO]. CEMD em bulk, com magic 0x06022009 (G = 0x801AA680).
+- Pedidos externos:
+  - 0x23: estado em cache, 104 bytes de G+1760;
+  - 0x24: parar → **CEMD 0x8033**;
+  - 0x25: ângulo → **0x803B** (flag ≠ 0) ou **0x8034** (flag 0).
+- Internos: 0x2A → 0x8032 (0x68 bytes), 0x2C → 0x10 (LED), 0x2D → 0x803A (gatilho não encontrado).
+
+**xam** [PROVADO].
+- `XamNuiCameraGetTiltControllerType` (0x816FA088) devolve 1, 2 ou 0.
+- 0x8180C700 (ângulo; único chamador 0x816FA114, modo 0):
+  - tipo 1 → Detroit 0x33148/0x3314C;
+  - tipo 2 → Mca 37;
+  - depois do primeiro sucesso, envia o **PsCam 47**.
+- Estado: Mca 35 ou Detroit 0xF0410. Parar: Detroit 0x33040 ou Mca 36.
+- SetFlags só age no tipo 1 (0xF0510).
+- LED (0x8180CD08, chamado em 0x817F9820/0x817F9898/0x817FB4BC), conforme o estado abstrato:
+
+  | Estado | Mca | Detroit |
+  |---|---|---|
+  | 0 | 1 | 0 |
+  | 1 | 4 | 2 |
+  | 2 | 3 | 1 |
+  | 3 | 2 | 4 |
+  | ≥ 4 | 4 | 2 |
+
+  [DEDUÇÃO] 0 = apagado, 1 = vermelho, 2 = verde, 3 = verde piscando.
+
+**Windows** [PROVADO].
+- O `Kinect10.dll` escolhe o caminho em 0xBF24E–0xBF285:
+  - tipos 2 e 3 → CEMD (0x803B com ângulo s16 em 0xBF4C0; 0x8032 com 0x68 bytes);
+  - tipo 1 → WinUSB: 0x40/0x31 com 2·ângulo (0xBFA99–0xBFABF), depois 0xC0/0x00 len 4 e 0xC0/0x32 len 10.
+- Não há 0x8033, 0x8034 nem 0x803A na DLL.
+- O serviço acende o LED com CEMD 0x10 = 3 (RVA 0x4363–0x43D5) só no 02C2/02C3, nunca no 1414.
+
+**Kixenia** [PROVADO]: motor, LED e acelerômetro só existem pelo 02AD com `audios.bin` (`usb_audio_libusb.cc:372-430`).
+- `StopMovement` reenvia o 0x803B em vez do 0x8033.
+- `XamNuiCameraGetTiltControllerType` devolve 2 sempre (`xam_nui.cc:669-671`).
+- Não há nada para 02BF, 02BE, 02C3, 02B0, 02AF nem para o hub.
+
+### 9.5 O que o Kixenia precisa mudar, por prioridade
+
+1. **`FrameAssembler::AddPacket`** (`src/xenia/hid/kinect/usb_camera_libusb.cc:172-218`):
+   - validar o tamanho em +6 (BE, entre 12 e 2047) e consumir só esse payload;
+   - deixar de descartar o quadro por salto do byte +5;
+   - reconhecer 0x72/0x82 como meio e passar adiante 0xDEAD/0xF31F/0xFADE sem quebrar o quadro;
+   - contar o início que chega com quadro em andamento.
+
+   É a provável origem do "dropped" (9.3).
+2. **`OnTransfer`** (mesmo arquivo, :655-690): tratar o status por pacote, aceitar o curto e não jogar fora a transferência inteira; parar após 16 erros seguidos, como em 0x801523EC.
+3. **`Initialize`** (:304-335):
+   - lista de profundidade igual a 0x8017C6B8 (acrescentar 16←1, 18←0, 02←0, 24←1, 2D←1; tirar 17←0; 105 depois de 02);
+   - 05←0 antes da cor;
+   - gravar os registradores **antes** de `StartIso`.
+4. **`Initialize`**:
+   - mandar GM 0x00 e 0x80 (`SendCommand`, :486) antes do `ReadCalibration` e guardar as respostas;
+   - depois, um laço com GM 0x8D até o bit 0x00080000, com 800 ms entre as tentativas, limite e aviso no log;
+   - até 3 tentativas por comando.
+5. **PsCam código 13** (`src/xenia/kernel/xboxkrnl/xboxkrnl_pscam.cc:202-208` e :598-602): estrutura de 0x18 bytes com os campos e o BCD de 9.1, e 0xC00000A3 antes da identificação. Sem sensor, manter 5.1 e um u16 +8 coerente (≥ 0x201).
+6. **`XamNuiGetFanRate`** (`src/xenia/kernel/xam/xam_nui.cc:53` e :417-426): ler o registrador 0x2FB (ou 0x102 se a versão for < 0x201) e escalar para no máximo 100, não o 0x838.
+7. **Formato da profundidade** (`xboxkrnl_pscam.cc:596` e o tratamento do código 24): honrar o código 33 (empacotado 0x67200 contra 16 bits), o campo +4 do código 24 (mm pela tabela da seção 7) e os códigos 30 e 4.
+8. **Modo de cor** (`xboxkrnl_pscam.cc:594`, código 27, e código 1): honrar os modos 0, 1 e 3 (listas 0x8017C688/0x8017C6A0) e não abrir o EP 0x81 no modo 0.
+9. **PsCam 8, 29 e 37** (`xboxkrnl_pscam.cc`): contadores com a semântica de 4904–5000 e o status dos especiais e do aquecimento em `ctx+20`.
+10. **Modelos** (`usb_camera_libusb.cc:50/289/297/792`, `usb_audio_libusb.cc:38/94-95/857-900`, `src/xenia/kernel/kinect/kinect_device.cc:96-140/237-255`, `xam_nui.cc:669-671/858-868`):
+    - aceitar 02BF (com alt 1) e 02BE;
+    - criar um backend Detroit no 02B0 para o 1414 e devolver o tipo 1;
+    - `StopMovement` → CEMD 0x8033.
