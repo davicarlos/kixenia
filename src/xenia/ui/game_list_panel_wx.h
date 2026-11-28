@@ -87,8 +87,8 @@ class GameListPanel : public wxPanel {
     uint32_t gamerscore_earned = 0;
     uint32_t avatar_awards_possible = 0;
     uint32_t avatar_awards_earned = 0;
-    // Names of the avatar awards earned, when the profile has them.
-    std::vector<std::string> avatar_award_names;
+    // Every avatar award definition the profile lists for the title.
+    std::vector<ui::GameDashboard::AvatarAward> avatar_award_list;
 
     LibraryKey key() const { return {title_id, version}; }
   };

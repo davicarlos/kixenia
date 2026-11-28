@@ -12,6 +12,7 @@
 
 #include <chrono>
 #include <cstdint>
+#include <array>
 #include <filesystem>
 #include <functional>
 #include <memory>
@@ -43,6 +44,21 @@ class ConsoleAvatarModel;
 // while something moves (and slowly, for the avatar's idle sway, while shown).
 class GameDashboard : public wxWindow {
  public:
+  // One avatar award definition of a title, as the profile has it.
+  struct AvatarAward {
+    std::array<uint8_t, 16> asset_id = {};
+    wxString name;
+    // The earned description, or the one shown before it is earned.
+    wxString text;
+    // When it was earned, empty when the record has no time.
+    wxString date;
+    uint8_t body = 0;  // 1 masculine, 2 feminine, 3 both
+    bool earned = false;
+    bool secret = false;
+    // The image the profile keeps for an earned award, PNG.
+    std::vector<uint8_t> image;
+  };
+
   struct Item {
     wxString title;
     uint32_t title_id = 0;
@@ -57,9 +73,9 @@ class GameDashboard : public wxWindow {
     // Empty when the title has no achievements recorded.
     wxString achievements;
     // "earned / possible" avatar awards, empty when the title has none
-    // recorded, and the names of those earned.
+    // recorded, and every definition the profile lists.
     wxString avatar_awards;
-    wxString avatar_award_names;
+    std::vector<AvatarAward> avatar_award_list;
     // The library's 64x64 title art, used when there is no cover.
     std::filesystem::path icon_path;
   };
@@ -107,6 +123,10 @@ class GameDashboard : public wxWindow {
     // Mirrored, faded copy of the cover's lower edge.
     wxBitmap reflection;
     bool cover_loaded = false;
+    // The award icons, by the award's index in item.avatar_award_list: the
+    // profile's image for earned ones, else the icon.png of the award's
+    // package in the game's AvatarAwards. Loaded with the details.
+    std::vector<wxBitmap> award_icons;
   };
 
   // Card rectangle (unscaled) for the selected card, from the window size.
@@ -166,6 +186,9 @@ class GameDashboard : public wxWindow {
   // 0..1, eased towards 1 while the pointer is over the avatar.
   double wave_ = 0.0;
   int hover_card_ = -1;
+  // The award icons of the turned card and the award under the pointer.
+  mutable std::vector<wxRect2DDouble> award_rects_;
+  int hover_award_ = -1;
 
   wxTimer timer_;
 

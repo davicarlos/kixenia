@@ -23,6 +23,7 @@
 
 #include "third_party/stb/stb_image.h"
 #include "xenia/base/filesystem.h"
+#include "xenia/kernel/util/game_avatar_awards.h"
 #include "xenia/ui/console_avatar_wx.h"
 #include "xenia/ui/icon_decode.h"
 
@@ -250,6 +251,19 @@ void GameDashboard::SetItems(std::vector<Item> items) {
     auto it = old.find(key);
     if (it != old.end() && it->second.item.path == item.path) {
       slot = std::move(it->second);
+      // The award icons follow the list: load them again when it changed
+      // (an award earned since).
+      const auto& was = slot.item.avatar_award_list;
+      const auto& now = item.avatar_award_list;
+      bool same = was.size() == now.size();
+      for (size_t i = 0; same && i < now.size(); ++i) {
+        same = was[i].asset_id == now[i].asset_id &&
+               was[i].earned == now[i].earned;
+      }
+      if (!same) {
+        slot.details_loaded = false;
+        slot.award_icons.clear();
+      }
     }
     slot.item = std::move(item);
     slots_.push_back(std::move(slot));
@@ -321,6 +335,43 @@ void GameDashboard::EnsureDetails(Slot& slot) {
   }
   slot.details_loaded = true;
   slot.details = LoadGameDetails(slot.item.path);
+
+  // Award icons: the profile keeps an image for earned awards; the rest come
+  // from the icon.png of the award's package in the game's AvatarAwards,
+  // read here, never while scanning the library. Only for a game in a
+  // folder: next to an image or a package there may be another game.
+  const auto& awards = slot.item.avatar_award_list;
+  if (awards.empty()) {
+    return;
+  }
+  std::vector<kernel::util::GameAvatarAward> packages;
+  std::string ext = slot.item.path.extension().string();
+  std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+  if (ext == ".xex") {
+    packages = kernel::util::LoadGameAvatarAwards(slot.item.path.parent_path());
+  }
+  slot.award_icons.assign(awards.size(), wxBitmap());
+  for (size_t i = 0; i < awards.size(); ++i) {
+    const std::vector<uint8_t>* png = nullptr;
+    if (awards[i].earned && !awards[i].image.empty()) {
+      png = &awards[i].image;
+    } else {
+      for (const auto& package : packages) {
+        if (!package.icon_png.empty() &&
+            std::memcmp(package.asset_id, awards[i].asset_id.data(), 16) ==
+                0) {
+          png = &package.icon_png;
+          break;
+        }
+      }
+    }
+    if (png) {
+      const wxBitmapBundle bundle = DecodePngIcon(*png, 128);
+      if (bundle.IsOk()) {
+        slot.award_icons[i] = bundle.GetBitmap(wxSize(128, 128));
+      }
+    }
+  }
 }
 
 void GameDashboard::EnsureCover(Slot& slot) {
@@ -824,7 +875,8 @@ void GameDashboard::DrawCardBack(wxGraphicsContext* gc, Slot& slot,
   if (!item.achievements.empty()) {
     facts.emplace_back(_("Achievements"), item.achievements);
   }
-  if (!item.avatar_awards.empty()) {
+  // With the list, the count goes over the row of icons instead.
+  if (!item.avatar_awards.empty() && item.avatar_award_list.empty()) {
     facts.emplace_back(_("Avatar awards"), item.avatar_awards);
   }
 
@@ -849,18 +901,129 @@ void GameDashboard::DrawCardBack(wxGraphicsContext* gc, Slot& slot,
   if (!facts.empty()) {
     y += unit * 2.8;
   }
-  // The avatar awards earned, by name, on up to two lines.
-  if (!item.avatar_award_names.empty() && y + unit * 3 < bottom) {
-    gc->SetFont(MakeFont(unit * 0.8, true), WithAlpha(accent, 230));
-    gc->DrawText(_("Avatar awards earned").Upper(), x, y);
-    y += unit * 1.0;
-    gc->SetFont(MakeFont(unit * 0.9, false), kText);
-    for (const auto& line :
-         WrapText(gc, item.avatar_award_names, right - x, 2)) {
-      gc->DrawText(line, x, y);
-      y += unit * 1.15;
+  // The avatar awards: a row of icons, earned in colour, the rest faded
+  // with a lock, the secret ones not yet earned as a "?" (as the guide
+  // shows them), and under it the one the pointer is on.
+  award_rects_.clear();
+  if (!item.avatar_award_list.empty() && y + unit * 6 < bottom) {
+    const auto& list = item.avatar_award_list;
+    size_t earned = 0;
+    for (const auto& award : list) {
+      earned += award.earned ? 1 : 0;
     }
-    y += unit * 0.6;
+    gc->SetFont(MakeFont(unit * 0.8, true), WithAlpha(accent, 230));
+    gc->DrawText(_("Avatar awards").Upper() + "   " +
+                     wxString::Format(_("%zu of %zu earned"), earned,
+                                      list.size()),
+                 x, y);
+    y += unit * 1.2;
+    // As large as the row allows, down to a size that stays legible; past
+    // that, a second row.
+    const double gap = unit * 0.35;
+    const double width = right - x;
+    double icon = std::min(unit * 3.0,
+                           (width + gap) / double(list.size()) - gap);
+    icon = std::max(icon, unit * 2.2);
+    const size_t per_row =
+        std::max<size_t>(1, size_t((width + gap) / (icon + gap)));
+    const size_t rows = std::min<size_t>(2, (list.size() + per_row - 1) / per_row);
+    const double row_y = y;
+    for (size_t i = 0; i < list.size() && i < per_row * rows; ++i) {
+      const double ix = x + double(i % per_row) * (icon + gap);
+      y = row_y + double(i / per_row) * (icon + gap);
+      const auto& award = list[i];
+      const wxRect2DDouble box(ix, y, icon, icon);
+      award_rects_.push_back(box);
+      FillRoundRect(gc, box, icon * 0.12, wxColour(255, 255, 255, 18));
+      const bool hidden = award.secret && !award.earned;
+      const wxBitmap* bitmap =
+          i < slot.award_icons.size() && slot.award_icons[i].IsOk()
+              ? &slot.award_icons[i]
+              : nullptr;
+      if (hidden || !bitmap) {
+        gc->SetFont(MakeFont(icon * 0.5, true),
+                    hidden ? kTextDim : WithAlpha(kText, 200));
+        const wxString glyph =
+            hidden ? wxString("?") : award.name.Left(1).Upper();
+        double gw = 0, gh = 0;
+        gc->GetTextExtent(glyph, &gw, &gh);
+        gc->DrawText(glyph, ix + (icon - gw) / 2, y + (icon - gh) / 2);
+      } else {
+        gc->DrawBitmap(*bitmap, ix + icon * 0.04, y + icon * 0.04,
+                       icon * 0.92, icon * 0.92);
+      }
+      if (!award.earned) {
+        // Faded, with a small padlock in the corner.
+        FillRoundRect(gc, box, icon * 0.12, wxColour(8, 10, 18, 150));
+        const double lw = icon * 0.26;
+        const double lx = ix + icon - lw - icon * 0.06;
+        const double ly = y + icon - lw - icon * 0.04;
+        wxGraphicsPenInfo pen(wxColour(230, 230, 235, 220));
+        pen.Width(std::max(1.0, icon * 0.035));
+        gc->SetPen(gc->CreatePen(pen));
+        gc->SetBrush(*wxTRANSPARENT_BRUSH);
+        auto shackle = gc->CreatePath();
+        shackle.AddArc(lx + lw / 2, ly + lw * 0.45, lw * 0.28, kPi, 0, true);
+        gc->StrokePath(shackle);
+        gc->SetPen(*wxTRANSPARENT_PEN);
+        FillRoundRect(gc, wxRect2DDouble(lx, ly + lw * 0.42, lw, lw * 0.58),
+                      lw * 0.12, wxColour(230, 230, 235, 220));
+      }
+      if (int(i) == hover_award_) {
+        wxGraphicsPenInfo pen(accent);
+        pen.Width(std::max(1.5, unit * 0.12));
+        gc->SetPen(gc->CreatePen(pen));
+        gc->SetBrush(*wxTRANSPARENT_BRUSH);
+        gc->DrawRoundedRectangle(ix, y, icon, icon, icon * 0.12);
+      }
+    }
+    y = row_y + double(rows) * (icon + gap) - gap + unit * 0.5;
+    if (hover_award_ >= 0 && size_t(hover_award_) < list.size()) {
+      const auto& award = list[hover_award_];
+      const bool hidden = award.secret && !award.earned;
+      wxString title = hidden ? _("Secret award") : award.name;
+      wxString info;
+      switch (award.body) {
+        case 1:
+          info = _("Masculine");
+          break;
+        case 2:
+          info = _("Feminine");
+          break;
+        case 3:
+          info = _("Both");
+          break;
+        default:
+          break;
+      }
+      if (award.earned) {
+        info += (info.empty() ? wxString() : wxString::FromUTF8("  \xc2\xb7  ")) +
+                (award.date.empty() ? _("Earned")
+                                    : wxString::Format(_("Earned on %s"),
+                                                       award.date));
+      }
+      gc->SetFont(MakeFont(unit * 0.95, true), kText);
+      gc->DrawText(title, x, y);
+      if (!info.empty()) {
+        double tw = 0, th = 0;
+        gc->GetTextExtent(title, &tw, &th);
+        gc->SetFont(MakeFont(unit * 0.8, false), kTextDim);
+        gc->DrawText("  " + info, x + tw, y + unit * 0.12);
+      }
+      y += unit * 1.15;
+      gc->SetFont(MakeFont(unit * 0.85, false), kTextDim);
+      const wxString text =
+          hidden ? _("Unlock it to learn more.") : award.text;
+      for (const auto& line : WrapText(gc, text, right - x, 2)) {
+        gc->DrawText(line, x, y);
+        y += unit * 1.05;
+      }
+    } else {
+      gc->SetFont(MakeFont(unit * 0.8, false, true), kTextDim);
+      gc->DrawText(_("Point at an award to see it."), x, y);
+      y += unit * 1.05;
+    }
+    y += unit * 0.5;
   }
 
   // Description fills what is left; the note and hints keep the bottom.
@@ -1065,6 +1228,20 @@ void GameDashboard::OnMouse(wxMouseEvent& event) {
     return;
   }
   if (event.GetEventType() == wxEVT_MOTION) {
+    // The award under the pointer, on a card fully turned over.
+    int award = -1;
+    if (flip_ > 0.99) {
+      for (size_t i = 0; i < award_rects_.size(); ++i) {
+        if (award_rects_[i].Contains(wxPoint2DDouble(pos.x, pos.y))) {
+          award = int(i);
+          break;
+        }
+      }
+    }
+    if (award != hover_award_) {
+      hover_award_ = award;
+      Refresh(false);
+    }
     const int card = on_avatar ? -1 : HitTestCard(pos);
     if (on_avatar != avatar_hover_ || card != hover_card_) {
       avatar_hover_ = on_avatar;

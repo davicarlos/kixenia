@@ -400,7 +400,7 @@ void GameListPanel::LoadTimestampsFromProfiles() {
       // run here; the dashboard record has the counts from anywhere.
       const auto awards = profile->GetTitleAvatarAwards(entry.title_id);
       uint32_t possible = awards.possible;
-      uint32_t earned = uint32_t(awards.earned.size());
+      uint32_t earned = awards.earned_count;
       for (const auto& info : title_infos) {
         if (info->title_id == entry.title_id) {
           possible = std::max<uint32_t>(possible,
@@ -413,7 +413,28 @@ void GameListPanel::LoadTimestampsFromProfiles() {
           earned > entry.avatar_awards_earned) {
         entry.avatar_awards_possible = possible;
         entry.avatar_awards_earned = earned;
-        entry.avatar_award_names = awards.earned;
+        entry.avatar_award_list.clear();
+        for (const auto& view :
+             profile->GetTitleAvatarAwardList(entry.title_id)) {
+          ui::GameDashboard::AvatarAward award;
+          std::copy(std::begin(view.asset_id), std::end(view.asset_id),
+                    award.asset_id.begin());
+          award.name = wxString(xe::to_utf8(view.name).c_str(), wxConvUTF8);
+          award.text = wxString(
+              xe::to_utf8(view.earned ? view.desc : view.locked_desc).c_str(),
+              wxConvUTF8);
+          if (view.unlock_time) {
+            // FILETIME: 100 ns since 1601.
+            const time_t t = time_t(view.unlock_time / 10000000ull -
+                                    11644473600ull);
+            award.date = wxDateTime(t).Format("%d/%m/%Y");
+          }
+          award.body = view.body;
+          award.earned = view.earned;
+          award.secret = view.secret;
+          award.image = view.image;
+          entry.avatar_award_list.push_back(std::move(award));
+        }
       }
       auto stats = profile->GetTitleAchievementStats(entry.title_id);
       if (stats.achievements_total > entry.achievements_total) {
@@ -862,12 +883,7 @@ void GameListPanel::PopulateDashboard() {
     if (e.avatar_awards_possible > 0) {
       item.avatar_awards = wxString::Format(
           "%u / %u", e.avatar_awards_earned, e.avatar_awards_possible);
-      for (const auto& name : e.avatar_award_names) {
-        if (!item.avatar_award_names.empty()) {
-          item.avatar_award_names += wxString::FromUTF8(" \xc2\xb7 ");
-        }
-        item.avatar_award_names += wxString::FromUTF8(name);
-      }
+      item.avatar_award_list = e.avatar_award_list;
     }
     if (library) {
       item.icon_path = library->IconPath(e.key());
