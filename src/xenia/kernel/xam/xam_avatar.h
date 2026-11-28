@@ -17,10 +17,14 @@ namespace xe {
 namespace kernel {
 namespace xam {
 
-struct X_ASSET_ID {   // X_GUID
-  uint64_t data;      // 0x0 sz:0x8
-  uint32_t data2;     // 0x8 sz:0x4
-  uint32_t title_id;  // 0xC sz:0x4
+// The 16 bytes of an avatar asset id as the guest has them, big-endian: read
+// this way, %016X%08X%08X prints the bytes in order, which is how an
+// installed award is named (InstallAvatarAward in xgi_app.cc), and the title
+// id is bytes 12..15.
+struct X_ASSET_ID {          // X_GUID
+  xe::be<uint64_t> data;     // 0x0 sz:0x8
+  xe::be<uint32_t> data2;    // 0x8 sz:0x4
+  xe::be<uint32_t> title_id;  // 0xC sz:0x4
 };
 static_assert_size(X_ASSET_ID, 0x10);
 

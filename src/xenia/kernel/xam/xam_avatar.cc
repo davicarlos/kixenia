@@ -500,11 +500,12 @@ void XamAvatarGetInstalledAssetPackageDescription_entry(
   content_data.xuid = 0;
   content_data.title_id = asset_id_ptr->title_id;
   std::string file_name =
-      fmt::format("{:016X}{:08X}{:08X}", asset_id_ptr->data,
-                  asset_id_ptr->data2, asset_id_ptr->title_id);
+      fmt::format("{:016X}{:08X}{:08X}", uint64_t(asset_id_ptr->data),
+                  uint32_t(asset_id_ptr->data2),
+                  uint32_t(asset_id_ptr->title_id));
   content_data.set_file_name(file_name);
   *content_data_ptr = content_data;
-  XELOGD("Looking for avatar asset: {:X}", file_name);
+  XELOGD("Looking for avatar asset: {}", file_name);
 }
 DECLARE_XAM_EXPORT1(XamAvatarGetInstalledAssetPackageDescription, kAvatars,
                     kSketchy);

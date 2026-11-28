@@ -39,11 +39,14 @@
 #include "xenia/kernel/xenumerator.h"
 #include "xenia/kernel/xthread.h"
 #include "xenia/ui/windowed_app_context.h"
+#include "xenia/vfs/devices/host_path_device.h"
 #include "xenia/vfs/devices/host_path_entry.h"
 #include "xenia/xbox.h"
 
 #include "third_party/fmt/include/fmt/format.h"
 #include "third_party/fmt/include/fmt/xchar.h"
+
+DECLARE_path(avatar_asset_package);
 
 DEFINE_int32(avpack, 8,
              "Video modes\n"
@@ -706,6 +709,76 @@ static void LaunchTitle(std::string path, std::string_view d_drive_path,
   XELOGI("XamLoaderLaunchTitle: game requested exit to dashboard");
   kernel_state()->ExitToDashboard();
 }
+
+// Where a system image is: the folder of the running system title
+// (\\SystemRoot), or the system update whose avatar package is configured
+// (avatar_asset_package is <$SystemUpdate>/FFFE07DF00000002), mounted for the
+// launch. The console looks in its flash and system update cache (0x8168CAB8).
+static std::string FindSystemImage(std::string_view name) {
+  auto* file_system = kernel_state()->file_system();
+  const std::string in_root = fmt::format("\\SystemRoot\\{}", name);
+  if (file_system->ResolvePath(in_root)) {
+    return in_root;
+  }
+  if (cvars::avatar_asset_package.empty()) {
+    return {};
+  }
+  const std::filesystem::path folder =
+      cvars::avatar_asset_package.parent_path();
+  if (!std::filesystem::exists(folder / std::filesystem::path(name))) {
+    return {};
+  }
+  constexpr std::string_view kMount = "\\Device\\KixeniaSystemUpdate";
+  const std::string in_update = fmt::format("{}\\{}", kMount, name);
+  if (!file_system->ResolvePath(in_update)) {
+    auto device =
+        std::make_unique<vfs::HostPathDevice>(kMount, folder, true);
+    if (!device->Initialize() ||
+        !file_system->RegisterDevice(std::move(device))) {
+      return {};
+    }
+  }
+  return file_system->ResolvePath(in_update) ? in_update : std::string();
+}
+
+uint32_t xeXdfLaunchNewImageFromCache(std::string_view name,
+                                      const uint8_t* data, uint32_t size,
+                                      uint32_t flags) {
+  // 0x817F5A14: no name, or data with no size.
+  if (name.empty() || (data && !size)) {
+    return X_E_INVALIDARG;
+  }
+  const std::string path = FindSystemImage(name);
+  if (path.empty()) {
+    XELOGW("XdfLaunchNewImageFromCache: {} not found", name);
+    return X_E_NOTFOUND;  // 0x817F56F4
+  }
+  // XamLoaderSetLaunchData, then XamLoaderLaunchTitleEx(path, 0, 0, flags)
+  // (0x817F5738-0x817F5758; the flags are the export's 4th argument,
+  // 0x817F5A10).
+  auto xam = kernel_state()->GetKernelModule<XamModule>("xam.xex");
+  auto& loader_data = xam->loader_data();
+  const uint32_t copy_size = data ? std::min(size, MAX_LAUNCH_DATA_SIZE) : 0;
+  loader_data.launch_data_present = copy_size != 0;
+  loader_data.launch_data.assign(data, data + copy_size);
+  XELOGI("XdfLaunchNewImageFromCache: {} with {} bytes of launch data", path,
+         copy_size);
+  LaunchTitle(path, {}, flags);
+  return X_E_SUCCESS;
+}
+
+dword_result_t XdfLaunchNewImageFromCache_entry(lpstring_t name_ptr,
+                                                lpvoid_t data_ptr,
+                                                dword_t size,
+                                                dword_t flags) {
+  if (!name_ptr) {
+    return X_E_INVALIDARG;
+  }
+  return xeXdfLaunchNewImageFromCache(
+      name_ptr.value(), data_ptr ? data_ptr.as<const uint8_t*>() : nullptr,
+      size, flags);
+}
+DECLARE_XAM_EXPORT1(XdfLaunchNewImageFromCache, kNone, kSketchy);
 
 void XamLoaderLaunchTitle_entry(lpstring_t raw_name_ptr, dword_t flags) {
   LaunchTitle(raw_name_ptr ? raw_name_ptr.value() : std::string(), {},

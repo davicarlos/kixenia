@@ -19,6 +19,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "xenia/kernel/util/avatar_asset_enum.h"
 #include "xenia/kernel/util/avatar_award.h"
 #include "xenia/kernel/xam/user_property.h"
 #include "xenia/kernel/xam/xam.h"
@@ -312,6 +313,44 @@ class UserProfile {
       list.push_back(std::move(view));
     }
     return list;
+  }
+
+  // For XamUserCreateAvatarAssetEnumerator: the title's section 6 entries,
+  // raw, in the order xam 17559 walks them (util::avatar_asset_enum::
+  // WalkOrder), an empty one where the list names an entry the section
+  // lacks. False when the profile has no GPD for the title.
+  bool GetTitleAvatarAwardEntries(
+      uint32_t title_id, std::vector<std::vector<uint8_t>>& entries) const {
+    entries.clear();
+    auto it = games_gpd_.find(title_id);
+    if (it == games_gpd_.end() || !it->second.IsValid()) {
+      return false;
+    }
+    const auto& gpd = it->second;
+    const uint16_t section = static_cast<uint16_t>(GpdSection::kAvatarAward);
+    // The section's list of {entry id, sync id}: the XDBF sync list, which
+    // the xam looks up with its own id (0x81933E60 gives 1).
+    std::span<const uint8_t> list;
+    uint64_t list_id = 0;
+    for (const uint64_t id : {uint64_t(0x100000000), uint64_t(1)}) {
+      if (const auto* entry = gpd.GetEntry(section, id)) {
+        list = entry->data;
+        list_id = id;
+        break;
+      }
+    }
+    // The list itself is not an award.
+    std::vector<uint64_t> stored = gpd.GetAvatarAwardIds();
+    std::erase(stored, uint64_t(1));
+    if (list_id) {
+      std::erase(stored, list_id);
+    }
+    for (const uint64_t key :
+         util::avatar_asset_enum::WalkOrder(list, stored)) {
+      const auto* entry = gpd.GetEntry(section, key);
+      entries.push_back(entry ? entry->data : std::vector<uint8_t>());
+    }
+    return true;
   }
 
   friend class UserTracker;

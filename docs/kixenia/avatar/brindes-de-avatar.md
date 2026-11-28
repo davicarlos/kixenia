@@ -515,6 +515,36 @@ opcionais.
 - Corrigir `X_ASSET_ID` com `be<>` (`xam_avatar.h:20-24`).
 - Notificação 0x3C na concessão (opcional).
 
+**Feito (28/11).** O enumerador, o editor e o `X_ASSET_ID` estão implementados.
+
+Arquivos:
+- `src/xenia/kernel/util/avatar_asset_enum.h`: formato e regras, com testes.
+- `src/xenia/kernel/xam/xam_avatar_award_enum.cc`: o export 0x802 e o `XamLaunchAvatarEditor`.
+- `xam_info.cc`: o `XdfLaunchNewImageFromCache`.
+
+O que a nova prova corrigiu nas seções 2.2 a 4.3 [PROVADO, com refutação adversarial]:
+- **De onde vem a lista.** O xam não percorre as entradas da seção 6. Ele lê uma lista de itens de 16 bytes `{id da entrada, id de sync}` na entrada {6, id 1}. A chave literal vem de 0x81933E60 `li 3,1` e é buscada por 0x81924540. É o formato da sync list do XDBF. A lista é percorrida do último item para o primeiro, e entradas ausentes dela não aparecem.
+  - O Kixenia não grava sync list. Por isso usa a lista quando o GPD tem uma (id 0x100000000 ou 1) e põe primeiro as entradas que faltam nela.
+- **Strings.** Começam em `E + u32(E+0)`, uma atrás da outra: nome, descrição de ganho e de não ganho. Uma flag apagada ainda avança o cursor. Uma string que não cabe é truncada com terminador (0x8191B3B0). Elas também saem para brindes não ganhos.
+- **Falta de espaço aborta a chamada inteira.** Menos de 52 bytes de registro, menos de 464 de strings ou entrada acima de 508 bytes dão 0x8007007A com 0 itens e índice parado, embora registros já estejam no buffer (0x8192A170 → 0x8192A1C4).
+- **Avanço do índice.** Só avança num sucesso com itens (0x81908394). Zero itens dão 0x80070012. Entrada ausente conta como falha e consome a posição.
+- **Erros do 0x802 e do XamEnumerate.**
+  - Na criação, o chamador recebe 1627 com `*phEnum = -1`, nunca o 0x80070490 interno. O `*pcbBuffer` já foi gravado (0x8167011C).
+  - O usuário é exigido de novo no XamEnumerate (0x81908314, erro 87).
+- **Com xuid.** É um pedido à Xbox Live (0x8190EC20, serviço 0x714 pelo app 0xFC). Toda falha, inclusive offline, vira 0x80070012 (0x819083D8). O Kixenia devolve sempre isso. A pergunta 8.4 fica respondida.
+- **XamLaunchAvatarEditor.**
+  - O comando é copiado como `wcsncpy`, com o caractere 127 zerado.
+  - `XdfLaunchNewImageFromCache(nome, dados, tamanho, flags)` devolve 0x80070057 sem nome ou com dados de tamanho 0, e 0x80070490 sem o arquivo. Senão grava os dados de lançamento e chama `XamLoaderLaunchTitleEx(caminho, 0, 0, flags)`.
+  - O Kixenia procura a imagem em `\SystemRoot` e depois ao lado do `avatar_asset_package`.
+- **Seção 4.3, revalidação do manifesto.** O sentido estava invertido. O editor repõe a peça padrão (0x9213BEA8) quando o brinde **não** está ganho ou não aparece (0x920C3F00, 0x920C3F70). Não há contradição com 0x20000 = ganho.
+- **Seção 4.2.** Com CDX1, falha de leitura ou magic desconhecido, o usuário é 0. O comando só é lido quando `this+1 == 0`, e a comparação é inteira e sem diferenciar caixa (0x92106D50).
+
+Medido: o AvatarEditor.xex 17559 lê os 268 bytes EPIX com `award` pelo `XamLoaderGetLaunchData`.
+
+Não medido:
+- o editor listando brindes de um perfil de verdade, porque não há perfil de teste sem a interface;
+- o `XamLaunchAvatarEditor` chamado por um título.
+
 ---
 
 ## 8. Perguntas em aberto
