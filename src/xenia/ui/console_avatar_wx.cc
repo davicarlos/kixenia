@@ -14,7 +14,6 @@
 #include <cmath>
 #include <cstdint>
 #include <map>
-#include <mutex>
 #include <thread>
 #include <vector>
 
@@ -262,11 +261,6 @@ class ConsoleAvatarModel {
   uint32_t frames = 0;
   double fps = 15;
   std::vector<Key> body_keys, prop_keys;
-  // The animation plays from its first frame when the model starts being
-  // drawn, and again after it wasn't drawn for a while (the award was
-  // pointed at again): the caller's clock runs on regardless.
-  mutable std::mutex clock_mutex;
-  mutable double clock_start = 0, clock_last = -1;
   // Height of the figure arms down and the middle of it, for fitting.
   double top = 1.5, bottom = 0, half_width = 0.4;
 };
@@ -577,20 +571,6 @@ void SkinVertex(const ConsoleAvatarModel& model, const Pose& pose,
   *n_out = n;
 }
 
-// The caller's |time| as seconds into the model's animation.
-double AnimationTime(const ConsoleAvatarModel& model, double time) {
-  if (!model.frames) {
-    return time;
-  }
-  std::lock_guard<std::mutex> lock(model.clock_mutex);
-  if (model.clock_last < 0 || time < model.clock_last ||
-      time - model.clock_last > 0.5) {
-    model.clock_start = time;
-  }
-  model.clock_last = time;
-  return time - model.clock_start;
-}
-
 constexpr int kSuperSample = 2;
 constexpr double kCameraDistance = 6.0;
 
@@ -892,8 +872,8 @@ wxImage RenderConsoleAvatar(const ConsoleAvatarModel& model, int width,
                             int height, double time, double yaw, double wave,
                             double* ground_y, double* scale) {
   double s = 1, g = 0;
-  wxImage image = Render(model, std::max(4, width), std::max(4, height),
-                         AnimationTime(model, time), yaw, wave, &s, &g);
+  wxImage image = Render(model, std::max(4, width), std::max(4, height), time,
+                         yaw, wave, &s, &g);
   if (ground_y) {
     *ground_y = g / kSuperSample;
   }
@@ -913,8 +893,7 @@ void DrawConsoleAvatar(wxGraphicsContext* gc, const wxRect2DDouble& rect,
   const int w = std::max(4, int(rect.m_width * fit));
   const int h = std::max(4, int(rect.m_height * fit));
   double scale = 1, ground = 0;
-  const wxImage image = Render(model, w, h, AnimationTime(model, time), yaw,
-                               wave, &scale, &ground);
+  const wxImage image = Render(model, w, h, time, yaw, wave, &scale, &ground);
 
   // Ground shadow under the feet.
   const double k = scale / fit;
