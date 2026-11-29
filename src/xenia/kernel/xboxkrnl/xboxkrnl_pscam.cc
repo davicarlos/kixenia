@@ -115,6 +115,8 @@ enum PsCamStream : uint32_t {
 // registration reply (4D53090F at 0x82F4BE38): a Kinect 1473 reports 5.1.
 
 constexpr uint32_t kNoCompletionRoutine = 0xFFFFFFFF;
+// How long a stop waits for the worker to leave a title's completion routine.
+constexpr auto kStopTimeout = std::chrono::milliseconds(2000);
 constexpr uint32_t kFrameWidth = 640;
 constexpr uint32_t kFrameHeight = 480;
 constexpr uint32_t kFramePeriodMicroseconds = 33333;
@@ -453,15 +455,40 @@ class CameraService {
     worker_->Create();
   }
 
-  ~CameraService() {
+  ~CameraService() { Stop(); }
+
+  // Ends the title's use of the camera: queued reads and completions are
+  // dropped without running their routines (the title's threads are about to
+  // go), and the worker exits. False if the worker is stuck in a title's
+  // completion routine and didn't exit in time; the service must then be
+  // leaked, as the worker still uses it.
+  bool Stop() {
+    // Once only: the destructor stops it again, maybe after the device went.
+    if (stopped_.exchange(true)) {
+      return !worker_;
+    }
+    running_ = false;
     if (device_->camera_present()) {
       device_->SetFrameListener(nullptr);
     }
-    running_ = false;
-    work_event_->Set();
-    if (worker_) {
-      xe::threading::Wait(worker_->thread(), false);
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      completions_.clear();
+      depth_reads_.clear();
+      color_reads_.clear();
     }
+    work_event_->Set();
+    if (!worker_) {
+      return true;
+    }
+    if (xe::threading::Wait(worker_->thread(), false, kStopTimeout) !=
+        xe::threading::WaitResult::kSuccess) {
+      XELOGE("PsCamDeviceRequest: the camera worker didn't stop within {} ms",
+             kStopTimeout.count());
+      return false;
+    }
+    worker_.reset();
+    return true;
   }
 
   X_STATUS Request(uint32_t request_ptr) {
@@ -476,6 +503,22 @@ class CameraService {
     uint32_t routine = header->completion_routine;
     if (routine == kNoCompletionRoutine) {
       routine = 0;
+    }
+    // A value there that isn't code (a flag a title leaves in a request it
+    // completes synchronously) would be run for every frame and fail.
+    if (routine && routine != last_good_routine_ &&
+        ((routine & 3) ||
+         !kernel_state_->processor()->ResolveFunction(routine))) {
+      if (!(logged_bad_routines_.fetch_or(uint64_t(1) << (uint32_t(code) & 63)) &
+            (uint64_t(1) << (uint32_t(code) & 63)))) {
+        XELOGW("PsCamDeviceRequest: code {} names {:08X} as its completion "
+               "routine, which isn't code; completing it without one",
+               uint32_t(code), routine);
+      }
+      routine = 0;
+    }
+    if (routine) {
+      last_good_routine_ = routine;
     }
     LogFirst(code, request_ptr);
 
@@ -1029,7 +1072,8 @@ class CameraService {
   // Runs the completion routine on the worker, which doesn't read the
   // request: the title may reuse it.
   void Complete(const Completion& completion) {
-    if (completion.routine) {
+    // Once stopped, the title's threads are going: none of its code runs.
+    if (completion.routine && running_) {
       uint64_t args[] = {completion.request_ptr,
                          uint32_t(completion.status), completion.bytes};
       kernel_state_->processor()->Execute(worker_->thread_state(),
@@ -1074,6 +1118,10 @@ class CameraService {
       for (const Completion& completion : completions) {
         Complete(completion);
       }
+      // Stopped meanwhile: the title's buffers are going.
+      if (!running_) {
+        break;
+      }
       for (bool depth : {true, false}) {
         Completion& read = depth ? depth_read : color_read;
         if (!read.request_ptr || CompleteRead(read, depth)) {
@@ -1103,6 +1151,7 @@ class CameraService {
       xe::threading::Event::CreateAutoResetEvent(false);
   object_ref<XHostThread> worker_;
   std::atomic<bool> running_ = true;
+  std::atomic<bool> stopped_ = false;
 
   std::mutex mutex_;
   std::deque<Completion> completions_;
@@ -1142,36 +1191,56 @@ class CameraService {
   ColorView view_;
   std::vector<uint8_t> viewed_;
   std::atomic<uint64_t> logged_codes_ = 0;
+  std::atomic<uint64_t> logged_bad_routines_ = 0;
+  // The last completion routine found to be code; titles pass the same one
+  // with every read.
+  std::atomic<uint32_t> last_good_routine_ = 0;
 };
 
 std::mutex camera_service_mutex;
-std::unique_ptr<CameraService> camera_service;
+// Shared with requests in flight, so that a stop doesn't free the service
+// under them.
+std::shared_ptr<CameraService> camera_service;
+// Set once the title's camera use ends, until the next title's kernel opens
+// it again: a late request from a title thread must not start a new service.
+bool camera_service_closed = false;
 
-CameraService* GetCameraService() {
+std::shared_ptr<CameraService> GetCameraService() {
   std::lock_guard<std::mutex> lock(camera_service_mutex);
-  if (!camera_service) {
-    camera_service = std::make_unique<CameraService>(kernel_state());
+  if (!camera_service && !camera_service_closed) {
+    camera_service = std::make_shared<CameraService>(kernel_state());
   }
-  return camera_service.get();
+  return camera_service;
 }
 
 }  // namespace
 
 void ShutdownCameraService() {
-  std::unique_ptr<CameraService> service;
+  std::shared_ptr<CameraService> service;
   {
     std::lock_guard<std::mutex> lock(camera_service_mutex);
+    camera_service_closed = true;
     service = std::move(camera_service);
   }
-  // Destroyed unlocked: its worker may be completing a request.
-  service.reset();
+  // Stopped unlocked: its worker may be completing a request.
+  if (service && !service->Stop()) {
+    // The worker still runs in it; leaking beats freeing it under the worker
+    // or waiting forever.
+    new std::shared_ptr<CameraService>(std::move(service));
+  }
+}
+
+void OpenCameraService() {
+  std::lock_guard<std::mutex> lock(camera_service_mutex);
+  camera_service_closed = false;
 }
 
 bool CopyKinectCameraPreview(uint32_t& depth_sequence,
                              std::vector<uint8_t>& packed_depth,
                              uint32_t& color_sequence,
                              std::vector<uint8_t>& bayer) {
-  return GetCameraService()->CopyPreview(depth_sequence, packed_depth,
+  const auto service = GetCameraService();
+  return service && service->CopyPreview(depth_sequence, packed_depth,
                                          color_sequence, bayer);
 }
 
@@ -1179,7 +1248,11 @@ dword_result_t PsCamDeviceRequest_entry(dword_t request_ptr) {
   if (!request_ptr) {
     return X_STATUS_INVALID_PARAMETER;
   }
-  return GetCameraService()->Request(request_ptr);
+  const auto service = GetCameraService();
+  if (!service) {
+    return X_STATUS_DEVICE_NOT_CONNECTED;
+  }
+  return service->Request(request_ptr);
 }
 DECLARE_XBOXKRNL_EXPORT1(PsCamDeviceRequest, kNone, kImplemented);
 

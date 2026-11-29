@@ -11,9 +11,11 @@
 #define XENIA_KERNEL_KINECT_KINECT_AUDIO_H_
 
 #include <atomic>
+#include <condition_variable>
 #include <cstdint>
 #include <deque>
 #include <mutex>
+#include <thread>
 
 #include "xenia/kernel/util/object_table.h"
 #include "xenia/kernel/xthread.h"
@@ -53,6 +55,12 @@ class KinectAudio {
   void UnregisterMecClient(uint32_t handle);
   uint16_t render_tic() const { return render_tic_; }
 
+  // Ends the title's use of the microphones, before its threads go: pending
+  // requests are dropped, the echo cancellation client is no longer called
+  // and the thread exits. False if the thread is stuck in the title's client
+  // and didn't exit in time; this object must then be leaked.
+  bool Stop();
+
  private:
   struct Request {
     uint32_t request_ptr;
@@ -65,7 +73,14 @@ class KinectAudio {
   void CompleteRequest(const Request& request, uint16_t tic);
 
   KinectDevice* device_;
+  KernelState* kernel_state_ = nullptr;
   mutable std::mutex mutex_;
+  // Signaled when the echo cancellation client returns, for an unregister
+  // that waits for it.
+  std::condition_variable mec_idle_;
+  bool mec_running_ = false;
+  bool stopped_ = false;
+  std::thread::id thread_id_;
   bool microphones_started_ = false;
   uint64_t next_window_ = 0;
   std::deque<Request> requests_;

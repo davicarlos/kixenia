@@ -43,6 +43,7 @@
 #include "xenia/hid/input_system.h"
 #include "xenia/kernel/guest_scheduler.h"
 #include "xenia/kernel/kernel_state.h"
+#include "xenia/kernel/nui.h"
 #include "xenia/kernel/title_id_utils.h"
 #include "xenia/kernel/user_module.h"
 #include "xenia/kernel/xam/achievement_manager.h"
@@ -1523,6 +1524,9 @@ void Emulator::RelaunchTitle(const std::string& host_path,
   if (audio_system_) {
     audio_system_->StopWorker();
   }
+  // The Kinect's workers run the title's code: they stop before its threads
+  // do, and the sensor is put away.
+  kernel_state_->nui()->StopTitleWork();
 
   // Force-terminate remaining threads.
   {
@@ -1620,6 +1624,9 @@ void Emulator::ResetTitle() {
   if (audio_system_) {
     audio_system_->StopWorker();
   }
+  // The Kinect's workers run the title's code: they stop before its threads
+  // do, and the sensor is put away.
+  kernel_state_->nui()->StopTitleWork();
 
   // Stop the dispatch thread before tearing down guest threads. Their fibers
   // run on it, so terminating one from this host thread while the dispatcher is

@@ -24,6 +24,7 @@
 #include "xenia/kernel/xboxkrnl/xboxkrnl_memory.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_module.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_ob.h"
+#include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 #include "xenia/kernel/xboxkrnl/xboxkrnl_threading.h"
 #include "xenia/kernel/xevent.h"
 #include "xenia/kernel/xmodule.h"
@@ -76,6 +77,8 @@ KernelState::KernelState(Emulator* emulator)
   guest_scheduler_ = std::make_unique<GuestScheduler>(this);
   smc_ = std::make_unique<SystemManagementController>();
   nui_ = std::make_unique<NUIController>();
+  // The previous title's kernel closed the camera service.
+  xboxkrnl::OpenCameraService();
 
   InitializeKernelGuestGlobals();
   kernel_version_ = KernelVersion(cvars::kernel_build_version);
@@ -92,6 +95,13 @@ KernelState::KernelState(Emulator* emulator)
 KernelState::~KernelState() {
   // Before anything a timer callback touches goes away.
   XTimer::CancelAll();
+
+  // The Kinect's camera and audio workers are kernel threads, and a thread's
+  // exit takes the global critical region. The object table reset below holds
+  // that region while it releases the kernel module that would stop the
+  // camera's, so they could never exit there: they stop first. The emulator
+  // has usually stopped them already, before the title's threads went.
+  nui_->StopTitleWork();
 
   SetExecutableModule(nullptr);
 

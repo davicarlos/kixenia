@@ -65,7 +65,7 @@ No Linux é preciso uma regra udev com `TAG+="uaccess"` para os IDs `045e:02ae`,
   - o firmware é o `audios.bin` 1.2.810.0, lido direto do pacote `FFFE07DF00000001` do system update;
   - ele se perde quando falta energia, e o Xenia o envia de novo.
 - **Comandos do firmware:**
-  - LED: 0x10 (1 apagado, 2 verde piscando, 3 verde, 4 vermelho). Fica verde fixo enquanto o jogo usa o sensor e volta a piscar ao fechar.
+  - LED: 0x10 (1 apagado, 2 verde piscando, 3 verde, 4 vermelho). Fica verde fixo enquanto o jogo usa o sensor e apaga quando o jogo termina ou o emulador fecha (ver [Ligar e desligar](kinect-ligar-e-desligar.md)).
   - Status: 0x8032, um bloco de 104 bytes. O acelerômetro está nas words 4 a 6, a inclinação na 7, e os flags na 1 (bits 0 e 1 = em movimento).
   - Inclinação: 0x803B, limitada a ±30°. Para parar, mira-se o ângulo atual, porque 0x803A falha com o motor em movimento.
 - **Microfones:**

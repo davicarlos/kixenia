@@ -10,6 +10,7 @@ Os jogos testados estão em [jogos/](jogos/README.md).
 - [Kinect-ID](kinect-id.md) — reconhecimento facial: API do xam, mensagens 0x2C0xx, o caminho do cadastro e os endereços no Nike
 - [Kinect-Ajustes-de-Camera](kinect-ajustes-de-camera.md) — PsCamDeviceRequest 35/36: exposição, ganhos, janela de medição
 - [Kinect-Audio-Firmware-e-CEMD](kinect-audio-firmware-e-cemd.md) — pacote de firmware (cambridge/altair/detroit/pmc), protocolo CEMD, calibração da matriz
+- [Kinect-Ligar-e-Desligar](kinect-ligar-e-desligar.md) — quando o emulador liga e desliga o sensor, o LED, e o que o console 17559 faz
 
 ## Engenharia reversa do Kinect
 

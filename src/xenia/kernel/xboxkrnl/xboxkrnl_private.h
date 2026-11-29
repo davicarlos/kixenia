@@ -29,8 +29,11 @@ xe::cpu::Export* RegisterExport_xboxkrnl(xe::cpu::Export* export_entry);
 #include "xboxkrnl_module_export_groups.inc"
 #undef XE_MODULE_EXPORT_GROUP
 
-// Stops the Kinect camera worker before the kernel goes away.
+// Stops the Kinect camera worker when the title's use of the camera ends,
+// before its threads go; later requests are refused until
+// OpenCameraService, which a new title's kernel calls.
 void ShutdownCameraService();
+void OpenCameraService();
 // For the Kinect Tuner: the camera's newest frames, if newer than the
 // sequence numbers given, which are updated. False without a camera.
 bool CopyKinectCameraPreview(uint32_t& depth_sequence,

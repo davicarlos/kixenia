@@ -88,6 +88,10 @@ class UsbCamera {
   // Opens the camera again and restarts both streams, keeping this object
   // and its frame listener. False while it isn't back yet.
   virtual bool Reconnect() { return true; }
+  // Stops both streams (the depth projector with them) and hands the camera
+  // back to the host, as when the title that used it ends. Frames already
+  // copied stay; nothing new arrives until Reconnect.
+  virtual void Stop() {}
 
   // The focal length of the depth camera in pixels at 640x480, from the
   // zero plane the sensor stores: a pixel at the reference distance covers

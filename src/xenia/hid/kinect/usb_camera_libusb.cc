@@ -429,6 +429,8 @@ class UsbCameraLibusb : public UsbCamera {
     return true;
   }
 
+  void Stop() override { Close(); }
+
   bool ReadParameter(uint16_t id, uint16_t& value) override {
     // Commands share the control endpoint and the tag with Close; the
     // streams keep running meanwhile.

@@ -57,20 +57,41 @@ constexpr uint32_t kRequestSizeWithTime = 0x64;
 constexpr uint32_t kTicsPerWindow = 3;
 constexpr auto kTicPeriod = std::chrono::nanoseconds(5333333);
 constexpr uint32_t kMecClientHandle = 0x4D454301;
+// How long a stop waits for the thread to leave the title's client.
+constexpr auto kStopTimeout = std::chrono::milliseconds(2000);
 
 }  // namespace
 
 KinectAudio::KinectAudio(KinectDevice* device) : device_(device) {}
 
-KinectAudio::~KinectAudio() {
-  running_ = false;
-  if (thread_) {
-    thread_->Wait(0, 0, 0, nullptr);
-    thread_.reset();
+KinectAudio::~KinectAudio() { Stop(); }
+
+bool KinectAudio::Stop() {
+  object_ref<XHostThread> thread;
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    stopped_ = true;
+    running_ = false;
+    requests_.clear();
+    mec_callback_ = 0;
+    mec_callback_arg_ = 0;
+    thread = thread_;
   }
+  if (thread &&
+      xe::threading::Wait(thread->thread(), false, kStopTimeout) !=
+          xe::threading::WaitResult::kSuccess) {
+    XELOGE("Kinect: the audio thread didn't stop within {} ms",
+           kStopTimeout.count());
+    return false;
+  }
+  std::lock_guard<std::mutex> lock(mutex_);
+  thread_.reset();
   if (microphones_started_) {
     device_->StopMicrophones();
+    microphones_started_ = false;
+    microphones_in_use_ = false;
   }
+  return true;
 }
 
 bool KinectAudio::microphones_available() const {
@@ -79,9 +100,15 @@ bool KinectAudio::microphones_available() const {
 
 X_STATUS KinectAudio::ReadMicrophones(uint32_t request_ptr,
                                       uint32_t event_ptr) {
+  Memory* memory = KernelState::shared()->memory();
+  if (!request_ptr || !memory->LookupHeap(request_ptr) ||
+      !memory->LookupHeap(request_ptr + kRequestSizes + kRequestChannels * 4 -
+                          1)) {
+    return X_STATUS_INVALID_PARAMETER;
+  }
   {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (!device_->audio_present()) {
+    if (stopped_ || !device_->audio_present()) {
       return X_STATUS_DEVICE_NOT_CONNECTED;
     }
     if (!microphones_started_) {
@@ -107,6 +134,9 @@ X_STATUS KinectAudio::RegisterMecClient(uint32_t callback,
   }
   {
     std::lock_guard<std::mutex> lock(mutex_);
+    if (stopped_) {
+      return X_STATUS_DEVICE_NOT_CONNECTED;
+    }
     mec_callback_ = callback;
     mec_callback_arg_ = callback_arg;
   }
@@ -117,17 +147,25 @@ X_STATUS KinectAudio::RegisterMecClient(uint32_t callback,
 }
 
 void KinectAudio::UnregisterMecClient(uint32_t handle) {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::unique_lock<std::mutex> lock(mutex_);
   mec_callback_ = 0;
   mec_callback_arg_ = 0;
+  // The title frees the client's context once this returns, so a call in
+  // progress has to finish first, unless it's that call unregistering.
+  if (std::this_thread::get_id() != thread_id_) {
+    // Bounded: a client stuck on something this caller holds mustn't hang
+    // the title.
+    mec_idle_.wait_for(lock, kStopTimeout, [this]() { return !mec_running_; });
+  }
 }
 
 void KinectAudio::EnsureThread() {
   std::lock_guard<std::mutex> lock(mutex_);
-  if (thread_) {
+  if (thread_ || stopped_) {
     return;
   }
   KernelState* kernel_state = KernelState::shared();
+  kernel_state_ = kernel_state;
   running_ = true;
   thread_ = object_ref<XHostThread>(new XHostThread(
       kernel_state, 64 * 1024, 0,
@@ -144,6 +182,10 @@ void KinectAudio::EnsureThread() {
 // Keeps the tic on a fixed schedule of 5.33 ms, as the console's audio
 // render driver does.
 void KinectAudio::ThreadMain() {
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    thread_id_ = std::this_thread::get_id();
+  }
   auto deadline = std::chrono::steady_clock::now();
   while (running_) {
     deadline += kTicPeriod;
@@ -175,21 +217,30 @@ void KinectAudio::Tick() {
       requests_.pop_front();
       complete = true;
     }
+    if (!running_) {
+      return;
+    }
     callback = mec_callback_;
     callback_arg = mec_callback_arg_;
+    mec_running_ = callback != 0;
   }
   if (complete) {
     CompleteRequest(request, tic);
   }
   if (callback) {
     uint64_t args[] = {callback_arg};
-    KernelState::shared()->processor()->Execute(thread_->thread_state(),
-                                                callback, args, 1);
+    kernel_state_->processor()->Execute(XThread::GetCurrentThread()->thread_state(),
+                                        callback, args, 1);
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      mec_running_ = false;
+    }
+    mec_idle_.notify_all();
   }
 }
 
 void KinectAudio::CompleteRequest(const Request& request, uint16_t tic) {
-  Memory* memory = KernelState::shared()->memory();
+  Memory* memory = kernel_state_->memory();
   uint8_t* fields = memory->TranslateVirtual<uint8_t*>(request.request_ptr);
   hid::kinect::UsbAudio::MicrophoneWindow window;
   bool have_window;
@@ -212,7 +263,8 @@ void KinectAudio::CompleteRequest(const Request& request, uint16_t tic) {
         xe::load_and_swap<uint32_t>(fields + kRequestBuffers + channel * 4);
     const uint32_t size =
         xe::load_and_swap<uint32_t>(fields + kRequestSizes + channel * 4);
-    if (!buffer) {
+    if (!buffer || !size || !memory->LookupHeap(buffer) ||
+        !memory->LookupHeap(buffer + size - 1)) {
       continue;
     }
     uint8_t* dest = memory->TranslateVirtual<uint8_t*>(buffer);
@@ -250,8 +302,10 @@ void KinectAudio::CompleteRequest(const Request& request, uint16_t tic) {
                                  uint32_t(time >> 32));
     xe::store_and_swap<uint32_t>(fields + kRequestTimeLow, uint32_t(time));
   }
-  xboxkrnl::xeKeSetEvent(
-      memory->TranslateVirtual<X_KEVENT*>(request.event_ptr), 1, 0);
+  if (request.event_ptr) {
+    xboxkrnl::xeKeSetEvent(
+        memory->TranslateVirtual<X_KEVENT*>(request.event_ptr), 1, 0);
+  }
 }
 
 }  // namespace kinect

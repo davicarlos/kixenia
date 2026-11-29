@@ -62,6 +62,9 @@ class UsbAudio {
   // LoadAudioFirmware) and restarts the microphones if they were streaming,
   // keeping this object. False while it isn't back yet.
   virtual bool Reconnect() { return true; }
+  // Hands the motor interface back to the host once the sensor is put away;
+  // commands fail from then on, until Reconnect.
+  virtual void ReleaseInterfaces() {}
 
   virtual bool SetTiltAngle(int32_t degrees) = 0;
   virtual bool StopMovement() = 0;

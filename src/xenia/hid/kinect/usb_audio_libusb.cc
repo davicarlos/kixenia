@@ -270,19 +270,34 @@ constexpr uint32_t kAllMicrophoneChannels = 0x1FE;
 constexpr size_t kQueuedWindows = 32;
 constexpr long kEventTimeoutUs = 50000;
 constexpr auto kMicrophoneStopTimeout = std::chrono::seconds(2);
+// A reply that isn't the one for the command just sent (left by one that
+// timed out) is skipped; the right one must come within this.
+constexpr auto kReplyDeadline = std::chrono::milliseconds(500);
+// Reading out stale replies before the next command.
+constexpr unsigned int kDrainTimeoutMs = 20;
+constexpr int kMaxDrainedPackets = 32;
+// A firmware just uploaded enumerates before it has set up the motor and LED
+// controller: commands are acknowledged but have no effect. It counts as
+// ready once it answers this many status reads in a row, within the time
+// below from its start.
+constexpr int kReadyStatusReads = 3;
+constexpr auto kReadyTimeout = std::chrono::seconds(5);
+constexpr auto kReadyPollInterval = std::chrono::milliseconds(100);
 
-class UsbAudioLibusb;
-void RegisterOpenAudio(UsbAudioLibusb* motor);
-void UnregisterOpenAudio(UsbAudioLibusb* motor);
+// When LoadAudioFirmware last saw an uploaded firmware come up.
+std::atomic<std::chrono::steady_clock::rep> g_firmware_started = 0;
 
 class UsbAudioLibusb : public UsbAudio {
  public:
+  // The LED stays as the owner left it: the emulator puts it away
+  // (kernel/kinect/kinect_device.cc) and xenia-kinect-camera-test leaves
+  // what it was asked to set.
   ~UsbAudioLibusb() override {
-    UnregisterOpenAudio(this);
     StopMicrophones();
-    RestoreIdleLed();
     if (handle_) {
-      libusb_release_interface(handle_, 0);
+      if (claimed_) {
+        libusb_release_interface(handle_, 0);
+      }
       libusb_close(handle_);
     }
     if (context_) {
@@ -311,34 +326,41 @@ class UsbAudioLibusb : public UsbAudio {
       return false;
     }
     claimed_ = true;
+    State state;
+    // A firmware that has just started is given time to finish starting;
+    // resetting it now would only delay it.
+    const auto started = std::chrono::steady_clock::time_point(
+        std::chrono::steady_clock::duration(g_firmware_started.load()));
+    if (std::chrono::steady_clock::now() - started < kReadyTimeout) {
+      int answered = 0;
+      while (answered < kReadyStatusReads &&
+             std::chrono::steady_clock::now() - started < kReadyTimeout) {
+        answered = ReadState(state) ? answered + 1 : 0;
+        if (answered < kReadyStatusReads) {
+          xe::threading::Sleep(kReadyPollInterval);
+        }
+      }
+      if (answered >= kReadyStatusReads) {
+        return true;
+      }
+    }
     // A sensor a dead process left mid-command keeps its command endpoint
     // stuck (a bulk transfer to 0x01 times out) and would answer the next
     // command with the reply nobody read. A port reset puts the firmware
     // back in step without restarting it; clearing the halts doesn't.
-    State state;
-    if (!ReadState(state)) {
-      XELOGW("Kinect: the audio firmware isn't answering; resetting it");
-      libusb_release_interface(handle_, 0);
-      claimed_ = false;
-      const int reset = libusb_reset_device(handle_);
-      if (reset < 0) {
-        XELOGE("Kinect: resetting the audio device failed ({})",
-               libusb_error_name(reset));
-        return false;
-      }
-      if (libusb_claim_interface(handle_, 0) < 0) {
-        XELOGE("Kinect: cannot claim the motor interface after the reset");
-        return false;
-      }
-      claimed_ = true;
-      if (!ReadState(state)) {
-        XELOGE("Kinect: the audio firmware still isn't answering");
+    if (ReadState(state)) {
+      return true;
+    }
+    XELOGW("Kinect: the audio firmware isn't answering; resetting it");
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      if (!ResetPort()) {
         return false;
       }
     }
-    if (!registered_) {
-      RegisterOpenAudio(this);
-      registered_ = true;
+    if (!ReadState(state)) {
+      XELOGE("Kinect: the audio firmware still isn't answering");
+      return false;
     }
     return true;
   }
@@ -365,6 +387,10 @@ class UsbAudioLibusb : public UsbAudio {
         context_ = nullptr;
       }
       tag_ = 1;
+      // About the old handle's endpoints, not the new one's.
+      last_tag_ = 0;
+      needs_resync_ = false;
+      needs_reset_ = false;
     }
     in_flight_ = 0;
     if (!Initialize()) {
@@ -406,14 +432,11 @@ class UsbAudioLibusb : public UsbAudio {
            ReadReply();
   }
 
-  // Back to the blinking green the sensor shows when nothing uses it. Skipped
-  // if another thread is in the middle of a command, as at a quick exit.
-  void RestoreIdleLed() {
-    std::unique_lock<std::mutex> lock(mutex_, std::try_to_lock);
-    if (claimed_ && lock.owns_lock()) {
-      Send(kCommandLed, 0, uint32_t(Led::kBlinkGreen),
-           sizeof(FirmwareCommand)) &&
-          ReadReply();
+  void ReleaseInterfaces() override {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (handle_ && claimed_) {
+      libusb_release_interface(handle_, 0);
+      claimed_ = false;
     }
   }
 
@@ -430,6 +453,8 @@ class UsbAudioLibusb : public UsbAudio {
         sizeof(words), &transferred, kMotorTimeoutMs);
     NoteResult(result);
     if (result < 0 || transferred != int(sizeof(words))) {
+      // Its reply, or what came instead of the block, is still to be read.
+      needs_resync_ = true;
       return false;
     }
     if (!ReadReply()) {
@@ -451,15 +476,36 @@ class UsbAudioLibusb : public UsbAudio {
   // 0x135, after which its audio loop handles the message.
   bool SendAudioMessage(const std::vector<uint8_t>& message) override {
     std::lock_guard<std::mutex> lock(mutex_);
+    bool started = false;
+    if (SendAudioMessageLocked(message, started)) {
+      return true;
+    }
+    // Stopped partway, the firmware would take the next commands as the
+    // rest of the message; only a port reset takes it out of that. Before
+    // it took the start, the usual resync is enough.
+    if (started) {
+      needs_reset_ = true;
+    }
+    return false;
+  }
+
+ private:
+  bool SendAudioMessageLocked(const std::vector<uint8_t>& message,
+                              bool& started) {
     const uint32_t size = uint32_t(message.size());
-    if (!Send(kCommandMessageStart, 0, size, sizeof(FirmwareCommand)) ||
-        !ReadReply()) {
+    if (!Send(kCommandMessageStart, 0, size, sizeof(FirmwareCommand))) {
+      return false;
+    }
+    // Sent: from here the firmware may be in the message, unless it refused
+    // the start outright.
+    started = true;
+    if (!ReadReply(&started)) {
       return false;
     }
     for (uint32_t offset = 0; offset < size; offset += kMessageBlockBytes) {
       const uint32_t block = std::min(kMessageBlockBytes, size - offset);
-      if (!Send(kCommandMessageBlock, block, offset,
-                sizeof(FirmwareCommand))) {
+      if (!Send(kCommandMessageBlock, block, offset, sizeof(FirmwareCommand),
+                /*resync=*/false)) {
         return false;
       }
       for (uint32_t sent = 0; sent < block; sent += kPacketBytes) {
@@ -481,33 +527,115 @@ class UsbAudioLibusb : public UsbAudio {
            ReadReply();
   }
 
- private:
-  bool Send(uint32_t command, uint32_t arg1, uint32_t arg2, size_t bytes) {
-    FirmwareCommand request = {kCommandMagic, tag_++, arg1, command, arg2};
-    int transferred = 0;
-    if (!handle_) {
+  // Message blocks are data, not commands: no resync between them.
+  bool Send(uint32_t command, uint32_t arg1, uint32_t arg2, size_t bytes,
+            bool resync = true) {
+    // Not after ReleaseInterfaces: usbfs would claim the interface again.
+    if (!handle_ || !claimed_) {
       return false;
     }
+    if (resync && (needs_resync_ || needs_reset_) && !Resync()) {
+      return false;
+    }
+    FirmwareCommand request = {kCommandMagic, tag_++, arg1, command, arg2};
+    last_tag_ = request.tag;
+    int transferred = 0;
     const int result = libusb_bulk_transfer(
         handle_, kCommandEndpoint, reinterpret_cast<uint8_t*>(&request),
         int(bytes), &transferred, kMotorTimeoutMs);
     NoteResult(result);
-    return result >= 0 && size_t(transferred) == bytes;
-  }
-
-  bool ReadReply() {
-    BootloaderReply reply;
-    uint8_t buffer[kPacketBytes];
-    int transferred = 0;
-    const int result =
-        libusb_bulk_transfer(handle_, kReplyEndpoint, buffer, sizeof(buffer),
-                             &transferred, kMotorTimeoutMs);
-    NoteResult(result);
-    if (result < 0 || transferred != sizeof(reply)) {
+    if (result < 0 || size_t(transferred) != bytes) {
+      needs_resync_ = true;
       return false;
     }
-    std::memcpy(&reply, buffer, sizeof(reply));
-    return reply.magic == kReplyMagic && reply.status == 0;
+    return true;
+  }
+
+  // The reply to the command just sent. One left by an earlier command that
+  // timed out is read and skipped, so it can't stand in for this one.
+  // `accepted`, if given, is cleared when the firmware answered and refused
+  // the command.
+  bool ReadReply(bool* accepted = nullptr) {
+    const auto deadline = std::chrono::steady_clock::now() + kReplyDeadline;
+    while (true) {
+      BootloaderReply reply;
+      uint8_t buffer[kPacketBytes];
+      int transferred = 0;
+      const int result =
+          libusb_bulk_transfer(handle_, kReplyEndpoint, buffer,
+                               sizeof(buffer), &transferred, kMotorTimeoutMs);
+      NoteResult(result);
+      if (result < 0) {
+        needs_resync_ = true;
+        return false;
+      }
+      if (transferred == sizeof(reply)) {
+        std::memcpy(&reply, buffer, sizeof(reply));
+        if (reply.magic == kReplyMagic && reply.tag == last_tag_) {
+          if (reply.status != 0 && accepted) {
+            *accepted = false;
+          }
+          return reply.status == 0;
+        }
+      }
+      if (std::chrono::steady_clock::now() >= deadline) {
+        needs_resync_ = true;
+        return false;
+      }
+    }
+  }
+
+  // Puts the command endpoints back in step before the next command: reads
+  // out what earlier commands left, or after an unfinished message resets
+  // the port. Called with mutex_ held.
+  bool Resync() {
+    if (needs_reset_) {
+      XELOGW("Kinect: an audio message was cut short; resetting the port");
+      if (!ResetPort()) {
+        // Unusable until it's opened again: the watcher does that.
+        MarkLost();
+        return false;
+      }
+    } else {
+      uint8_t buffer[kPacketBytes];
+      for (int i = 0; i < kMaxDrainedPackets; ++i) {
+        int transferred = 0;
+        const int result =
+            libusb_bulk_transfer(handle_, kReplyEndpoint, buffer,
+                                 sizeof(buffer), &transferred, kDrainTimeoutMs);
+        NoteResult(result);
+        if (result < 0) {
+          break;
+        }
+      }
+    }
+    needs_resync_ = false;
+    needs_reset_ = false;
+    return true;
+  }
+
+  // A port reset puts the firmware back in step without restarting it.
+  // Called with mutex_ held, or before anyone else has the device.
+  bool ResetPort() {
+    if (claimed_) {
+      libusb_release_interface(handle_, 0);
+      claimed_ = false;
+    }
+    const int reset = libusb_reset_device(handle_);
+    if (reset < 0) {
+      NoteResult(reset);
+      XELOGE("Kinect: resetting the audio device failed ({})",
+             libusb_error_name(reset));
+      return false;
+    }
+    if (libusb_claim_interface(handle_, 0) < 0) {
+      XELOGE("Kinect: cannot claim the motor interface after the reset");
+      return false;
+    }
+    claimed_ = true;
+    needs_resync_ = false;
+    needs_reset_ = false;
+    return true;
   }
 
   void NoteResult(int result) {
@@ -727,6 +855,9 @@ class UsbAudioLibusb : public UsbAudio {
     if (microphones_started_) {
       return true;
     }
+    if (!handle_ || !claimed_) {
+      return false;
+    }
     on_window_ = std::move(on_window);
     microphones_stopping_ = false;
     events_running_ = true;
@@ -807,10 +938,14 @@ class UsbAudioLibusb : public UsbAudio {
   libusb_context* context_ = nullptr;
   libusb_device_handle* handle_ = nullptr;
   bool claimed_ = false;
-  bool registered_ = false;
   std::atomic<bool> lost_ = false;
   std::mutex mutex_;
   uint32_t tag_ = 1;
+  uint32_t last_tag_ = 0;
+  // Under mutex_: stale replies to read out, or a firmware left partway
+  // through a message, before the next command.
+  bool needs_resync_ = false;
+  bool needs_reset_ = false;
 
   IsoStream input_;
   IsoStream output_;
@@ -833,33 +968,6 @@ class UsbAudioLibusb : public UsbAudio {
   uint32_t out_timestamp_ = 0;
   uint32_t out_window_parity_ = 0;
 };
-
-// The emulator exits via std::quick_exit, which skips destructors; without
-// this the LED stays as the title left it.
-std::mutex g_open_audio_mutex;
-std::vector<UsbAudioLibusb*> g_open_audio;
-
-void RestoreOpenAudioLeds() {
-  std::lock_guard<std::mutex> lock(g_open_audio_mutex);
-  for (UsbAudioLibusb* motor : g_open_audio) {
-    motor->RestoreIdleLed();
-  }
-}
-
-void RegisterOpenAudio(UsbAudioLibusb* motor) {
-  static std::once_flag handler_registered;
-  std::call_once(handler_registered,
-                 []() { std::at_quick_exit(RestoreOpenAudioLeds); });
-  std::lock_guard<std::mutex> lock(g_open_audio_mutex);
-  g_open_audio.push_back(motor);
-}
-
-void UnregisterOpenAudio(UsbAudioLibusb* motor) {
-  std::lock_guard<std::mutex> lock(g_open_audio_mutex);
-  g_open_audio.erase(
-      std::remove(g_open_audio.begin(), g_open_audio.end(), motor),
-      g_open_audio.end());
-}
 
 }  // namespace
 
@@ -907,6 +1015,7 @@ bool LoadAudioFirmware(const std::vector<uint8_t>& image) {
       }
     }
     if (running) {
+      g_firmware_started = std::chrono::steady_clock::now().time_since_epoch().count();
       XELOGI("Kinect: audio firmware running");
     } else {
       XELOGE("Kinect: the audio device did not come back with the firmware");

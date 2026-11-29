@@ -22,6 +22,7 @@
 
 #include "xenia/hid/kinect/usb_audio.h"
 #include "xenia/hid/kinect/usb_camera.h"
+#include "xenia/kernel/util/kinect_power.h"
 
 namespace xe {
 namespace kernel {
@@ -30,7 +31,9 @@ namespace kinect {
 // The Kinect sensor the emulator gives titles: a connected Kinect v1 when
 // allow_kinect_camera is set, a recording with kinect_replay_path, or none.
 // It is opened the first time a title uses its Kinect, so that other titles
-// leave the device to the host.
+// leave the device to the host, and its LED turns green. It is put away
+// (PowerDown) when the title ends, since the kernel state that owns it goes
+// with the title, and when the emulator exits, closes or is told to end.
 //
 // On the console the kernel owns the sensor's three USB functions: the camera
 // (PsCamDeviceRequest), the audio device, which also drives model 1473's motor
@@ -41,6 +44,12 @@ class KinectDevice {
  public:
   KinectDevice();
   ~KinectDevice();
+
+  // Stops the camera and microphone streams and the motor, turns the LED off
+  // and lets go of the USB interfaces; the first call does it. Run by the
+  // destructor and, for an exit that skips destructors, by the exit and
+  // termination signal handlers.
+  void PowerDown();
 
   bool camera_present() const { return camera_ != nullptr; }
   bool audio_present() const { return audio_ != nullptr; }
@@ -84,6 +93,10 @@ class KinectDevice {
 
  private:
   void OnFrame();
+  // Asks the watcher to stop; it may still be opening the sensor again.
+  void StopWatching();
+  // Green while on (after opening, and again after the sensor comes back).
+  void ShowPowerLed();
   // Watches a live sensor and opens it again after it leaves the bus.
   void WatchConnection();
   bool Reconnect();
@@ -97,15 +110,25 @@ class KinectDevice {
   std::function<void()> frame_listener_;
   // The audio device takes one control transfer at a time.
   std::mutex audio_mutex_;
+  // Held while the watcher opens the camera again, so PowerDown stops it
+  // after that rather than during it.
+  std::mutex camera_mutex_;
   std::once_flag serial_once_;
   std::string serial_number_;
   // The audio firmware, uploaded again when the sensor comes back.
   std::vector<uint8_t> audio_firmware_;
   std::atomic<bool> disconnected_ = false;
+  util::kinect_power::PowerDownLatch powered_down_;
   std::thread watcher_;
   std::mutex watcher_mutex_;
   std::condition_variable watcher_wake_;
-  bool watching_ = false;
+  // Whether a camera frame has arrived since the sensor opened, and whether
+  // the watcher has set the LED green again after it.
+  std::atomic<bool> streaming_ = false;
+  // Set when the LED is to be set green again by the watcher: after the
+  // first camera frame and after the microphones start.
+  std::atomic<bool> led_resend_pending_ = false;
+  std::atomic<bool> watching_ = false;
 };
 
 }  // namespace kinect

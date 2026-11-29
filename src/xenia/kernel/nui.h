@@ -61,6 +61,12 @@ class NUIController {
   // The sensor, opened on first use, and its microphones as titles read them.
   kinect::KinectDevice* device();
   kinect::KinectAudio* audio();
+
+  // Ends the title's use of the sensor before its threads are terminated:
+  // the camera and audio workers stop running its code and the sensor is put
+  // away. Run with no kernel lock held (their threads' exit takes the global
+  // critical region). Again at kernel teardown, where it does nothing left.
+  void StopTitleWork();
   // Whether the console has a Kinect set up and switched on: the
   // KinectInitialized retail flag, without KinectDisabled.
   bool NuiInitialized();
@@ -206,6 +212,9 @@ class NUIController {
   std::unique_ptr<kinect::KinectDevice> device_;
   std::once_flag audio_once_;
   std::unique_ptr<kinect::KinectAudio> audio_;
+  // The audio thread didn't leave the title's code in time: it still uses
+  // audio_, which is then leaked rather than freed under it.
+  bool audio_stuck_ = false;
 
   std::atomic<uint32_t> init_flags_ = 0;
   std::array<std::atomic<uint64_t>, 2> nui_versions_ = {};

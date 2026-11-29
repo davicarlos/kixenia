@@ -11,7 +11,18 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cerrno>
+#include <csignal>
 #include <cstdio>
+#include <cstdlib>
+
+#include "xenia/base/platform.h"
+#if XE_PLATFORM_WIN32
+#include "xenia/base/platform_win.h"
+#else
+#include <fcntl.h>
+#include <unistd.h>
+#endif
 
 #include "xenia/base/cvar.h"
 #include "xenia/base/filesystem.h"
@@ -58,6 +69,150 @@ namespace kernel {
 namespace kinect {
 
 namespace {
+
+namespace power = util::kinect_power;
+
+// How long putting the sensor away waits for a title thread in the middle of
+// a USB command before it goes on without that step.
+constexpr auto kPowerDownLockTimeout = std::chrono::milliseconds(500);
+
+// The sensors that are on, for the handlers that put them away when the
+// emulator ends without running destructors.
+std::mutex g_devices_mutex;
+std::vector<KinectDevice*> g_devices;
+// PowerDowns under way on any thread, which a termination signal waits for
+// (a title ending as the signal comes has already left g_devices).
+std::atomic<int> g_powering_down = 0;
+constexpr auto kPowerDownWaitTimeout = std::chrono::seconds(5);
+constexpr auto kCameraReconnectTimeout = std::chrono::seconds(3);
+
+void PowerDownAll() {
+  std::unique_lock<std::mutex> lock(g_devices_mutex, std::defer_lock);
+  if (!power::LockWithin(lock, std::chrono::seconds(1))) {
+    return;
+  }
+  for (KinectDevice* device : g_devices) {
+    device->PowerDown();
+  }
+  // The emulator flushed its log before quick_exit ran this.
+  if (!g_devices.empty()) {
+    xe::FlushLog();
+  }
+}
+
+#if !XE_PLATFORM_WIN32
+// A termination signal (Ctrl+C, closing the terminal, kill) would end the
+// emulator with the sensor still on: its handler only wakes this thread,
+// which puts the sensors away and lets the signal end the process as it would
+// have. Signals someone else already handles or ignores are left alone.
+int g_signal_pipe[2] = {-1, -1};
+
+void OnTerminationSignal(int signal_number) {
+  const uint8_t byte = uint8_t(signal_number);
+  [[maybe_unused]] const ssize_t written = write(g_signal_pipe[1], &byte, 1);
+}
+
+void WatchTerminationSignals() {
+  uint8_t byte;
+  ssize_t result;
+  do {
+    result = read(g_signal_pipe[0], &byte, 1);
+  } while (result < 0 && errno == EINTR);
+  if (result != 1) {
+    return;
+  }
+  const int signal_number = byte;
+  XELOGI("Kinect: putting the sensor away before signal {} ends the emulator",
+         signal_number);
+  PowerDownAll();
+  const auto deadline = std::chrono::steady_clock::now() + kPowerDownWaitTimeout;
+  while (g_powering_down > 0 && std::chrono::steady_clock::now() < deadline) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+  }
+  xe::FlushLog();
+  struct sigaction action = {};
+  action.sa_handler = SIG_DFL;
+  sigemptyset(&action.sa_mask);
+  sigaction(signal_number, &action, nullptr);
+  kill(getpid(), signal_number);
+}
+
+void InstallTerminationSignalHandlers() {
+  if (pipe(g_signal_pipe) != 0) {
+    return;
+  }
+  for (int fd : g_signal_pipe) {
+    fcntl(fd, F_SETFD, FD_CLOEXEC);
+  }
+  bool installed = false;
+  for (int signal_number : {SIGINT, SIGTERM, SIGHUP}) {
+    struct sigaction current = {};
+    if (sigaction(signal_number, nullptr, &current) != 0 ||
+        (current.sa_flags & SA_SIGINFO) || current.sa_handler != SIG_DFL) {
+      continue;
+    }
+    struct sigaction action = {};
+    action.sa_handler = OnTerminationSignal;
+    sigemptyset(&action.sa_mask);
+    action.sa_flags = SA_RESTART;
+    installed |= sigaction(signal_number, &action, nullptr) == 0;
+  }
+  if (installed) {
+    std::thread(WatchTerminationSignals).detach();
+  }
+}
+#endif
+
+#if XE_PLATFORM_WIN32
+// Ctrl+C or closing the console ends the process through ExitProcess, which
+// runs neither exit handler.
+BOOL WINAPI OnConsoleControl(DWORD event) {
+  switch (event) {
+    case CTRL_C_EVENT:
+    case CTRL_BREAK_EVENT:
+    case CTRL_CLOSE_EVENT:
+    case CTRL_LOGOFF_EVENT:
+    case CTRL_SHUTDOWN_EVENT: {
+      PowerDownAll();
+      const auto deadline =
+          std::chrono::steady_clock::now() + kPowerDownWaitTimeout;
+      while (g_powering_down > 0 &&
+             std::chrono::steady_clock::now() < deadline) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+      }
+      xe::FlushLog();
+      break;
+    }
+    default:
+      break;
+  }
+  // The default handler ends the process as before.
+  return FALSE;
+}
+#endif
+
+void RegisterDevice(KinectDevice* device) {
+  static std::once_flag handlers_installed;
+  std::call_once(handlers_installed, []() {
+    // The emulator closes with std::quick_exit, which skips destructors;
+    // some paths use std::exit.
+    std::at_quick_exit(PowerDownAll);
+    std::atexit(PowerDownAll);
+#if XE_PLATFORM_WIN32
+    SetConsoleCtrlHandler(OnConsoleControl, TRUE);
+#else
+    InstallTerminationSignalHandlers();
+#endif
+  });
+  std::lock_guard<std::mutex> lock(g_devices_mutex);
+  g_devices.push_back(device);
+}
+
+void UnregisterDevice(KinectDevice* device) {
+  std::lock_guard<std::mutex> lock(g_devices_mutex);
+  g_devices.erase(std::remove(g_devices.begin(), g_devices.end(), device),
+                  g_devices.end());
+}
 
 // audios.bin itself, or read out of the system update package it ships in.
 std::vector<uint8_t> ReadAudioFirmware(const std::filesystem::path& path) {
@@ -137,6 +292,10 @@ KinectDevice::KinectDevice() {
   camera_ = hid::kinect::UsbCamera::Open(cvars::kinect_use_usbdk, on_frame);
   XELOGI("Kinect: camera {}, audio device {}", camera_ ? "open" : "not found",
          audio_ ? "open" : "not found");
+  if (camera_ || audio_ || detroit_) {
+    RegisterDevice(this);
+    ShowPowerLed();
+  }
   if (camera_ || audio_) {
     watching_ = true;
     watcher_ = std::thread([this]() { WatchConnection(); });
@@ -144,19 +303,97 @@ KinectDevice::KinectDevice() {
 }
 
 KinectDevice::~KinectDevice() {
-  {
-    std::lock_guard<std::mutex> lock(watcher_mutex_);
-    watching_ = false;
-  }
-  watcher_wake_.notify_all();
+  // Counted from before it leaves the list, so that a termination signal in
+  // between waits for it to be put away.
+  ++g_powering_down;
+  UnregisterDevice(this);
+  // Put away before the watcher is joined: a reconnect in progress then
+  // stops at its next step rather than opening the sensor again first.
+  PowerDown();
+  StopWatching();
   if (watcher_.joinable()) {
     watcher_.join();
   }
-  if (audio_) {
-    audio_->StopMicrophones();
-  }
   // The camera threads stop before the listener goes away.
   camera_.reset();
+  --g_powering_down;
+}
+
+void KinectDevice::StopWatching() {
+  // The watcher lets go of the lock while it waits and while it reopens the
+  // sensor; a moment is enough.
+  std::unique_lock<std::mutex> lock(watcher_mutex_, std::defer_lock);
+  const bool locked = power::LockWithin(lock, kPowerDownLockTimeout);
+  watching_ = false;
+  if (locked) {
+    lock.unlock();
+  }
+  watcher_wake_.notify_all();
+}
+
+void KinectDevice::ShowPowerLed() {
+  if (powered_down_.entered()) {
+    return;
+  }
+  if (!SetLed(hid::kinect::UsbAudio::Led(power::LedFor(power::Power::kOn))) &&
+      (audio_ || detroit_)) {
+    XELOGW("Kinect: cannot turn the LED green");
+  }
+}
+
+void KinectDevice::PowerDown() {
+  if (is_recording_ || !powered_down_.Enter()) {
+    return;
+  }
+  ++g_powering_down;
+  StopWatching();
+  // The audio device takes one command at a time, and the watcher swaps the
+  // 1414's motor under this lock.
+  std::unique_lock<std::mutex> audio_lock(audio_mutex_, std::defer_lock);
+  const bool audio_locked = power::LockWithin(audio_lock, kPowerDownLockTimeout);
+  if (!audio_locked && (audio_ || detroit_)) {
+    XELOGW("Kinect: the audio device is busy; leaving its motor and LED");
+  }
+  const auto off = hid::kinect::UsbAudio::Led(power::LedFor(power::Power::kOff));
+  for (const power::Step step : power::kPowerDownSteps) {
+    switch (step) {
+      case power::Step::kStopCamera:
+        if (camera_) {
+          // Not while the watcher opens it again: after that, so it stays off.
+          std::unique_lock<std::mutex> camera_lock(camera_mutex_,
+                                                   std::defer_lock);
+          power::LockWithin(camera_lock, kCameraReconnectTimeout);
+          camera_->Stop();
+        }
+        break;
+      case power::Step::kStopMicrophones:
+        if (audio_locked && audio_) {
+          audio_->StopMicrophones();
+        }
+        break;
+      case power::Step::kStopMotor:
+        if (audio_locked && detroit_) {
+          detroit_->StopMovement();
+        } else if (audio_locked && audio_) {
+          audio_->StopMovement();
+        }
+        break;
+      case power::Step::kLedOff:
+        if (audio_locked && detroit_) {
+          detroit_->SetLed(off);
+        } else if (audio_locked && audio_) {
+          audio_->SetLed(off);
+        }
+        break;
+      case power::Step::kReleaseInterfaces:
+        if (audio_locked && audio_) {
+          audio_->ReleaseInterfaces();
+        }
+        break;
+    }
+  }
+  XELOGI("Kinect: sensor put away (streams stopped, LED off)");
+  --g_powering_down;
 }
 
 // A sensor that loses power or its cable leaves the bus whole (its hub, the
@@ -178,10 +415,20 @@ void KinectDevice::WatchConnection() {
     if (!watching_) {
       break;
     }
+    // Right after the audio firmware is uploaded the sensor takes the LED
+    // command and still shows the LED off while the title streams; the same
+    // command sent later turns it green. So it is sent again after the first
+    // camera frame.
+    if (!disconnected_ && led_resend_pending_.exchange(false)) {
+      lock.unlock();
+      ShowPowerLed();
+      lock.lock();
+      continue;
+    }
     const bool lost = (camera_ && !camera_->connected()) ||
                       (audio_ && !audio_->connected()) ||
                       (detroit_ && !detroit_->connected());
-    if (!lost && !disconnected_) {
+    if ((!lost && !disconnected_) || powered_down_.entered()) {
       continue;
     }
     if (!disconnected_.exchange(true)) {
@@ -195,7 +442,11 @@ void KinectDevice::WatchConnection() {
     if (back) {
       disconnected_ = false;
       failed_attempts = 0;
+      streaming_ = false;
+      led_resend_pending_ = false;
       XELOGI("Kinect: the sensor is back");
+      // It comes back blinking, as any sensor nobody set up.
+      ShowPowerLed();
     } else if (present) {
       // On the bus but not usable yet: back off after the first failure.
       if (failed_attempts++ == 0) {
@@ -210,6 +461,10 @@ void KinectDevice::WatchConnection() {
 bool KinectDevice::Reconnect() {
   if (audio_) {
     std::lock_guard<std::mutex> lock(audio_mutex_);
+    // Put away meanwhile: it stays off.
+    if (powered_down_.entered()) {
+      return false;
+    }
     if (!audio_firmware_.empty() &&
         !hid::kinect::LoadAudioFirmware(audio_firmware_)) {
       return false;
@@ -228,9 +483,16 @@ bool KinectDevice::Reconnect() {
       return false;
     }
     std::lock_guard<std::mutex> lock(audio_mutex_);
+    if (powered_down_.entered()) {
+      return false;
+    }
     detroit_ = std::move(motor);
   }
-  return !camera_ || camera_->Reconnect();
+  if (!camera_) {
+    return true;
+  }
+  std::lock_guard<std::mutex> lock(camera_mutex_);
+  return !powered_down_.entered() && camera_->Reconnect();
 }
 
 void KinectDevice::SetFrameListener(std::function<void()> listener) {
@@ -239,6 +501,10 @@ void KinectDevice::SetFrameListener(std::function<void()> listener) {
 }
 
 void KinectDevice::OnFrame() {
+  if (!streaming_.exchange(true)) {
+    led_resend_pending_ = true;
+    watcher_wake_.notify_all();
+  }
   std::lock_guard<std::mutex> lock(listener_mutex_);
   if (frame_listener_) {
     frame_listener_();
@@ -247,6 +513,9 @@ void KinectDevice::OnFrame() {
 
 bool KinectDevice::SetTiltAngle(int32_t degrees) {
   std::lock_guard<std::mutex> lock(audio_mutex_);
+  if (powered_down_.entered()) {
+    return false;
+  }
   if (detroit_) {
     return detroit_->SetTiltAngle(degrees);
   }
@@ -255,6 +524,9 @@ bool KinectDevice::SetTiltAngle(int32_t degrees) {
 
 bool KinectDevice::StopTilt() {
   std::lock_guard<std::mutex> lock(audio_mutex_);
+  if (powered_down_.entered()) {
+    return false;
+  }
   if (detroit_) {
     return detroit_->StopMovement();
   }
@@ -263,6 +535,9 @@ bool KinectDevice::StopTilt() {
 
 bool KinectDevice::ReadMotorState(hid::kinect::UsbAudio::State& state) {
   std::lock_guard<std::mutex> lock(audio_mutex_);
+  if (powered_down_.entered()) {
+    return false;
+  }
   if (detroit_) {
     return detroit_->ReadState(state);
   }
@@ -271,6 +546,9 @@ bool KinectDevice::ReadMotorState(hid::kinect::UsbAudio::State& state) {
 
 bool KinectDevice::SetLed(hid::kinect::UsbAudio::Led led) {
   std::lock_guard<std::mutex> lock(audio_mutex_);
+  if (powered_down_.entered()) {
+    return false;
+  }
   if (detroit_) {
     return detroit_->SetLed(led);
   }
@@ -279,6 +557,9 @@ bool KinectDevice::SetLed(hid::kinect::UsbAudio::Led led) {
 
 bool KinectDevice::SendAudioMessage(const std::vector<uint8_t>& message) {
   std::lock_guard<std::mutex> lock(audio_mutex_);
+  if (powered_down_.entered()) {
+    return false;
+  }
   return audio_ && audio_->SendAudioMessage(message);
 }
 
@@ -311,7 +592,17 @@ bool KinectDevice::SendAudioCalibration() {
 
 bool KinectDevice::StartMicrophones(std::function<void()> on_window) {
   std::lock_guard<std::mutex> lock(audio_mutex_);
-  return audio_ && audio_->StartMicrophones(std::move(on_window));
+  if (powered_down_.entered()) {
+    return false;
+  }
+  if (!audio_ || !audio_->StartMicrophones(std::move(on_window))) {
+    return false;
+  }
+  // Starting the microphone streams can leave the LED as the firmware's
+  // audio setup sets it: the watcher sets it green again.
+  led_resend_pending_ = true;
+  watcher_wake_.notify_all();
+  return true;
 }
 
 void KinectDevice::StopMicrophones() {

@@ -26,6 +26,7 @@
 #include "xenia/kernel/xam/user_profile.h"
 #include "xenia/kernel/xam/xam_nui.h"
 #include "xenia/kernel/xam/xam_state.h"
+#include "xenia/kernel/xboxkrnl/xboxkrnl_private.h"
 #include "xenia/xbox.h"
 
 namespace xe {
@@ -38,9 +39,26 @@ NUIController::NUIController() {
 }
 
 NUIController::~NUIController() {
+  StopTitleWork();
+  if (audio_stuck_) {
+    // Its thread still runs in it and reads the device: both stay.
+    static_cast<void>(audio_.release());
+    static_cast<void>(device_.release());
+    return;
+  }
   // The audio thread reads the device.
   audio_.reset();
   device_.reset();
+}
+
+void NUIController::StopTitleWork() {
+  xboxkrnl::ShutdownCameraService();
+  if (audio_ && !audio_stuck_ && !audio_->Stop()) {
+    audio_stuck_ = true;
+  }
+  if (device_) {
+    device_->PowerDown();
+  }
 }
 
 // Opened on first use rather than at start, so that titles without Kinect
