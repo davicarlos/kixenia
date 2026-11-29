@@ -575,7 +575,8 @@ constexpr int kSuperSample = 2;
 constexpr double kCameraDistance = 6.0;
 
 wxImage Render(const ConsoleAvatarModel& model, int out_w, int out_h,
-               double time, double yaw, double wave, double* scale_out,
+               double time, double yaw, double wave,
+               const ConsoleAvatarCamera& camera, double* scale_out,
                double* ground_out) {
   const int w = out_w * kSuperSample;
   const int h = out_h * kSuperSample;
@@ -583,8 +584,16 @@ wxImage Render(const ConsoleAvatarModel& model, int out_w, int out_h,
   // so a taller avatar stands taller; feet on the ground line.
   constexpr double kRoom = 1.62;
   const double height = std::max(kRoom, model.top - model.bottom);
-  const double k = std::min(h * 0.96 / (height * 1.04), w * 0.96 / 0.9);
-  const double centre_y = model.bottom + height * 1.04 / 2;
+  const double zoom = std::clamp(camera.zoom, 1.0, 6.0);
+  const double k =
+      std::min(h * 0.96 / (height * 1.04), w * 0.96 / 0.9) * zoom;
+  // Closer in, the view slides from the middle of the room to the focus.
+  const double room_centre = model.bottom + height * 1.04 / 2;
+  const double focus_y =
+      model.bottom +
+      std::clamp(camera.focus, 0.0, 1.0) * (model.top - model.bottom);
+  const double centre_y =
+      room_centre + (focus_y - room_centre) * (1.0 - 1.0 / zoom);
   *scale_out = k / kSuperSample;
   *ground_out = h * 0.5 + (centre_y - model.bottom) * k;
   const Pose pose = PoseAt(model, time, wave);
@@ -871,9 +880,17 @@ std::shared_ptr<const ConsoleAvatarModel> PrepareConsoleAvatar(
 wxImage RenderConsoleAvatar(const ConsoleAvatarModel& model, int width,
                             int height, double time, double yaw, double wave,
                             double* ground_y, double* scale) {
+  return RenderConsoleAvatar(model, width, height, time, yaw, wave,
+                             ConsoleAvatarCamera(), ground_y, scale);
+}
+
+wxImage RenderConsoleAvatar(const ConsoleAvatarModel& model, int width,
+                            int height, double time, double yaw, double wave,
+                            const ConsoleAvatarCamera& camera,
+                            double* ground_y, double* scale) {
   double s = 1, g = 0;
   wxImage image = Render(model, std::max(4, width), std::max(4, height), time,
-                         yaw, wave, &s, &g);
+                         yaw, wave, camera, &s, &g);
   if (ground_y) {
     *ground_y = g / kSuperSample;
   }
@@ -893,7 +910,8 @@ void DrawConsoleAvatar(wxGraphicsContext* gc, const wxRect2DDouble& rect,
   const int w = std::max(4, int(rect.m_width * fit));
   const int h = std::max(4, int(rect.m_height * fit));
   double scale = 1, ground = 0;
-  const wxImage image = Render(model, w, h, time, yaw, wave, &scale, &ground);
+  const wxImage image = Render(model, w, h, time, yaw, wave,
+                               ConsoleAvatarCamera(), &scale, &ground);
 
   // Ground shadow under the feet.
   const double k = scale / fit;

@@ -3357,6 +3357,14 @@ void EmulatorWindow::PollGamepads() {
                 if (!game_list_panel_ || !game_list_panel_->IsShownOnScreen()) {
                   return;
                 }
+                // A modal dialog (the avatar editor, a message) disables the
+                // window under it; the pad mustn't act behind its back, and
+                // above all not launch a title while the editor builds the
+                // avatar in guest memory.
+                if (wxWindow* top = wxGetTopLevelParent(game_list_panel_);
+                    top && !top->IsEnabled()) {
+                  return;
+                }
                 using Direction = GameListPanel::Direction;
                 if (navigate & X_INPUT_GAMEPAD_DPAD_UP) {
                   game_list_panel_->MoveSelection(Direction::kUp);

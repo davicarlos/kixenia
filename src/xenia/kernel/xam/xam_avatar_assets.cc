@@ -1544,16 +1544,21 @@ uint32_t RandomHairColor(uint32_t skin) {
   }
 }
 
-// The colors of a stock wearable: a trio from the palette its asset carries
-// (STRB block 7: a count, then trios of colors each in 8 bytes), or black.
-std::array<uint32_t, 3> RandomPartColors(uint32_t index) {
-  std::array<uint32_t, 3> colors = {0xFF000000, 0xFF000000, 0xFF000000};
+// The color trios a stock wearable's asset offers (STRB block 7: a count,
+// then trios of colors each in 8 bytes); none when it carries no palette.
+std::vector<std::array<uint32_t, 3>> PackPartColors(uint32_t index) {
+  std::vector<std::array<uint32_t, 3>> trios;
+  if (index >= asset_pack.entry_count) {
+    return trios;
+  }
   const uint8_t* entry = PackEntry(index);
   uint32_t start = PackDataStart(entry), size = PackDataSize(entry);
   std::vector<StrbBlockView> blocks;
-  if (!ParseStrb(std::span<const uint8_t>(&asset_pack.toc[start], size),
+  if (!size || start > asset_pack.toc.size() ||
+      size > asset_pack.toc.size() - start ||
+      !ParseStrb(std::span<const uint8_t>(&asset_pack.toc[start], size),
                  &blocks)) {
-    return colors;
+    return trios;
   }
   for (const auto& block : blocks) {
     if (block.type != kStrbBlockPalette || block.body.size() < 4) {
@@ -1563,13 +1568,27 @@ std::array<uint32_t, 3> RandomPartColors(uint32_t index) {
     if (!count || 4 + size_t(count) * 24 > block.body.size()) {
       break;
     }
-    const uint8_t* trio = block.body.data() + 4 + RandomBelow(count) * 24;
-    for (uint32_t c = 0; c < 3; ++c) {
-      colors[c] = xe::load<uint32_t>(trio + c * 8);
+    for (uint32_t t = 0; t < count; ++t) {
+      const uint8_t* trio = block.body.data() + 4 + t * 24;
+      std::array<uint32_t, 3> colors;
+      for (uint32_t c = 0; c < 3; ++c) {
+        colors[c] = xe::load<uint32_t>(trio + c * 8);
+      }
+      trios.push_back(colors);
     }
     break;
   }
-  return colors;
+  return trios;
+}
+
+// The colors of a stock wearable: a trio from the palette its asset carries,
+// or black.
+std::array<uint32_t, 3> RandomPartColors(uint32_t index) {
+  const auto trios = PackPartColors(index);
+  if (trios.empty()) {
+    return {0xFF000000, 0xFF000000, 0xFF000000};
+  }
+  return trios[RandomBelow(uint32_t(trios.size()))];
 }
 
 // One random avatar in the manifest layout, following xam's generator: the
@@ -2336,7 +2355,9 @@ std::vector<CatalogEntry> AssetCatalog(uint32_t language) {
     CatalogEntry part;
     part.index = uint16_t(i);
     part.mask = load_be32(entry);
-    part.body_type = entry[4] & 0xF;
+    part.body_type = entry[4];
+    part.listing = entry[6];
+    std::memcpy(part.link_id.data(), entry + 0x9C, 16);
     for (size_t o = load_be32(entry + 0xBC + language * 4);
          o + 1 < toc.size() && (toc[o] || toc[o + 1]); o += 2) {
       // To UTF-8; the viewer's font only has Latin letters, so the rest of
@@ -2354,6 +2375,13 @@ std::vector<CatalogEntry> AssetCatalog(uint32_t language) {
     catalog.push_back(std::move(part));
   }
   return catalog;
+}
+
+std::vector<std::array<uint32_t, 3>> PartColorChoices(uint16_t index) {
+  if (!LoadAssetPack()) {
+    return {};
+  }
+  return PackPartColors(index);
 }
 
 void MakeStockId(uint8_t* id, uint32_t mask, uint16_t index,

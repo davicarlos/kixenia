@@ -69,7 +69,8 @@ class GameListPanel : public wxPanel {
   void FocusSearch();
   // Dashboard only: turns the selected cover over to its details.
   void FlipSelected();
-  // Opens the avatar editor for the signed-in player (slot 0).
+  // Opens the avatar editor for the signed-in player (slot 0): the console
+  // avatar's when the dashboard shows one, else the drawn figure's.
   void OpenAvatarEditor();
 
  private:
@@ -183,6 +184,9 @@ class GameListPanel : public wxPanel {
       const ui::GameDashboard::AvatarAward& award,
       const std::vector<uint8_t>& strb, bool* stand_in);
   std::filesystem::path AvatarPath() const;
+  // The editor of the profile's console avatar; saves the manifest to the
+  // profile and shows the new avatar.
+  void OpenConsoleAvatarEditor();
 
   EmulatorWindow* emulator_window_;
   wxSplitterWindow* splitter_ = nullptr;

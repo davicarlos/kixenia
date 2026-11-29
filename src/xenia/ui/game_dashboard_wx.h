@@ -125,9 +125,12 @@ class GameDashboard : public wxWindow {
   void SetContextMenuCallback(std::function<void(int)> cb) {
     context_menu_cb_ = std::move(cb);
   }
+  // A click on the drawn figure, or a double click on the console avatar
+  // (whose editor is a bigger step than the figure's).
   void SetAvatarClickedCallback(std::function<void()> cb) {
     avatar_clicked_cb_ = std::move(cb);
   }
+  bool HasConsoleAvatar() const { return bool(console_avatar_); }
   // The console avatar wearing an award, for the preview shown while the
   // pointer is on the award: given the award and its STRB (from the game's
   // AvatarAwards, empty when not found). Sets |stand_in| when the profile's

@@ -102,6 +102,10 @@ class UserTracker {
   // the award earned, as in the xam.
   X_HRESULT WearAvatarAsset(uint64_t xuid, const uint8_t* asset_id,
                             bool* changed);
+  // Saves |manifest| (1000 bytes) as the profile's avatar, as the avatar
+  // editor does when it is done; the emulator's own editor calls it. False
+  // when the user isn't signed in or the manifest is the wrong size.
+  bool SetAvatarManifest(uint64_t xuid, std::span<const uint8_t> manifest);
 
   // Titles
   void AddTitleToPlayedList();

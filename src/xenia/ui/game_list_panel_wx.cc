@@ -46,6 +46,7 @@
 #include "xenia/emulator.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/xam/profile_manager.h"
+#include "xenia/kernel/xam/user_tracker.h"
 #include "xenia/kernel/xam/user_profile.h"
 #include "xenia/kernel/util/game_avatar_awards.h"
 #include "xenia/kernel/xam/xam_avatar_assets.h"
@@ -53,6 +54,7 @@
 #include "xenia/kernel/xam/xdbf/gpd_info_profile.h"
 #include "xenia/ui/avatar_editor_dialog_wx.h"
 #include "xenia/ui/compat_display_wx.h"
+#include "xenia/ui/console_avatar_editor_wx.h"
 #include "xenia/ui/console_avatar_wx.h"
 #include "xenia/ui/icon_decode.h"
 #include "xenia/vfs/avatar_item_package.h"
@@ -1460,6 +1462,10 @@ void GameListPanel::OpenAvatarEditor() {
     bool& flag;
     ~Reset() { flag = false; }
   } reset{open};
+  if (dashboard_->HasConsoleAvatar()) {
+    OpenConsoleAvatarEditor();
+    return;
+  }
   RefreshPlayer();
   ui::AvatarEditorDialog dialog(wxGetTopLevelParent(this), player_name_,
                                 avatar_);
@@ -1474,6 +1480,59 @@ void GameListPanel::OpenAvatarEditor() {
   }
   dashboard_->SetPlayer(player_name_, avatar_);
 }
+void GameListPanel::OpenConsoleAvatarEditor() {
+  namespace avatar = kernel::xam::avatar;
+  auto* emulator = emulator_window_ ? emulator_window_->emulator() : nullptr;
+  auto* kernel_state = emulator ? emulator->kernel_state() : nullptr;
+  auto* xam_state = kernel_state ? kernel_state->xam_state() : nullptr;
+  wxWindow* top = wxGetTopLevelParent(this);
+  // The avatar is built in guest memory, which a running title owns.
+  if (!xam_state || emulator->is_title_open()) {
+    return;
+  }
+  auto* profiles = xam_state->profile_manager();
+  auto* profile = profiles ? profiles->GetProfile(uint8_t(0)) : nullptr;
+  if (!profile) {
+    wxMessageBox(_("Sign in to a profile to edit its avatar."), _("Avatar"),
+                 wxOK | wxICON_INFORMATION, top);
+    return;
+  }
+  // A profile without an avatar of its own starts from the one shown, and
+  // saving makes it the profile's.
+  std::vector<uint8_t> manifest = profile->GetAvatarManifest();
+  if (manifest.size() != avatar::kManifestSize) {
+    manifest = console_manifest_;
+  }
+  if (manifest.size() != avatar::kManifestSize) {
+    return;
+  }
+  const uint64_t xuid = profile->xuid();
+  ui::ConsoleAvatarEditorDialog dialog(
+      top, wxString::FromUTF8(profile->name()), manifest,
+      FindAvatarAssetPack(), profile->GetLanguage());
+  if (dialog.ShowModal() != wxID_OK) {
+    return;
+  }
+  // The profile may have signed out while the editor was up.
+  auto* saved = xam_state->GetUserProfile(xuid);
+  if (!saved || !xam_state->user_tracker()->SetAvatarManifest(
+                    xuid, dialog.manifest())) {
+    wxMessageBox(_("Could not save the avatar."), _("Avatar"),
+                 wxOK | wxICON_WARNING, top);
+    return;
+  }
+  // Show what the editor built rather than building it again; the manifest
+  // as saved (with the wearer stamped), so a refresh sees no change.
+  console_manifest_ = saved->GetAvatarManifest();
+  award_previews_.clear();
+  if (auto model = dialog.model()) {
+    dashboard_->SetConsoleAvatar(model);
+  } else {
+    console_manifest_.clear();
+    RefreshConsoleAvatar();
+  }
+}
+
 void GameListPanel::SortEntries() {
   auto cmp = [this](const Entry& a, const Entry& b) -> bool {
     auto less_then = [this](bool a_lt_b) {

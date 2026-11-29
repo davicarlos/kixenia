@@ -47,6 +47,18 @@ wxImage RenderConsoleAvatar(const ConsoleAvatarModel& model, int width,
                             int height, double time, double yaw, double wave,
                             double* ground_y, double* scale);
 
+// Where the camera looks: |zoom| 1 frames the whole figure and more comes
+// closer (up to 6); |focus| is the height it closes in on, a fraction of the
+// figure from the soles (0) to the top of the head (1).
+struct ConsoleAvatarCamera {
+  double zoom = 1.0;
+  double focus = 0.5;
+};
+wxImage RenderConsoleAvatar(const ConsoleAvatarModel& model, int width,
+                            int height, double time, double yaw, double wave,
+                            const ConsoleAvatarCamera& camera,
+                            double* ground_y, double* scale);
+
 // Draws the avatar fitted in |rect|, arms down in an idle loop driven by
 // |time| (seconds), turned by |yaw| radians, with |wave| in [0, 1] blending
 // in a wave of the right hand.

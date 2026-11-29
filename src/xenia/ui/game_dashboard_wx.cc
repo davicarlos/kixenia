@@ -1452,10 +1452,11 @@ void GameDashboard::DrawPlayer(wxGraphicsContext* gc) const {
     gc->DrawText(preview_label_, lx + fh * 0.6, ly + fh * 0.2);
   }
 
-  // The console avatar is the profile's; the dashboard's editor only
-  // changes its own figure.
-  if (avatar_hover_ && !console_avatar_) {
-    const wxString hint = _("Click to customize");
+  // The console avatar is the profile's: a double click edits it, so that a
+  // stray click doesn't open the editor.
+  if (avatar_hover_ && avatar_clicked_cb_) {
+    const wxString hint = console_avatar_ ? _("Double-click to edit")
+                                          : _("Click to customize");
     gc->SetFont(MakeFont(fh * 0.8, false), kTextDim);
     double hw = 0, hh = 0;
     gc->GetTextExtent(hint, &hw, &hh);
@@ -1500,8 +1501,9 @@ void GameDashboard::OnMouse(wxMouseEvent& event) {
   }
   SetFocus();
   if (on_avatar) {
-    if (event.GetEventType() == wxEVT_LEFT_DOWN && avatar_clicked_cb_ &&
-        !console_avatar_) {
+    const wxEventType opens =
+        console_avatar_ ? wxEVT_LEFT_DCLICK : wxEVT_LEFT_DOWN;
+    if (event.GetEventType() == opens && avatar_clicked_cb_) {
       // Opening a modal dialog from inside a mouse handler confuses GTK's
       // grab; let the click finish first.
       CallAfter([this]() {
@@ -1594,7 +1596,7 @@ void GameDashboard::OnKeyDown(wxKeyEvent& event) {
       }
       break;
     case 'X':
-      if (avatar_clicked_cb_ && !console_avatar_) {
+      if (avatar_clicked_cb_) {
         avatar_clicked_cb_();
       }
       break;

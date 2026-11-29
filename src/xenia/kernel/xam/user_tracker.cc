@@ -234,6 +234,26 @@ X_HRESULT UserTracker::WearAvatarAsset(uint64_t xuid, const uint8_t* asset_id,
   return X_E_SUCCESS;
 }
 
+bool UserTracker::SetAvatarManifest(uint64_t xuid,
+                                    std::span<const uint8_t> manifest) {
+  namespace award = util::avatar_award;
+  auto user = kernel_state()->xam_state()->GetUserProfile(xuid);
+  if (!user || manifest.size() != award::kManifestBytes) {
+    return false;
+  }
+  GpdInfo* gpd = user->GetGpd(kDashboardID);
+  if (!gpd) {
+    return false;
+  }
+  std::vector<uint8_t> data(manifest.begin(), manifest.end());
+  award::StampWearer(data.data(), user->xuid());
+  const UserSetting setting(UserSettingId::XPROFILE_GAMERCARD_AVATAR_INFO_1,
+                            data);
+  gpd->UpsertSetting(&setting);
+  FlushUserData(xuid);
+  return true;
+}
+
 void UserTracker::FlushUserData(const uint64_t xuid) {
   auto user = kernel_state()->xam_state()->GetUserProfile(xuid);
   if (!user) {

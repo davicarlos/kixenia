@@ -39,12 +39,22 @@ uint32_t ManifestBodyType(const uint8_t* manifest);
 struct CatalogEntry {
   uint16_t index;      // Position in AvatarAssetPack.toc, the stock ID's index.
   uint32_t mask;       // Components it covers (or face texture/shape slot).
-  uint8_t body_type;   // 1 male, 2 female, 3 both.
+  // Byte 4 of the entry, as stock ids carry it: 1 male, 2 female, 3 both.
+  uint8_t body_type;
+  // Byte 6 of the entry: bit 0 lists it in the avatar editor, bit 1 hides
+  // it (the filter EnumerateAssets applies).
+  uint8_t listing;
+  // The id at +0x9C of the entry: for eyes, the eye shadow made for them.
+  std::array<uint8_t, 16> link_id;
   std::string name;
 };
 // The parts with data, named in the language (an XC_LANGUAGE value, English
 // when out of range). Empty when the title has no AvatarAssetPack.
 std::vector<CatalogEntry> AssetCatalog(uint32_t language);
+
+// The color trios the stock part at |index| offers for its three tints
+// (from its asset, in the AvatarAssetPack), ARGB; empty when it has none.
+std::vector<std::array<uint32_t, 3>> PartColorChoices(uint16_t index);
 
 // The 16-byte ID of a stock part: {mask, index, body type} and the stock GUID.
 void MakeStockId(uint8_t* id, uint32_t mask, uint16_t index,
