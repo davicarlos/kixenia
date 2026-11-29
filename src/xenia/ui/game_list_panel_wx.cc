@@ -58,6 +58,7 @@
 #include "xenia/ui/console_avatar_editor_wx.h"
 #include "xenia/ui/console_avatar_wx.h"
 #include "xenia/ui/icon_decode.h"
+#include "xenia/kernel/util/avatar_award.h"
 #include "xenia/vfs/avatar_item_package.h"
 #include "xenia/vfs/devices/xcontent_container_device.h"
 
@@ -1559,9 +1560,60 @@ void GameListPanel::OpenConsoleAvatarEditor() {
     }
     return false;
   };
+  // Every avatar award the profile's games define: the editor lists the
+  // earned ones whose item is installed, and takes the others off.
+  std::vector<ui::AvatarEditorAward> awards;
+  // The items installed for a title, read once: by the title in the asset
+  // id, where the avatar is drawn from (FindInstalledAsset).
+  using AssetIds = std::set<std::array<uint8_t, 16>>;
+  std::map<uint32_t, AssetIds> installed_items;
+  auto installed = [&](const std::array<uint8_t, 16>& asset_id) {
+    const uint32_t asset_title =
+        kernel::util::avatar_award::AssetTitleId(asset_id.data());
+    auto found = installed_items.find(asset_title);
+    if (found == installed_items.end()) {
+      found = installed_items.emplace(asset_title, AssetIds()).first;
+      if (auto* content = kernel_state->content_manager()) {
+        for (const auto& data : content->ListContent(
+                 0, 0, asset_title, XContentType::kAvatarItem)) {
+          std::filesystem::path path;
+          std::array<uint8_t, 16> id;
+          if (content->GetPackageHostPath(0, data, &path) &&
+              vfs::ReadAvatarItemAssetId(path, id.data())) {
+            found->second.insert(id);
+          }
+        }
+      }
+    }
+    return found->second.count(asset_id) != 0;
+  };
+  if (profile->dashboard_gpd().IsValid()) {
+    const auto& dashboard = profile->dashboard_gpd();
+    for (const auto* info : dashboard.GetTitlesInfo()) {
+      const uint32_t title_id = info->title_id;
+      const auto list = profile->GetTitleAvatarAwardList(title_id);
+      if (list.empty()) {
+        continue;
+      }
+      const wxString game = wxString::FromUTF8(
+          xe::to_utf8(dashboard.GetTitleName(title_id)).c_str());
+      for (const auto& view : list) {
+        ui::AvatarEditorAward award;
+        std::copy(std::begin(view.asset_id), std::end(view.asset_id),
+                  award.asset_id.begin());
+        award.name = wxString::FromUTF8(xe::to_utf8(view.name).c_str());
+        award.game = game;
+        award.earned = view.earned;
+        // Only an earned award's item is looked for.
+        award.installed = award.earned && installed(award.asset_id);
+        awards.push_back(std::move(award));
+      }
+    }
+  }
   ui::ConsoleAvatarEditorDialog dialog(
       top, wxString::FromUTF8(profile->name()), manifest,
-      FindAvatarAssetPack(), profile->GetLanguage(), poll_pad);
+      FindAvatarAssetPack(), profile->GetLanguage(), std::move(awards),
+      poll_pad);
   if (dialog.ShowModal() != wxID_OK) {
     return;
   }

@@ -471,6 +471,80 @@ inline void SetDefault(uint8_t* manifest, const uint8_t* id,
   }
 }
 
+// An installed item (an avatar award) put on as the console's "wear now"
+// does: its id names what it covers (the first word) and the bodies it is
+// made for (the low nibble of byte 7); it comes in its own colours.
+enum class WearItemResult { kWorn, kOtherBody, kInvalid, kNoRoom };
+// Whether an item's id names something to wear: clothing components, and
+// the bit of an outfit made of several pieces, nothing else.
+inline bool IsWearableItemId(const uint8_t* id) {
+  const uint32_t first_word = LoadBe32(id);
+  return (first_word & kWearableMask) &&
+         !(first_word & ~(kWearableMask | kOutfitBit));
+}
+inline WearItemResult WearItem(uint8_t* manifest, const uint8_t* id,
+                               uint32_t body) {
+  if (!(body & id[7] & 0xF)) {
+    return WearItemResult::kOtherBody;
+  }
+  if (!IsWearableItemId(id)) {
+    return WearItemResult::kInvalid;
+  }
+  const uint32_t first_word = LoadBe32(id);
+  return Wear(manifest, id, first_word & 0xFFFF, {0, 0, 0})
+             ? WearItemResult::kWorn
+             : WearItemResult::kNoRoom;
+}
+
+// Whether a part with |id| is worn.
+inline bool IsWearing(const uint8_t* manifest, const uint8_t* id) {
+  const uint32_t count = avatar_manifest::CountParts(manifest);
+  for (uint32_t i = 0; i < count; ++i) {
+    if (SameId(PartRecord(manifest, int(i)), id)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Takes off every worn part whose id |drop| picks (|drop| sees the 16 byte
+// id), drops it from the defaults too (a top worn became the top to come
+// back), then puts back the defaults left of the required categories left
+// bare. A category whose default was dropped stays bare until the caller
+// sets another (SetDefault, then RestoreRequired). True when anything came
+// off.
+template <typename Drop>
+inline bool TakeOffParts(uint8_t* manifest, Drop&& drop) {
+  bool removed = false;
+  for (uint32_t k = 0; k < 4; ++k) {
+    uint8_t* fallback = manifest + avatar_manifest::kDefaultParts +
+                        k * avatar_manifest::kPartRecordSize;
+    if (!avatar_manifest::IsNullId(fallback) &&
+        drop(static_cast<const uint8_t*>(fallback))) {
+      std::memset(fallback, 0, avatar_manifest::kPartRecordSize);
+      removed = true;
+    }
+  }
+  uint32_t count = avatar_manifest::CountParts(manifest);
+  for (uint32_t i = 0; i < count;) {
+    uint8_t* record = PartRecord(manifest, int(i));
+    if (!drop(static_cast<const uint8_t*>(record))) {
+      ++i;
+      continue;
+    }
+    std::memmove(record, record + avatar_manifest::kPartRecordSize,
+                 (count - 1 - i) * avatar_manifest::kPartRecordSize);
+    std::memset(PartRecord(manifest, int(count) - 1), 0,
+                avatar_manifest::kPartRecordSize);
+    --count;
+    removed = true;
+  }
+  if (removed) {
+    RestoreRequired(manifest);
+  }
+  return removed;
+}
+
 }  // namespace avatar_editing
 }  // namespace util
 }  // namespace kernel

@@ -2216,3 +2216,21 @@ msgstr "Página"
 
 msgid "Mouse: click to choose, right click to go back, drag the avatar to turn it, scroll to zoom"
 msgstr "Mouse: clique para escolher, botão direito para voltar, arraste o avatar para girar, role para aproximar"
+
+msgid "Your own colour"
+msgstr "Sua cor"
+
+msgid "Hue"
+msgstr "Matiz"
+
+msgid "Saturation"
+msgstr "Saturação"
+
+msgid "Brightness"
+msgstr "Brilho"
+
+msgid "A to keep it, B to go back"
+msgstr "A para manter, B para voltar"
+
+msgid "The avatar was wearing avatar awards this profile hasn't earned. They were taken off."
+msgstr "O avatar usava brindes de avatar que este perfil não ganhou. Eles foram retirados."

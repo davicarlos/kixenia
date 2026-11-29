@@ -10,6 +10,7 @@
 #ifndef XENIA_UI_CONSOLE_AVATAR_EDITOR_WX_H_
 #define XENIA_UI_CONSOLE_AVATAR_EDITOR_WX_H_
 
+#include <array>
 #include <cstdint>
 #include <filesystem>
 #include <functional>
@@ -32,6 +33,17 @@ struct AvatarEditorPad {
   int16_t thumb_lx = 0, thumb_ly = 0;
 };
 
+// An avatar award the profile's games define, as the editor sees it: the
+// awards it can wear (earned and installed) are listed with the parts; one
+// worn but not earned comes off when the avatar is saved.
+struct AvatarEditorAward {
+  std::array<uint8_t, 16> asset_id = {};
+  wxString name;  // the award's
+  wxString game;  // the title's that gives it
+  bool earned = false;
+  bool installed = false;  // its item is on the console: it can be drawn
+};
+
 // Edits a profile's console avatar (its 1000-byte manifest) with the flow of
 // the console's avatar editor: a main menu (features, style, a new avatar,
 // save and exit), its submenus, pages of parts and colours that the avatar
@@ -49,6 +61,7 @@ class ConsoleAvatarEditorDialog : public wxDialog {
                             const std::vector<uint8_t>& manifest,
                             const std::filesystem::path& asset_pack,
                             uint32_t language,
+                            std::vector<AvatarEditorAward> awards,
                             std::function<bool(AvatarEditorPad*)> poll_pad);
   ~ConsoleAvatarEditorDialog() override;
 

@@ -18,7 +18,6 @@
 #include <optional>
 
 #include <wx/button.h>
-#include <wx/colordlg.h>
 #include <wx/dcbuffer.h>
 #include <wx/graphics.h>
 #include <wx/settings.h>
@@ -69,9 +68,46 @@ const wxColour kTextOnFocus(10, 20, 36);
 wxColour ToColour(uint32_t argb) {
   return wxColour((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF);
 }
-uint32_t ToArgb(const wxColour& c) {
-  return 0xFF000000u | (uint32_t(c.Red()) << 16) | (uint32_t(c.Green()) << 8) |
-         c.Blue();
+
+// Hue (0-360), saturation and value (0-1), for a colour of one's own.
+std::array<double, 3> ToHsv(uint32_t argb) {
+  const double r = ((argb >> 16) & 0xFF) / 255.0;
+  const double g = ((argb >> 8) & 0xFF) / 255.0;
+  const double b = (argb & 0xFF) / 255.0;
+  const double high = std::max({r, g, b}), low = std::min({r, g, b});
+  const double span = high - low;
+  double hue = 0.0;
+  if (span > 0) {
+    if (high == r) {
+      hue = 60.0 * std::fmod((g - b) / span + 6.0, 6.0);
+    } else if (high == g) {
+      hue = 60.0 * ((b - r) / span + 2.0);
+    } else {
+      hue = 60.0 * ((r - g) / span + 4.0);
+    }
+  }
+  return {hue, high > 0 ? span / high : 0.0, high};
+}
+uint32_t FromHsv(const std::array<double, 3>& hsv) {
+  const double h = std::fmod(std::fmod(hsv[0], 360.0) + 360.0, 360.0) / 60.0;
+  const double s = std::clamp(hsv[1], 0.0, 1.0),
+               v = std::clamp(hsv[2], 0.0, 1.0);
+  const double c = v * s, x = c * (1 - std::fabs(std::fmod(h, 2.0) - 1)),
+               m = v - c;
+  double rgb[3];
+  switch (int(h)) {
+    case 0: rgb[0] = c, rgb[1] = x, rgb[2] = 0; break;
+    case 1: rgb[0] = x, rgb[1] = c, rgb[2] = 0; break;
+    case 2: rgb[0] = 0, rgb[1] = c, rgb[2] = x; break;
+    case 3: rgb[0] = 0, rgb[1] = x, rgb[2] = c; break;
+    case 4: rgb[0] = x, rgb[1] = 0, rgb[2] = c; break;
+    default: rgb[0] = c, rgb[1] = 0, rgb[2] = x; break;
+  }
+  uint32_t out = 0xFF000000u;
+  for (int i = 0; i < 3; ++i) {
+    out |= uint32_t(std::lround((rgb[i] + m) * 255.0)) << (16 - 8 * i);
+  }
+  return out;
 }
 
 // Colours to choose from, made here: a few hand picked anchors blended in
@@ -202,7 +238,9 @@ enum class ScreenType {
   kColours,
   kBodySize,
   kVariants,
-  kNewAvatar
+  kNewAvatar,
+  kAwards,        // the avatar awards the profile can wear
+  kCustomColour,  // hue, saturation and brightness of a colour of one's own
 };
 enum class EntryType {
   kOpen,  // opens another screen
@@ -215,6 +253,7 @@ enum class EntryType {
   kNoShadow,
   kVariant,  // a set of colours of the worn part
   kCandidate,
+  kAward,  // an installed avatar award
 };
 
 struct Entry {
@@ -227,6 +266,7 @@ struct Entry {
   uint32_t colour = 0;  // kColour
   std::array<uint32_t, 3> variant = {};
   std::vector<uint8_t> candidate;
+  wxString detail;  // kAward: the game it comes from
 };
 
 struct Screen {
@@ -242,6 +282,7 @@ struct Screen {
   // moves when nothing on the screen matched what it wears, so opening a
   // screen never changes it.
   bool try_on = true;
+  std::array<double, 3> hsv = {};  // kCustomColour
 };
 
 }  // namespace
@@ -254,10 +295,12 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
                             const std::vector<uint8_t>& manifest,
                             const std::filesystem::path& asset_pack,
                             uint32_t language,
+                            std::vector<AvatarEditorAward> awards,
                             std::function<bool(AvatarEditorPad*)> poll_pad)
       : wxWindow(dialog, wxID_ANY),
         dialog_(dialog),
         player_name_(player_name),
+        awards_(std::move(awards)),
         manifest_(manifest),
         asset_pack_(asset_pack),
         poll_pad_(std::move(poll_pad)),
@@ -525,7 +568,12 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
                                ItemsEntry(_("Earrings"), Kind::kEarrings)});
                    }),
          ItemsEntry(_("Props"), Kind::kProp),
-         ItemsEntry(_("Outfits"), Kind::kCostume)});
+         ItemsEntry(_("Outfits"), Kind::kCostume),
+         OpenEntry(_("Avatar awards"),
+                   WearableAwards() ? std::function<void()>([this]() {
+                     PushAwards();
+                   })
+                                    : nullptr)});
   }
 
   void PushItems(const wxString& title, Kind kind) {
@@ -653,6 +701,112 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
     Push(std::move(screen));
   }
 
+  // The awards the avatar can wear: earned, installed, made for its body.
+  bool CanWear(const AvatarEditorAward& award) const {
+    return award.earned && award.installed &&
+           (award.asset_id[7] & BodyType() & 0xF) &&
+           editing::IsWearableItemId(award.asset_id.data());
+  }
+  bool WearableAwards() const {
+    return std::any_of(awards_.begin(), awards_.end(),
+                       [this](const auto& a) { return CanWear(a); });
+  }
+  void PushAwards() {
+    Screen screen;
+    screen.type = ScreenType::kAwards;
+    screen.title = _("Avatar awards");
+    screen.cols = 2;
+    screen.rows = 4;
+    for (const auto& award : awards_) {
+      if (!CanWear(award)) {
+        continue;
+      }
+      Entry e;
+      e.type = EntryType::kAward;
+      e.id = award.asset_id;
+      e.label = award.name;
+      e.detail = award.game;
+      screen.entries.push_back(std::move(e));
+    }
+    if (screen.entries.empty()) {
+      return;
+    }
+    screen.try_on = false;
+    for (size_t i = 0; i < screen.entries.size(); ++i) {
+      if (IsWorn(screen, screen.entries[i])) {
+        screen.focus = int(i);
+        screen.try_on = true;
+        break;
+      }
+    }
+    screen.camera = AwardCamera(screen.entries[screen.focus]);
+    Push(std::move(screen));
+  }
+  static Camera AwardCamera(const Entry& e) {
+    const Camera camera = CameraFor(editing::KindOfId(e.id.data()));
+    // Outfits and the like: the whole avatar.
+    return camera.zoom > 1.0 ? camera : Camera{1.0, 0.5, 0.3};
+  }
+
+  // A colour of one's own for the colour screen under it: hue, saturation
+  // and brightness, stepped.
+  void PushCustomColour() {
+    const Screen& under = Top();
+    Screen screen;
+    screen.type = ScreenType::kCustomColour;
+    screen.title = _("Your own colour");
+    screen.colour = under.colour;
+    screen.kind = under.kind;
+    screen.camera = under.camera;
+    screen.hsv = ToHsv(
+        editing::GetColor(manifest_.data(), uint32_t(under.colour)));
+    for (const wxString& label : {wxString(_("Hue")), wxString(_("Saturation")),
+                                  wxString(_("Brightness"))}) {
+      Entry row;
+      row.type = EntryType::kOpen;
+      row.label = label;
+      screen.entries.push_back(row);
+    }
+    Push(std::move(screen));
+  }
+  Entry CustomColourEntry(const Screen& screen) const {
+    Entry e;
+    e.type = EntryType::kColour;
+    e.colour = FromHsv(screen.hsv);
+    return e;
+  }
+  void StepCustom(int dir) {
+    if (!Active() || stack_.empty() ||
+        Top().type != ScreenType::kCustomColour) {
+      return;
+    }
+    Screen& screen = Top();
+    switch (screen.focus) {
+      case 0:
+        screen.hsv[0] = std::fmod(screen.hsv[0] + dir * 10.0 + 360.0, 360.0);
+        break;
+      default: {
+        double& value = screen.hsv[screen.focus];
+        value = std::clamp(std::round(value * 20.0 + dir) / 20.0, 0.0, 1.0);
+        break;
+      }
+    }
+    UpdatePreview();
+    Refresh(false);
+  }
+  // Left and right on a row of steps: body size, or a colour's own.
+  bool IsStepScreen() const {
+    return !stack_.empty() && (Top().type == ScreenType::kBodySize ||
+                               Top().type == ScreenType::kCustomColour);
+  }
+  void StepRow(int dir) {
+    if (!stack_.empty() && Top().type == ScreenType::kCustomColour) {
+      StepCustom(dir);
+    } else {
+      StepBody(dir);
+    }
+  }
+
   // New avatars of both bodies, without accessories; the last page rolls
   // more.
   void MoreCandidates() {
@@ -689,6 +843,8 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
                 editing::HasEyeShadow(m));
       case EntryType::kNoShadow:
         return !editing::HasEyeShadow(m);
+      case EntryType::kAward:
+        return editing::IsWearing(m, e.id.data());
       case EntryType::kVariant: {
         const int part = editing::WornPart(m, screen.kind);
         return part >= 0 && editing::PartColors(m, part) == e.variant;
@@ -805,6 +961,12 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
       }
       case EntryType::kCandidate:
         return e.candidate;
+      case EntryType::kAward:
+        if (editing::WearItem(m, e.id.data(), BodyType()) !=
+            editing::WearItemResult::kWorn) {
+          return std::nullopt;
+        }
+        break;
       default:
         return std::nullopt;
     }
@@ -814,8 +976,17 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
   // The avatar shown: the working one, with what is focused tried on.
   void UpdatePreview() {
     std::vector<uint8_t> next = manifest_;
-    const Screen& screen = Top();
+    Screen& screen = Top();
+    if (screen.type == ScreenType::kCustomColour) {
+      if (auto applied = Applied(screen, CustomColourEntry(screen))) {
+        next = std::move(*applied);
+      }
+    } else if (screen.type == ScreenType::kAwards && !screen.entries.empty()) {
+      // The camera goes where the focused award is worn.
+      screen.camera = AwardCamera(screen.entries[screen.focus]);
+    }
     if (!screen.entries.empty() && screen.try_on &&
+        screen.type != ScreenType::kCustomColour &&
         screen.type != ScreenType::kMenu &&
         screen.type != ScreenType::kBodySize) {
       if (auto applied = Applied(screen, screen.entries[screen.focus])) {
@@ -898,11 +1069,11 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
       return;
     }
     Screen& screen = Top();
-    if (screen.type == ScreenType::kBodySize) {
+    if (IsStepScreen()) {
       if (dy) {
         FocusEntry(screen.focus + dy);
       } else if (dx) {
-        StepBody(dx);
+        StepRow(dx);
       }
       return;
     }
@@ -962,11 +1133,21 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
     const Entry e = screen.entries[screen.focus];
     switch (e.type) {
       case EntryType::kOpen:
-        if (screen.type != ScreenType::kBodySize && e.open) {
+        if (screen.type == ScreenType::kCustomColour) {
+          // Keep the colour made, back on the colours.
+          if (auto next = Applied(screen, CustomColourEntry(screen))) {
+            Commit(std::move(*next));
+          }
+          stack_.pop_back();
+          thumbs_.clear();
+          UpdatePreview();
+          Refresh(false);
+        } else if (screen.type != ScreenType::kBodySize && e.open) {
           e.open();
         }
         return;
       case EntryType::kSave:
+        TakeOffUnearnedAwards();
         // Saved even unchanged: a profile without an avatar of its own keeps
         // the one it was shown.
         Finish(wxID_OK);
@@ -974,27 +1155,9 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
       case EntryType::kNew:
         ChooseNewAvatar();
         return;
-      case EntryType::kOtherColour: {
-        wxColourData data;
-        data.SetChooseFull(true);
-        data.SetColour(ToColour(
-            editing::GetColor(manifest_.data(), uint32_t(screen.colour))));
-        wxColourDialog picker(this, &data);
-        // B cancels it; choosing takes the mouse or the keyboard.
-        const bool ok = ShowWithPad(picker, 0, wxID_CANCEL) == wxID_OK;
-        if (!ok) {
-          return;
-        }
-        Entry colour;
-        colour.type = EntryType::kColour;
-        colour.colour = ToArgb(picker.GetColourData().GetColour());
-        if (auto next = Applied(Top(), colour)) {
-          Commit(std::move(*next));
-          UpdatePreview();
-        }
-        Refresh(false);
+      case EntryType::kOtherColour:
+        PushCustomColour();
         return;
-      }
       case EntryType::kCandidate:
         Commit(e.candidate);
         preview_ = manifest_;
@@ -1079,6 +1242,35 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
     thumbs_.clear();
     UpdatePreview();
     Refresh(false);
+  }
+
+  // An award the profile hasn't earned (worn on another profile, or put on
+  // by hand) comes off before the avatar is saved, as only what one owns is
+  // worn; the categories it leaves bare get their defaults.
+  void TakeOffUnearnedAwards() {
+    std::vector<uint8_t> next = manifest_;
+    const bool removed =
+        editing::TakeOffParts(next.data(), [this](const uint8_t* id) {
+          return std::any_of(awards_.begin(), awards_.end(),
+                             [id](const AvatarEditorAward& award) {
+                               return !award.earned &&
+                                      editing::SameId(award.asset_id.data(),
+                                                      id);
+                             });
+        });
+    if (!removed) {
+      return;
+    }
+    PrepareManifest(next.data());
+    editing::RestoreRequired(next.data());
+    Commit(std::move(next));
+    preview_ = manifest_;
+    preview_model_ = model_;
+    rebuild_at_ = 0;
+    Refresh(false);
+    Ask(_("The avatar was wearing avatar awards this profile hasn't earned. "
+          "They were taken off."),
+        _("Avatar"), false);
   }
 
   void NotEditable() {
@@ -1244,10 +1436,10 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
     // Acted on after the click is done (a modal from inside a mouse handler
     // confuses GTK's grab).
     const int hit = HitTile(e.GetPosition());
-    if (hit >= 0 && Top().type == ScreenType::kBodySize) {
+    if (hit >= 0 && IsStepScreen()) {
       FocusEntry(hit);
       if (const int dir = BodyArrowAt(TileRect(hit), e.GetX())) {
-        CallAfter([this, dir]() { StepBody(dir); });
+        CallAfter([this, dir]() { StepRow(dir); });
       }
       return;
     }
@@ -1275,8 +1467,8 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
     if (AvatarRect().Contains(e.GetPosition())) {
       user_zoom_ *= e.GetWheelRotation() > 0 ? 1.15 : 1 / 1.15;
       user_zoom_ = std::clamp(user_zoom_, 0.4, 3.0);
-    } else if (!stack_.empty() && Top().type == ScreenType::kBodySize) {
-      StepBody(e.GetWheelRotation() > 0 ? 1 : -1);
+    } else if (IsStepScreen()) {
+      StepRow(e.GetWheelRotation() > 0 ? 1 : -1);
     } else {
       Page(e.GetWheelRotation() > 0 ? -1 : 1);
     }
@@ -1361,6 +1553,7 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
   void MakeThumbnail() {
     const Screen& screen = Top();
     if (screen.type != ScreenType::kItems &&
+        screen.type != ScreenType::kAwards &&
         screen.type != ScreenType::kNewAvatar) {
       return;
     }
@@ -1381,6 +1574,11 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
             camera.zoom = screen.camera.zoom;
             camera.focus = screen.camera.focus;
             yaw = screen.camera.yaw;
+          } else if (screen.type == ScreenType::kAwards) {
+            const Camera award = AwardCamera(e);
+            camera.zoom = award.zoom;
+            camera.focus = award.focus;
+            yaw = award.yaw;
           }
           image = RenderConsoleAvatar(*model, size.x, size.y, 0.0, yaw, 0.0,
                                       camera, nullptr, nullptr);
@@ -1434,7 +1632,8 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
     const wxRect grid = GridRect();
     const int gap = FromDIP(8);
     if (screen.type == ScreenType::kMenu ||
-        screen.type == ScreenType::kBodySize) {
+        screen.type == ScreenType::kBodySize ||
+        screen.type == ScreenType::kCustomColour) {
       const int h = std::min(FromDIP(54), (grid.height - gap * 7) / 8);
       return wxRect(grid.x, grid.y + slot * (h + gap),
                     std::min(grid.width, FromDIP(440)), h);
@@ -1555,6 +1754,18 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
     }
 
     const wxRect grid = GridRect();
+    // The colour made, under its rows.
+    if (screen.type == ScreenType::kCustomColour) {
+      const wxRect below = TileRect(int(screen.entries.size()));
+      const double side = FromDIP(54);
+      gc->SetPen(wxPen(kText, 1));
+      gc->SetBrush(wxBrush(ToColour(FromHsv(screen.hsv))));
+      gc->DrawRoundedRectangle(below.x, below.y, side * 2, side, FromDIP(6));
+      gc->SetFont(MakeFont(FromDIP(14), false), kTextDim);
+      gc->DrawText(_("A to keep it, B to go back"),
+                   below.x + side * 2 + FromDIP(12),
+                   below.y + side / 2 - FromDIP(8));
+    }
     // The page, when there's more than one.
     const int pages = (int(screen.entries.size()) + size - 1) / size;
     if (pages > 1) {
@@ -1619,11 +1830,16 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
       DrawBodyRow(gc, index, r, text);
       return;
     }
+    if (screen.type == ScreenType::kCustomColour) {
+      DrawColourRow(gc, screen, index, r, text);
+      return;
+    }
 
     double text_x = r.x + FromDIP(14);
     // The avatar trying the part on, left of its name; a new avatar fills
     // its tile.
     if (screen.type == ScreenType::kItems ||
+        screen.type == ScreenType::kAwards ||
         screen.type == ScreenType::kNewAvatar) {
       const wxSize thumb = ThumbSize();
       auto found = thumbs_.find(index);
@@ -1635,15 +1851,20 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
     if (screen.type != ScreenType::kNewAvatar) {
       const bool menu = screen.type == ScreenType::kMenu;
       gc->SetFont(MakeFont(FromDIP(menu ? 19 : 15), menu), text);
-      wxString label = e.label;
-      double w = 0, h = 0;
-      gc->GetTextExtent(label, &w, &h);
       const double room = r.GetRight() - text_x - FromDIP(menu ? 28 : 22);
-      while (w > room && label.length() > 2) {
-        label = label.Left(label.length() - 2) + wxString::FromUTF8("…");
-        gc->GetTextExtent(label, &w, &h);
+      double w = 0, h = 0;
+      const wxString label = Fit(gc, e.label, room);
+      gc->GetTextExtent(label, &w, &h);
+      if (e.detail.empty()) {
+        gc->DrawText(label, text_x, r.y + (r.height - h) / 2);
+      } else {
+        // An award: its name, and the game it comes from under it.
+        gc->DrawText(label, text_x, r.y + r.height / 2 - h);
+        gc->SetFont(MakeFont(FromDIP(12), false),
+                    focus ? kTextOnFocus : kTextDim);
+        gc->DrawText(Fit(gc, e.detail, room), text_x,
+                     r.y + r.height / 2 + FromDIP(2));
       }
-      gc->DrawText(label, text_x, r.y + (r.height - h) / 2);
       if (menu && e.type == EntryType::kOpen) {
         gc->DrawText(wxString::FromUTF8("›"), r.GetRight() - FromDIP(22),
                      r.y + (r.height - h) / 2);
@@ -1652,6 +1873,60 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
     if (worn) {
       DrawMark(gc, r);
     }
+  }
+
+  // |text| shortened with an ellipsis to fit |room| in the current font.
+  static wxString Fit(wxGraphicsContext* gc, wxString text, double room) {
+    double w = 0, h = 0;
+    gc->GetTextExtent(text, &w, &h);
+    while (w > room && text.length() > 2) {
+      text = text.Left(text.length() - 2) + wxString::FromUTF8("…");
+      gc->GetTextExtent(text, &w, &h);
+    }
+    return text;
+  }
+
+  // A row of a colour of one's own: its name, then a bar of what it ranges
+  // over with a mark where it stands, between arrows.
+  void DrawColourRow(wxGraphicsContext* gc, const Screen& screen, int index,
+                     const wxRect& r, const wxColour& text) {
+    gc->SetFont(MakeFont(FromDIP(18), true), text);
+    double w = 0, h = 0;
+    gc->GetTextExtent(screen.entries[index].label, &w, &h);
+    gc->DrawText(screen.entries[index].label, r.x + FromDIP(14),
+                 r.y + (r.height - h) / 2);
+    const double left = BodyStepsLeft(r);
+    const double right = r.GetRight() - FromDIP(40);
+    const double bar_h = FromDIP(14);
+    const double y = r.y + (r.height - bar_h) / 2;
+    const auto& hsv = screen.hsv;
+    wxGraphicsGradientStops stops;
+    if (index == 0) {
+      stops = wxGraphicsGradientStops(ToColour(FromHsv({0, hsv[1], hsv[2]})),
+                                      ToColour(FromHsv({0, hsv[1], hsv[2]})));
+      for (int i = 1; i < 6; ++i) {
+        stops.Add(ToColour(FromHsv({i * 60.0, hsv[1], hsv[2]})), i / 6.0f);
+      }
+    } else if (index == 1) {
+      stops = wxGraphicsGradientStops(ToColour(FromHsv({hsv[0], 0, hsv[2]})),
+                                      ToColour(FromHsv({hsv[0], 1, hsv[2]})));
+    } else {
+      stops = wxGraphicsGradientStops(ToColour(FromHsv({hsv[0], hsv[1], 0})),
+                                      ToColour(FromHsv({hsv[0], hsv[1], 1})));
+    }
+    gc->SetPen(wxPen(text, 1));
+    gc->SetBrush(gc->CreateLinearGradientBrush(left, y, right, y, stops));
+    gc->DrawRectangle(left, y, right - left, bar_h);
+    const double at =
+        index == 0 ? hsv[0] / 360.0 : std::clamp(hsv[index], 0.0, 1.0);
+    const double x = left + (right - left) * at;
+    gc->SetPen(wxPen(text, FromDIP(3)));
+    gc->StrokeLine(x, y - FromDIP(4), x, y + bar_h + FromDIP(4));
+    gc->SetFont(MakeFont(FromDIP(18), true), text);
+    gc->DrawText(wxString::FromUTF8("‹"), left - FromDIP(22),
+                 r.y + (r.height - h) / 2);
+    gc->DrawText(wxString::FromUTF8("›"), right + FromDIP(8),
+                 r.y + (r.height - h) / 2);
   }
 
   // The mark on what the avatar wears.
@@ -1773,6 +2048,7 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
   std::vector<Screen> stack_;
   std::map<int, wxImage> thumbs_;
   std::vector<wxRect> legend_rects_;
+  std::vector<AvatarEditorAward> awards_;
   std::function<bool(AvatarEditorPad*)> poll_pad_;
   wxTimer timer_;
   ConsoleAvatarCamera camera_;
@@ -1794,6 +2070,7 @@ ConsoleAvatarEditorDialog::ConsoleAvatarEditorDialog(
     wxWindow* parent, const wxString& player_name,
     const std::vector<uint8_t>& manifest,
     const std::filesystem::path& asset_pack, uint32_t language,
+    std::vector<AvatarEditorAward> awards,
     std::function<bool(AvatarEditorPad*)> poll_pad)
     : wxDialog(parent, wxID_ANY,
                player_name.empty()
@@ -1803,6 +2080,7 @@ ConsoleAvatarEditorDialog::ConsoleAvatarEditorDialog(
                wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER) {
   canvas_ = new ConsoleAvatarEditorCanvas(this, player_name, manifest,
                                           asset_pack, language,
+                                          std::move(awards),
                                           std::move(poll_pad));
   auto* box = new wxBoxSizer(wxVERTICAL);
   box->Add(canvas_, wxSizerFlags(1).Expand());

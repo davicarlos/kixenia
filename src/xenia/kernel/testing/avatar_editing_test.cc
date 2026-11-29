@@ -297,3 +297,60 @@ TEST_CASE("Avatar editing seeds missing defaults", "[avatar_editing]") {
   REQUIRE_FALSE(LacksDefault(n.data(), 0x4));
   REQUIRE_FALSE(LacksDefault(n.data(), 0x40));  // not a required category
 }
+
+TEST_CASE("Avatar editing wears an installed item for its body",
+          "[avatar_editing]") {
+  Manifest m = Dressed();
+  // An award top for the second body only, from an installed item.
+  Id award = MakeId(0x8, 0x40);
+  award[6] = 1;
+  award[7] = 2;
+  REQUIRE(WearItem(m.data(), award.data(), 1) ==
+          WearItemResult::kOtherBody);
+  REQUIRE_FALSE(IsWearing(m.data(), award.data()));
+  REQUIRE(WearItem(m.data(), award.data(), 2) == WearItemResult::kWorn);
+  REQUIRE(IsWearing(m.data(), award.data()));
+  // It took the place of the top, in its own colours.
+  REQUIRE_FALSE(IsWearing(m.data(), MakeId(0x8, 0x11).data()));
+  const int part = WornPart(m.data(), Kind::kTop);
+  REQUIRE(part >= 0);
+  REQUIRE(PartColors(m.data(), part) == std::array<uint32_t, 3>{0, 0, 0});
+
+  // An id naming no wearable component isn't one to wear.
+  Id odd = MakeId(0x3, 0x41);
+  REQUIRE(WearItem(m.data(), odd.data(), 3) == WearItemResult::kInvalid);
+  // An outfit award, and a hat that comes with one, are.
+  Id outfit = MakeId(0x800018, 0x43);
+  REQUIRE(WearItem(m.data(), outfit.data(), 3) == WearItemResult::kWorn);
+  REQUIRE(IsWearing(m.data(), outfit.data()));
+  Id outfit_hat = MakeId(0x800044, 0x44);
+  REQUIRE(WearItem(m.data(), outfit_hat.data(), 3) == WearItemResult::kWorn);
+}
+
+TEST_CASE("Avatar editing takes off the parts it is told to",
+          "[avatar_editing]") {
+  Manifest m = Dressed();
+  Id award = MakeId(0x8, 0x40);
+  award[6] = 1;
+  REQUIRE(WearItem(m.data(), award.data(), 3) == WearItemResult::kWorn);
+  Id hat = MakeId(0x40, 0x42);
+  REQUIRE(WearId(m, hat));
+
+  // Worn as the top, it also became the top to come back: dropping it
+  // leaves the top bare, and the hat on, until another default is set.
+  REQUIRE(TakeOffParts(m.data(), [&](const uint8_t* id) {
+    return SameId(id, award.data());
+  }));
+  REQUIRE_FALSE(IsWearing(m.data(), award.data()));
+  REQUIRE(LacksDefault(m.data(), 0x8));
+  REQUIRE(WornPart(m.data(), Kind::kTop) < 0);
+  REQUIRE(IsWearing(m.data(), hat.data()));
+  const Id top = MakeId(0x8, 0x11);
+  SetDefault(m.data(), top.data(), 0x8, {});
+  REQUIRE(RestoreRequired(m.data()));
+  REQUIRE(IsWearing(m.data(), top.data()));
+  // Nothing picked: nothing changes.
+  const Manifest before = m;
+  REQUIRE_FALSE(TakeOffParts(m.data(), [](const uint8_t*) { return false; }));
+  REQUIRE(m == before);
+}
