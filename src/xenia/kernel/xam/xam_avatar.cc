@@ -20,6 +20,7 @@
 #include "xenia/kernel/user_module.h"
 #include "xenia/kernel/util/xex2_info.h"
 #include "xenia/kernel/xam/xam_avatar_assets.h"
+#include "xenia/kernel/xam/xam_content_device.h"
 #include "xenia/kernel/xam/xam_private.h"
 
 // Titles don't expect XamAvatarInitialize to fail: a console always has the
@@ -109,12 +110,15 @@ dword_result_t XamAvatarGetManifestLocalUser_entry(
     avatar_info_setting_data.data.data.binary.size = kMaxUserDataSize;
     avatar_info_setting_data.data.data.binary.ptr = 0;
 
-    uint32_t avatar_metadata_address = avatar_metadata_ptr.guest_address();
-
-    const bool has_avatar_info_setting =
-        kernel_state()->xam_state()->user_tracker()->GetUserSetting(
-            user_profile->xuid(), kDashboardID, avatar_info_id,
-            &avatar_info_setting_data, avatar_metadata_address);
+    const uint32_t avatar_metadata_address =
+        avatar_metadata_ptr.guest_address();
+    // The read moves the address it's given past what it wrote (and past
+    // the setting's room when there's nothing to write): a copy, so the
+    // fallback below still writes into the title's buffer.
+    uint32_t write_address = avatar_metadata_address;
+    kernel_state()->xam_state()->user_tracker()->GetUserSetting(
+        user_profile->xuid(), kDashboardID, avatar_info_id,
+        &avatar_info_setting_data, write_address);
 
     // Every profile on a console has an avatar, the dashboard makes one. A
     // profile without one gets a random avatar, kept in the profile.
@@ -125,15 +129,10 @@ dword_result_t XamAvatarGetManifestLocalUser_entry(
         extended_error = X_E_FAIL;
         return X_ERROR_FUNCTION_FAILED;
       }
-      X_USER_PROFILE_SETTING setting_data = {};
-      setting_data.user_index = static_cast<uint32_t>(user_index);
-      setting_data.setting_id = avatar_info_id;
-      setting_data.data.type = X_USER_DATA_TYPE::BINARY;
-      setting_data.data.data.binary.size = avatar::kManifestSize;
-      setting_data.data.data.binary.ptr = avatar_metadata_address;
-      const UserSetting setting = UserSetting(&setting_data);
-      kernel_state()->xam_state()->user_tracker()->UpsertSetting(
-          user_profile->xuid(), kDashboardID, &setting);
+      util::avatar_award::StampWearer(manifest, user_profile->xuid());
+      kernel_state()->xam_state()->user_tracker()->SetAvatarManifest(
+          user_profile->xuid(),
+          std::span<const uint8_t>(manifest, avatar::kManifestSize));
     }
 
     return X_ERROR_SUCCESS;
@@ -324,6 +323,10 @@ dword_result_t XamAvatarSetManifest_entry(
       extended_error = X_E_NO_SUCH_USER;
       return X_ERROR_FUNCTION_FAILED;
     }
+    if (!avatar_info_ptr) {
+      extended_error = X_E_INVALIDARG;
+      return X_ERROR_INVALID_PARAMETER;
+    }
 
     const uint32_t avatar_info_id =
         static_cast<uint32_t>(UserSettingId::XPROFILE_GAMERCARD_AVATAR_INFO_1);
@@ -339,6 +342,15 @@ dword_result_t XamAvatarSetManifest_entry(
 
     kernel_state()->xam_state()->user_tracker()->UpsertSetting(
         user_profile->xuid(), kDashboardID, &setting);
+    // Saved as XamUserWriteProfileSettings saves: whoever shows the avatar
+    // hears of it.
+    if (user_index < XUserMaxUserCount) {
+      const uint32_t user_index_bit = 1u << user_index;
+      kernel_state()->BroadcastNotification(
+          kXNotificationSystemProfileSettingChanged, user_index_bit);
+      kernel_state()->BroadcastNotification(kXNotificationSystemAvatarChanged,
+                                            user_index_bit);
+    }
 
     return X_STATUS_SUCCESS;
   };
@@ -496,7 +508,13 @@ void XamAvatarGetInstalledAssetPackageDescription_entry(
     pointer_t<XCONTENT_AGGREGATE_DATA>
         content_data_ptr  // pointer_t<XCONTENT_DATA_INTERNAL>
 ) {
+  if (!asset_id_ptr || !content_data_ptr) {
+    return;
+  }
+  // Every field set: the guest gets no host stack bytes.
   XCONTENT_AGGREGATE_DATA content_data;
+  std::memset(&content_data, 0, sizeof(content_data));
+  content_data.device_id = static_cast<uint32_t>(DummyDeviceId::HDD);
   content_data.content_type = XContentType::kAvatarItem;
   content_data.xuid = 0;
   content_data.title_id = asset_id_ptr->title_id;

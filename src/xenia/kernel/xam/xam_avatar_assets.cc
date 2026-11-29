@@ -35,6 +35,7 @@
 #include "xenia/gpu/texture_address.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/avatar_asset_binary.h"
+#include "xenia/kernel/util/avatar_editing.h"
 #include "xenia/kernel/util/avatar_manifest.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/vfs/devices/host_path_entry.h"
@@ -171,6 +172,31 @@ void NotifyHostWrite(uint32_t address, uint32_t length) {
         xe::global_critical_region::AcquireDirect(), address, length, true,
         true, true, true);
   }
+}
+
+// Whether [address, address + size) is committed, readable guest memory:
+// what a guest address kept in a manifest points at may be long gone.
+bool GuestRangeReadable(uint32_t address, uint32_t size) {
+  if (!size || uint64_t(address) + size > 0x100000000ull) {
+    return false;
+  }
+  auto* heap = kernel_state()->memory()->LookupHeap(address);
+  if (!heap) {
+    return false;
+  }
+  const uint32_t page = heap->page_size();
+  const uint32_t last = address + size - 1;
+  for (uint64_t at = address & ~uint64_t(page - 1); at <= last; at += page) {
+    if (kernel_state()->memory()->LookupHeap(uint32_t(at)) != heap) {
+      return false;
+    }
+    uint32_t protect = 0;
+    if (!heap->QueryProtect(uint32_t(at), &protect) ||
+        !(protect & kMemoryProtectRead)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 bool IsNullId(const uint8_t* id) {
@@ -326,6 +352,12 @@ bool Decompress(std::span<const uint8_t> block, std::vector<uint8_t>* out) {
         output_size > 0x8000 || offset + compressed > block.size()) {
       return false;
     }
+    // Frames come in order: one starts where the output so far ends, or
+    // inside it, never past it (nor past what an asset can hold).
+    if (output_offset > out->size() ||
+        size_t(output_offset) + output_size > (16u << 20)) {
+      return false;
+    }
     if (out->size() < size_t(output_offset) + output_size) {
       out->resize(size_t(output_offset) + output_size);
     }
@@ -400,9 +432,21 @@ bool LoadAssetPack() {
     return !asset_pack.toc.empty();
   }
   std::filesystem::path package = FindPackageFile();
-  // Without a package yet, try again on the next call: a title or the
-  // emulator's UI may name one later.
-  asset_pack.loaded = !package.empty();
+  // Without a package yet, or with one that failed, try again on the next
+  // call: a title or the emulator's UI may name one (another) later. The
+  // one that failed isn't opened again.
+  static std::filesystem::path failed_package;
+  if (!package.empty() && package == failed_package) {
+    return false;
+  }
+  struct MarkFailed {
+    const std::filesystem::path& package;
+    ~MarkFailed() {
+      if (!asset_pack.loaded && !package.empty()) {
+        failed_package = package;
+      }
+    }
+  } mark_failed{package};
   if (package.empty()) {
     XELOGW(
         "Avatar: no avatar asset package (set avatar_asset_package or use a "
@@ -448,6 +492,7 @@ bool LoadAssetPack() {
   }
   asset_pack.toc = std::move(toc);
   asset_pack.entry_count = count;
+  asset_pack.loaded = true;
   XELOGI("Avatar: AvatarAssetPack.toc version {} has {} assets",
          asset_pack.header_size == 0x30 ? 3 : 2, count);
   return true;
@@ -538,7 +583,10 @@ std::optional<std::span<const uint8_t>> FindAsset(const uint8_t* id) {
   if (source == 0xF) {
     uint32_t size = load_be32(id + 8) & 0x00FFFFFF;
     uint32_t address = load_be32(id + 12);
-    if (!address || !size) {
+    // A title's own buffer: none while the host builds an avatar (no title
+    // owns that memory then), and only where it is still readable.
+    if (!address || !size || host_build_props ||
+        !GuestRangeReadable(address, size)) {
       return std::nullopt;
     }
     return std::span<const uint8_t>(TranslateVirtual(address), size);
@@ -757,9 +805,15 @@ bool DecodeMesh(Stream& stream, uint8_t* record, uint32_t gpu_base,
   }
   uint8_t* indices = TranslateVirtual(gpu_base + index_offset);
   for (uint32_t i = 0; i < index_count; ++i) {
-    StoreU16(indices + i * 2,
-             uint16_t(ib.Read(0x40 + uint64_t(i) * index_width, index_width) +
-                      index_bias));
+    const uint32_t index =
+        ib.Read(0x40 + uint64_t(i) * index_width, index_width) + index_bias;
+    // Every index names one of the mesh's vertices.
+    if (index >= vertex_count || index > 0xFFFF) {
+      XELOGE("Avatar: index {} past the mesh's {} vertices", index,
+             vertex_count);
+      return false;
+    }
+    StoreU16(indices + i * 2, uint16_t(index));
   }
   stream.Skip(index_bytes);
   return true;
@@ -843,12 +897,17 @@ bool FillTexture(Stream& stream, uint8_t* record) {
 // A model's texture: where its data goes in the GPU buffer and how much room
 // it has (0x81974A90 and 0x81977690), then the texture itself. Textures the
 // model only reserves are marked empty; face textures fill them later.
-bool DecodeTexture(Stream& stream, uint8_t* record, uint32_t gpu_base) {
+bool DecodeTexture(Stream& stream, uint8_t* record, uint32_t gpu_base,
+                   uint32_t gpu_room) {
   std::span<const uint8_t> bytes;
   if (!stream.Take(8, &bytes)) {
     return false;
   }
   BitReader place(bytes);
+  // Its room lies within the component's GPU buffer.
+  if (uint64_t(place.Read(0, 32)) + place.Read(0x20, 32) > gpu_room) {
+    return false;
+  }
   std::memset(record, 0, kTextureRecordSize);
   StoreU32(record + 0x00, 0x1A200154);
   StoreU32(record + 0x0C, place.Read(0x20, 32));
@@ -859,7 +918,7 @@ bool DecodeTexture(Stream& stream, uint8_t* record, uint32_t gpu_base) {
 
 // 0x81971CA8: vertices shared by seams get the position and the 8 bytes at
 // +0x10 of another vertex.
-bool ApplySeams(Stream& stream, uint32_t vertex_base) {
+bool ApplySeams(Stream& stream, uint32_t vertex_base, uint32_t vertex_room) {
   uint8_t* base = TranslateVirtual(vertex_base);
   while (true) {
     std::span<const uint8_t> bytes;
@@ -886,6 +945,11 @@ bool ApplySeams(Stream& stream, uint32_t vertex_base) {
     for (uint32_t i = 0; i + 1 < count; i += 2) {
       uint32_t from = values.Read(uint64_t(i) * width, width) + bias;
       uint32_t to = values.Read(uint64_t(i + 1) * width, width) + bias;
+      // The 0x18 bytes of both vertices lie in the vertex buffer.
+      if (uint64_t(from) + 0x18 > vertex_room ||
+          uint64_t(to) + 0x18 > vertex_room) {
+        return false;
+      }
       std::memmove(base + to, base + from, 12);
       std::memmove(base + to + 0x10, base + from + 0x10, 8);
     }
@@ -950,8 +1014,11 @@ bool BuildComponent(const QueuedPart& part,
     header[i] = xe::load<uint32_t>(&bytes[i * 4]);
   }
   if (header[0] > result_room || header[1] > gpu_room ||
-      header[9] + header[5] * kMeshRecordSize > header[0] ||
-      header[10] + header[6] * kTextureRecordSize > header[0]) {
+      header[7] > header[1] ||
+      uint64_t(header[9]) + uint64_t(header[5]) * kMeshRecordSize >
+          header[0] ||
+      uint64_t(header[10]) + uint64_t(header[6]) * kTextureRecordSize >
+          header[0]) {
     XELOGE("Avatar: the component {:04X} doesn't fit ({:X}/{:X})", mask,
            header[0], header[1]);
     return false;
@@ -974,12 +1041,13 @@ bool BuildComponent(const QueuedPart& part,
   }
   uint8_t* textures = TranslateVirtual(result + header[10]);
   for (uint32_t i = 0; i < header[6]; ++i) {
-    if (!DecodeTexture(stream, textures + i * kTextureRecordSize, gpu)) {
+    if (!DecodeTexture(stream, textures + i * kTextureRecordSize, gpu,
+                       header[1])) {
       XELOGE("Avatar: bad texture {} of the component {:04X}", i, mask);
       return false;
     }
   }
-  if (!ApplySeams(stream, gpu + header[7])) {
+  if (!ApplySeams(stream, gpu + header[7], header[1] - header[7])) {
     XELOGE("Avatar: bad seams in the component {:04X}", mask);
     return false;
   }
@@ -1610,13 +1678,16 @@ void RandomManifest(uint8_t* manifest, uint32_t body_type) {
   auto entry = [&](uint32_t i) { return PackEntry(i); };
   auto entry_mask = [&](uint32_t i) { return load_be32(entry(i)); };
   auto entry_body = [&](uint32_t i) { return uint32_t(entry(i)[4]); };
+  // Byte 5: whom the part is styled for (0 for anyone). Hair and faces fit
+  // both bodies, but most are meant for one.
+  auto entry_style = [&](uint32_t i) { return uint32_t(entry(i)[5]); };
   // Bit 0 of byte 6 is clear on the hair variants made to go under a hat.
   auto entry_hat_hair = [&](uint32_t i) { return !(entry(i)[6] & 1); };
   auto pick = [&](auto&& wanted) -> int32_t {
     std::vector<uint32_t> candidates;
     for (uint32_t i = 0; i < asset_pack.entry_count; ++i) {
       if (PackDataSize(entry(i)) && (entry_body(i) & body_type) &&
-          wanted(i)) {
+          (!entry_style(i) || (entry_style(i) & body_type)) && wanted(i)) {
         candidates.push_back(i);
       }
     }
@@ -1708,6 +1779,9 @@ void RandomManifest(uint8_t* manifest, uint32_t body_type) {
     xe::store_and_swap<uint32_t>(manifest + kManifestColors + i * 4,
                                  colors[i]);
   }
+  // The parts that come back when what covers them comes off: the hair,
+  // top, bottom and shoes just picked.
+  util::avatar_editing::SeedDefaults(manifest);
 }
 
 }  // namespace
@@ -2162,6 +2236,9 @@ void FillWeightFactors(const WeightTable& table, float (*factors)[4]) {
 // and then the weight by body type.
 void ScaleStockSkeleton(std::vector<Bone>& bones, float weight, float height,
                         uint32_t body_type) {
+  // A manifest's floats may be anything: past the ends, or not numbers.
+  weight = std::isfinite(weight) ? std::clamp(weight, -1.0f, 1.0f) : 0.0f;
+  height = std::isfinite(height) ? std::clamp(height, -1.0f, 1.0f) : 0.0f;
   float factors[kMaxBones][4];
   auto reset = [&] {
     for (auto& f : factors) {
@@ -2336,6 +2413,14 @@ bool RandomManifests(uint8_t* out, uint32_t count, uint32_t body_types) {
   return true;
 }
 
+// Where an entry's name in |language| starts in the TOC: a language without
+// its own (0) takes the first one's, as the console's reader does.
+size_t NameOffset(const uint8_t* entry, uint32_t language) {
+  const size_t first = load_be32(entry + 0xBC + 4);
+  const size_t own = load_be32(entry + 0xBC + language * 4);
+  return own && own < asset_pack.toc.size() ? own : first;
+}
+
 std::vector<CatalogEntry> AssetCatalog(uint32_t language) {
   std::vector<CatalogEntry> catalog;
   if (!LoadAssetPack()) {
@@ -2359,7 +2444,7 @@ std::vector<CatalogEntry> AssetCatalog(uint32_t language) {
     part.style = entry[5];
     part.listing = entry[6];
     std::memcpy(part.link_id.data(), entry + 0x9C, 16);
-    for (size_t o = load_be32(entry + 0xBC + language * 4);
+    for (size_t o = NameOffset(entry, language);
          o + 1 < toc.size() && (toc[o] || toc[o + 1]); o += 2) {
       // To UTF-8; the viewer's font only has Latin letters, so the rest of
       // the BMP becomes '?'.
@@ -2462,7 +2547,7 @@ uint32_t EnumerateAssets(uint8_t* out, uint32_t count) {
     item[0x2C0] = 1;
     if (e.flags & 1) {
       const auto& toc = asset_pack.toc;
-      size_t o = load_be32(entry + 0xBC + e.language * 4);
+      size_t o = NameOffset(entry, e.language);
       for (uint32_t c = 0; c < 0x3F && o + 1 < toc.size() &&
                            (toc[o] || toc[o + 1]);
            ++c, o += 2) {
@@ -2803,6 +2888,10 @@ void DecodeHostTexture(HostAvatarTexture* t) {
   const uint32_t blocks_wide = (t->width + 3) / 4;
   const uint32_t blocks_high = (t->height + 3) / 4;
   const uint32_t pitch_blocks = xe::align(blocks_wide, 32u);
+  // Avatar textures are small; a header past this is a broken asset.
+  if (t->width > 4096 || t->height > 4096) {
+    return;
+  }
   t->rgba.assign(size_t(t->width) * t->height * 4, 0);
   auto color565 = [](uint16_t c, uint8_t* out) {
     out[0] = uint8_t(((c >> 11) & 31) * 255 / 31);
@@ -2989,7 +3078,7 @@ bool BuildHostAvatar(const uint8_t* manifest, HostAvatar* out,
   struct ClearExtra {
     ~ClearExtra() { host_extra_assets = nullptr; }
   } clear_extra;
-  if (!package.empty() && fallback_package.empty()) {
+  if (!package.empty()) {
     fallback_package = package;
   }
   // Built for the host: the stock skinning and coordinates, whatever the

@@ -206,6 +206,8 @@ class GameListPanel : public wxPanel {
   // The manifest the console avatar was last built from, to build it again
   // only when it changes.
   std::vector<uint8_t> console_manifest_;
+  // Whose profile console_manifest_ is (0: nobody signed in).
+  uint64_t console_manifest_xuid_ = 0;
   // The award recorder: one pass at a time; a request during a pass makes
   // it run again after.
   std::thread award_recorder_;

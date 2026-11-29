@@ -967,7 +967,9 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
         }
         return;
       case EntryType::kSave:
-        Finish(manifest_ == original_ ? wxID_CANCEL : wxID_OK);
+        // Saved even unchanged: a profile without an avatar of its own keeps
+        // the one it was shown.
+        Finish(wxID_OK);
         return;
       case EntryType::kNew:
         ChooseNewAvatar();

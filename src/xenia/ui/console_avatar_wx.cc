@@ -623,6 +623,11 @@ wxImage Render(const ConsoleAvatarModel& model, int out_w, int out_h,
                h * 0.5 - (p.y - centre_y) * k * persp, p.z, n};
     }
     for (size_t i = 0; i + 2 < mesh.indices.size(); i += 3) {
+      // Only triangles of the mesh's own vertices.
+      if (mesh.indices[i] >= sv.size() || mesh.indices[i + 1] >= sv.size() ||
+          mesh.indices[i + 2] >= sv.size()) {
+        continue;
+      }
       tris.push_back({uint32_t(m), mesh.indices[i], mesh.indices[i + 1],
                       mesh.indices[i + 2]});
     }

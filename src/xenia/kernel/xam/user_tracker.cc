@@ -16,6 +16,7 @@
 #include "third_party/stb/stb_image.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/util/avatar_award.h"
+#include "xenia/kernel/util/avatar_editing.h"
 #include "xenia/kernel/util/shim_utils.h"
 #include "xenia/kernel/xam/user_data.h"
 #include "xenia/kernel/xam/user_property.h"
@@ -216,6 +217,9 @@ X_HRESULT UserTracker::WearAvatarAsset(uint64_t xuid, const uint8_t* asset_id,
   if (manifest.size() != award::kManifestBytes) {
     return X_HRESULT(award::kManifestSizeError);
   }
+  // A profile's avatar from before the defaults were kept (a random one)
+  // gets them first, so a part covered by what is worn comes back later.
+  util::avatar_editing::SeedDefaults(manifest.data());
   bool worn = false;
   const X_HRESULT result = avatar::WearPart(manifest.data(), asset_id, &worn);
   if (XFAILED(result) || !worn) {

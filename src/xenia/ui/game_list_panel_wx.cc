@@ -1131,16 +1131,19 @@ void GameListPanel::RefreshConsoleAvatar() {
     return;
   }
   std::vector<uint8_t> manifest;
+  uint64_t xuid = 0;
   if (auto* profiles = xam_state->profile_manager()) {
     if (auto* profile = profiles->GetProfile(uint8_t(0))) {
       manifest = profile->GetAvatarManifest();
+      xuid = profile->xuid();
     }
   }
   if (manifest.size() < avatar::kManifestSize) {
     // A profile without an avatar gets one when a title asks for it (a
     // random one, kept in the profile). Until then show a random one, kept
-    // for this session, without writing the profile.
-    if (console_manifest_.size() == avatar::kManifestSize) {
+    // for this session and this profile, without writing the profile.
+    if (console_manifest_.size() == avatar::kManifestSize &&
+        console_manifest_xuid_ == xuid) {
       manifest = console_manifest_;
     } else {
       manifest.assign(avatar::kManifestSize, 0);
@@ -1150,7 +1153,7 @@ void GameListPanel::RefreshConsoleAvatar() {
     }
   }
   manifest.resize(avatar::kManifestSize);
-  if (manifest == console_manifest_) {
+  if (manifest == console_manifest_ && xuid == console_manifest_xuid_) {
     return;
   }
 
@@ -1158,10 +1161,13 @@ void GameListPanel::RefreshConsoleAvatar() {
   if (!avatar::BuildHostAvatar(manifest.data(), &host,
                                FindAvatarAssetPack())) {
     XELOGW("Dashboard: no console avatar (no AvatarAssetPack found)");
+    console_manifest_.clear();
+    award_previews_.clear();
     dashboard_->SetConsoleAvatar(nullptr);
     return;
   }
   console_manifest_ = manifest;
+  console_manifest_xuid_ = xuid;
   award_previews_.clear();
   dashboard_->SetConsoleAvatar(ui::PrepareConsoleAvatar(host));
 }
@@ -1307,6 +1313,8 @@ void GameListPanel::RecordMissingAvatarAwards() {
                awards.size());
         const LibraryKey key = job.key;
         CallAfter([this, key]() {
+          // Previews built before the record had no award to put on.
+          award_previews_.clear();
           dashboard_->AvatarAwardsRecorded(key.title_id, key.version);
         });
       }
@@ -1501,7 +1509,8 @@ void GameListPanel::OpenConsoleAvatarEditor() {
   // A profile without an avatar of its own starts from the one shown, and
   // saving makes it the profile's.
   std::vector<uint8_t> manifest = profile->GetAvatarManifest();
-  if (manifest.size() != avatar::kManifestSize) {
+  if (manifest.size() != avatar::kManifestSize &&
+      console_manifest_xuid_ == profile->xuid()) {
     manifest = console_manifest_;
   }
   if (manifest.size() != avatar::kManifestSize) {
@@ -1548,6 +1557,7 @@ void GameListPanel::OpenConsoleAvatarEditor() {
   // Show what the editor built rather than building it again; the manifest
   // as saved (with the wearer stamped), so a refresh sees no change.
   console_manifest_ = saved->GetAvatarManifest();
+  console_manifest_xuid_ = xuid;
   award_previews_.clear();
   if (auto model = dialog.model()) {
     dashboard_->SetConsoleAvatar(model);
