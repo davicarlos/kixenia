@@ -2114,34 +2114,34 @@ void ScaleBones(std::vector<Bone>& bones, const float (*factors)[4],
   }
 }
 
-// The bones the height changes (the hips, the legs, the spine and the arms)
+// The bones the weight changes (the hips, the legs, the spine and the arms)
 // and the factors for each body type and direction (0x81974EE8, 0x81975140,
 // 0x81975018, 0x81975270; the tables at 0x816333B0 to 0x81633570).
-struct HeightTable {
+struct WeightTable {
   float hips[4], upper_legs[4], spine[4], chest[4], head[4], arms[4];
 };
-constexpr HeightTable kTallerMale = {
+constexpr WeightTable kHeavierMale = {
     {1.6f, 1.6f, 2.2f, 1.0f}, {1.5f, 1.0f, 1.5f, 1.0f}, {1.8f, 1.0f, 1.9f, 1.0f},
     {1.5f, 1.0f, 1.4f, 1.0f}, {1.9f, 1.0f, 1.5f, 1.0f}, {1.0f, 1.5f, 1.5f, 1.0f}};
-constexpr HeightTable kTallerFemale = {
+constexpr WeightTable kHeavierFemale = {
     {1.5f, 1.5f, 2.0f, 1.0f}, {1.6f, 1.0f, 1.6f, 1.0f}, {1.6f, 1.0f, 2.0f, 1.0f},
     {1.6f, 1.0f, 1.6f, 1.0f}, {2.0f, 1.0f, 1.6f, 1.0f}, {1.0f, 1.6f, 1.6f, 1.0f}};
-constexpr HeightTable kShorterMaleV1 = {
+constexpr WeightTable kThinnerMaleV1 = {
     {0.8f, 1.0f, 0.9f, 1.0f}, {0.7f, 1.0f, 0.7f, 1.0f}, {0.6f, 1.0f, 0.6f, 1.0f},
     {0.9f, 1.0f, 0.8f, 1.0f}, {0.7f, 1.0f, 0.7f, 1.0f}, {1.0f, 0.7f, 0.7f, 1.0f}};
-constexpr HeightTable kShorterMaleV2 = {
+constexpr WeightTable kThinnerMaleV2 = {
     {0.84f, 1.0f, 0.92f, 1.0f}, {0.76f, 1.0f, 0.76f, 1.0f},
     {0.68f, 1.0f, 0.68f, 1.0f}, {0.92f, 1.0f, 0.84f, 1.0f},
     {0.76f, 1.0f, 0.76f, 1.0f}, {1.0f, 0.76f, 0.76f, 1.0f}};
-constexpr HeightTable kShorterFemaleV1 = {
+constexpr WeightTable kThinnerFemaleV1 = {
     {0.65f, 1.0f, 0.7f, 1.0f}, {0.7f, 1.0f, 0.7f, 1.0f}, {0.7f, 1.0f, 0.5f, 1.0f},
     {0.8f, 1.0f, 0.7f, 1.0f}, {0.7f, 1.0f, 0.7f, 1.0f}, {1.0f, 0.7f, 0.7f, 1.0f}};
-constexpr HeightTable kShorterFemaleV2 = {
+constexpr WeightTable kThinnerFemaleV2 = {
     {0.79f, 1.0f, 0.82f, 1.0f}, {0.82f, 1.0f, 0.82f, 1.0f},
     {0.82f, 1.0f, 0.7f, 1.0f},  {0.88f, 1.0f, 0.82f, 1.0f},
     {0.82f, 1.0f, 0.82f, 1.0f}, {1.0f, 0.82f, 0.82f, 1.0f}};
 
-void FillHeightFactors(const HeightTable& table, float (*factors)[4]) {
+void FillWeightFactors(const WeightTable& table, float (*factors)[4]) {
   auto set = [&](uint32_t bone, const float (&v)[4]) {
     std::memcpy(factors[bone], v, sizeof(v));
   };
@@ -2158,9 +2158,9 @@ void FillHeightFactors(const HeightTable& table, float (*factors)[4]) {
   }
 }
 
-// 0x81975C00: the weight (0x819753F0, 0x819753A0: the root and bone 19)
-// and then the height by body type.
-void ScaleStockSkeleton(std::vector<Bone>& bones, float height, float weight,
+// 0x81975C00: the height (0x819753F0, 0x819753A0: the root and bone 19)
+// and then the weight by body type.
+void ScaleStockSkeleton(std::vector<Bone>& bones, float weight, float height,
                         uint32_t body_type) {
   float factors[kMaxBones][4];
   auto reset = [&] {
@@ -2169,29 +2169,29 @@ void ScaleStockSkeleton(std::vector<Bone>& bones, float height, float weight,
     }
   };
   reset();
-  if (weight < 0.0f) {
+  if (height < 0.0f) {
     factors[0][0] = factors[0][1] = factors[0][2] = 0.9f;
     factors[19][0] = factors[19][1] = factors[19][2] = 1.05f;
   } else {
     factors[0][0] = factors[0][1] = factors[0][2] = 1.1f;
     factors[19][0] = factors[19][1] = factors[19][2] = 0.9f;
   }
-  ScaleBones(bones, factors, std::fabs(weight));
+  ScaleBones(bones, factors, std::fabs(height));
   reset();
   if (body_type == 1) {
-    FillHeightFactors(height < 0.0f ? (skinning_version < 2 ? kShorterMaleV1
-                                                             : kShorterMaleV2)
-                                    : kTallerMale,
+    FillWeightFactors(weight < 0.0f ? (skinning_version < 2 ? kThinnerMaleV1
+                                                             : kThinnerMaleV2)
+                                    : kHeavierMale,
                       factors);
   } else if (body_type == 2) {
-    FillHeightFactors(height > 0.0f ? kTallerFemale
-                                    : (skinning_version < 2 ? kShorterFemaleV1
-                                                            : kShorterFemaleV2),
+    FillWeightFactors(weight > 0.0f ? kHeavierFemale
+                                    : (skinning_version < 2 ? kThinnerFemaleV1
+                                                            : kThinnerFemaleV2),
                       factors);
   } else {
     return;
   }
-  ScaleBones(bones, factors, std::fabs(height));
+  ScaleBones(bones, factors, std::fabs(weight));
 }
 
 void WriteBone(uint8_t* out, const Bone& bone) {
@@ -2210,19 +2210,19 @@ void WriteBone(uint8_t* out, const Bone& bone) {
 
 // Fills a skeleton block (0x1B10 bytes: the count, the pointer to the bones
 // at +0x10, then the bones) with the stock skeleton of the manifest's body:
-// the height at +4 and the weight at +8 of the manifest, -1 to 1. Titles
+// the weight at +4 and the height at +8 of the manifest, -1 to 1. Titles
 // walk the bones from the first without looking at the count (Kinect
 // Adventures 0x82A73418, Kinect Sports 0x82558F30), so an empty block sends
 // them in circles.
-bool FillStockSkeleton(uint8_t* block, uint32_t block_address, float height,
-                       float weight, uint32_t body_type) {
+bool FillStockSkeleton(uint8_t* block, uint32_t block_address, float weight,
+                       float height, uint32_t body_type) {
   std::vector<Bone> bones;
   if (!ReadStockSkeleton(&bones)) {
     return false;
   }
   LinkBones(bones);
   LocalizeBones(bones);
-  ScaleStockSkeleton(bones, height, weight, body_type);
+  ScaleStockSkeleton(bones, weight, height, body_type);
   StoreU32(block, uint32_t(bones.size()));
   StoreU32(block + 4, block_address + 0x10);
   for (size_t i = 0; i < bones.size(); ++i) {
@@ -2716,12 +2716,12 @@ X_HRESULT GetAssets(const uint8_t* manifest, uint16_t component_mask,
   }
   if (built) {
     // 0x81969490 then gives the result the body's skeleton (0x819660A0),
-    // scaled by the manifest's height and weight; the body component's
+    // scaled by the manifest's weight and height; the body component's
     // skeleton, when there is one, takes the root's scale.
-    float height = xe::load_and_swap<float>(manifest + 4);
-    float weight = xe::load_and_swap<float>(manifest + 8);
+    float weight = xe::load_and_swap<float>(manifest + 4);
+    float height = xe::load_and_swap<float>(manifest + 8);
     uint8_t* block = TranslateVirtual(skeleton);
-    if (!FillStockSkeleton(block, skeleton, height, weight,
+    if (!FillStockSkeleton(block, skeleton, weight, height,
                            ManifestBodyType(manifest))) {
       XELOGW("Avatar: the stock skeleton couldn't be read");
     } else if (component_mask & kBodyComponent) {
