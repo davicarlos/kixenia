@@ -3358,9 +3358,14 @@ void EmulatorWindow::PollGamepads() {
             // editor with X; the grid ignores both.
             const bool flip = (pressed & X_INPUT_GAMEPAD_Y) != 0;
             const bool avatar = (pressed & X_INPUT_GAMEPAD_X) != 0;
-            if (navigate || activate || flip || avatar) {
+            // B turns a cover back; the bumpers go a page of games at once.
+            const bool back = (pressed & X_INPUT_GAMEPAD_B) != 0;
+            const int jump =
+                ((pressed & X_INPUT_GAMEPAD_RIGHT_SHOULDER) ? 1 : 0) -
+                ((pressed & X_INPUT_GAMEPAD_LEFT_SHOULDER) ? 1 : 0);
+            if (navigate || activate || flip || avatar || back || jump) {
               app_context_.CallInUIThread([this, navigate, activate, flip,
-                                           avatar]() {
+                                           avatar, back, jump]() {
                 // A launch hides the list before the title is open, and a
                 // press then would relaunch the selected title.
                 if (!game_list_panel_ || !game_list_panel_->IsShownOnScreen()) {
@@ -3389,6 +3394,12 @@ void EmulatorWindow::PollGamepads() {
                 }
                 if (flip) {
                   game_list_panel_->FlipSelected();
+                }
+                if (back) {
+                  game_list_panel_->TurnBack();
+                }
+                if (jump) {
+                  game_list_panel_->JumpSelection(jump);
                 }
                 if (avatar) {
                   game_list_panel_->OpenAvatarEditor();

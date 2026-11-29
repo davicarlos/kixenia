@@ -45,6 +45,62 @@ static_assert(offsetof(vfs::XContentContainerHeader,
 
 namespace {
 
+// Some packages carry UTF-8 text that was read as Windows-1252 and stored
+// again as UTF-16 ("whoâ€™s" for "who’s", Kinect Joy Ride's awards). Undoes
+// that when every character maps back to one byte and the bytes are UTF-8
+// with at least one multibyte sequence; anything else is kept as it is.
+std::string RepairDoubleEncoding(const std::string& text) {
+  static const char16_t kCp1252High[32] = {
+      0x20AC, 0,      0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021,
+      0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0,      0x017D, 0,
+      0,      0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014,
+      0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0,      0x017E, 0x0178};
+  // Every lead byte read as Windows-1252 is a character from U+00C2 to
+  // U+00F4, which UTF-8 writes as C3 xx.
+  if (text.find('\xC3') == std::string::npos) {
+    return text;
+  }
+  const std::u16string wide = xe::to_utf16(text);
+  std::string bytes;
+  bytes.reserve(wide.size());
+  for (const char16_t c : wide) {
+    if (c < 0x80 || (c >= 0xA0 && c <= 0xFF)) {
+      bytes.push_back(char(c));
+      continue;
+    }
+    const auto* hit = std::find(std::begin(kCp1252High),
+                                std::end(kCp1252High), c);
+    if (c == 0 || hit == std::end(kCp1252High)) {
+      return text;
+    }
+    bytes.push_back(char(0x80 + (hit - std::begin(kCp1252High))));
+  }
+  // Valid UTF-8, with a multibyte sequence somewhere.
+  bool multibyte = false;
+  for (size_t i = 0; i < bytes.size();) {
+    const uint8_t lead = uint8_t(bytes[i]);
+    if (lead < 0x80) {
+      ++i;
+      continue;
+    }
+    const size_t n = (lead & 0xE0) == 0xC0   ? 1
+                     : (lead & 0xF0) == 0xE0 ? 2
+                     : (lead & 0xF8) == 0xF0 ? 3
+                                             : 0;
+    if (!n || lead < 0xC2 || i + n >= bytes.size()) {
+      return text;
+    }
+    for (size_t k = 1; k <= n; ++k) {
+      if ((uint8_t(bytes[i + k]) & 0xC0) != 0x80) {
+        return text;
+      }
+    }
+    multibyte = true;
+    i += n + 1;
+  }
+  return multibyte ? bytes : text;
+}
+
 bool ReadWhole(vfs::Entry* entry, std::vector<uint8_t>* out) {
   vfs::File* file = nullptr;
   if (entry->Open(vfs::FileAccess::kFileReadData, &file) != X_STATUS_SUCCESS) {
@@ -106,8 +162,10 @@ void ReadPackageFiles(const std::vector<uint8_t>& package,
         metadata.display_name(language).empty()) {
       language = XLanguage::kEnglish;
     }
-    award->name = xe::to_utf8(metadata.display_name(language));
-    award->description = xe::to_utf8(metadata.description(language));
+    award->name =
+        RepairDoubleEncoding(xe::to_utf8(metadata.display_name(language)));
+    award->description =
+        RepairDoubleEncoding(xe::to_utf8(metadata.description(language)));
   }
   std::error_code ec;
   std::filesystem::remove(copy, ec);
@@ -353,8 +411,10 @@ std::optional<std::vector<GameAvatarAward>> LoadAvatarAwardsRecord(
         continue;
       }
       award.package_name = (*t)["package"].value_or(std::string());
-      award.name = (*t)["name"].value_or(std::string());
-      award.description = (*t)["description"].value_or(std::string());
+      // Records from before the repair keep the text as the package had it.
+      award.name = RepairDoubleEncoding((*t)["name"].value_or(std::string()));
+      award.description =
+          RepairDoubleEncoding((*t)["description"].value_or(std::string()));
       award.icon_png = ReadFile(dir / (id + ".png"));
       awards.push_back(std::move(award));
     }
@@ -521,7 +581,8 @@ std::optional<GameTheme> ReadThemePackage(const std::filesystem::path& path) {
         metadata.display_name(language).empty()) {
       language = XLanguage::kEnglish;
     }
-    theme.name = xe::to_utf8(metadata.display_name(language));
+    theme.name =
+        RepairDoubleEncoding(xe::to_utf8(metadata.display_name(language)));
   }
   if (theme.name.empty()) {
     theme.name = path.filename().string();

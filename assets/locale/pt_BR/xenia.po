@@ -1916,6 +1916,12 @@ msgstr "Camiseta"
 msgid "Turn back"
 msgstr "Desvirar"
 
+msgid "Awards"
+msgstr "Brindes"
+
+msgid "No games match \"%s\"."
+msgstr "Nenhum jogo corresponde a \"%s\"."
+
 msgid "Year"
 msgstr "Ano"
 

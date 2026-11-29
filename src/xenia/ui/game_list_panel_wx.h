@@ -69,6 +69,10 @@ class GameListPanel : public wxPanel {
   void FocusSearch();
   // Dashboard only: turns the selected cover over to its details.
   void FlipSelected();
+  // Dashboard only: turns a turned cover back (the pad's B).
+  void TurnBack();
+  // Dashboard only: a page of games at a time (the pad's bumpers).
+  void JumpSelection(int pages);
   // Opens the avatar editor for the signed-in player (slot 0): the console
   // avatar's when the dashboard shows one, else the drawn figure's.
   void OpenAvatarEditor();

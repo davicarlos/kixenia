@@ -983,10 +983,10 @@ void GameListPanel::MoveSelection(Direction direction) {
     dashboard_->SetFocus();
     switch (direction) {
       case Direction::kLeft:
-        dashboard_->MoveSelection(-1);
+        dashboard_->Navigate(-1);
         break;
       case Direction::kRight:
-        dashboard_->MoveSelection(1);
+        dashboard_->Navigate(1);
         break;
       case Direction::kUp:
         dashboard_->SetFlipped(true);
@@ -1023,6 +1023,20 @@ void GameListPanel::FocusSearch() {
 void GameListPanel::FlipSelected() {
   if (dashboard_mode_) {
     dashboard_->ToggleFlip();
+  }
+}
+
+void GameListPanel::TurnBack() {
+  if (dashboard_mode_) {
+    dashboard_->SetFlipped(false);
+  }
+}
+
+void GameListPanel::JumpSelection(int pages) {
+  if (dashboard_mode_ && !visible_indices_.empty()) {
+    dashboard_->SetFocus();
+    // As many as the carousel shows to one side.
+    dashboard_->MoveSelection(pages * 5);
   }
 }
 
@@ -1092,6 +1106,11 @@ void GameListPanel::PopulateDashboard() {
     }
     items.push_back(std::move(item));
   }
+  dashboard_->SetEmptyText(
+      entries_.empty() || filter_lower_.empty()
+          ? _("No games yet. Use File > Open or scan a folder to add some.")
+          : wxString::Format(_("No games match \"%s\"."),
+                             search_->GetValue()));
   dashboard_->SetItems(std::move(items));
   if (visible_indices_.empty()) {
     return;

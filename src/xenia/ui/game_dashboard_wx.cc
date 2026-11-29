@@ -94,9 +94,9 @@ wxImage DecodeImageFile(const std::filesystem::path& path) {
 // The bottom of a cover mirrored and faded out, drawn under the card as its
 // reflection on the floor. Baked once because a graphics context cannot draw
 // a bitmap with a gradient of opacity.
-wxBitmap MakeReflection(const wxImage& cover) {
+wxImage MakeReflection(const wxImage& cover) {
   if (!cover.IsOk()) {
-    return wxBitmap();
+    return wxImage();
   }
   const int w = cover.GetWidth();
   const int h = std::max(1, int(cover.GetHeight() * 0.22));
@@ -112,7 +112,55 @@ wxBitmap MakeReflection(const wxImage& cover) {
       a = static_cast<unsigned char>(a * fade);
     }
   }
-  return wxBitmap(mirrored);
+  return mirrored;
+}
+
+// Pixels handed from the worker to the UI thread. A wxImage can't cross
+// threads: its reference count isn't atomic.
+struct ImageData {
+  int width = 0, height = 0;
+  std::vector<unsigned char> rgb, alpha;
+
+  static ImageData From(const wxImage& image) {
+    ImageData data;
+    if (!image.IsOk()) {
+      return data;
+    }
+    data.width = image.GetWidth();
+    data.height = image.GetHeight();
+    const size_t count = size_t(data.width) * data.height;
+    data.rgb.assign(image.GetData(), image.GetData() + count * 3);
+    if (image.HasAlpha()) {
+      data.alpha.assign(image.GetAlpha(), image.GetAlpha() + count);
+    }
+    return data;
+  }
+  wxImage ToImage() const {
+    if (width <= 0 || height <= 0) {
+      return wxImage();
+    }
+    wxImage image(width, height, false);
+    std::memcpy(image.GetData(), rgb.data(), rgb.size());
+    if (!alpha.empty()) {
+      image.SetAlpha();
+      std::memcpy(image.GetAlpha(), alpha.data(), alpha.size());
+    }
+    return image;
+  }
+};
+
+// |image| scaled to cover |size|, cropping what is over.
+wxImage CoverWindow(const wxImage& image, const wxSize& size) {
+  if (!image.IsOk() || image.GetWidth() <= 0 || image.GetHeight() <= 0 ||
+      size.x <= 0 || size.y <= 0) {
+    return wxImage();
+  }
+  const double k = std::max(double(size.x) / image.GetWidth(),
+                            double(size.y) / image.GetHeight());
+  const int w = std::max(size.x, int(std::ceil(image.GetWidth() * k)));
+  const int h = std::max(size.y, int(std::ceil(image.GetHeight() * k)));
+  return image.Scale(w, h, wxIMAGE_QUALITY_HIGH)
+      .GetSubImage(wxRect((w - size.x) / 2, (h - size.y) / 2, size.x, size.y));
 }
 
 // Breaks `text` into lines no wider than `width`, at most `max_lines`, the
@@ -213,6 +261,15 @@ double DrawButtonHint(wxGraphicsContext* gc, double x, double y, double size,
 
 }  // namespace
 
+struct GameDashboard::DecodedCover {
+  uint32_t title_id = 0;
+  uint32_t version = 0;
+  std::filesystem::path path;
+  GameDetails details;
+  ImageData cover;
+  ImageData reflection;
+};
+
 GameDashboard::GameDashboard(wxWindow* parent)
     : wxWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize,
                wxWANTS_CHARS | wxFULL_REPAINT_ON_RESIZE),
@@ -228,13 +285,60 @@ GameDashboard::GameDashboard(wxWindow* parent)
     Bind(type, &GameDashboard::OnMouse, this);
   }
   Bind(wxEVT_SIZE, [this](wxSizeEvent& e) {
+    resized_at_ = clock_;
+    StartAnimation();
     Refresh(false);
     e.Skip();
+  });
+  empty_text_ =
+      _("No games yet. Use File > Open or scan a folder to add some.");
+  worker_ = std::thread([this]() {
+    for (;;) {
+      std::function<void()> job;
+      {
+        std::unique_lock lock(worker_mutex_);
+        worker_cv_.wait(lock,
+                        [this]() { return worker_stop_ || !worker_jobs_.empty(); });
+        if (worker_stop_) {
+          return;
+        }
+        job = std::move(worker_jobs_.front());
+        worker_jobs_.pop_front();
+      }
+      job();
+    }
   });
   StartAnimation();
 }
 
-GameDashboard::~GameDashboard() { timer_.Stop(); }
+GameDashboard::~GameDashboard() {
+  timer_.Stop();
+  // Joined before the window goes: a job reports back through it.
+  {
+    std::lock_guard lock(worker_mutex_);
+    worker_stop_ = true;
+    worker_jobs_.clear();
+  }
+  worker_cv_.notify_all();
+  if (worker_.joinable()) {
+    worker_.join();
+  }
+}
+
+void GameDashboard::RunInBackground(std::function<void()> job) {
+  {
+    std::lock_guard lock(worker_mutex_);
+    worker_jobs_.push_back(std::move(job));
+  }
+  worker_cv_.notify_one();
+}
+
+void GameDashboard::SetEmptyText(const wxString& text) {
+  if (text != empty_text_) {
+    empty_text_ = text;
+    Refresh(false);
+  }
+}
 
 void GameDashboard::SetItems(std::vector<Item> items) {
   // Keep what was decoded for releases still listed: a sort or a search
@@ -307,6 +411,22 @@ void GameDashboard::MoveSelection(int delta) {
   SetSelection(selection_ < 0 ? 0 : selection_ + delta);
 }
 
+void GameDashboard::Navigate(int delta) {
+  if (selection_ >= 0 && flip_target_ > 0.5) {
+    const size_t count =
+        std::min(slots_[selection_].item.avatar_award_list.size(),
+                 award_rects_.empty() ? size_t(0) : award_rects_.size());
+    if (count) {
+      const int last = int(count) - 1;
+      SetHoverAward(hover_award_ < 0
+                        ? (delta > 0 ? 0 : last)
+                        : std::clamp(hover_award_ + delta, 0, last));
+      return;
+    }
+  }
+  MoveSelection(delta);
+}
+
 void GameDashboard::ToggleFlip() { SetFlipped(flip_target_ < 0.5); }
 
 void GameDashboard::SetFlipped(bool flipped) {
@@ -351,8 +471,10 @@ void GameDashboard::SetWallpapers(
 void GameDashboard::SetFollowGameArt(bool follow) {
   follow_game_art_ = follow;
   art_frames_.clear();
+  art_wanted_.clear();
   art_shown_.clear();
   art_previous_.clear();
+  StartAnimation();
   Refresh(false);
 }
 
@@ -392,21 +514,38 @@ void GameDashboard::SetHoverAward(int award) {
     return;
   }
   hover_award_ = award;
+  if (award < 0) {
+    preview_due_ = -1;
+    if (preview_avatar_) {
+      preview_avatar_.reset();
+      console_frame_clock_ = -1;
+    }
+    preview_label_.clear();
+  } else {
+    // Built once the pointer rests: sweeping across the row builds none.
+    preview_due_ = clock_ + 0.2;
+    StartAnimation();
+  }
+  Refresh(false);
+}
+
+void GameDashboard::BuildAwardPreview() {
+  preview_due_ = -1;
+  const int award = hover_award_;
   std::shared_ptr<const ConsoleAvatarModel> preview;
   wxString label;
   // A secret award isn't shown before it is earned, on the avatar either.
   if (award >= 0 && selection_ >= 0 && award_preview_cb_) {
-    const Slot& slot = slots_[selection_];
+    Slot& slot = slots_[selection_];
     const auto& list = slot.item.avatar_award_list;
     if (size_t(award) < list.size() &&
         !(list[award].secret && !list[award].earned)) {
       // The STRB is read from the record the first time it's needed.
       static const std::vector<uint8_t> none;
-      Slot& mutable_slot = slots_[selection_];
-      if (size_t(award) < mutable_slot.award_assets.size() &&
-          mutable_slot.award_assets[award].empty() &&
+      if (size_t(award) < slot.award_assets.size() &&
+          slot.award_assets[award].empty() &&
           !slot.item.award_record_dir.empty()) {
-        mutable_slot.award_assets[award] = kernel::util::LoadAvatarAwardStrb(
+        slot.award_assets[award] = kernel::util::LoadAvatarAwardStrb(
             slot.item.award_record_dir, list[award].asset_id.data());
       }
       const auto& strb = size_t(award) < slot.award_assets.size()
@@ -431,12 +570,12 @@ void GameDashboard::SetHoverAward(int award) {
   Refresh(false);
 }
 
-void GameDashboard::EnsureDetails(Slot& slot) {
+void GameDashboard::EnsureDetails(Slot& slot, const GameDetails* preloaded) {
   if (slot.details_loaded) {
     return;
   }
   slot.details_loaded = true;
-  slot.details = LoadGameDetails(slot.item.path);
+  slot.details = preloaded ? *preloaded : LoadGameDetails(slot.item.path);
 
   // Award icons: the profile keeps an image for earned awards; the rest come
   // from the library's record of the game's AvatarAwards (the icon.png of
@@ -500,45 +639,76 @@ void GameDashboard::EnsureDetails(Slot& slot) {
   }
 }
 
-void GameDashboard::EnsureCover(Slot& slot) {
-  if (slot.cover_loaded) {
-    return;
-  }
-  slot.cover_loaded = true;
-  EnsureDetails(slot);
-  if (!slot.details.cover_path.empty()) {
-    wxImage image = DecodeImageFile(slot.details.cover_path);
-    if (image.IsOk() && image.GetHeight() > 0) {
-      const int h = std::min(kCoverWorkHeight, image.GetHeight());
-      const int w = std::max(1, image.GetWidth() * h / image.GetHeight());
-      image.Rescale(w, h, wxIMAGE_QUALITY_HIGH);
-      slot.cover = wxBitmap(image);
-      slot.reflection = MakeReflection(image);
-      return;
-    }
-  }
-  slot.cover = MakeFallbackCover(slot);
-  slot.reflection = MakeReflection(slot.cover.ConvertToImage());
-}
-
 bool GameDashboard::LoadNextCover() {
   if (selection_ < 0) {
     return false;
   }
-  // Nearest first, alternating sides.
-  for (int d = 0; d <= kSideCards + 1; ++d) {
+  // Nearest first, alternating sides, two at a time so that a fast scroll
+  // doesn't queue covers it has long passed.
+  int pending = 0;
+  for (const auto& slot : slots_) {
+    pending += slot.cover_pending ? 1 : 0;
+  }
+  for (int d = 0; d <= kSideCards + 1 && pending < 2; ++d) {
     for (int sign : {1, -1}) {
       const int i = selection_ + sign * d;
-      if (i >= 0 && i < int(slots_.size()) && !slots_[i].cover_loaded) {
-        EnsureCover(slots_[i]);
-        return true;
+      if (i >= 0 && i < int(slots_.size()) && !slots_[i].cover_loaded &&
+          !slots_[i].cover_pending && pending < 2) {
+        Slot& slot = slots_[i];
+        slot.cover_pending = true;
+        ++pending;
+        auto job = std::make_shared<DecodedCover>();
+        job->title_id = slot.item.title_id;
+        job->version = slot.item.version;
+        job->path = slot.item.path;
+        RunInBackground([this, job]() {
+          job->details = LoadGameDetails(job->path);
+          if (!job->details.cover_path.empty()) {
+            wxImage image = DecodeImageFile(job->details.cover_path);
+            if (image.IsOk() && image.GetHeight() > 0) {
+              const int h = std::min(kCoverWorkHeight, image.GetHeight());
+              const int w =
+                  std::max(1, image.GetWidth() * h / image.GetHeight());
+              image.Rescale(w, h, wxIMAGE_QUALITY_HIGH);
+              job->cover = ImageData::From(image);
+              job->reflection = ImageData::From(MakeReflection(image));
+            }
+          }
+          CallAfter([this, job]() { OnCoverDecoded(job); });
+        });
       }
       if (d == 0) {
         break;
       }
     }
   }
-  return false;
+  return pending > 0;
+}
+
+void GameDashboard::OnCoverDecoded(const std::shared_ptr<DecodedCover>& job) {
+  for (auto& slot : slots_) {
+    if (slot.item.title_id != job->title_id ||
+        slot.item.version != job->version || slot.item.path != job->path) {
+      continue;
+    }
+    slot.cover_pending = false;
+    if (slot.cover_loaded) {
+      break;
+    }
+    slot.cover_loaded = true;
+    EnsureDetails(slot, &job->details);
+    const wxImage cover = job->cover.ToImage();
+    if (cover.IsOk()) {
+      slot.cover = wxBitmap(cover);
+      slot.reflection = wxBitmap(job->reflection.ToImage());
+    } else {
+      slot.cover = MakeFallbackCover(slot);
+      slot.reflection = wxBitmap(MakeReflection(slot.cover.ConvertToImage()));
+    }
+    Refresh(false);
+    break;
+  }
+  StartAnimation();
 }
 
 wxBitmap GameDashboard::MakeFallbackCover(const Slot& slot) const {
@@ -703,12 +873,79 @@ void GameDashboard::OnTimer() {
   if (LoadNextCover()) {
     moving = true;
   }
+  if (preview_due_ >= 0 && clock_ >= preview_due_) {
+    BuildAwardPreview();
+  }
+  UpdateBackgroundArt();
+  if (clock_ - art_changed_ < 0.7 || clock_ - resized_at_ < 0.4) {
+    moving = true;
+  }
 
   Refresh(false);
   // The avatar sways while idle, which needs far fewer frames.
   const int interval = moving ? 16 : 50;
   if (timer_.GetInterval() != interval) {
     timer_.Start(interval);
+  }
+}
+
+void GameDashboard::UpdateBackgroundArt() {
+  if (!follow_game_art_) {
+    return;
+  }
+  const wxSize size = GetClientSize();
+  // Scaled again for a new size once the resize settles; until then the old
+  // frames are stretched.
+  if (size != art_size_ && clock_ - resized_at_ > 0.3 && size.x > 0 &&
+      size.y > 0) {
+    art_frames_.clear();
+    art_size_ = size;
+  }
+  // The background follows the carousel once it stops, so a quick scroll
+  // doesn't decode every game it passes.
+  const bool settled =
+      selection_ < 0 || std::abs(scroll_ - selection_) < 0.05;
+  if (settled) {
+    art_wanted_ = selection_ >= 0 ? slots_[selection_].item.background_art
+                                  : std::filesystem::path();
+  }
+  if (!art_wanted_.empty() && !art_frames_.count(art_wanted_) &&
+      std::find(art_pending_.begin(), art_pending_.end(), art_wanted_) ==
+          art_pending_.end() &&
+      art_size_.x > 0) {
+    art_pending_.push_back(art_wanted_);
+    const auto path = art_wanted_;
+    const wxSize at = art_size_;
+    RunInBackground([this, path, at]() {
+      auto data = std::make_shared<ImageData>(
+          ImageData::From(CoverWindow(DecodeImageFile(path), at)));
+      CallAfter([this, path, at, data]() {
+        art_pending_.erase(
+            std::remove(art_pending_.begin(), art_pending_.end(), path),
+            art_pending_.end());
+        if (at != art_size_) {
+          return;
+        }
+        // Keep the shown ones and drop the rest past a few.
+        if (art_frames_.size() > 6) {
+          for (auto it = art_frames_.begin(); it != art_frames_.end();) {
+            it = it->first == art_shown_ || it->first == art_previous_
+                     ? std::next(it)
+                     : art_frames_.erase(it);
+          }
+        }
+        const wxImage image = data->ToImage();
+        art_frames_[path] = image.IsOk() ? wxBitmap(image) : wxBitmap();
+        Refresh(false);
+      });
+    });
+  }
+  // Fade to the wanted art once it is decoded (or to none).
+  if (art_wanted_ != art_shown_ &&
+      (art_wanted_.empty() || art_frames_.count(art_wanted_))) {
+    art_previous_ = art_shown_;
+    art_shown_ = art_wanted_;
+    art_changed_ = clock_;
   }
 }
 
@@ -725,11 +962,13 @@ void GameDashboard::OnPaint(wxPaintEvent&) {
 
   if (slots_.empty()) {
     gc->SetFont(MakeFont(size.y * 0.035, false), kTextDim);
-    const wxString text =
-        _("No games yet. Use File > Open or scan a folder to add some.");
-    double tw = 0, th = 0;
-    gc->GetTextExtent(text, &tw, &th);
-    gc->DrawText(text, (size.x - tw) / 2, size.y * 0.45);
+    double y = size.y * 0.45;
+    for (const auto& line : WrapText(gc.get(), empty_text_, size.x * 0.6, 3)) {
+      double tw = 0, th = 0;
+      gc->GetTextExtent(line, &tw, &th);
+      gc->DrawText(line, (size.x - tw) / 2, y);
+      y += th * 1.2;
+    }
     DrawHud(gc.get(), size);
     DrawPlayer(gc.get());
     return;
@@ -787,9 +1026,14 @@ void GameDashboard::OnPaint(wxPaintEvent&) {
     const double alpha = 1.0 - Smooth(flip_ * 2);
     gc->SetFont(MakeFont(size.y * 0.038, true),
                 WithAlpha(kText, int(alpha * 255)));
+    // A long title is cut to the room between the avatar and the edge.
+    const auto title_lines = WrapText(gc.get(), slot.item.title,
+                                      size.x * 0.56, 1);
+    const wxString title =
+        title_lines.empty() ? wxString() : title_lines.front();
     double tw = 0, th = 0;
-    gc->GetTextExtent(slot.item.title, &tw, &th);
-    gc->DrawText(slot.item.title, (size.x - tw) / 2, base);
+    gc->GetTextExtent(title.empty() ? wxString("M") : title, &tw, &th);
+    gc->DrawText(title, (size.x - tw) / 2, base);
 
     const wxString sub = wxString::Format("%s   %d / %zu",
                                           slot.item.compat_label,
@@ -821,19 +1065,12 @@ void GameDashboard::DrawBackground(wxGraphicsContext* gc,
   // A theme: its wallpapers in turn, each held a while and faded into the
   // next, darkened so the cards and text stay readable.
   if (!wallpapers_.empty() && size.x > 0 && size.y > 0) {
-    if (wallpaper_size_ != size ||
-        wallpaper_frames_.size() != wallpapers_.size()) {
+    // Scaled again once a resize settles; stretched until then.
+    if (wallpaper_frames_.size() != wallpapers_.size() ||
+        (wallpaper_size_ != size && clock_ - resized_at_ > 0.3)) {
       wallpaper_frames_.clear();
       for (const auto& image : wallpapers_) {
-        // Cover the window, cropping what is over.
-        const double k = std::max(double(size.x) / image.GetWidth(),
-                                  double(size.y) / image.GetHeight());
-        const int w = std::max(1, int(std::ceil(image.GetWidth() * k)));
-        const int h = std::max(1, int(std::ceil(image.GetHeight() * k)));
-        wxImage scaled = image.Scale(w, h, wxIMAGE_QUALITY_HIGH);
-        scaled = scaled.GetSubImage(
-            wxRect((w - size.x) / 2, (h - size.y) / 2, size.x, size.y));
-        wallpaper_frames_.emplace_back(scaled);
+        wallpaper_frames_.emplace_back(CoverWindow(image, size));
       }
       wallpaper_size_ = size;
     }
@@ -857,42 +1094,10 @@ void GameDashboard::DrawBackground(wxGraphicsContext* gc,
 
   // The selected game's own background, faded in over the last one.
   if (follow_game_art_ && size.x > 0 && size.y > 0) {
-    if (art_size_ != size) {
-      art_frames_.clear();
-      art_size_ = size;
-    }
-    const std::filesystem::path wanted =
-        selection_ >= 0 ? slots_[selection_].item.background_art
-                        : std::filesystem::path();
-    if (wanted != art_shown_) {
-      art_previous_ = art_shown_;
-      art_shown_ = wanted;
-      art_changed_ = clock_;
-    }
-    auto frame = [&](const std::filesystem::path& path) -> const wxBitmap* {
-      if (path.empty()) {
-        return nullptr;
-      }
-      auto it = art_frames_.find(path);
-      if (it == art_frames_.end()) {
-        if (art_frames_.size() > 6) {
-          art_frames_.clear();
-        }
-        wxBitmap bitmap;
-        const wxImage image = DecodeImageFile(path);
-        if (image.IsOk() && image.GetWidth() > 0 && image.GetHeight() > 0) {
-          const double k = std::max(double(size.x) / image.GetWidth(),
-                                    double(size.y) / image.GetHeight());
-          const int w = std::max(1, int(std::ceil(image.GetWidth() * k)));
-          const int h = std::max(1, int(std::ceil(image.GetHeight() * k)));
-          bitmap = wxBitmap(image.Scale(w, h, wxIMAGE_QUALITY_HIGH)
-                                .GetSubImage(wxRect((w - size.x) / 2,
-                                                    (h - size.y) / 2, size.x,
-                                                    size.y)));
-        }
-        it = art_frames_.emplace(path, bitmap).first;
-      }
-      return it->second.IsOk() ? &it->second : nullptr;
+    auto frame = [this](const std::filesystem::path& path) -> const wxBitmap* {
+      auto it = path.empty() ? art_frames_.end() : art_frames_.find(path);
+      return it != art_frames_.end() && it->second.IsOk() ? &it->second
+                                                          : nullptr;
     };
     const double fade = std::clamp((clock_ - art_changed_) / 0.6, 0.0, 1.0);
     const wxBitmap* previous = fade < 1.0 ? frame(art_previous_) : nullptr;
@@ -1290,8 +1495,12 @@ void GameDashboard::DrawCardBack(wxGraphicsContext* gc, Slot& slot,
   double hx = x;
   const double hy = bottom - hint;
   hx = DrawButtonHint(gc, hx, hy, hint, "A", wxColour(96, 200, 90), _("Play"));
-  DrawButtonHint(gc, hx, hy, hint, "Y", wxColour(240, 196, 60),
-                 _("Turn back"));
+  hx = DrawButtonHint(gc, hx, hy, hint, "B", wxColour(220, 70, 60),
+                      _("Turn back"));
+  if (!award_rects_.empty()) {
+    DrawButtonHint(gc, hx, hy, hint, wxString::FromUTF8("\xe2\x86\x94"),
+                   wxColour(200, 200, 210), _("Awards"));
+  }
 }
 
 void GameDashboard::DrawHud(wxGraphicsContext* gc, const wxSize& size) const {
@@ -1496,7 +1705,16 @@ void GameDashboard::OnMouse(wxMouseEvent& event) {
     return;
   }
   if (event.GetEventType() == wxEVT_MOUSEWHEEL) {
-    MoveSelection(event.GetWheelRotation() > 0 ? -1 : 1);
+    // A step per notch; a touchpad's small deltas add up to one.
+    const int notch = event.GetWheelDelta() > 0 ? event.GetWheelDelta() : 120;
+    const bool horizontal = event.GetWheelAxis() == wxMOUSE_WHEEL_HORIZONTAL;
+    wheel_rotation_ += horizontal ? -event.GetWheelRotation()
+                                  : event.GetWheelRotation();
+    while (std::abs(wheel_rotation_) >= notch) {
+      const int step = wheel_rotation_ > 0 ? -1 : 1;
+      wheel_rotation_ += step * notch;
+      MoveSelection(step);
+    }
     return;
   }
   SetFocus();
@@ -1534,9 +1752,15 @@ void GameDashboard::OnMouse(wxMouseEvent& event) {
   }
   const int card = HitTestCard(pos);
   if (card < 0) {
+    // Away from the cards: the menu of the dashboard itself (its
+    // background).
+    if (event.GetEventType() == wxEVT_RIGHT_UP && context_menu_cb_) {
+      context_menu_cb_(-1);
+    }
     return;
   }
   if (event.GetEventType() == wxEVT_LEFT_DOWN) {
+    click_flipped_ = card == selection_;
     if (card == selection_) {
       ToggleFlip();
     } else {
@@ -1544,8 +1768,12 @@ void GameDashboard::OnMouse(wxMouseEvent& event) {
     }
   } else if (event.GetEventType() == wxEVT_LEFT_DCLICK) {
     if (card == selection_) {
-      // The first click of the pair turned the card; undo that.
-      ToggleFlip();
+      // The first click of the pair turned the card when it was already in
+      // front; undo that. One that brought a card to the front didn't.
+      if (click_flipped_) {
+        ToggleFlip();
+      }
+      click_flipped_ = false;
       if (activated_cb_) {
         activated_cb_(card);
       }
@@ -1564,11 +1792,11 @@ void GameDashboard::OnKeyDown(wxKeyEvent& event) {
   switch (event.GetKeyCode()) {
     case WXK_LEFT:
     case WXK_NUMPAD_LEFT:
-      MoveSelection(-1);
+      Navigate(-1);
       break;
     case WXK_RIGHT:
     case WXK_NUMPAD_RIGHT:
-      MoveSelection(1);
+      Navigate(1);
       break;
     case WXK_PAGEUP:
       MoveSelection(-kSideCards);
@@ -1583,7 +1811,14 @@ void GameDashboard::OnKeyDown(wxKeyEvent& event) {
       SetSelection(int(slots_.size()) - 1);
       break;
     case WXK_UP:
+    case WXK_NUMPAD_UP:
+      SetFlipped(true);
+      break;
     case WXK_DOWN:
+    case WXK_NUMPAD_DOWN:
+    case WXK_BACK:
+      SetFlipped(false);
+      break;
     case WXK_SPACE:
     case 'Y':
     case 'I':

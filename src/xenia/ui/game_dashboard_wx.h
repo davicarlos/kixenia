@@ -10,14 +10,18 @@
 #ifndef XENIA_UI_GAME_DASHBOARD_WX_H_
 #define XENIA_UI_GAME_DASHBOARD_WX_H_
 
-#include <chrono>
-#include <cstdint>
 #include <array>
+#include <chrono>
+#include <condition_variable>
+#include <cstdint>
+#include <deque>
 #include <filesystem>
 #include <functional>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <optional>
+#include <thread>
 #include <vector>
 
 #include <wx/bitmap.h>
@@ -97,9 +101,16 @@ class GameDashboard : public wxWindow {
   int GetSelection() const { return selection_; }
   void SetSelection(int index, bool notify = true);
   void MoveSelection(int delta);
+  // Left or right: across the awards on a turned card that has them, as the
+  // console's game details do, else to the next game.
+  void Navigate(int delta);
   // Turns the selected cover over, or back.
   void ToggleFlip();
   void SetFlipped(bool flipped);
+  bool IsFlipped() const { return flip_target_ > 0.5; }
+  // What the carousel says when it has no cards (no games, or none that
+  // match a search).
+  void SetEmptyText(const wxString& text);
 
   void SetPlayer(const wxString& name, const AvatarStyle& style);
   // The profile's console avatar, drawn in place of the dashboard's own
@@ -166,6 +177,8 @@ class GameDashboard : public wxWindow {
     // Mirrored, faded copy of the cover's lower edge.
     wxBitmap reflection;
     bool cover_loaded = false;
+    // A worker is decoding the cover.
+    bool cover_pending = false;
     // The award icons, by the award's index in item.avatar_award_list: the
     // profile's image for earned ones, else the icon.png of the award's
     // package in the game's AvatarAwards. Loaded with the details.
@@ -189,10 +202,19 @@ class GameDashboard : public wxWindow {
   int HitTestCard(const wxPoint& point) const;
   wxRect AvatarRect() const;
 
-  void EnsureDetails(Slot& slot);
-  void EnsureCover(Slot& slot);
-  // Loads one missing cover near the selection. True if it did any work.
+  // |preloaded| is the details a worker read, to avoid reading them again.
+  void EnsureDetails(Slot& slot, const GameDetails* preloaded = nullptr);
+  // Hands the missing covers nearest the selection to the worker, a couple
+  // at a time. True while any is being decoded.
   bool LoadNextCover();
+  // A cover the worker decoded, for the release with that path.
+  struct DecodedCover;
+  void OnCoverDecoded(const std::shared_ptr<DecodedCover>& cover);
+  // Follows the selected game's background once the carousel settles,
+  // having the worker decode it first.
+  void UpdateBackgroundArt();
+  // Runs |job| on the worker thread; it reports back with CallAfter.
+  void RunInBackground(std::function<void()> job);
   wxBitmap MakeFallbackCover(const Slot& slot) const;
 
   void DrawBackground(wxGraphicsContext* gc, const wxSize& size) const;
@@ -203,8 +225,10 @@ class GameDashboard : public wxWindow {
   void DrawHud(wxGraphicsContext* gc, const wxSize& size) const;
   void DrawPlayer(wxGraphicsContext* gc) const;
 
-  // The award under the pointer (-1 for none), and the avatar previewing it.
+  // The award under the pointer (-1 for none), and the avatar previewing it
+  // once the pointer rests on it: building one takes a moment.
   void SetHoverAward(int award);
+  void BuildAwardPreview();
   void StartAnimation();
   void OnTimer();
   void OnPaint(wxPaintEvent& event);
@@ -232,6 +256,14 @@ class GameDashboard : public wxWindow {
   mutable wxSize console_frame_size_;
   mutable double console_frame_clock_ = -1;
   mutable double console_ground_ = 0, console_scale_ = 1;
+  wxString empty_text_;
+  // Wheel rotation not yet turned into a step (touchpads send small ones).
+  int wheel_rotation_ = 0;
+  // The last left click turned the selected card; a double click undoes it.
+  bool click_flipped_ = false;
+  // When the window was last resized: the background is scaled again once
+  // that settles, and stretched until then.
+  double resized_at_ = -10;
   bool avatar_hover_ = false;
   // 0..1, eased towards 1 while the pointer is over the avatar.
   double wave_ = 0.0;
@@ -246,18 +278,31 @@ class GameDashboard : public wxWindow {
   bool follow_game_art_ = false;
   // Game backgrounds scaled to the window, by file, and the one shown and
   // the one it fades from.
-  mutable std::map<std::filesystem::path, wxBitmap> art_frames_;
-  mutable wxSize art_size_;
-  mutable std::filesystem::path art_shown_, art_previous_;
-  mutable double art_changed_ = -10;
+  std::map<std::filesystem::path, wxBitmap> art_frames_;
+  wxSize art_size_;
+  // The art the selection asks for, the one shown and the one it fades
+  // from, and those the worker is decoding.
+  std::filesystem::path art_wanted_, art_shown_, art_previous_;
+  std::vector<std::filesystem::path> art_pending_;
+  double art_changed_ = -10;
   // The console avatar wearing the award under the pointer, drawn in place
   // of the profile's while set, and what it wears.
   std::shared_ptr<const ConsoleAvatarModel> preview_avatar_;
   // When it was shown: an award's animation starts from its first frame.
   double preview_started_ = 0;
+  // When to build the preview of the award under the pointer; negative when
+  // there is none to build.
+  double preview_due_ = -1;
   wxString preview_label_;
 
   wxTimer timer_;
+
+  // Decodes covers and backgrounds off the UI thread.
+  std::thread worker_;
+  std::mutex worker_mutex_;
+  std::condition_variable worker_cv_;
+  std::deque<std::function<void()>> worker_jobs_;
+  bool worker_stop_ = false;
 
   std::function<void()> selection_changed_cb_;
   std::function<void(int)> activated_cb_;
