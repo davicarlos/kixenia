@@ -44,6 +44,7 @@
 #include "xenia/base/filesystem.h"
 #include "xenia/base/logging.h"
 #include "xenia/emulator.h"
+#include "xenia/hid/input_system.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/xam/profile_manager.h"
 #include "xenia/kernel/xam/user_tracker.h"
@@ -1507,9 +1508,32 @@ void GameListPanel::OpenConsoleAvatarEditor() {
     return;
   }
   const uint64_t xuid = profile->xuid();
+  // The editor reads the first controller itself: the pad thread leaves a
+  // window under a modal dialog alone.
+  auto poll_pad = [emulator](ui::AvatarEditorPad* pad) {
+    auto* input = emulator->input_system();
+    if (!input) {
+      return false;
+    }
+    auto lock = input->lock();
+    for (uint32_t user = 0; user < XUserMaxUserCount; ++user) {
+      hid::X_INPUT_STATE state;
+      // The UI's read: no input blockers, nothing marked consumed.
+      if (input->GetStateForUI(user, hid::X_INPUT_FLAG::X_INPUT_FLAG_GAMEPAD,
+                               &state) == X_ERROR_SUCCESS) {
+        pad->buttons = state.gamepad.buttons;
+        pad->left_trigger = state.gamepad.left_trigger;
+        pad->right_trigger = state.gamepad.right_trigger;
+        pad->thumb_lx = state.gamepad.thumb_lx;
+        pad->thumb_ly = state.gamepad.thumb_ly;
+        return true;
+      }
+    }
+    return false;
+  };
   ui::ConsoleAvatarEditorDialog dialog(
       top, wxString::FromUTF8(profile->name()), manifest,
-      FindAvatarAssetPack(), profile->GetLanguage());
+      FindAvatarAssetPack(), profile->GetLanguage(), poll_pad);
   if (dialog.ShowModal() != wxID_OK) {
     return;
   }

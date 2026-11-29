@@ -3315,7 +3315,16 @@ void EmulatorWindow::PollGamepads() {
           // Guide alone toggles the context menu, once per press.
           if (cvars::guide_button && buttons == X_INPUT_GAMEPAD_GUIDE &&
               previous_buttons[user_index] != X_INPUT_GAMEPAD_GUIDE) {
-            app_context_.CallInUIThread([this]() { ToggleContextMenu(false); });
+            app_context_.CallInUIThread([this]() {
+              // Not behind a modal dialog (the avatar editor) on the list.
+              if (!emulator_->is_title_open() && game_list_panel_) {
+                if (wxWindow* top = wxGetTopLevelParent(game_list_panel_);
+                    top && !top->IsEnabled()) {
+                  return;
+                }
+              }
+              ToggleContextMenu(false);
+            });
           }
 
           // Game list navigation: only when no title is running. Edge-detect

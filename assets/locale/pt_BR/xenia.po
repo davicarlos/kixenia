@@ -2121,20 +2121,11 @@ msgstr "Objetos"
 msgid "Accessories"
 msgstr "Acessórios"
 
-msgid "Drag to turn, scroll to zoom"
-msgstr "Arraste para girar, role para aproximar"
-
 msgid "The avatar can't be shown."
 msgstr "Não dá para mostrar o avatar."
 
 msgid "Choose a new avatar"
 msgstr "Escolha um avatar novo"
-
-msgid "Pick an avatar to start from. It replaces the one being edited, body type included."
-msgstr "Escolha um avatar para começar. Ele substitui o que está sendo editado, inclusive o tipo de corpo."
-
-msgid "More"
-msgstr "Outros"
 
 msgid "Avatar editor"
 msgstr "Editor de avatar"
@@ -2142,26 +2133,8 @@ msgstr "Editor de avatar"
 msgid "Avatar editor - %s"
 msgstr "Editor de avatar - %s"
 
-msgid "Tall"
-msgstr "Alto"
-
-msgid "Heavy"
-msgstr "Encorpado"
-
-msgid "New avatar..."
-msgstr "Avatar novo..."
-
-msgid "Start over from a new avatar, of either body type"
-msgstr "Recomeçar de um avatar novo, de qualquer tipo de corpo"
-
 msgid "Undo"
 msgstr "Desfazer"
-
-msgid "Revert"
-msgstr "Reverter"
-
-msgid "Back to the avatar as it was"
-msgstr "Volta ao avatar como estava"
 
 msgid "This avatar's body isn't one of the stock ones. Choose a new avatar to edit it."
 msgstr "O corpo deste avatar não é um dos padrões. Escolha um avatar novo para editá-lo."
@@ -2172,23 +2145,8 @@ msgstr "Item %u"
 msgid "The avatar is wearing too many things to add this. Take something off first."
 msgstr "O avatar está usando coisas demais para pôr esta. Tire alguma antes."
 
-msgid "Wear eye shadow"
-msgstr "Usar sombra"
-
-msgid "These eyes have no eye shadow made for them."
-msgstr "Estes olhos não têm sombra feita para eles."
-
-msgid "Colour"
-msgstr "Cor"
-
 msgid "Colours"
 msgstr "Cores"
-
-msgid "Choosing a new avatar replaces this one, with its clothes and colours. You can still cancel the editor to keep the old one. Go on?"
-msgstr "Escolher um avatar novo substitui este, com as roupas e as cores. Ainda dá para cancelar o editor e ficar com o antigo. Continuar?"
-
-msgid "New avatar"
-msgstr "Avatar novo"
 
 msgid "Sign in to a profile to edit its avatar."
 msgstr "Entre num perfil para editar o avatar dele."
@@ -2196,3 +2154,59 @@ msgstr "Entre num perfil para editar o avatar dele."
 msgid "Double-click to edit"
 msgstr "Clique duas vezes para editar"
 
+msgid "My features"
+msgstr "Minhas características"
+
+msgid "My style"
+msgstr "Meu estilo"
+
+msgid "Save and exit"
+msgstr "Salvar e sair"
+
+msgid "Hairstyle"
+msgstr "Penteado"
+
+msgid "Eyes and eyebrows"
+msgstr "Olhos e sobrancelhas"
+
+msgid "Mouth and chin"
+msgstr "Boca e queixo"
+
+msgid "Body size"
+msgstr "Tamanho do corpo"
+
+msgid "Lips"
+msgstr "Lábios"
+
+msgid "No eye shadow"
+msgstr "Sem sombra"
+
+msgid "Another colour..."
+msgstr "Outra cor..."
+
+msgid "Leave without saving the changes to the avatar?"
+msgstr "Sair sem salvar as mudanças do avatar?"
+
+msgid "A new avatar replaces this one, with its body type, clothes and colours. Nothing is saved until you choose \"Save and exit\". Go on?"
+msgstr "Um avatar novo substitui este, com o tipo de corpo, as roupas e as cores. Nada é salvo até você escolher \"Salvar e sair\". Continuar?"
+
+msgid "Page %d of %d"
+msgstr "Página %d de %d"
+
+msgid "Choose"
+msgstr "Escolher"
+
+msgid "Exit"
+msgstr "Sair"
+
+msgid "Back"
+msgstr "Voltar"
+
+msgid "Turn"
+msgstr "Girar"
+
+msgid "Page"
+msgstr "Página"
+
+msgid "Mouse: click to choose, right click to go back, drag the avatar to turn it, scroll to zoom"
+msgstr "Mouse: clique para escolher, botão direito para voltar, arraste o avatar para girar, role para aproximar"

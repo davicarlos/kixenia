@@ -2356,6 +2356,7 @@ std::vector<CatalogEntry> AssetCatalog(uint32_t language) {
     part.index = uint16_t(i);
     part.mask = load_be32(entry);
     part.body_type = entry[4];
+    part.style = entry[5];
     part.listing = entry[6];
     std::memcpy(part.link_id.data(), entry + 0x9C, 16);
     for (size_t o = load_be32(entry + 0xBC + language * 4);

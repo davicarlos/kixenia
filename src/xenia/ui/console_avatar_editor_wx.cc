@@ -10,33 +10,28 @@
 #include "xenia/ui/console_avatar_editor_wx.h"
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <cstring>
-#include <functional>
-#include <iterator>
-#include <memory>
+#include <map>
+#include <optional>
 
 #include <wx/button.h>
-#include <wx/checkbox.h>
-#include <wx/clrpicker.h>
+#include <wx/colordlg.h>
 #include <wx/dcbuffer.h>
 #include <wx/graphics.h>
-#include <wx/listbox.h>
-#include <wx/msgdlg.h>
-#include <wx/panel.h>
-#include <wx/sizer.h>
-#include <wx/slider.h>
-#include <wx/statline.h>
-#include <wx/stattext.h>
 #include <wx/settings.h>
-#include <wx/treectrl.h>
+#include <wx/sizer.h>
+#include <wx/stattext.h>
+#include <wx/stockitem.h>
+#include <wx/timer.h>
 #include <wx/utils.h>
-#include <wx/wrapsizer.h>
 
 #include "xenia/base/logging.h"
 #include "xenia/kernel/util/avatar_editing.h"
 #include "xenia/kernel/util/avatar_manifest.h"
+#include "xenia/kernel/xam/xam_avatar_assets.h"
 #include "xenia/ui/console_avatar_wx.h"
 
 namespace xe {
@@ -49,7 +44,27 @@ using editing::Kind;
 
 namespace {
 
-constexpr int kNoColour = -1;
+// The XInput buttons the editor answers to.
+constexpr uint16_t kPadUp = 0x0001;
+constexpr uint16_t kPadDown = 0x0002;
+constexpr uint16_t kPadLeft = 0x0004;
+constexpr uint16_t kPadRight = 0x0008;
+constexpr uint16_t kPadLb = 0x0100;
+constexpr uint16_t kPadRb = 0x0200;
+constexpr uint16_t kPadA = 0x1000;
+constexpr uint16_t kPadB = 0x2000;
+constexpr uint16_t kPadX = 0x4000;
+constexpr int16_t kStickDeadZone = 16000;
+
+// The emulator's own look.
+const wxColour kBackTop(40, 58, 86);
+const wxColour kBackBottom(12, 16, 26);
+const wxColour kGlow(110, 170, 255, 60);
+const wxColour kTile(255, 255, 255, 26);
+const wxColour kTileFocus(120, 190, 255, 210);
+const wxColour kText(236, 240, 248);
+const wxColour kTextDim(170, 182, 204);
+const wxColour kTextOnFocus(10, 20, 36);
 
 wxColour ToColour(uint32_t argb) {
   return wxColour((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF);
@@ -59,92 +74,59 @@ uint32_t ToArgb(const wxColour& c) {
          c.Blue();
 }
 
-// Suggested colours, made here: a few hand picked anchors blended in even
-// steps. Any colour can still be picked.
-std::vector<wxColour> Blend(std::initializer_list<uint32_t> anchors,
+// Colours to choose from, made here: a few hand picked anchors blended in
+// even steps. "Another colour" picks any.
+std::vector<uint32_t> Blend(std::initializer_list<uint32_t> anchors,
                             int per_span) {
   std::vector<uint32_t> a(anchors);
-  std::vector<wxColour> out;
+  std::vector<uint32_t> out;
   for (size_t i = 0; i + 1 < a.size(); ++i) {
     for (int s = 0; s < per_span; ++s) {
       const double t = double(s) / per_span;
-      auto mix = [&](int shift) {
+      uint32_t rgb = 0xFF000000u;
+      for (int shift : {16, 8, 0}) {
         const double x = ((a[i] >> shift) & 0xFF) * (1 - t) +
                          ((a[i + 1] >> shift) & 0xFF) * t;
-        return (unsigned char)std::lround(x);
-      };
-      out.emplace_back(mix(16), mix(8), mix(0));
+        rgb |= uint32_t(std::lround(x)) << shift;
+      }
+      out.push_back(rgb);
     }
   }
-  out.push_back(ToColour(a.back()));
+  out.push_back(0xFF000000u | a.back());
   return out;
 }
 
-std::vector<wxColour> SuggestedColours(int which) {
+std::vector<uint32_t> Palette(uint32_t which) {
   switch (which) {
     case editing::kSkinColor:
-      return Blend({0xFBE3D0, 0xE8B894, 0xC68A60, 0x8D5634, 0x4A2A18}, 3);
+      return Blend({0xFCE6D6, 0xF0C8A8, 0xD9A07A, 0xB57650, 0x8A5232,
+                    0x5E351E, 0x3A2014},
+                   3);
     case editing::kHairColor:
     case editing::kEyebrowColor:
     case editing::kFacialHairColor:
-      return Blend({0x101010, 0x4B2E1C, 0x9A6A3A, 0xE6C77E, 0xB8442A,
-                    0xBDBDBD, 0x3557C8, 0xC2378F},
+      return Blend({0x0E0E0E, 0x3B2418, 0x6A4228, 0x9C6B3E, 0xD7B271,
+                    0xF0DFA8, 0xB4472A, 0x7F7F7F, 0xE8E8E8, 0x2F57C9,
+                    0x2E9E6A, 0xC03A8C},
                    2);
     case editing::kEyeColor:
-      return Blend({0x2E1B0F, 0x6B4423, 0x6E8B3D, 0x3E7FA8, 0x8FA2B4,
-                    0x7A4FA0},
-                   2);
+      return Blend({0x24140A, 0x5E3A1C, 0x8A6A2E, 0x5C8A3A, 0x2F7A8E,
+                    0x4C78B8, 0x8C9FB0, 0x6E4E9E},
+                   3);
     case editing::kLipColor:
-      return Blend({0xE7A39A, 0xC0605B, 0x8E2F3A, 0x5A2430, 0xD45A8A}, 2);
+      return Blend({0xF0B2A6, 0xD27A70, 0xB04A4E, 0x7E2A36, 0x4C1C26,
+                    0xE0569A, 0x8E4FB0},
+                   3);
     case editing::kEyeShadowColor:
-      return Blend({0xD9B8A8, 0x8A6E9E, 0x4F6EA8, 0x5E8F62, 0x3A3A3A}, 2);
+      return Blend({0xE6C8B8, 0xB98F9E, 0x8A6AA8, 0x4E6CB0, 0x3E8A7A,
+                    0x6E8E3E, 0xC08A3A, 0x2A2A2A},
+                   3);
     default:
-      return Blend({0xF2D4C4, 0xB07A60, 0x6E3E2C, 0x2A2A2A}, 3);
+      return Blend({0xF4DCCC, 0xC89478, 0x8A5A44, 0x4A3028, 0x9E3E4E,
+                    0x3E5E9E},
+                   3);
   }
 }
-
-// A round sample of one colour, or a part's three colours side by side.
-class Swatch : public wxWindow {
- public:
-  Swatch(wxWindow* parent, std::vector<wxColour> colours, bool selected,
-         std::function<void()> on_pick)
-      : wxWindow(parent, wxID_ANY, wxDefaultPosition,
-                 parent->FromDIP(wxSize(colours.size() > 1 ? 38 : 20, 20))),
-        colours_(std::move(colours)),
-        selected_(selected) {
-    SetBackgroundStyle(wxBG_STYLE_PAINT);
-    SetCursor(wxCursor(wxCURSOR_HAND));
-    Bind(wxEVT_PAINT, [this](wxPaintEvent&) {
-      wxAutoBufferedPaintDC dc(this);
-      dc.SetBackground(wxBrush(GetParent()->GetBackgroundColour()));
-      dc.Clear();
-      std::unique_ptr<wxGraphicsContext> gc(wxGraphicsContext::Create(dc));
-      if (!gc) {
-        return;
-      }
-      const wxSize s = GetClientSize();
-      gc->SetPen(selected_ ? wxPen(wxSystemSettings::GetColour(
-                                       wxSYS_COLOUR_HIGHLIGHT),
-                                   2)
-                           : wxPen(wxColour(0, 0, 0, 110)));
-      if (colours_.size() == 1) {
-        gc->SetBrush(wxBrush(colours_[0]));
-        gc->DrawEllipse(2, 2, s.x - 4, s.y - 4);
-        return;
-      }
-      const double w = double(s.x - 4) / colours_.size();
-      for (size_t i = 0; i < colours_.size(); ++i) {
-        gc->SetBrush(wxBrush(colours_[i]));
-        gc->DrawRectangle(2 + w * i, 2, w, s.y - 4);
-      }
-    });
-    Bind(wxEVT_LEFT_UP, [on_pick](wxMouseEvent&) { on_pick(); });
-  }
-
- private:
-  std::vector<wxColour> colours_;
-  bool selected_;
-};
 
 double Seconds() {
   static const auto start = std::chrono::steady_clock::now();
@@ -153,904 +135,1712 @@ double Seconds() {
       .count();
 }
 
-// What each page of the editor changes, where its camera looks and which
-// colour it offers. The grouping and the framing are the emulator's own.
-enum Group { kBodyGroup, kFaceGroup, kHairGroup, kClothesGroup, kExtrasGroup };
-struct Category {
-  Group group;
-  const char* name;
-  Kind kind;  // kBody for the body page; kEyeShadow for its switch
-  int colour;
-  // The camera: how close, to which height of the figure, turned how far.
-  double zoom, focus, yaw;
-};
-const Category kCategories[] = {
-    {kBodyGroup, wxTRANSLATE("Body"), Kind::kBody, editing::kSkinColor, 1.0,
-     0.5, 0.0},
-    {kFaceGroup, wxTRANSLATE("Eyes"), Kind::kEyes, editing::kEyeColor, 4.2,
-     0.93, 0.0},
-    {kFaceGroup, wxTRANSLATE("Eyebrows"), Kind::kEyebrows,
-     editing::kEyebrowColor, 4.2, 0.94, 0.0},
-    {kFaceGroup, wxTRANSLATE("Eye shadow"), Kind::kEyeShadow,
-     editing::kEyeShadowColor, 4.2, 0.93, 0.0},
-    {kFaceGroup, wxTRANSLATE("Mouth"), Kind::kMouth, editing::kLipColor, 4.2,
-     0.89, 0.0},
-    {kFaceGroup, wxTRANSLATE("Nose"), Kind::kNose, kNoColour, 4.2, 0.91,
-     1.2},
-    {kFaceGroup, wxTRANSLATE("Chin"), Kind::kChin, kNoColour, 3.6, 0.89, 0.4},
-    {kFaceGroup, wxTRANSLATE("Ears"), Kind::kEars, kNoColour, 3.6, 0.92, 1.4},
-    {kFaceGroup, wxTRANSLATE("Facial hair"), Kind::kFacialHair,
-     editing::kFacialHairColor, 3.6, 0.9, 0.3},
-    {kFaceGroup, wxTRANSLATE("Facial features"), Kind::kFacialMarks,
-     editing::kFacialMarkColor, 3.6, 0.92, 0.3},
-    {kHairGroup, wxTRANSLATE("Hair"), Kind::kHair, editing::kHairColor, 2.8,
-     0.9, 0.5},
-    {kClothesGroup, wxTRANSLATE("Tops"), Kind::kTop, kNoColour, 1.7, 0.66,
-     0.3},
-    {kClothesGroup, wxTRANSLATE("Bottoms"), Kind::kBottom, kNoColour, 1.7,
-     0.32, 0.3},
-    {kClothesGroup, wxTRANSLATE("Outfits"), Kind::kCostume, kNoColour, 1.0,
-     0.5, 0.3},
-    {kClothesGroup, wxTRANSLATE("Shoes"), Kind::kShoes, kNoColour, 3.0, 0.06,
-     0.6},
-    {kExtrasGroup, wxTRANSLATE("Headwear"), Kind::kHeadwear, kNoColour, 2.8,
-     0.9, 0.4},
-    {kExtrasGroup, wxTRANSLATE("Glasses"), Kind::kGlasses, kNoColour, 3.8,
-     0.92, 0.3},
-    {kExtrasGroup, wxTRANSLATE("Earrings"), Kind::kEarrings, kNoColour, 3.8,
-     0.91, 1.2},
-    {kExtrasGroup, wxTRANSLATE("Gloves"), Kind::kGloves, kNoColour, 2.4,
-     0.48, 0.9},
-    {kExtrasGroup, wxTRANSLATE("Wristwear"), Kind::kWristwear, kNoColour,
-     2.8, 0.48, 0.9},
-    {kExtrasGroup, wxTRANSLATE("Rings"), Kind::kRing, kNoColour, 3.0, 0.46,
-     0.9},
-    {kExtrasGroup, wxTRANSLATE("Props"), Kind::kProp, kNoColour, 1.0, 0.5,
-     0.3},
-};
-constexpr int kBodyCategory = 0;
-
-const char* const kGroupNames[] = {
-    wxTRANSLATE("Body"), wxTRANSLATE("Face"), wxTRANSLATE("Hair"),
-    wxTRANSLATE("Clothes"), wxTRANSLATE("Accessories")};
-
-// Whether the page may be left with nothing in it.
-bool IsOptional(Kind kind) {
-  return kind == Kind::kFacialHair || kind == Kind::kFacialMarks ||
-         (editing::IsWearable(kind) && !editing::IsRequired(kind));
+std::shared_ptr<const ConsoleAvatarModel> BuildModel(
+    const std::vector<uint8_t>& manifest,
+    const std::filesystem::path& asset_pack) {
+  avatar::HostAvatar host;
+  if (manifest.size() != editing::kManifestSize ||
+      !avatar::BuildHostAvatar(manifest.data(), &host, asset_pack)) {
+    return nullptr;
+  }
+  return PrepareConsoleAvatar(host);
 }
 
-// Whether the catalog entry is one the editor lists.
-bool Listed(const avatar::CatalogEntry& entry) {
-  return (entry.listing & 1) && !(entry.listing & 2);
+// Whether the editor lists the entry for an avatar of |body|: it fits that
+// body and is styled for it, for both, or for anyone.
+bool ForBody(const avatar::CatalogEntry& entry, uint32_t body) {
+  return (entry.listing & 1) && !(entry.listing & 2) &&
+         (entry.body_type & body) && (!entry.style || (entry.style & body));
 }
 
-class CategoryData : public wxTreeItemData {
- public:
-  explicit CategoryData(int index) : index(index) {}
-  int index;
+struct Camera {
+  double zoom = 1.0, focus = 0.5, yaw = 0.3;
+};
+// Where each kind of screen looks: the emulator's own framing.
+Camera CameraFor(Kind kind) {
+  switch (kind) {
+    case Kind::kEyes:
+    case Kind::kEyebrows:
+    case Kind::kEyeShadow:
+      return {4.2, 0.93, 0.0};
+    case Kind::kMouth:
+      return {4.2, 0.89, 0.0};
+    case Kind::kNose:
+      return {4.2, 0.91, 1.2};
+    case Kind::kChin:
+      return {3.6, 0.89, 0.4};
+    case Kind::kEars:
+      return {3.6, 0.92, 1.4};
+    case Kind::kFacialHair:
+    case Kind::kFacialMarks:
+      return {3.6, 0.9, 0.3};
+    case Kind::kHair:
+    case Kind::kHeadwear:
+      return {2.8, 0.9, 0.5};
+    case Kind::kGlasses:
+      return {3.8, 0.92, 0.3};
+    case Kind::kEarrings:
+      return {3.8, 0.91, 1.2};
+    case Kind::kTop:
+      return {1.7, 0.66, 0.3};
+    case Kind::kBottom:
+      return {1.7, 0.32, 0.3};
+    case Kind::kShoes:
+      return {3.0, 0.06, 0.6};
+    case Kind::kGloves:
+    case Kind::kWristwear:
+    case Kind::kRing:
+      return {2.6, 0.48, 0.9};
+    default:
+      return {};
+  }
+}
+
+enum class ScreenType {
+  kMenu,
+  kItems,
+  kColours,
+  kBodySize,
+  kVariants,
+  kNewAvatar
+};
+enum class EntryType {
+  kOpen,  // opens another screen
+  kSave,  // saves and leaves
+  kNew,   // asks, then opens the new avatars
+  kItem,  // a part
+  kNone,  // nothing of the kind
+  kColour,
+  kOtherColour,
+  kNoShadow,
+  kVariant,  // a set of colours of the worn part
+  kCandidate,
+};
+
+struct Entry {
+  EntryType type = EntryType::kOpen;
+  wxString label;
+  std::function<void()> open;  // kOpen
+  uint16_t index = 0;          // kItem
+  uint32_t mask = 0;
+  std::array<uint8_t, 16> id = {};
+  uint32_t colour = 0;  // kColour
+  std::array<uint32_t, 3> variant = {};
+  std::vector<uint8_t> candidate;
+};
+
+struct Screen {
+  ScreenType type = ScreenType::kMenu;
+  wxString title;
+  Kind kind = Kind::kNone;
+  int colour = -1;  // the colour index of a colour screen
+  Camera camera;
+  std::vector<Entry> entries;
+  int focus = 0;
+  int cols = 1, rows = 8;
+  // Whether the avatar tries the focused entry on; not until the user
+  // moves when nothing on the screen matched what it wears, so opening a
+  // screen never changes it.
+  bool try_on = true;
 };
 
 }  // namespace
 
-// The avatar, turning when dragged and coming closer with the wheel; the
-// camera glides to where each page looks.
-class ConsoleAvatarPreview : public wxWindow {
+// The whole editor: the avatar on one side, the current screen on the
+// other, a legend of the controls at the bottom.
+class ConsoleAvatarEditorCanvas : public wxWindow {
  public:
-  explicit ConsoleAvatarPreview(wxWindow* parent)
-      : wxWindow(parent, wxID_ANY), timer_(this) {
+  ConsoleAvatarEditorCanvas(wxDialog* dialog, const wxString& player_name,
+                            const std::vector<uint8_t>& manifest,
+                            const std::filesystem::path& asset_pack,
+                            uint32_t language,
+                            std::function<bool(AvatarEditorPad*)> poll_pad)
+      : wxWindow(dialog, wxID_ANY),
+        dialog_(dialog),
+        player_name_(player_name),
+        manifest_(manifest),
+        asset_pack_(asset_pack),
+        poll_pad_(std::move(poll_pad)),
+        timer_(this) {
     SetBackgroundStyle(wxBG_STYLE_PAINT);
-    SetMinSize(FromDIP(wxSize(300, 440)));
-    SetCursor(wxCursor(wxCURSOR_SIZEWE));
-    SetToolTip(_("Drag to turn, scroll to zoom"));
+    manifest_.resize(editing::kManifestSize);
+    // Build first: that loads the asset pack the catalog reads.
+    model_ = BuildModel(manifest_, asset_pack_);
+    catalog_ = avatar::AssetCatalog(language >= 1 && language < 13 ? language
+                                                                    : 1);
+    PrepareManifest(manifest_.data());
+    original_ = manifest_;
+    preview_ = manifest_;
+    preview_model_ = model_;
+    PushMain();
+
     Bind(wxEVT_PAINT, [this](wxPaintEvent&) { Paint(); });
     Bind(wxEVT_SIZE, [this](wxSizeEvent& e) {
+      thumbs_.clear();
       Refresh(false);
       e.Skip();
     });
-    Bind(wxEVT_LEFT_DOWN, [this](wxMouseEvent& e) {
-      drag_x_ = e.GetX();
-      dragging_ = true;
-      CaptureMouse();
-    });
-    Bind(wxEVT_LEFT_UP, [this](wxMouseEvent&) { EndDrag(); });
+    Bind(wxEVT_MOTION, [this](wxMouseEvent& e) { OnMotion(e); });
+    Bind(wxEVT_LEFT_DOWN, [this](wxMouseEvent& e) { OnLeftDown(e); });
+    Bind(wxEVT_LEFT_UP, [this](wxMouseEvent& e) { OnLeftUp(e); });
+    Bind(wxEVT_RIGHT_UP,
+         [this](wxMouseEvent&) { CallAfter([this]() { Back(); }); });
+    Bind(wxEVT_MOUSEWHEEL, [this](wxMouseEvent& e) { OnWheel(e); });
     Bind(wxEVT_MOUSE_CAPTURE_LOST,
          [this](wxMouseCaptureLostEvent&) { dragging_ = false; });
-    Bind(wxEVT_MOTION, [this](wxMouseEvent& e) {
-      if (!dragging_) {
-        return;
-      }
-      user_yaw_ += (e.GetX() - drag_x_) * 0.012;
-      drag_x_ = e.GetX();
-      Refresh(false);
-    });
-    Bind(wxEVT_MOUSEWHEEL, [this](wxMouseEvent& e) {
-      user_zoom_ *= e.GetWheelRotation() > 0 ? 1.15 : 1 / 1.15;
-      user_zoom_ = std::clamp(user_zoom_, 0.4, 3.0);
-      Refresh(false);
-    });
-    Bind(wxEVT_TIMER, [this](wxTimerEvent&) {
-      // Glide to the page's view; the avatar idles all the while.
-      const double zoom = std::clamp(target_zoom_ * user_zoom_, 1.0, 6.0);
-      camera_.zoom += (zoom - camera_.zoom) * 0.18;
-      camera_.focus += (target_focus_ - camera_.focus) * 0.18;
-      yaw_ += (target_yaw_ + user_yaw_ - yaw_) * 0.18;
-      Refresh(false);
-    });
-    timer_.Start(50);
+    Bind(wxEVT_TIMER, [this](wxTimerEvent&) { Tick(); });
+    timer_.Start(40);
   }
-  ~ConsoleAvatarPreview() override {
+  ~ConsoleAvatarEditorCanvas() override {
     timer_.Stop();
     if (HasCapture()) {
       ReleaseMouse();
     }
   }
 
-  void SetModel(std::shared_ptr<const ConsoleAvatarModel> model) {
-    model_ = std::move(model);
-    Refresh(false);
-  }
-  // Where to look: the wheel's zoom and the dragged turn start over.
-  void LookAt(double zoom, double focus, double yaw) {
-    target_zoom_ = zoom;
-    target_focus_ = focus;
-    target_yaw_ = yaw;
-    user_zoom_ = 1.0;
-    user_yaw_ = 0.0;
+  const std::vector<uint8_t>& manifest() const { return manifest_; }
+  std::shared_ptr<const ConsoleAvatarModel> model() const { return model_; }
+
+  // Keys, from the dialog's hook; false when not the editor's.
+  bool OnKey(const wxKeyEvent& e) {
+    const int code = e.GetKeyCode();
+    if (e.ControlDown() && (code == 'Z' || code == 'z')) {
+      Undo();
+      return true;
+    }
+    switch (code) {
+      case WXK_UP:
+      case WXK_NUMPAD_UP:
+        Move(0, -1);
+        return true;
+      case WXK_DOWN:
+      case WXK_NUMPAD_DOWN:
+        Move(0, 1);
+        return true;
+      case WXK_LEFT:
+      case WXK_NUMPAD_LEFT:
+        Move(-1, 0);
+        return true;
+      case WXK_RIGHT:
+      case WXK_NUMPAD_RIGHT:
+        Move(1, 0);
+        return true;
+      case WXK_PAGEUP:
+        Page(-1);
+        return true;
+      case WXK_PAGEDOWN:
+        Page(1);
+        return true;
+      case WXK_RETURN:
+      case WXK_NUMPAD_ENTER:
+      case WXK_SPACE:
+        Activate();
+        return true;
+      case WXK_ESCAPE:
+      case WXK_BACK:
+        Back();
+        return true;
+      case 'Q':
+      case 'q':
+        user_yaw_ -= 0.25;
+        return true;
+      case 'E':
+      case 'e':
+        user_yaw_ += 0.25;
+        return true;
+      default:
+        return false;
+    }
   }
 
+  // Leaving with the window's own close button: as B on the main menu.
+  void RequestClose() { LeaveWithoutSaving(); }
+
  private:
-  void EndDrag() {
-    if (HasCapture()) {
-      ReleaseMouse();
+  // --- The screens -------------------------------------------------------
+
+  Screen& Top() { return stack_.back(); }
+  const Screen& Top() const { return stack_.back(); }
+  uint32_t BodyType() const {
+    return avatar::ManifestBodyType(manifest_.data());
+  }
+  bool Editable() const { return BodyType() != 0; }
+
+  bool HasItems(Kind kind) const {
+    const uint32_t body = BodyType();
+    const Kind listed = kind == Kind::kEyeShadow ? Kind::kEyes : kind;
+    return std::any_of(catalog_.begin(), catalog_.end(),
+                       [&](const avatar::CatalogEntry& entry) {
+                         return ForBody(entry, body) &&
+                                editing::KindOf(entry.mask) == listed;
+                       });
+  }
+
+  void Push(Screen screen) {
+    screen.focus = std::clamp(screen.focus, 0,
+                              std::max(0, int(screen.entries.size()) - 1));
+    stack_.push_back(std::move(screen));
+    user_zoom_ = 1.0;
+    user_yaw_ = 0.0;
+    thumbs_.clear();
+    UpdatePreview();
+    Refresh(false);
+  }
+
+  Entry OpenEntry(const wxString& label, std::function<void()> open) {
+    Entry e;
+    e.type = EntryType::kOpen;
+    e.label = label;
+    e.open = std::move(open);
+    return e;
+  }
+
+  // A menu; entries that lead nowhere are left out, and a menu of one entry
+  // opens that entry instead.
+  void PushMenu(const wxString& title, std::vector<Entry> entries) {
+    entries.erase(std::remove_if(entries.begin(), entries.end(),
+                                 [](const Entry& e) {
+                                   return e.type == EntryType::kOpen &&
+                                          !e.open;
+                                 }),
+                  entries.end());
+    if (entries.empty()) {
+      return;
     }
-    dragging_ = false;
+    if (entries.size() == 1 && entries[0].type == EntryType::kOpen) {
+      entries[0].open();
+      return;
+    }
+    Screen screen;
+    screen.type = ScreenType::kMenu;
+    screen.title = title;
+    screen.entries = std::move(entries);
+    Push(std::move(screen));
+  }
+
+  // The entry that opens the parts of |kind|, or one that leads nowhere when
+  // the pack has none for this body.
+  Entry ItemsEntry(const wxString& label, Kind kind) {
+    if (!HasItems(kind)) {
+      return OpenEntry(label, nullptr);
+    }
+    return OpenEntry(label, [this, label, kind]() { PushItems(label, kind); });
+  }
+  Entry ColourEntry(const wxString& label, uint32_t index, Kind needs) {
+    if (needs != Kind::kNone && !HasItems(needs)) {
+      return OpenEntry(label, nullptr);
+    }
+    return OpenEntry(label, [this, label, index, needs]() {
+      PushColours(label, index, needs);
+    });
+  }
+
+  void PushMain() {
+    std::vector<Entry> entries;
+    entries.push_back(OpenEntry(_("My features"), [this]() { PushFeatures(); }));
+    entries.push_back(OpenEntry(_("My style"), [this]() { PushStyle(); }));
+    Entry fresh;
+    fresh.type = EntryType::kNew;
+    fresh.label = _("Choose a new avatar");
+    entries.push_back(fresh);
+    Entry save;
+    save.type = EntryType::kSave;
+    save.label = _("Save and exit");
+    entries.push_back(save);
+    Screen screen;
+    screen.type = ScreenType::kMenu;
+    screen.title = player_name_.empty() ? wxString(_("Avatar"))
+                                        : player_name_;
+    screen.entries = std::move(entries);
+    stack_.clear();
+    Push(std::move(screen));
+  }
+
+  void PushFeatures() {
+    if (!Editable()) {
+      NotEditable();
+      return;
+    }
+    PushMenu(
+        _("My features"),
+        {ItemsEntry(_("Hairstyle"), Kind::kHair),
+         OpenEntry(_("Face"),
+                   [this]() {
+                     PushMenu(_("Face"),
+                              {ItemsEntry(_("Facial hair"), Kind::kFacialHair),
+                               ItemsEntry(_("Facial features"),
+                                          Kind::kFacialMarks)});
+                   }),
+         OpenEntry(_("Eyes and eyebrows"),
+                   [this]() {
+                     PushMenu(_("Eyes and eyebrows"),
+                              {ItemsEntry(_("Eyes"), Kind::kEyes),
+                               ItemsEntry(_("Eyebrows"), Kind::kEyebrows)});
+                   }),
+         OpenEntry(_("Mouth and chin"),
+                   [this]() {
+                     PushMenu(_("Mouth and chin"),
+                              {ItemsEntry(_("Mouth"), Kind::kMouth),
+                               ItemsEntry(_("Chin"), Kind::kChin)});
+                   }),
+         ItemsEntry(_("Ears"), Kind::kEars), ItemsEntry(_("Nose"), Kind::kNose),
+         OpenEntry(_("Body size"), [this]() { PushBodySize(); }),
+         OpenEntry(_("Colours"), [this]() { PushColourMenu(); })});
+  }
+
+  void PushColourMenu() {
+    PushMenu(_("Colours"),
+             {ColourEntry(_("Skin"), editing::kSkinColor, Kind::kNone),
+              ColourEntry(_("Hair"), editing::kHairColor, Kind::kHair),
+              ColourEntry(_("Eyes"), editing::kEyeColor, Kind::kEyes),
+              ColourEntry(_("Eyebrows"), editing::kEyebrowColor,
+                          Kind::kEyebrows),
+              ColourEntry(_("Lips"), editing::kLipColor, Kind::kMouth),
+              ColourEntry(_("Eye shadow"), editing::kEyeShadowColor,
+                          Kind::kEyeShadow),
+              ColourEntry(_("Facial hair"), editing::kFacialHairColor,
+                          Kind::kFacialHair),
+              ColourEntry(_("Facial features"), editing::kFacialMarkColor,
+                          Kind::kFacialMarks)});
+  }
+
+  void PushStyle() {
+    if (!Editable()) {
+      NotEditable();
+      return;
+    }
+    PushMenu(
+        _("My style"),
+        {ItemsEntry(_("Headwear"), Kind::kHeadwear),
+         ItemsEntry(_("Tops"), Kind::kTop),
+         ItemsEntry(_("Bottoms"), Kind::kBottom),
+         ItemsEntry(_("Shoes"), Kind::kShoes),
+         OpenEntry(_("Accessories"),
+                   [this]() {
+                     PushMenu(_("Accessories"),
+                              {ItemsEntry(_("Glasses"), Kind::kGlasses),
+                               ItemsEntry(_("Wristwear"), Kind::kWristwear),
+                               ItemsEntry(_("Gloves"), Kind::kGloves),
+                               ItemsEntry(_("Rings"), Kind::kRing),
+                               ItemsEntry(_("Earrings"), Kind::kEarrings)});
+                   }),
+         ItemsEntry(_("Props"), Kind::kProp),
+         ItemsEntry(_("Outfits"), Kind::kCostume)});
+  }
+
+  void PushItems(const wxString& title, Kind kind) {
+    Screen screen;
+    screen.type = ScreenType::kItems;
+    screen.title = title;
+    screen.kind = kind;
+    screen.camera = CameraFor(kind);
+    screen.cols = 2;
+    screen.rows = 4;
+    // A "none" entry where the kind can be left out.
+    const bool optional =
+        kind == Kind::kFacialHair || kind == Kind::kFacialMarks ||
+        (editing::IsWearable(kind) && !editing::IsRequired(kind));
+    if (optional) {
+      Entry none;
+      none.type = EntryType::kNone;
+      none.label = _("None");
+      screen.entries.push_back(none);
+    }
+    const uint32_t body = BodyType();
+    for (const auto& item : catalog_) {
+      if (!ForBody(item, body) || editing::KindOf(item.mask) != kind) {
+        continue;
+      }
+      Entry e;
+      e.type = EntryType::kItem;
+      e.index = item.index;
+      e.mask = item.mask;
+      avatar::MakeStockId(e.id.data(), item.mask, item.index, item.body_type);
+      e.label = item.name.empty()
+                    ? wxString::Format(_("Item %u"), unsigned(item.index))
+                    : wxString::FromUTF8(item.name);
+      screen.entries.push_back(std::move(e));
+    }
+    if (screen.entries.empty()) {
+      return;
+    }
+    screen.try_on = false;
+    for (size_t i = 0; i < screen.entries.size(); ++i) {
+      if (IsWorn(screen, screen.entries[i])) {
+        screen.focus = int(i);
+        screen.try_on = true;
+        break;
+      }
+    }
+    Push(std::move(screen));
+  }
+
+  void PushColours(const wxString& title, uint32_t index, Kind kind) {
+    Screen screen;
+    screen.type = ScreenType::kColours;
+    screen.title = title;
+    screen.colour = int(index);
+    screen.kind = kind;
+    screen.camera = kind == Kind::kNone ? Camera{} : CameraFor(kind);
+    screen.cols = 6;
+    screen.rows = 5;
+    if (index == editing::kEyeShadowColor) {
+      Entry off;
+      off.type = EntryType::kNoShadow;
+      off.label = _("No eye shadow");
+      screen.entries.push_back(off);
+    }
+    for (uint32_t colour : Palette(index)) {
+      Entry e;
+      e.type = EntryType::kColour;
+      e.colour = colour;
+      screen.entries.push_back(e);
+    }
+    Entry other;
+    other.type = EntryType::kOtherColour;
+    other.label = _("Another colour...");
+    screen.entries.push_back(other);
+    // A colour of its own (from the console, or picked): on "Another
+    // colour...".
+    screen.focus = int(screen.entries.size()) - 1;
+    screen.try_on = false;
+    for (size_t i = 0; i < screen.entries.size(); ++i) {
+      if (IsWorn(screen, screen.entries[i])) {
+        screen.focus = int(i);
+        screen.try_on = true;
+        break;
+      }
+    }
+    Push(std::move(screen));
+  }
+
+  void PushVariants(const Entry& item,
+                    const std::vector<std::array<uint32_t, 3>>& sets) {
+    Screen screen;
+    screen.type = ScreenType::kVariants;
+    screen.title = item.label;
+    screen.kind = Top().kind;
+    screen.camera = Top().camera;
+    screen.cols = 4;
+    screen.rows = 4;
+    for (const auto& set : sets) {
+      Entry e;
+      e.type = EntryType::kVariant;
+      e.variant = set;
+      screen.entries.push_back(e);
+    }
+    screen.try_on = false;
+    for (size_t i = 0; i < screen.entries.size(); ++i) {
+      if (IsWorn(screen, screen.entries[i])) {
+        screen.focus = int(i);
+        screen.try_on = true;
+      }
+    }
+    Push(std::move(screen));
+  }
+
+  void PushBodySize() {
+    Screen screen;
+    screen.type = ScreenType::kBodySize;
+    screen.title = _("Body size");
+    screen.camera = Camera{1.0, 0.5, 0.4};
+    Entry height;
+    height.type = EntryType::kOpen;
+    height.label = _("Height");
+    Entry weight = height;
+    weight.label = _("Weight");
+    screen.entries = {height, weight};
+    Push(std::move(screen));
+  }
+
+  // New avatars of both bodies, without accessories; the last page rolls
+  // more.
+  void MoreCandidates() {
+    Screen& screen = Top();
+    constexpr int kPerRoll = 6;
+    constexpr size_t kMost = 60;
+    if (screen.entries.size() >= kMost) {
+      return;
+    }
+    for (int i = 0; i < kPerRoll; ++i) {
+      // Male and female in turn, a different mix on each row.
+      const uint32_t body = ((i + i / 3) % 2) ? 2 : 1;
+      std::vector<uint8_t> candidate(editing::kManifestSize);
+      if (!avatar::RandomManifests(candidate.data(), 1, body)) {
+        return;
+      }
+      PrepareManifest(candidate.data());
+      editing::TakeOffAccessories(candidate.data());
+      Entry e;
+      e.type = EntryType::kCandidate;
+      e.candidate = std::move(candidate);
+      screen.entries.push_back(std::move(e));
+    }
+  }
+
+  // --- What an entry does --------------------------------------------------
+
+  bool IsWorn(const Screen& screen, const Entry& e) const {
+    const uint8_t* m = manifest_.data();
+    switch (e.type) {
+      case EntryType::kColour:
+        return editing::GetColor(m, uint32_t(screen.colour)) == e.colour &&
+               (screen.colour != int(editing::kEyeShadowColor) ||
+                editing::HasEyeShadow(m));
+      case EntryType::kNoShadow:
+        return !editing::HasEyeShadow(m);
+      case EntryType::kVariant: {
+        const int part = editing::WornPart(m, screen.kind);
+        return part >= 0 && editing::PartColors(m, part) == e.variant;
+      }
+      case EntryType::kItem:
+      case EntryType::kNone:
+        break;
+      default:
+        return false;
+    }
+    const Kind kind = screen.kind;
+    const uint8_t* worn = nullptr;
+    if (editing::IsShape(kind)) {
+      worn = editing::ShapeId(m, editing::ShapeSlot(kind));
+    } else if (editing::IsFaceTexture(kind)) {
+      worn = editing::FaceTextureId(m, editing::FaceTextureSlot(kind));
+    } else if (editing::IsWearable(kind)) {
+      const int part = editing::WornPart(m, kind);
+      if (part < 0) {
+        // Something of another kind may cover it (an outfit with a hat).
+        return e.type == EntryType::kNone &&
+               editing::PartCovering(m, editing::OwnComponent(kind)) < 0;
+      }
+      worn = editing::PartRecord(m, part);
+    }
+    if (e.type == EntryType::kNone) {
+      return !worn || manifest_rules::IsNullId(worn);
+    }
+    return worn && editing::SameId(worn, e.id.data());
+  }
+
+  const uint8_t* EyeShadowFor(const uint8_t* manifest) const {
+    const uint8_t* eyes =
+        editing::FaceTextureId(manifest, editing::kEyesSlot);
+    for (const auto& entry : catalog_) {
+      if (editing::KindOf(entry.mask) != Kind::kEyes) {
+        continue;
+      }
+      std::array<uint8_t, 16> id;
+      avatar::MakeStockId(id.data(), entry.mask, entry.index, entry.body_type);
+      if (editing::SameId(id.data(), eyes)) {
+        return manifest_rules::IsNullId(entry.link_id.data())
+                   ? nullptr
+                   : entry.link_id.data();
+      }
+    }
+    return nullptr;
+  }
+
+  // The working avatar with |e| applied; none when it can't be (no room).
+  std::optional<std::vector<uint8_t>> Applied(const Screen& screen,
+                                              const Entry& e) const {
+    std::vector<uint8_t> next = manifest_;
+    uint8_t* m = next.data();
+    const Kind kind = screen.kind;
+    switch (e.type) {
+      case EntryType::kItem:
+      case EntryType::kNone: {
+        const uint8_t* id = e.type == EntryType::kNone ? nullptr : e.id.data();
+        if (editing::IsShape(kind)) {
+          editing::SetShape(m, editing::ShapeSlot(kind), id);
+        } else if (editing::IsFaceTexture(kind)) {
+          editing::SetFaceTexture(m, editing::FaceTextureSlot(kind), id);
+          // New eyes take the eye shadow made for them, when it's on.
+          if (kind == Kind::kEyes && editing::HasEyeShadow(m)) {
+            editing::SetEyeShadow(m, EyeShadowFor(m));
+          }
+        } else if (!id) {
+          editing::TakeOff(m, kind);
+        } else {
+          // The colours: the ones worn before when the part offers them
+          // too, else its first set.
+          const auto sets = avatar::PartColorChoices(e.index);
+          std::array<uint32_t, 3> colors = {0xFF000000, 0xFF000000,
+                                            0xFF000000};
+          if (!sets.empty()) {
+            colors = sets.front();
+            const int old = editing::WornPart(m, kind);
+            if (old >= 0) {
+              const auto previous = editing::PartColors(m, old);
+              if (std::find(sets.begin(), sets.end(), previous) !=
+                  sets.end()) {
+                colors = previous;
+              }
+            }
+          }
+          if (!editing::Wear(m, id, e.mask, colors)) {
+            return std::nullopt;
+          }
+        }
+        break;
+      }
+      case EntryType::kColour: {
+        editing::SetColor(m, uint32_t(screen.colour), e.colour);
+        // Picking a shade of eye shadow puts it on.
+        if (screen.colour == int(editing::kEyeShadowColor) &&
+            !editing::HasEyeShadow(m)) {
+          if (const uint8_t* shadow = EyeShadowFor(m)) {
+            editing::SetEyeShadow(m, shadow);
+          }
+        }
+        break;
+      }
+      case EntryType::kNoShadow:
+        editing::SetEyeShadow(m, nullptr);
+        break;
+      case EntryType::kVariant: {
+        const int part = editing::WornPart(m, kind);
+        if (part < 0) {
+          return std::nullopt;
+        }
+        editing::SetPartColors(m, part, e.variant);
+        break;
+      }
+      case EntryType::kCandidate:
+        return e.candidate;
+      default:
+        return std::nullopt;
+    }
+    return next;
+  }
+
+  // The avatar shown: the working one, with what is focused tried on.
+  void UpdatePreview() {
+    std::vector<uint8_t> next = manifest_;
+    const Screen& screen = Top();
+    if (!screen.entries.empty() && screen.try_on &&
+        screen.type != ScreenType::kMenu &&
+        screen.type != ScreenType::kBodySize) {
+      if (auto applied = Applied(screen, screen.entries[screen.focus])) {
+        next = std::move(*applied);
+      }
+    }
+    if (next != preview_) {
+      preview_ = std::move(next);
+      // Built after a short pause, so running through a page stays quick.
+      rebuild_at_ = Seconds() + 0.12;
+    }
+  }
+
+  void Commit(std::vector<uint8_t> next) {
+    if (next == manifest_) {
+      return;
+    }
+    constexpr size_t kMaxUndo = 64;
+    if (undo_.size() >= kMaxUndo) {
+      undo_.erase(undo_.begin());
+    }
+    undo_.push_back(manifest_);
+    const bool same_preview = next == preview_ && rebuild_at_ == 0;
+    manifest_ = std::move(next);
+    if (same_preview && preview_model_) {
+      model_ = preview_model_;
+    } else {
+      model_ = BuildModel(manifest_, asset_pack_);
+    }
+    // The thumbnails show the avatar trying each part on.
+    thumbs_.clear();
+  }
+
+  void Undo() {
+    if (undo_.empty() || !Active()) {
+      return;
+    }
+    manifest_ = undo_.back();
+    undo_.pop_back();
+    model_ = BuildModel(manifest_, asset_pack_);
+    preview_ = manifest_;
+    preview_model_ = model_;
+    rebuild_at_ = 0;
+    // The screens were made for what was worn; start over from the menu.
+    PushMain();
+  }
+
+  // --- Input ----------------------------------------------------------------
+
+  int PageSize() const { return Top().cols * Top().rows; }
+
+  void FocusEntry(int focus) {
+    Screen& screen = Top();
+    if (screen.entries.empty()) {
+      return;
+    }
+    focus = std::clamp(focus, 0, int(screen.entries.size()) - 1);
+    if (focus == screen.focus) {
+      return;
+    }
+    const int old_page = screen.focus / PageSize();
+    screen.focus = focus;
+    screen.try_on = true;
+    if (screen.focus / PageSize() != old_page) {
+      thumbs_.clear();
+      // The last page of new avatars rolls more.
+      if (screen.type == ScreenType::kNewAvatar &&
+          screen.focus / PageSize() ==
+              (int(screen.entries.size()) - 1) / PageSize()) {
+        wxBusyCursor busy;
+        MoreCandidates();
+      }
+    }
+    UpdatePreview();
+    Refresh(false);
+  }
+
+  void Move(int dx, int dy) {
+    if (!Active()) {
+      return;
+    }
+    Screen& screen = Top();
+    if (screen.type == ScreenType::kBodySize) {
+      if (dy) {
+        FocusEntry(screen.focus + dy);
+      } else if (dx) {
+        StepBody(dx);
+      }
+      return;
+    }
+    const int cols = screen.cols;
+    const int count = int(screen.entries.size());
+    int focus = screen.focus + dx + dy * cols;
+    // Down from a short last row lands on its last entry.
+    if (dy > 0 && focus >= count && screen.focus / cols < (count - 1) / cols) {
+      focus = count - 1;
+    }
+    if (focus < 0 || focus >= count) {
+      return;
+    }
+    FocusEntry(focus);
+  }
+
+  void Page(int dir) {
+    if (!Active()) {
+      return;
+    }
+    const int size = PageSize();
+    const int pages = (int(Top().entries.size()) + size - 1) / size;
+    const int page = Top().focus / size + dir;
+    if (page < 0 || page >= pages) {
+      return;
+    }
+    FocusEntry(page * size + Top().focus % size);
+  }
+
+  void StepBody(int dir) {
+    if (!Active() || stack_.empty() ||
+        Top().type != ScreenType::kBodySize) {
+      return;
+    }
+    const uint32_t offset =
+        Top().focus == 0 ? editing::kHeight : editing::kWeight;
+    const int step = std::clamp(
+        editing::BodyStep(editing::BodyScale(manifest_.data(), offset)) + dir,
+        0, 4);
+    std::vector<uint8_t> next = manifest_;
+    editing::SetBodyScale(next.data(), offset, editing::kBodySteps[step]);
+    if (next != manifest_) {
+      Commit(std::move(next));
+      preview_ = manifest_;
+      preview_model_ = model_;
+      rebuild_at_ = 0;
+      Refresh(false);
+    }
+  }
+
+  void Activate() {
+    if (!Active() || stack_.empty() || Top().entries.empty()) {
+      return;
+    }
+    Screen& screen = Top();
+    // A copy: what follows may push screens over this one.
+    const Entry e = screen.entries[screen.focus];
+    switch (e.type) {
+      case EntryType::kOpen:
+        if (screen.type != ScreenType::kBodySize && e.open) {
+          e.open();
+        }
+        return;
+      case EntryType::kSave:
+        Finish(manifest_ == original_ ? wxID_CANCEL : wxID_OK);
+        return;
+      case EntryType::kNew:
+        ChooseNewAvatar();
+        return;
+      case EntryType::kOtherColour: {
+        wxColourData data;
+        data.SetChooseFull(true);
+        data.SetColour(ToColour(
+            editing::GetColor(manifest_.data(), uint32_t(screen.colour))));
+        wxColourDialog picker(this, &data);
+        // B cancels it; choosing takes the mouse or the keyboard.
+        const bool ok = ShowWithPad(picker, 0, wxID_CANCEL) == wxID_OK;
+        if (!ok) {
+          return;
+        }
+        Entry colour;
+        colour.type = EntryType::kColour;
+        colour.colour = ToArgb(picker.GetColourData().GetColour());
+        if (auto next = Applied(Top(), colour)) {
+          Commit(std::move(*next));
+          UpdatePreview();
+        }
+        Refresh(false);
+        return;
+      }
+      case EntryType::kCandidate:
+        Commit(e.candidate);
+        preview_ = manifest_;
+        preview_model_ = model_;
+        rebuild_at_ = 0;
+        PushMain();
+        return;
+      default:
+        break;
+    }
+    auto next = Applied(screen, e);
+    if (!next) {
+      Ask(_("The avatar is wearing too many things to add this. "
+            "Take something off first."),
+          _("Avatar"), false);
+      return;
+    }
+    Commit(std::move(*next));
+    UpdatePreview();
+    // A part that comes in several colours: choose one.
+    if (e.type == EntryType::kItem && editing::IsWearable(screen.kind)) {
+      const auto sets = avatar::PartColorChoices(e.index);
+      if (sets.size() > 1) {
+        PushVariants(e, sets);
+      }
+    }
+    Refresh(false);
+  }
+
+  void Back() {
+    if (!Active()) {
+      return;
+    }
+    if (stack_.size() > 1) {
+      stack_.pop_back();
+      thumbs_.clear();
+      user_zoom_ = 1.0;
+      user_yaw_ = 0.0;
+      UpdatePreview();
+      Refresh(false);
+      return;
+    }
+    LeaveWithoutSaving();
+  }
+
+  void LeaveWithoutSaving() {
+    if (!Active()) {
+      return;
+    }
+    if (manifest_ != original_ &&
+        !Ask(_("Leave without saving the changes to the avatar?"),
+             _("Avatar"), true)) {
+      return;
+    }
+    Finish(wxID_CANCEL);
+  }
+
+  void ChooseNewAvatar() {
+    if (!Ask(_("A new avatar replaces this one, with its body type, clothes "
+               "and colours. Nothing is saved until you choose \"Save and "
+               "exit\". Go on?"),
+             _("Choose a new avatar"), true)) {
+      return;
+    }
+    Screen screen;
+    screen.type = ScreenType::kNewAvatar;
+    screen.title = _("Choose a new avatar");
+    screen.cols = 3;
+    screen.rows = 2;
+    stack_.push_back(std::move(screen));
+    {
+      wxBusyCursor busy;
+      MoreCandidates();
+      MoreCandidates();
+    }
+    if (Top().entries.empty()) {
+      stack_.pop_back();
+      return;
+    }
+    user_zoom_ = 1.0;
+    user_yaw_ = 0.0;
+    thumbs_.clear();
+    UpdatePreview();
+    Refresh(false);
+  }
+
+  void NotEditable() {
+    Ask(_("This avatar's body isn't one of the stock ones. Choose a "
+          "new avatar to edit it."),
+        _("Avatar"), false);
+  }
+
+  // The editor takes input only while its dialog runs and nothing is over
+  // it: a press queued before the end (a CallAfter, a tick) does nothing.
+  bool Active() const { return !modal_ && dialog_->IsModal(); }
+
+  void Finish(int code) {
+    timer_.Stop();
+    dialog_->EndModal(code);
+  }
+
+  // Shows |box| over the editor with the controller working on it too: A
+  // ends it with |on_a| and B with |on_b| (0 for none), once the press that
+  // opened it is over.
+  int ShowWithPad(wxDialog& box, int on_a, int on_b) {
+    modal_ = true;
+    bool released = false;
+    wxTimer timer(&box);
+    box.Bind(wxEVT_TIMER, [&](wxTimerEvent&) {
+      AvatarEditorPad pad;
+      const uint16_t buttons =
+          poll_pad_ && poll_pad_(&pad) ? pad.buttons : uint16_t(0);
+      if (!released) {
+        released = !(buttons & (kPadA | kPadB));
+        return;
+      }
+      if (!box.IsModal()) {
+        return;
+      }
+      if (on_a && (buttons & kPadA)) {
+        box.EndModal(on_a);
+      } else if (on_b && (buttons & kPadB)) {
+        box.EndModal(on_b);
+      }
+    });
+    timer.Start(40);
+    const int answer = box.ShowModal();
+    timer.Stop();
+    modal_ = false;
+    // The press that answered isn't a press on the editor.
+    pad_buttons_ = 0xFFFF;
+    nav_held_ = 0;
+    return answer;
+  }
+
+  // A question (yes, no) or a notice (OK); true for yes.
+  bool Ask(const wxString& message, const wxString& title, bool question) {
+    wxDialog box(dialog_, wxID_ANY, title);
+    auto* sizer = new wxBoxSizer(wxVERTICAL);
+    auto* text = new wxStaticText(&box, wxID_ANY, message);
+    text->Wrap(box.FromDIP(420));
+    sizer->Add(text, 0, wxALL, box.FromDIP(16));
+    auto* row = new wxBoxSizer(wxHORIZONTAL);
+    row->AddStretchSpacer();
+    const int yes = question ? wxID_YES : wxID_OK;
+    const int no = question ? wxID_NO : wxID_OK;
+    auto* yes_button = new wxButton(
+        &box, yes, wxGetStockLabel(yes, wxSTOCK_NOFLAGS) + " (A)");
+    row->Add(yes_button, 0, wxLEFT, box.FromDIP(8));
+    wxButton* no_button = yes_button;
+    if (question) {
+      no_button = new wxButton(
+          &box, wxID_NO, wxGetStockLabel(wxID_NO, wxSTOCK_NOFLAGS) + " (B)");
+      row->Add(no_button, 0, wxLEFT, box.FromDIP(8));
+    }
+    sizer->Add(row, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM,
+               box.FromDIP(16));
+    box.SetSizerAndFit(sizer);
+    box.SetEscapeId(no);
+    box.Bind(wxEVT_BUTTON, [&box](wxCommandEvent& e) {
+      if (box.IsModal()) {
+        box.EndModal(e.GetId());
+      }
+    });
+    box.CentreOnParent();
+    no_button->SetFocus();
+    return ShowWithPad(box, yes, no) == yes && question;
+  }
+
+  // Makes sure each required category (hair, top, bottom, shoes) has a
+  // default part to come back when what covers it comes off: the part worn,
+  // else the first of the pack's for the body.
+  void PrepareManifest(uint8_t* manifest) const {
+    editing::SeedDefaults(manifest);
+    const uint32_t body = avatar::ManifestBodyType(manifest);
+    if (!body) {
+      return;
+    }
+    for (const Kind kind :
+         {Kind::kHair, Kind::kTop, Kind::kBottom, Kind::kShoes}) {
+      const uint32_t component = editing::OwnComponent(kind);
+      if (!editing::LacksDefault(manifest, component)) {
+        continue;
+      }
+      for (const auto& entry : catalog_) {
+        if (ForBody(entry, body) && entry.mask == component) {
+          std::array<uint8_t, 16> id;
+          avatar::MakeStockId(id.data(), entry.mask, entry.index,
+                              entry.body_type);
+          const auto sets = avatar::PartColorChoices(entry.index);
+          editing::SetDefault(
+              manifest, id.data(), component,
+              sets.empty() ? std::array<uint32_t, 3>{0xFF000000, 0xFF000000,
+                                                     0xFF000000}
+                           : sets.front());
+          break;
+        }
+      }
+    }
+  }
+
+  // --- Mouse ----------------------------------------------------------------
+
+  void OnMotion(wxMouseEvent& e) {
+    if (dragging_) {
+      user_yaw_ += (e.GetX() - drag_x_) * 0.012;
+      drag_x_ = e.GetX();
+      Refresh(false);
+      return;
+    }
+    const int hit = HitTile(e.GetPosition());
+    if (hit >= 0 && Active()) {
+      FocusEntry(hit);
+    }
+    if (hit >= 0 || HitLegend(e.GetPosition()) >= 0) {
+      SetCursor(wxCursor(wxCURSOR_HAND));
+    } else if (AvatarRect().Contains(e.GetPosition())) {
+      SetCursor(wxCursor(wxCURSOR_SIZEWE));
+    } else {
+      SetCursor(wxNullCursor);
+    }
+  }
+
+  void OnLeftDown(wxMouseEvent& e) {
+    press_ = true;
+    if (AvatarRect().Contains(e.GetPosition())) {
+      dragging_ = true;
+      drag_x_ = e.GetX();
+      CaptureMouse();
+    }
+  }
+
+  void OnLeftUp(wxMouseEvent& e) {
+    if (dragging_) {
+      dragging_ = false;
+      if (HasCapture()) {
+        ReleaseMouse();
+      }
+      return;
+    }
+    // Only a release of a press made here: not the second half of a double
+    // click, nor the one left over from the click that opened the editor.
+    if (!press_) {
+      return;
+    }
+    press_ = false;
+    // Acted on after the click is done (a modal from inside a mouse handler
+    // confuses GTK's grab).
+    const int hit = HitTile(e.GetPosition());
+    if (hit >= 0 && Top().type == ScreenType::kBodySize) {
+      FocusEntry(hit);
+      if (const int dir = BodyArrowAt(TileRect(hit), e.GetX())) {
+        CallAfter([this, dir]() { StepBody(dir); });
+      }
+      return;
+    }
+    if (hit >= 0) {
+      FocusEntry(hit);
+      CallAfter([this]() { Activate(); });
+      return;
+    }
+    switch (HitLegend(e.GetPosition())) {
+      case 0:
+        CallAfter([this]() { Activate(); });
+        break;
+      case 1:
+        CallAfter([this]() { Back(); });
+        break;
+      case 2:
+        CallAfter([this]() { Undo(); });
+        break;
+      default:
+        break;
+    }
+  }
+
+  void OnWheel(wxMouseEvent& e) {
+    if (AvatarRect().Contains(e.GetPosition())) {
+      user_zoom_ *= e.GetWheelRotation() > 0 ? 1.15 : 1 / 1.15;
+      user_zoom_ = std::clamp(user_zoom_, 0.4, 3.0);
+    } else if (!stack_.empty() && Top().type == ScreenType::kBodySize) {
+      StepBody(e.GetWheelRotation() > 0 ? 1 : -1);
+    } else {
+      Page(e.GetWheelRotation() > 0 ? -1 : 1);
+    }
+    Refresh(false);
+  }
+
+  // --- Each tick: the controller, the camera, the builds ---------------------
+
+  void Tick() {
+    if (!Active()) {
+      return;
+    }
+    PollPad();
+    if (modal_ || stack_.empty()) {
+      return;
+    }
+    // Glide to the screen's view.
+    const Camera& target = Top().camera;
+    const double zoom = std::clamp(target.zoom * user_zoom_, 1.0, 6.0);
+    camera_.zoom += (zoom - camera_.zoom) * 0.15;
+    camera_.focus += (target.focus - camera_.focus) * 0.15;
+    yaw_ += (target.yaw + user_yaw_ - yaw_) * 0.15;
+    // The avatar trying on what is focused.
+    if (rebuild_at_ > 0 && Seconds() >= rebuild_at_) {
+      rebuild_at_ = 0;
+      preview_model_ = preview_ == manifest_ && model_
+                           ? model_
+                           : BuildModel(preview_, asset_pack_);
+    } else if (rebuild_at_ == 0) {
+      // One thumbnail per tick, the page in view.
+      MakeThumbnail();
+    }
+    Refresh(false);
+  }
+
+  void PollPad() {
+    AvatarEditorPad pad;
+    if (!poll_pad_ || !poll_pad_(&pad)) {
+      pad_buttons_ = 0;
+      return;
+    }
+    uint16_t buttons = pad.buttons;
+    // The stick moves like the d-pad.
+    if (pad.thumb_ly > kStickDeadZone) buttons |= kPadUp;
+    if (pad.thumb_ly < -kStickDeadZone) buttons |= kPadDown;
+    if (pad.thumb_lx < -kStickDeadZone) buttons |= kPadLeft;
+    if (pad.thumb_lx > kStickDeadZone) buttons |= kPadRight;
+    const uint16_t pressed = buttons & ~pad_buttons_;
+    pad_buttons_ = buttons;
+    // The triggers turn the avatar while held.
+    user_yaw_ +=
+        (int(pad.right_trigger) - int(pad.left_trigger)) / 255.0 * 0.09;
+
+    // A held direction repeats, after a pause.
+    const uint16_t held = buttons & (kPadUp | kPadDown | kPadLeft | kPadRight);
+    const double now = Seconds();
+    uint16_t move = 0;
+    if (!held) {
+      nav_held_ = 0;
+    } else if (held != nav_held_) {
+      nav_held_ = held;
+      nav_repeat_at_ = now + 0.4;
+      move = held;
+    } else if (now >= nav_repeat_at_) {
+      nav_repeat_at_ = now + 0.12;
+      move = held;
+    }
+    if (move & kPadUp) Move(0, -1);
+    if (move & kPadDown) Move(0, 1);
+    if (move & kPadLeft) Move(-1, 0);
+    if (move & kPadRight) Move(1, 0);
+    if (pressed & kPadLb) Page(-1);
+    if (pressed & kPadRb) Page(1);
+    if (pressed & kPadX) Undo();
+    if (pressed & kPadA) {
+      Activate();
+    } else if (pressed & kPadB) {
+      Back();
+    }
+  }
+
+  void MakeThumbnail() {
+    const Screen& screen = Top();
+    if (screen.type != ScreenType::kItems &&
+        screen.type != ScreenType::kNewAvatar) {
+      return;
+    }
+    const int first = screen.focus / PageSize() * PageSize();
+    const int last = std::min(int(screen.entries.size()), first + PageSize());
+    for (int i = first; i < last; ++i) {
+      const Entry& e = screen.entries[i];
+      if (thumbs_.count(i)) {
+        continue;
+      }
+      const wxSize size = ThumbSize();
+      wxImage image;
+      if (auto applied = Applied(screen, e)) {
+        if (auto model = BuildModel(*applied, asset_pack_)) {
+          ConsoleAvatarCamera camera;
+          double yaw = 0.35;
+          if (screen.type == ScreenType::kItems) {
+            camera.zoom = screen.camera.zoom;
+            camera.focus = screen.camera.focus;
+            yaw = screen.camera.yaw;
+          }
+          image = RenderConsoleAvatar(*model, size.x, size.y, 0.0, yaw, 0.0,
+                                      camera, nullptr, nullptr);
+        }
+      }
+      thumbs_[i] = image;
+      return;
+    }
+  }
+
+  // --- Layout and drawing -----------------------------------------------------
+
+  int LegendHeight() const { return FromDIP(46); }
+  wxRect AvatarRect() const {
+    const wxSize s = GetClientSize();
+    return wxRect(0, 0, int(s.x * 0.5), std::max(1, s.y - LegendHeight()));
+  }
+  wxRect PanelRect() const {
+    const wxSize s = GetClientSize();
+    const int x = int(s.x * 0.5);
+    return wxRect(x, FromDIP(24), std::max(1, s.x - x - FromDIP(32)),
+                  std::max(1, s.y - LegendHeight() - FromDIP(24)));
+  }
+  int HeaderHeight() const { return FromDIP(70); }
+  wxRect GridRect() const {
+    wxRect r = PanelRect();
+    r.y += HeaderHeight();
+    r.height = std::max(1, r.height - HeaderHeight() - FromDIP(34));
+    return r;
+  }
+  wxSize CellSize() const {
+    const Screen& screen = Top();
+    const wxRect grid = GridRect();
+    const int gap = FromDIP(8);
+    return wxSize(
+        std::max(8, (grid.width - gap * (screen.cols - 1)) / screen.cols),
+        std::max(8, (grid.height - gap * (screen.rows - 1)) / screen.rows));
+  }
+  // A part's picture is square, at the left of its tile; a new avatar's
+  // fills its tile.
+  wxSize ThumbSize() const {
+    const wxSize cell = CellSize();
+    if (Top().type == ScreenType::kNewAvatar) {
+      return cell;
+    }
+    const int side = std::min(cell.x, cell.y);
+    return wxSize(side, side);
+  }
+  wxRect TileRect(int slot) const {
+    const Screen& screen = Top();
+    const wxRect grid = GridRect();
+    const int gap = FromDIP(8);
+    if (screen.type == ScreenType::kMenu ||
+        screen.type == ScreenType::kBodySize) {
+      const int h = std::min(FromDIP(54), (grid.height - gap * 7) / 8);
+      return wxRect(grid.x, grid.y + slot * (h + gap),
+                    std::min(grid.width, FromDIP(440)), h);
+    }
+    const wxSize cell = CellSize();
+    const int col = slot % screen.cols, row = slot / screen.cols;
+    if (screen.type == ScreenType::kColours ||
+        screen.type == ScreenType::kVariants) {
+      const int side = std::min(cell.x, cell.y);
+      return wxRect(grid.x + col * (side + gap), grid.y + row * (side + gap),
+                    side, side);
+    }
+    return wxRect(grid.x + col * (cell.x + gap), grid.y + row * (cell.y + gap),
+                  cell.x, cell.y);
+  }
+  int HitTile(const wxPoint& p) const {
+    if (stack_.empty()) {
+      return -1;
+    }
+    const Screen& screen = Top();
+    const int first = screen.focus / PageSize() * PageSize();
+    const int last = std::min(int(screen.entries.size()), first + PageSize());
+    for (int i = first; i < last; ++i) {
+      if (TileRect(i - first).Contains(p)) {
+        return i;
+      }
+    }
+    return -1;
+  }
+  // The legend's clickable parts: choose, back, undo.
+  int HitLegend(const wxPoint& p) const {
+    for (size_t i = 0; i < legend_rects_.size() && i < 3; ++i) {
+      if (legend_rects_[i].Contains(p)) {
+        return int(i);
+      }
+    }
+    return -1;
+  }
+
+  wxFont MakeFont(double px, bool bold) const {
+    wxFont font = GetFont();
+    font.SetPixelSize(wxSize(0, std::max(8, int(px))));
+    font.SetWeight(bold ? wxFONTWEIGHT_BOLD : wxFONTWEIGHT_NORMAL);
+    return font;
   }
 
   void Paint() {
     wxAutoBufferedPaintDC dc(this);
     std::unique_ptr<wxGraphicsContext> gc(wxGraphicsContext::Create(dc));
-    if (!gc) {
+    if (!gc || stack_.empty()) {
       return;
     }
     const wxSize size = GetClientSize();
     gc->SetPen(*wxTRANSPARENT_PEN);
-    gc->SetBrush(gc->CreateLinearGradientBrush(
-        0, 0, 0, size.y, wxColour(58, 66, 84), wxColour(22, 24, 32)));
+    gc->SetBrush(gc->CreateLinearGradientBrush(0, 0, 0, size.y, kBackTop,
+                                               kBackBottom));
     gc->DrawRectangle(0, 0, size.x, size.y);
-    if (!model_) {
-      gc->SetFont(GetFont(), wxColour(220, 220, 220));
+    const wxRect avatar_rect = AvatarRect();
+    const double cx = avatar_rect.x + avatar_rect.width / 2.0;
+    gc->SetBrush(gc->CreateRadialGradientBrush(
+        cx, size.y * 0.55, cx, size.y * 0.55, size.y * 0.55, kGlow,
+        wxColour(0, 0, 0, 0)));
+    gc->DrawRectangle(avatar_rect.x, avatar_rect.y, avatar_rect.width,
+                      avatar_rect.height);
+    DrawAvatar(gc.get(), avatar_rect);
+    DrawScreen(gc.get());
+    DrawLegend(gc.get());
+  }
+
+  void DrawAvatar(wxGraphicsContext* gc, const wxRect& rect) {
+    if (!preview_model_) {
+      gc->SetFont(MakeFont(FromDIP(16), false), kTextDim);
       const wxString text = _("The avatar can't be shown.");
       double w = 0, h = 0;
       gc->GetTextExtent(text, &w, &h);
-      gc->DrawText(text, (size.x - w) / 2, (size.y - h) / 2);
+      gc->DrawText(text, rect.x + (rect.width - w) / 2,
+                   rect.y + (rect.height - h) / 2);
       return;
     }
     // Rendered at most 640 pixels high and scaled up beyond that.
-    const double fit = std::min(1.0, 640.0 / std::max(1, size.y));
-    const int w = std::max(4, int(size.x * fit));
-    const int h = std::max(4, int(size.y * fit));
+    const double fit = std::min(1.0, 640.0 / std::max(1, rect.height));
+    const int w = std::max(4, int(rect.width * fit));
+    const int h = std::max(4, int(rect.height * fit));
     double ground = 0, scale = 1;
-    const wxImage image = RenderConsoleAvatar(*model_, w, h, Seconds(), yaw_,
-                                              0.0, camera_, &ground, &scale);
-    // A soft shadow on the floor, under the feet.
+    const wxImage image =
+        RenderConsoleAvatar(*preview_model_, w, h, Seconds(), yaw_, 0.0,
+                            camera_, &ground, &scale);
     const double k = scale / fit;
-    const double gy = ground / fit;
-    if (gy < size.y + k * 0.1) {
-      const double cx = size.x / 2.0;
+    const double gy = rect.y + ground / fit;
+    const double cx = rect.x + rect.width / 2.0;
+    if (gy < rect.GetBottom() + k * 0.1) {
       gc->SetBrush(gc->CreateRadialGradientBrush(
-          cx, gy, cx, gy, k * 0.3, wxColour(0, 0, 0, 120),
+          cx, gy, cx, gy, k * 0.3, wxColour(0, 0, 0, 130),
           wxColour(0, 0, 0, 0)));
       gc->DrawEllipse(cx - k * 0.3, gy - k * 0.06, k * 0.6, k * 0.12);
     }
-    gc->DrawBitmap(wxBitmap(image), 0, 0, size.x, size.y);
+    gc->DrawBitmap(wxBitmap(image), rect.x, rect.y, rect.width, rect.height);
   }
 
+  void DrawScreen(wxGraphicsContext* gc) {
+    const Screen& screen = Top();
+    const wxRect panel = PanelRect();
+    // The way here, then the title.
+    wxString path;
+    for (size_t i = 0; i + 1 < stack_.size(); ++i) {
+      path += stack_[i].title + wxString::FromUTF8("  ›  ");
+    }
+    gc->SetFont(MakeFont(FromDIP(13), false), kTextDim);
+    gc->DrawText(path, panel.x, panel.y);
+    gc->SetFont(MakeFont(FromDIP(28), true), kText);
+    gc->DrawText(screen.title, panel.x, panel.y + FromDIP(20));
+
+    const int size = PageSize();
+    const int first = screen.focus / size * size;
+    const int last = std::min(int(screen.entries.size()), first + size);
+    for (int i = first; i < last; ++i) {
+      DrawTile(gc, screen, i, TileRect(i - first));
+    }
+
+    const wxRect grid = GridRect();
+    // The page, when there's more than one.
+    const int pages = (int(screen.entries.size()) + size - 1) / size;
+    if (pages > 1) {
+      gc->SetFont(MakeFont(FromDIP(14), false), kTextDim);
+      gc->DrawText(wxString::Format(_("Page %d of %d"),
+                                    screen.focus / size + 1, pages),
+                   grid.x, grid.GetBottom() + FromDIP(10));
+    }
+    // The name of what is focused, under a grid of swatches.
+    if (!screen.entries.empty() && (screen.type == ScreenType::kColours ||
+                                    screen.type == ScreenType::kVariants)) {
+      const wxString& label = screen.entries[screen.focus].label;
+      if (!label.empty()) {
+        gc->SetFont(MakeFont(FromDIP(16), true), kText);
+        double w = 0, h = 0;
+        gc->GetTextExtent(label, &w, &h);
+        gc->DrawText(label, grid.GetRight() - w,
+                     grid.GetBottom() + FromDIP(10));
+      }
+    }
+  }
+
+  void DrawTile(wxGraphicsContext* gc, const Screen& screen, int index,
+                const wxRect& r) {
+    const Entry& e = screen.entries[index];
+    const bool focus = index == screen.focus;
+    const bool worn = IsWorn(screen, e);
+    const double radius = FromDIP(6);
+    gc->SetPen(*wxTRANSPARENT_PEN);
+
+    if (e.type == EntryType::kColour || e.type == EntryType::kVariant) {
+      // A swatch: the colour, or a part's colours side by side.
+      std::vector<uint32_t> colours;
+      if (e.type == EntryType::kColour) {
+        colours = {e.colour};
+      } else {
+        colours = {e.variant[0], e.variant[1], e.variant[2]};
+      }
+      const double inset = focus ? 0 : FromDIP(4);
+      const double w = (r.width - 2 * inset) / colours.size();
+      for (size_t c = 0; c < colours.size(); ++c) {
+        gc->SetBrush(wxBrush(ToColour(colours[c])));
+        gc->DrawRectangle(r.x + inset + w * c, r.y + inset, w,
+                          r.height - 2 * inset);
+      }
+      if (focus) {
+        gc->SetBrush(*wxTRANSPARENT_BRUSH);
+        gc->SetPen(wxPen(kTileFocus, FromDIP(3)));
+        gc->DrawRectangle(r.x, r.y, r.width, r.height);
+      }
+      if (worn) {
+        DrawMark(gc, r);
+      }
+      return;
+    }
+
+    gc->SetBrush(wxBrush(focus ? kTileFocus : kTile));
+    gc->DrawRoundedRectangle(r.x, r.y, r.width, r.height, radius);
+    const wxColour text = focus ? kTextOnFocus : kText;
+
+    if (screen.type == ScreenType::kBodySize) {
+      DrawBodyRow(gc, index, r, text);
+      return;
+    }
+
+    double text_x = r.x + FromDIP(14);
+    // The avatar trying the part on, left of its name; a new avatar fills
+    // its tile.
+    if (screen.type == ScreenType::kItems ||
+        screen.type == ScreenType::kNewAvatar) {
+      const wxSize thumb = ThumbSize();
+      auto found = thumbs_.find(index);
+      if (found != thumbs_.end() && found->second.IsOk()) {
+        gc->DrawBitmap(wxBitmap(found->second), r.x, r.y, thumb.x, thumb.y);
+      }
+      text_x = r.x + thumb.x + FromDIP(8);
+    }
+    if (screen.type != ScreenType::kNewAvatar) {
+      const bool menu = screen.type == ScreenType::kMenu;
+      gc->SetFont(MakeFont(FromDIP(menu ? 19 : 15), menu), text);
+      wxString label = e.label;
+      double w = 0, h = 0;
+      gc->GetTextExtent(label, &w, &h);
+      const double room = r.GetRight() - text_x - FromDIP(menu ? 28 : 22);
+      while (w > room && label.length() > 2) {
+        label = label.Left(label.length() - 2) + wxString::FromUTF8("…");
+        gc->GetTextExtent(label, &w, &h);
+      }
+      gc->DrawText(label, text_x, r.y + (r.height - h) / 2);
+      if (menu && e.type == EntryType::kOpen) {
+        gc->DrawText(wxString::FromUTF8("›"), r.GetRight() - FromDIP(22),
+                     r.y + (r.height - h) / 2);
+      }
+    }
+    if (worn) {
+      DrawMark(gc, r);
+    }
+  }
+
+  // The mark on what the avatar wears.
+  void DrawMark(wxGraphicsContext* gc, const wxRect& r) {
+    const double d = FromDIP(16);
+    const double x = r.GetRight() - d - FromDIP(4), y = r.y + FromDIP(4);
+    gc->SetPen(wxPen(wxColour(10, 20, 36), FromDIP(1)));
+    gc->SetBrush(wxBrush(wxColour(120, 220, 140)));
+    gc->DrawEllipse(x, y, d, d);
+    gc->SetPen(wxPen(wxColour(10, 40, 20), FromDIP(2)));
+    gc->StrokeLine(x + d * 0.25, y + d * 0.55, x + d * 0.45, y + d * 0.75);
+    gc->StrokeLine(x + d * 0.45, y + d * 0.75, x + d * 0.78, y + d * 0.3);
+  }
+
+  // Where a body row's five steps start, and which of its arrows (-1, 1)
+  // a click at |x| is on; 0 off them.
+  double BodyStepsLeft(const wxRect& r) const {
+    return r.GetRight() - FromDIP(40) - (5 * FromDIP(12) + 4 * FromDIP(10));
+  }
+  int BodyArrowAt(const wxRect& r, int x) const {
+    const double left = BodyStepsLeft(r) - FromDIP(30);
+    if (x < left) {
+      return 0;
+    }
+    const double middle = (left + r.GetRight()) / 2;
+    return x < middle ? -1 : 1;
+  }
+
+  void DrawBodyRow(wxGraphicsContext* gc, int index, const wxRect& r,
+                   const wxColour& text) {
+    const uint32_t offset = index == 0 ? editing::kHeight : editing::kWeight;
+    const int step =
+        editing::BodyStep(editing::BodyScale(manifest_.data(), offset));
+    gc->SetFont(MakeFont(FromDIP(18), true), text);
+    double w = 0, h = 0;
+    const wxString& label = Top().entries[index].label;
+    gc->GetTextExtent(label, &w, &h);
+    gc->DrawText(label, r.x + FromDIP(14), r.y + (r.height - h) / 2);
+    // Five steps, between arrows.
+    const double d = FromDIP(12), gap = FromDIP(10);
+    double x = BodyStepsLeft(r);
+    const double y = r.y + (r.height - d) / 2;
+    gc->DrawText(wxString::FromUTF8("‹"), x - FromDIP(22),
+                 r.y + (r.height - h) / 2);
+    for (int i = 0; i < 5; ++i) {
+      gc->SetPen(wxPen(text, 1));
+      gc->SetBrush(i <= step ? wxBrush(text) : *wxTRANSPARENT_BRUSH);
+      gc->DrawEllipse(x, y, d, d);
+      x += d + gap;
+    }
+    gc->DrawText(wxString::FromUTF8("›"), x + FromDIP(4),
+                 r.y + (r.height - h) / 2);
+  }
+
+  void DrawLegend(wxGraphicsContext* gc) {
+    const wxSize size = GetClientSize();
+    const int y = size.y - LegendHeight();
+    gc->SetPen(*wxTRANSPARENT_PEN);
+    gc->SetBrush(wxBrush(wxColour(0, 0, 0, 90)));
+    gc->DrawRectangle(0, y, size.x, LegendHeight());
+    struct Item {
+      wxString key;
+      wxColour colour;
+      wxString text;
+    };
+    const bool root = stack_.size() == 1;
+    const Item items[] = {
+        {"A", wxColour(96, 176, 64), _("Choose")},
+        {"B", wxColour(200, 60, 52), root ? _("Exit") : _("Back")},
+        {"X", wxColour(52, 110, 200), _("Undo")},
+        {"LT RT", wxColour(110, 116, 128), _("Turn")},
+        {"LB RB", wxColour(110, 116, 128), _("Page")},
+    };
+    legend_rects_.clear();
+    double x = FromDIP(24);
+    const double cy = y + LegendHeight() / 2.0;
+    for (const Item& item : items) {
+      const int start = int(x);
+      gc->SetFont(MakeFont(FromDIP(12), true), *wxWHITE);
+      double kw = 0, kh = 0;
+      gc->GetTextExtent(item.key, &kw, &kh);
+      const double bh = kh + FromDIP(6);
+      const double bw = std::max(bh, kw + FromDIP(12));
+      gc->SetBrush(wxBrush(item.colour));
+      gc->DrawRoundedRectangle(x, cy - bh / 2, bw, bh, bh / 2);
+      gc->DrawText(item.key, x + (bw - kw) / 2, cy - kh / 2);
+      x += bw + FromDIP(8);
+      gc->SetFont(MakeFont(FromDIP(14), false), kText);
+      double tw = 0, th = 0;
+      gc->GetTextExtent(item.text, &tw, &th);
+      gc->DrawText(item.text, x, cy - th / 2);
+      x += tw;
+      legend_rects_.push_back(
+          wxRect(start, y, int(x) - start, LegendHeight()));
+      x += FromDIP(28);
+    }
+    // The mouse, too.
+    gc->SetFont(MakeFont(FromDIP(12), false), kTextDim);
+    const wxString hint =
+        _("Mouse: click to choose, right click to go back, drag the avatar "
+          "to turn it, scroll to zoom");
+    double hw = 0, hh = 0;
+    gc->GetTextExtent(hint, &hw, &hh);
+    if (x + hw + FromDIP(24) < size.x) {
+      gc->DrawText(hint, size.x - hw - FromDIP(24), cy - hh / 2);
+    }
+  }
+
+  wxDialog* dialog_;
+  wxString player_name_;
+  std::vector<uint8_t> manifest_;
+  std::vector<uint8_t> original_;
+  std::vector<uint8_t> preview_;
+  std::vector<std::vector<uint8_t>> undo_;
+  std::filesystem::path asset_pack_;
+  std::vector<avatar::CatalogEntry> catalog_;
   std::shared_ptr<const ConsoleAvatarModel> model_;
+  std::shared_ptr<const ConsoleAvatarModel> preview_model_;
+  std::vector<Screen> stack_;
+  std::map<int, wxImage> thumbs_;
+  std::vector<wxRect> legend_rects_;
+  std::function<bool(AvatarEditorPad*)> poll_pad_;
   wxTimer timer_;
   ConsoleAvatarCamera camera_;
-  double target_zoom_ = 1.0, target_focus_ = 0.5, target_yaw_ = 0.0;
-  double user_zoom_ = 1.0, user_yaw_ = 0.0;
-  double yaw_ = 0.0;
+  double yaw_ = 0.3;
+  double user_yaw_ = 0.0;
+  double user_zoom_ = 1.0;
+  double rebuild_at_ = 0.0;
   int drag_x_ = 0;
   bool dragging_ = false;
+  bool press_ = false;
+  // A message or a picker is up: the editor waits for it.
+  bool modal_ = false;
+  uint16_t pad_buttons_ = 0;
+  uint16_t nav_held_ = 0;
+  double nav_repeat_at_ = 0.0;
 };
-
-namespace {
-
-// New avatars to start from, of both body types, without accessories; a
-// click picks one. Another set comes with each "More".
-class NewAvatarDialog : public wxDialog {
- public:
-  NewAvatarDialog(wxWindow* parent, const std::filesystem::path& asset_pack,
-                  std::function<void(uint8_t*)> prepare)
-      : wxDialog(parent, wxID_ANY, _("Choose a new avatar")),
-        asset_pack_(asset_pack),
-        prepare_(std::move(prepare)) {
-    auto* box = new wxBoxSizer(wxVERTICAL);
-    box->Add(new wxStaticText(this, wxID_ANY,
-                              _("Pick an avatar to start from. It replaces "
-                                "the one being edited, body type included.")),
-             wxSizerFlags().Border(wxALL, FromDIP(10)));
-    grid_ = new wxGridSizer(2, kPerRow, FromDIP(8), FromDIP(8));
-    for (int i = 0; i < kCount; ++i) {
-      auto* tile = new wxWindow(this, wxID_ANY, wxDefaultPosition,
-                                FromDIP(wxSize(130, 210)));
-      tile->SetBackgroundStyle(wxBG_STYLE_PAINT);
-      tile->SetCursor(wxCursor(wxCURSOR_HAND));
-      tile->Bind(wxEVT_PAINT, [this, tile, i](wxPaintEvent&) {
-        wxAutoBufferedPaintDC dc(tile);
-        dc.SetBackground(wxBrush(wxColour(34, 38, 50)));
-        dc.Clear();
-        if (size_t(i) < images_.size() && images_[i].IsOk()) {
-          dc.DrawBitmap(wxBitmap(images_[i]), 0, 0, true);
-        }
-        if (i == hover_) {
-          dc.SetPen(wxPen(wxSystemSettings::GetColour(wxSYS_COLOUR_HIGHLIGHT),
-                          3));
-          dc.SetBrush(*wxTRANSPARENT_BRUSH);
-          dc.DrawRectangle(tile->GetClientRect());
-        }
-      });
-      tile->Bind(wxEVT_ENTER_WINDOW, [this, tile, i](wxMouseEvent&) {
-        hover_ = i;
-        Refresh();
-      });
-      tile->Bind(wxEVT_LEFT_UP, [this, i](wxMouseEvent&) {
-        if (size_t(i) < candidates_.size()) {
-          chosen_ = candidates_[i];
-          EndModal(wxID_OK);
-        }
-      });
-      grid_->Add(tile);
-      tiles_.push_back(tile);
-    }
-    box->Add(grid_, wxSizerFlags().Border(wxLEFT | wxRIGHT, FromDIP(10)));
-    auto* buttons = new wxBoxSizer(wxHORIZONTAL);
-    auto* more = new wxButton(this, wxID_ANY, _("More"));
-    more->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { Roll(); });
-    buttons->Add(more);
-    buttons->AddStretchSpacer();
-    buttons->Add(new wxButton(this, wxID_CANCEL, _("Cancel")));
-    box->Add(buttons, wxSizerFlags().Expand().Border(wxALL, FromDIP(10)));
-    SetSizerAndFit(box);
-    CentreOnParent();
-    Roll();
-  }
-
-  const std::vector<uint8_t>& chosen() const { return chosen_; }
-
- private:
-  static constexpr int kPerRow = 4;
-  static constexpr int kCount = 8;
-
-  void Roll() {
-    wxBusyCursor busy;
-    candidates_.clear();
-    images_.clear();
-    for (int i = 0; i < kCount; ++i) {
-      // Male and female in turn, a different mix on each row.
-      const uint32_t body = ((i + i / kPerRow) % 2) ? 2 : 1;
-      std::vector<uint8_t> manifest(editing::kManifestSize);
-      if (!avatar::RandomManifests(manifest.data(), 1, body)) {
-        break;
-      }
-      prepare_(manifest.data());
-      editing::TakeOffAccessories(manifest.data());
-      avatar::HostAvatar host;
-      wxImage image;
-      if (avatar::BuildHostAvatar(manifest.data(), &host, asset_pack_)) {
-        const wxSize size = tiles_[i]->GetClientSize();
-        image = RenderConsoleAvatar(*PrepareConsoleAvatar(host), size.x,
-                                    size.y, 0.0, 0.35, 0.0, nullptr,
-                                    nullptr);
-      }
-      candidates_.push_back(std::move(manifest));
-      images_.push_back(image);
-    }
-    Refresh();
-  }
-
-  std::filesystem::path asset_pack_;
-  std::function<void(uint8_t*)> prepare_;
-  wxGridSizer* grid_ = nullptr;
-  std::vector<wxWindow*> tiles_;
-  std::vector<std::vector<uint8_t>> candidates_;
-  std::vector<wxImage> images_;
-  std::vector<uint8_t> chosen_;
-  int hover_ = -1;
-};
-
-}  // namespace
 
 ConsoleAvatarEditorDialog::ConsoleAvatarEditorDialog(
     wxWindow* parent, const wxString& player_name,
     const std::vector<uint8_t>& manifest,
-    const std::filesystem::path& asset_pack, uint32_t language)
+    const std::filesystem::path& asset_pack, uint32_t language,
+    std::function<bool(AvatarEditorPad*)> poll_pad)
     : wxDialog(parent, wxID_ANY,
                player_name.empty()
                    ? _("Avatar editor")
                    : wxString::Format(_("Avatar editor - %s"), player_name),
                wxDefaultPosition, wxDefaultSize,
-               wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
-      manifest_(manifest),
-      asset_pack_(asset_pack) {
-  manifest_.resize(editing::kManifestSize);
-  original_ = manifest_;
-
-  preview_ = new ConsoleAvatarPreview(this);
-  tree_ = new wxTreeCtrl(this, wxID_ANY, wxDefaultPosition,
-                         FromDIP(wxSize(170, -1)),
-                         wxTR_HIDE_ROOT | wxTR_HAS_BUTTONS | wxTR_SINGLE |
-                             wxTR_NO_LINES | wxTR_FULL_ROW_HIGHLIGHT);
-
-  auto* side = new wxPanel(this);
-  title_ = new wxStaticText(side, wxID_ANY, wxEmptyString);
-  title_->SetFont(title_->GetFont().Bold().Scaled(1.25f));
-  note_ = new wxStaticText(side, wxID_ANY, wxEmptyString);
-
-  // The body page: height and weight, five steps each.
-  body_page_ = new wxPanel(side);
-  height_ = new wxSlider(body_page_, wxID_ANY, 2, 0, 4, wxDefaultPosition,
-                         wxDefaultSize, wxSL_HORIZONTAL | wxSL_AUTOTICKS);
-  weight_ = new wxSlider(body_page_, wxID_ANY, 2, 0, 4, wxDefaultPosition,
-                         wxDefaultSize, wxSL_HORIZONTAL | wxSL_AUTOTICKS);
-  {
-    auto* grid = new wxFlexGridSizer(2, FromDIP(8), FromDIP(10));
-    grid->AddGrowableCol(1);
-    auto slider_row = [&](const wxString& label, const wxString& low,
-                          const wxString& high, wxSlider* slider) {
-      grid->Add(new wxStaticText(body_page_, wxID_ANY, label),
-                wxSizerFlags().CenterVertical());
-      auto* row = new wxBoxSizer(wxHORIZONTAL);
-      row->Add(new wxStaticText(body_page_, wxID_ANY, low),
-               wxSizerFlags().CenterVertical());
-      row->Add(slider, wxSizerFlags(1).CenterVertical());
-      row->Add(new wxStaticText(body_page_, wxID_ANY, high),
-               wxSizerFlags().CenterVertical());
-      grid->Add(row, wxSizerFlags().Expand());
-    };
-    slider_row(_("Height"), _("Short"), _("Tall"), height_);
-    slider_row(_("Weight"), _("Thin"), _("Heavy"), weight_);
-    body_page_->SetSizer(grid);
+               wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER) {
+  canvas_ = new ConsoleAvatarEditorCanvas(this, player_name, manifest,
+                                          asset_pack, language,
+                                          std::move(poll_pad));
+  auto* box = new wxBoxSizer(wxVERTICAL);
+  box->Add(canvas_, wxSizerFlags(1).Expand());
+  SetSizer(box);
+  SetMinSize(FromDIP(wxSize(900, 560)));
+  // Over the whole window it opens from, as the console's editor takes the
+  // screen.
+  wxWindow* top = parent ? wxGetTopLevelParent(parent) : nullptr;
+  if (top) {
+    SetSize(top->GetScreenRect());
+  } else {
+    SetSize(FromDIP(wxSize(1280, 720)));
+    CentreOnScreen();
   }
-
-  list_ = new wxListBox(side, wxID_ANY, wxDefaultPosition,
-                        FromDIP(wxSize(260, 220)));
-  colours_ = new wxPanel(side);
-
-  auto* side_box = new wxBoxSizer(wxVERTICAL);
-  side_box->Add(title_, wxSizerFlags().Border(wxBOTTOM, FromDIP(4)));
-  side_box->Add(note_, wxSizerFlags().Border(wxBOTTOM, FromDIP(8)));
-  side_box->Add(body_page_,
-                wxSizerFlags().Expand().Border(wxBOTTOM, FromDIP(8)));
-  side_box->Add(list_, wxSizerFlags(1).Expand());
-  side_box->Add(colours_, wxSizerFlags().Expand().Border(wxTOP, FromDIP(8)));
-  side->SetSizer(side_box);
-
-  auto* new_avatar = new wxButton(this, wxID_ANY, _("New avatar..."));
-  new_avatar->SetToolTip(
-      _("Start over from a new avatar, of either body type"));
-  undo_button_ = new wxButton(this, wxID_UNDO, _("Undo"));
-  reset_button_ = new wxButton(this, wxID_ANY, _("Revert"));
-  reset_button_->SetToolTip(_("Back to the avatar as it was"));
-  auto* save = new wxButton(this, wxID_OK, _("Save"));
-  auto* cancel = new wxButton(this, wxID_CANCEL, _("Cancel"));
-  save->SetDefault();
-
-  auto* main = new wxBoxSizer(wxHORIZONTAL);
-  main->Add(tree_, wxSizerFlags().Expand().Border(wxALL, FromDIP(10)));
-  main->Add(preview_, wxSizerFlags(3).Expand().Border(wxTOP | wxBOTTOM,
-                                                      FromDIP(10)));
-  main->Add(side, wxSizerFlags(2).Expand().Border(wxALL, FromDIP(10)));
-  auto* buttons = new wxBoxSizer(wxHORIZONTAL);
-  buttons->Add(new_avatar, wxSizerFlags().Border(wxRIGHT, FromDIP(6)));
-  buttons->Add(undo_button_, wxSizerFlags().Border(wxRIGHT, FromDIP(6)));
-  buttons->Add(reset_button_);
-  buttons->AddStretchSpacer();
-  buttons->Add(save, wxSizerFlags().Border(wxRIGHT, FromDIP(6)));
-  buttons->Add(cancel);
-  auto* outer = new wxBoxSizer(wxVERTICAL);
-  outer->Add(main, wxSizerFlags(1).Expand());
-  outer->Add(new wxStaticLine(this), wxSizerFlags().Expand().Border(
-                                         wxLEFT | wxRIGHT, FromDIP(10)));
-  outer->Add(buttons, wxSizerFlags().Expand().Border(wxALL, FromDIP(10)));
-  SetSizerAndFit(outer);
-  SetMinSize(GetSize());
-  wxSize size = FromDIP(wxSize(980, 640));
-  size.IncTo(GetSize());
-  SetSize(size);
-  CentreOnParent();
-
-  // Build first: that loads the asset pack the catalog reads.
-  Rebuild();
-  catalog_ = avatar::AssetCatalog(language >= 1 && language < 13 ? language
-                                                                  : 1);
-  PrepareManifest(manifest_.data());
-  PrepareManifest(original_.data());
-
-  tree_->Bind(wxEVT_TREE_SEL_CHANGED, [this](wxTreeEvent& e) {
-    auto* data = static_cast<CategoryData*>(tree_->GetItemData(e.GetItem()));
-    // A group heading shows nothing of its own.
-    if (data) {
-      ShowCategory(data->index);
+  // The keys go to the editor, before the dialog takes Escape or Enter.
+  Bind(wxEVT_CHAR_HOOK, [this](wxKeyEvent& e) {
+    if (!canvas_->OnKey(e)) {
+      e.Skip();
     }
   });
-  list_->Bind(wxEVT_LISTBOX, [this](wxCommandEvent& e) {
-    if (!filling_) {
-      OnChoice(e.GetSelection());
+  Bind(wxEVT_CLOSE_WINDOW, [this](wxCloseEvent& e) {
+    if (e.CanVeto()) {
+      e.Veto();
+      canvas_->RequestClose();
+    } else {
+      e.Skip();
     }
   });
-  auto on_slider = [this](wxSlider* slider, uint32_t offset) {
-    slider->Bind(wxEVT_SLIDER, [this, slider, offset](wxCommandEvent&) {
-      const float value = editing::kBodySteps[std::clamp(slider->GetValue(),
-                                                         0, 4)];
-      if (editing::BodyScale(manifest_.data(), offset) == value) {
-        return;
-      }
-      PushUndo();
-      editing::SetBodyScale(manifest_.data(), offset, value);
-      Changed();
-    });
-  };
-  on_slider(height_, editing::kHeight);
-  on_slider(weight_, editing::kWeight);
-  new_avatar->Bind(wxEVT_BUTTON,
-                   [this](wxCommandEvent&) { ChooseNewAvatar(); });
-  undo_button_->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
-    if (undo_.empty()) {
-      return;
-    }
-    manifest_ = undo_.back();
-    undo_.pop_back();
-    SyncBodyControls();
-    ShowCategory(category_);
-    Changed();
-  });
-  reset_button_->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
-    if (manifest_ == original_) {
-      return;
-    }
-    PushUndo();
-    manifest_ = original_;
-    SyncBodyControls();
-    ShowCategory(category_);
-    Changed();
-  });
-  save->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
-    // Nothing to save when nothing changed.
-    EndModal(manifest_ == original_ ? wxID_CANCEL : wxID_OK);
-  });
-
-  BuildCategoryTree();
-  SyncBodyControls();
-  UpdateButtons();
+  canvas_->SetFocus();
 }
 
 ConsoleAvatarEditorDialog::~ConsoleAvatarEditorDialog() = default;
 
-void ConsoleAvatarEditorDialog::BuildCategoryTree() {
-  const wxTreeItemId root = tree_->AddRoot(wxEmptyString);
-  wxTreeItemId groups[std::size(kGroupNames)];
-  for (int i = 0; i < int(std::size(kCategories)); ++i) {
-    const Category& category = kCategories[i];
-    // A page the user's pack has nothing for isn't shown.
-    const Kind listed_kind =
-        category.kind == Kind::kEyeShadow ? Kind::kEyes : category.kind;
-    if (category.kind != Kind::kBody &&
-        std::none_of(catalog_.begin(), catalog_.end(),
-                     [&](const avatar::CatalogEntry& entry) {
-                       return Listed(entry) &&
-                              editing::KindOf(entry.mask) == listed_kind;
-                     })) {
-      continue;
-    }
-    wxTreeItemId parent = root;
-    if (category.group != kBodyGroup) {
-      wxTreeItemId& group = groups[category.group];
-      if (!group.IsOk()) {
-        group = tree_->AppendItem(
-            root, wxGetTranslation(kGroupNames[category.group]));
-      }
-      parent = group;
-    }
-    const wxTreeItemId item = tree_->AppendItem(
-        parent, wxGetTranslation(category.name), -1, -1,
-        new CategoryData(i));
-    if (i == kBodyCategory) {
-      tree_->SelectItem(item);
-    }
-  }
-  for (const wxTreeItemId& group : groups) {
-    if (group.IsOk()) {
-      tree_->Expand(group);
-    }
-  }
-  ShowCategory(kBodyCategory);
+const std::vector<uint8_t>& ConsoleAvatarEditorDialog::manifest() const {
+  return canvas_->manifest();
 }
 
-uint32_t ConsoleAvatarEditorDialog::BodyType() const {
-  return avatar::ManifestBodyType(manifest_.data());
-}
-
-void ConsoleAvatarEditorDialog::SyncBodyControls() {
-  height_->SetValue(editing::BodyStep(
-      editing::BodyScale(manifest_.data(), editing::kHeight)));
-  weight_->SetValue(editing::BodyStep(
-      editing::BodyScale(manifest_.data(), editing::kWeight)));
-}
-
-void ConsoleAvatarEditorDialog::ShowCategory(int category) {
-  if (category < 0 || category >= int(std::size(kCategories))) {
-    category = kBodyCategory;
-  }
-  category_ = category;
-  const Category& c = kCategories[category];
-  title_->SetLabel(wxGetTranslation(c.name));
-  // Only the stock bodies can be edited; another (a title's own) can only
-  // be swapped for a new avatar.
-  note_->SetLabel(Editable()
-                      ? wxString()
-                      : _("This avatar's body isn't one of the stock ones. "
-                          "Choose a new avatar to edit it."));
-  note_->Show(!Editable());
-  const bool list = c.kind != Kind::kBody && c.kind != Kind::kEyeShadow;
-  body_page_->Show(c.kind == Kind::kBody);
-  body_page_->Enable(Editable());
-  list_->Show(list);
-  list_->Enable(Editable());
-  preview_->LookAt(c.zoom, c.focus, c.yaw);
-  FillChoices();
-  FillColours();
-  title_->GetParent()->Layout();
-}
-
-void ConsoleAvatarEditorDialog::FillChoices() {
-  choices_.clear();
-  filling_ = true;
-  list_->Clear();
-  const Category& c = kCategories[category_];
-  if (c.kind == Kind::kBody || c.kind == Kind::kEyeShadow) {
-    filling_ = false;
-    return;
-  }
-  const uint32_t body = BodyType();
-  if (IsOptional(c.kind)) {
-    Choice none;
-    none.none = true;
-    choices_.push_back(none);
-    list_->Append(_("None"));
-  }
-  for (const auto& entry : catalog_) {
-    // Listed in the editor and made for this body.
-    if (!Listed(entry) || !(entry.body_type & body) ||
-        editing::KindOf(entry.mask) != c.kind) {
-      continue;
-    }
-    Choice choice;
-    choice.index = entry.index;
-    choice.mask = entry.mask;
-    avatar::MakeStockId(choice.id.data(), entry.mask, entry.index,
-                        entry.body_type);
-    choices_.push_back(choice);
-    list_->Append(entry.name.empty()
-                      ? wxString::Format(_("Item %u"), unsigned(entry.index))
-                      : wxString::FromUTF8(entry.name));
-  }
-  const int worn = WornRow();
-  if (worn >= 0) {
-    list_->SetSelection(worn);
-    list_->EnsureVisible(worn);
-  }
-  filling_ = false;
-}
-
-int ConsoleAvatarEditorDialog::WornRow() const {
-  if (category_ < 0) {
-    return -1;
-  }
-  const Kind kind = kCategories[category_].kind;
-  const uint8_t* m = manifest_.data();
-  const uint8_t* worn = nullptr;
-  if (editing::IsShape(kind)) {
-    worn = editing::ShapeId(m, editing::ShapeSlot(kind));
-  } else if (editing::IsFaceTexture(kind)) {
-    worn = editing::FaceTextureId(m, editing::FaceTextureSlot(kind));
-  } else if (editing::IsWearable(kind)) {
-    const int part = editing::WornPart(m, kind);
-    if (part < 0 &&
-        editing::PartCovering(m, editing::OwnComponent(kind)) >= 0) {
-      // Something of another kind covers it (an outfit with a hat): none
-      // of the page's own, but not bare either.
-      return -1;
-    }
-    worn = part >= 0 ? editing::PartRecord(m, part) : nullptr;
-  } else {
-    return -1;
-  }
-  for (size_t i = 0; i < choices_.size(); ++i) {
-    if (choices_[i].none) {
-      if (!worn || manifest_rules::IsNullId(worn)) {
-        return int(i);
-      }
-    } else if (worn && editing::SameId(worn, choices_[i].id.data())) {
-      return int(i);
-    }
-  }
-  return -1;
-}
-
-const uint8_t* ConsoleAvatarEditorDialog::EyeShadowForWornEyes() const {
-  const uint8_t* eyes =
-      editing::FaceTextureId(manifest_.data(), editing::kEyesSlot);
-  for (const auto& entry : catalog_) {
-    if (editing::KindOf(entry.mask) != Kind::kEyes) {
-      continue;
-    }
-    std::array<uint8_t, 16> id;
-    avatar::MakeStockId(id.data(), entry.mask, entry.index, entry.body_type);
-    if (editing::SameId(id.data(), eyes)) {
-      return manifest_rules::IsNullId(entry.link_id.data())
-                 ? nullptr
-                 : entry.link_id.data();
-    }
-  }
-  return nullptr;
-}
-
-void ConsoleAvatarEditorDialog::OnChoice(int row) {
-  if (!Editable() || row < 0 || size_t(row) >= choices_.size() ||
-      row == WornRow()) {
-    return;
-  }
-  const Kind kind = kCategories[category_].kind;
-  const Choice& choice = choices_[row];
-  std::vector<uint8_t> next = manifest_;
-  uint8_t* m = next.data();
-  const uint8_t* id = choice.none ? nullptr : choice.id.data();
-  if (editing::IsShape(kind)) {
-    editing::SetShape(m, editing::ShapeSlot(kind), id);
-  } else if (editing::IsFaceTexture(kind)) {
-    editing::SetFaceTexture(m, editing::FaceTextureSlot(kind), id);
-  } else if (choice.none) {
-    editing::TakeOff(m, kind);
-  } else {
-    // The colours the asset offers: the ones worn before when the new part
-    // offers them too, else its first set (black when it has none).
-    const auto sets = avatar::PartColorChoices(choice.index);
-    std::array<uint32_t, 3> colors = {0xFF000000, 0xFF000000, 0xFF000000};
-    if (!sets.empty()) {
-      colors = sets.front();
-      const int old = editing::WornPart(m, kind);
-      if (old >= 0) {
-        const auto previous = editing::PartColors(m, old);
-        if (std::find(sets.begin(), sets.end(), previous) != sets.end()) {
-          colors = previous;
-        }
-      }
-    }
-    if (!editing::Wear(m, id, choice.mask, colors)) {
-      wxMessageBox(_("The avatar is wearing too many things to add this. "
-                     "Take something off first."),
-                   _("Avatar editor"), wxOK | wxICON_INFORMATION, this);
-      FillChoices();
-      return;
-    }
-  }
-  PushUndo();
-  manifest_ = std::move(next);
-  // New eyes take the eye shadow made for them, when it's on.
-  // (eyes with none made for them go without).
-  if (kind == Kind::kEyes && editing::HasEyeShadow(manifest_.data())) {
-    editing::SetEyeShadow(manifest_.data(), EyeShadowForWornEyes());
-  }
-  FillColours();
-  Changed();
-}
-
-void ConsoleAvatarEditorDialog::SetColour(uint32_t index, uint32_t argb) {
-  if (!Editable() || editing::GetColor(manifest_.data(), index) == argb) {
-    return;
-  }
-  PushUndo();
-  editing::SetColor(manifest_.data(), index, argb);
-  // Picking a shade of eye shadow puts it on.
-  if (index == editing::kEyeShadowColor &&
-      !editing::HasEyeShadow(manifest_.data())) {
-    if (const uint8_t* shadow = EyeShadowForWornEyes()) {
-      editing::SetEyeShadow(manifest_.data(), shadow);
-      CallAfter([this]() { FillColours(); });
-    }
-  }
-  Changed();
-}
-
-void ConsoleAvatarEditorDialog::SetEyeShadowOn(bool on) {
-  if (!Editable() || editing::HasEyeShadow(manifest_.data()) == on) {
-    return;
-  }
-  const uint8_t* shadow = on ? EyeShadowForWornEyes() : nullptr;
-  if (on && !shadow) {
-    return;
-  }
-  PushUndo();
-  editing::SetEyeShadow(manifest_.data(), shadow);
-  Changed();
-}
-
-void ConsoleAvatarEditorDialog::FillColours() {
-  colours_->DestroyChildren();
-  auto* box = new wxBoxSizer(wxVERTICAL);
-  const Category& c = kCategories[category_];
-
-  if (c.kind == Kind::kEyeShadow) {
-    auto* wear = new wxCheckBox(colours_, wxID_ANY, _("Wear eye shadow"));
-    wear->SetValue(editing::HasEyeShadow(manifest_.data()));
-    // Each pair of eyes has the shadow made for it.
-    const bool available = EyeShadowForWornEyes() != nullptr;
-    wear->Enable(Editable() &&
-                 (available || editing::HasEyeShadow(manifest_.data())));
-    if (!available) {
-      wear->SetToolTip(_("These eyes have no eye shadow made for them."));
-    }
-    wear->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) {
-      SetEyeShadowOn(e.IsChecked());
-      // Not from inside the checkbox's own handler: this destroys it.
-      CallAfter([this]() { FillColours(); });
-    });
-    box->Add(wear, wxSizerFlags().Border(wxBOTTOM, FromDIP(8)));
-  }
-
-  if (c.colour != kNoColour) {
-    const uint32_t index = uint32_t(c.colour);
-    box->Add(new wxStaticText(colours_, wxID_ANY, _("Colour")),
-             wxSizerFlags().Border(wxBOTTOM, FromDIP(4)));
-    auto* row = new wxBoxSizer(wxHORIZONTAL);
-    auto* picker = new wxColourPickerCtrl(
-        colours_, wxID_ANY,
-        ToColour(editing::GetColor(manifest_.data(), index)));
-    picker->Enable(Editable());
-    picker->Bind(wxEVT_COLOURPICKER_CHANGED,
-                 [this, index](wxColourPickerEvent& e) {
-                   SetColour(index, ToArgb(e.GetColour()));
-                 });
-    row->Add(picker, wxSizerFlags().CenterVertical());
-    auto* swatches = new wxWrapSizer(wxHORIZONTAL);
-    for (const wxColour& colour : SuggestedColours(c.colour)) {
-      swatches->Add(
-          new Swatch(colours_, {colour}, false,
-                     [this, picker, colour, index]() {
-                       picker->SetColour(colour);
-                       SetColour(index, ToArgb(colour));
-                     }),
-          wxSizerFlags().Border(wxALL, FromDIP(1)));
-    }
-    row->Add(swatches, wxSizerFlags(1).CenterVertical().Border(wxLEFT,
-                                                               FromDIP(8)));
-    box->Add(row, wxSizerFlags().Expand());
-  }
-
-  // A worn part: the colour sets its asset offers, when there's a choice.
-  const int worn_row = WornRow();
-  if (editing::IsWearable(c.kind) && worn_row >= 0 &&
-      !choices_[worn_row].none) {
-    const auto sets = avatar::PartColorChoices(choices_[worn_row].index);
-    const int part = editing::WornPart(manifest_.data(), c.kind);
-    if (sets.size() > 1 && part >= 0) {
-      const auto current = editing::PartColors(manifest_.data(), part);
-      box->Add(new wxStaticText(colours_, wxID_ANY, _("Colours")),
-               wxSizerFlags().Border(wxTOP | wxBOTTOM, FromDIP(4)));
-      auto* wrap = new wxWrapSizer(wxHORIZONTAL);
-      for (const auto& set : sets) {
-        wrap->Add(
-            new Swatch(colours_,
-                       {ToColour(set[0]), ToColour(set[1]), ToColour(set[2])},
-                       set == current,
-                       [this, set, kind = c.kind]() {
-                         const int worn =
-                             editing::WornPart(manifest_.data(), kind);
-                         if (!Editable() || worn < 0 ||
-                             editing::PartColors(manifest_.data(), worn) ==
-                                 set) {
-                           return;
-                         }
-                         PushUndo();
-                         editing::SetPartColors(manifest_.data(), worn, set);
-                         Changed();
-                         CallAfter([this]() { FillColours(); });
-                       }),
-            wxSizerFlags().Border(wxALL, FromDIP(2)));
-      }
-      box->Add(wrap, wxSizerFlags().Expand());
-    }
-  }
-  colours_->SetSizer(box, true);
-  colours_->GetParent()->Layout();
-}
-
-void ConsoleAvatarEditorDialog::ChooseNewAvatar() {
-  if (wxMessageBox(_("Choosing a new avatar replaces this one, with its "
-                     "clothes and colours. You can still cancel the editor "
-                     "to keep the old one. Go on?"),
-                   _("New avatar"), wxYES_NO | wxICON_QUESTION,
-                   this) != wxYES) {
-    return;
-  }
-  NewAvatarDialog dialog(this, asset_pack_, [this](uint8_t* manifest) {
-    PrepareManifest(manifest);
-  });
-  if (dialog.ShowModal() != wxID_OK || dialog.chosen().empty()) {
-    return;
-  }
-  PushUndo();
-  manifest_ = dialog.chosen();
-  SyncBodyControls();
-  ShowCategory(category_);
-  Changed();
-}
-
-void ConsoleAvatarEditorDialog::PrepareManifest(uint8_t* manifest) const {
-  editing::SeedDefaults(manifest);
-  const uint32_t body = avatar::ManifestBodyType(manifest);
-  if (!body) {
-    return;
-  }
-  for (const Kind kind :
-       {Kind::kHair, Kind::kTop, Kind::kBottom, Kind::kShoes}) {
-    const uint32_t component = editing::OwnComponent(kind);
-    if (!editing::LacksDefault(manifest, component)) {
-      continue;
-    }
-    for (const auto& entry : catalog_) {
-      if (Listed(entry) && (entry.body_type & body) &&
-          entry.mask == component) {
-        std::array<uint8_t, 16> id;
-        avatar::MakeStockId(id.data(), entry.mask, entry.index,
-                            entry.body_type);
-        const auto sets = avatar::PartColorChoices(entry.index);
-        editing::SetDefault(
-            manifest, id.data(), component,
-            sets.empty() ? std::array<uint32_t, 3>{0xFF000000, 0xFF000000,
-                                                   0xFF000000}
-                         : sets.front());
-        break;
-      }
-    }
-  }
-}
-
-void ConsoleAvatarEditorDialog::PushUndo() {
-  constexpr size_t kMaxUndo = 64;
-  if (undo_.size() >= kMaxUndo) {
-    undo_.erase(undo_.begin());
-  }
-  undo_.push_back(manifest_);
-}
-
-void ConsoleAvatarEditorDialog::UpdateButtons() {
-  undo_button_->Enable(!undo_.empty());
-  reset_button_->Enable(manifest_ != original_);
-}
-
-void ConsoleAvatarEditorDialog::Changed() {
-  UpdateButtons();
-  Rebuild();
-}
-
-void ConsoleAvatarEditorDialog::Rebuild() {
-  avatar::HostAvatar host;
-  const auto start = std::chrono::steady_clock::now();
-  if (!avatar::BuildHostAvatar(manifest_.data(), &host, asset_pack_)) {
-    XELOGW("Avatar editor: the avatar couldn't be built");
-    model_ = nullptr;
-  } else {
-    model_ = PrepareConsoleAvatar(host);
-  }
-  XELOGD("Avatar editor: built in {} ms",
-         std::chrono::duration_cast<std::chrono::milliseconds>(
-             std::chrono::steady_clock::now() - start)
-             .count());
-  preview_->SetModel(model_);
+std::shared_ptr<const ConsoleAvatarModel> ConsoleAvatarEditorDialog::model()
+    const {
+  return canvas_->model();
 }
 
 }  // namespace ui

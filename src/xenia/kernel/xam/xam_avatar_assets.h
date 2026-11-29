@@ -39,8 +39,13 @@ uint32_t ManifestBodyType(const uint8_t* manifest);
 struct CatalogEntry {
   uint16_t index;      // Position in AvatarAssetPack.toc, the stock ID's index.
   uint32_t mask;       // Components it covers (or face texture/shape slot).
-  // Byte 4 of the entry, as stock ids carry it: 1 male, 2 female, 3 both.
+  // Byte 4 of the entry, as stock ids carry it: the bodies the part fits,
+  // 1 male, 2 female, 3 both.
   uint8_t body_type;
+  // Byte 5: whom the part is styled for, the same bits; 0 for extras made
+  // for anyone (every face feature and hair fits both bodies, but most are
+  // meant for one).
+  uint8_t style;
   // Byte 6 of the entry: bit 0 lists it in the avatar editor, bit 1 hides
   // it (the filter EnumerateAssets applies).
   uint8_t listing;
