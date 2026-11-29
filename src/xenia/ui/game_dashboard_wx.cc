@@ -26,6 +26,7 @@
 #include "xenia/base/filesystem.h"
 #include "xenia/kernel/util/game_avatar_awards.h"
 #include "xenia/ui/console_avatar_wx.h"
+#include "xenia/ui/cover_download.h"
 #include "xenia/ui/icon_decode.h"
 
 namespace xe {
@@ -259,12 +260,70 @@ double DrawButtonHint(wxGraphicsContext* gc, double x, double y, double size,
   return x + size * 1.3 + tw + size * 1.2;
 }
 
+// A whole-case scan (back, spine and front side by side, as XboxUnity has
+// them) cut down to its front, the right-hand part as tall as the scan.
+wxImage CoverFront(const wxImage& image) {
+  const int w = image.GetWidth();
+  const int h = image.GetHeight();
+  if (w <= h * 1.2) {
+    return image;
+  }
+  const int front = std::min(w, int(std::lround(h * kCoverAspect)));
+  return image.GetSubImage(wxRect(w - front, 0, front, h));
+}
+
 }  // namespace
+
+GameDashboard::JobThread::JobThread() {
+  thread_ = std::thread([this]() {
+    for (;;) {
+      std::function<void()> job;
+      {
+        std::unique_lock lock(mutex_);
+        cv_.wait(lock, [this]() { return stop_ || !jobs_.empty(); });
+        if (stop_) {
+          return;
+        }
+        job = std::move(jobs_.front());
+        jobs_.pop_front();
+      }
+      job();
+    }
+  });
+}
+
+void GameDashboard::JobThread::Post(std::function<void()> job) {
+  {
+    std::lock_guard lock(mutex_);
+    if (stop_) {
+      return;
+    }
+    jobs_.push_back(std::move(job));
+  }
+  cv_.notify_one();
+}
+
+void GameDashboard::JobThread::Stop() {
+  {
+    std::lock_guard lock(mutex_);
+    stop_ = true;
+    jobs_.clear();
+  }
+  cv_.notify_all();
+  if (thread_.joinable()) {
+    thread_.join();
+  }
+}
 
 struct GameDashboard::DecodedCover {
   uint32_t title_id = 0;
   uint32_t version = 0;
   std::filesystem::path path;
+  // Where downloaded art is kept, and whether to fetch it when missing.
+  std::filesystem::path cover_cache;
+  bool may_download = false;
+  // Nothing was found locally and a download is worth a try.
+  bool wants_download = false;
   GameDetails details;
   ImageData cover;
   ImageData reflection;
@@ -292,45 +351,86 @@ GameDashboard::GameDashboard(wxWindow* parent)
   });
   empty_text_ =
       _("No games yet. Use File > Open or scan a folder to add some.");
-  worker_ = std::thread([this]() {
-    for (;;) {
-      std::function<void()> job;
-      {
-        std::unique_lock lock(worker_mutex_);
-        worker_cv_.wait(lock,
-                        [this]() { return worker_stop_ || !worker_jobs_.empty(); });
-        if (worker_stop_) {
-          return;
-        }
-        job = std::move(worker_jobs_.front());
-        worker_jobs_.pop_front();
-      }
-      job();
-    }
-  });
   StartAnimation();
 }
 
 GameDashboard::~GameDashboard() {
   timer_.Stop();
   // Joined before the window goes: a job reports back through it.
-  {
-    std::lock_guard lock(worker_mutex_);
-    worker_stop_ = true;
-    worker_jobs_.clear();
-  }
-  worker_cv_.notify_all();
-  if (worker_.joinable()) {
-    worker_.join();
-  }
+  fetch_cancel_ = true;
+  fetcher_.Stop();
+  worker_.Stop();
 }
 
 void GameDashboard::RunInBackground(std::function<void()> job) {
-  {
-    std::lock_guard lock(worker_mutex_);
-    worker_jobs_.push_back(std::move(job));
+  worker_.Post(std::move(job));
+}
+
+void GameDashboard::SetCoverDownloads(const std::filesystem::path& cache_dir,
+                                      bool automatic) {
+  cover_cache_ = cache_dir;
+  cover_auto_download_ = automatic && !cache_dir.empty();
+}
+
+bool GameDashboard::CanDownloadCover(int index, bool* has_download) const {
+  if (index < 0 || index >= int(slots_.size()) || cover_cache_.empty()) {
+    return false;
   }
-  worker_cv_.notify_one();
+  const Slot& slot = slots_[index];
+  if (!slot.details_loaded || !slot.details.cover_path.empty() ||
+      !ui::CanDownloadCover(slot.item.title_id)) {
+    return false;
+  }
+  if (has_download) {
+    std::error_code ec;
+    *has_download = std::filesystem::is_regular_file(
+        DownloadedCoverPath(cover_cache_, slot.item.title_id), ec);
+  }
+  return true;
+}
+
+void GameDashboard::DownloadAnotherCover(int index) {
+  bool has_download = false;
+  if (!CanDownloadCover(index, &has_download)) {
+    return;
+  }
+  const uint32_t title_id = slots_[index].item.title_id;
+  int& choice = cover_choice_[title_id];
+  // The first request for a title that has none fetches the best one.
+  if (has_download) {
+    ++choice;
+  }
+  FetchCover(title_id, choice);
+}
+
+void GameDashboard::FetchCover(uint32_t title_id, int choice) {
+  if (cover_cache_.empty() || !covers_fetching_.insert(title_id).second) {
+    return;
+  }
+  fetcher_.Post([this, dir = cover_cache_, title_id, choice]() {
+    const CoverDownload result =
+        DownloadCover(dir, title_id, choice, &fetch_cancel_);
+    if (fetch_cancel_) {
+      return;
+    }
+    CallAfter([this, title_id, result]() {
+      OnCoverFetched(title_id, result == CoverDownload::kSaved);
+    });
+  });
+}
+
+void GameDashboard::OnCoverFetched(uint32_t title_id, bool saved) {
+  covers_fetching_.erase(title_id);
+  if (!saved) {
+    return;
+  }
+  // Decoded again when near the selection; the old art stays up meanwhile.
+  for (auto& slot : slots_) {
+    if (slot.item.title_id == title_id) {
+      slot.cover_loaded = false;
+    }
+  }
+  StartAnimation();
 }
 
 void GameDashboard::SetEmptyText(const wxString& text) {
@@ -661,10 +761,27 @@ bool GameDashboard::LoadNextCover() {
         job->title_id = slot.item.title_id;
         job->version = slot.item.version;
         job->path = slot.item.path;
+        job->cover_cache = cover_cache_;
+        job->may_download = cover_auto_download_ &&
+                            !covers_fetching_.count(slot.item.title_id);
         RunInBackground([this, job]() {
           job->details = LoadGameDetails(job->path);
-          if (!job->details.cover_path.empty()) {
-            wxImage image = DecodeImageFile(job->details.cover_path);
+          std::filesystem::path cover_path = job->details.cover_path;
+          if (cover_path.empty() && !job->cover_cache.empty() &&
+              ui::CanDownloadCover(job->title_id)) {
+            std::error_code ec;
+            auto downloaded =
+                DownloadedCoverPath(job->cover_cache, job->title_id);
+            if (std::filesystem::is_regular_file(downloaded, ec)) {
+              cover_path = std::move(downloaded);
+            } else {
+              job->wants_download =
+                  job->may_download &&
+                  !CoverRecentlyMissing(job->cover_cache, job->title_id);
+            }
+          }
+          if (!cover_path.empty()) {
+            wxImage image = CoverFront(DecodeImageFile(cover_path));
             if (image.IsOk() && image.GetHeight() > 0) {
               const int h = std::min(kCoverWorkHeight, image.GetHeight());
               const int w =
@@ -697,10 +814,15 @@ void GameDashboard::OnCoverDecoded(const std::shared_ptr<DecodedCover>& job) {
     }
     slot.cover_loaded = true;
     EnsureDetails(slot, &job->details);
+    if (job->wants_download && cover_auto_download_) {
+      FetchCover(job->title_id, cover_choice_[job->title_id]);
+    }
     const wxImage cover = job->cover.ToImage();
     if (cover.IsOk()) {
       slot.cover = wxBitmap(cover);
       slot.reflection = wxBitmap(job->reflection.ToImage());
+    } else if (slot.cover.IsOk()) {
+      // Art shown before (a download being replaced): keep it.
     } else {
       slot.cover = MakeFallbackCover(slot);
       slot.reflection = wxBitmap(MakeReflection(slot.cover.ConvertToImage()));

@@ -1035,6 +1035,12 @@ msgstr "Remover disco"
 msgid "Remove from list"
 msgstr "Remover da lista"
 
+msgid "Download cover"
+msgstr "Baixar capa"
+
+msgid "Download another cover"
+msgstr "Baixar outra capa"
+
 #: src/xenia/ui/game_config_dialog_wx.cc:346
 msgid "Remove this override"
 msgstr "Remover esta substituição"

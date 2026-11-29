@@ -72,6 +72,11 @@ DEFINE_bool(library_dashboard, true,
             "turn over to show details, with the player's avatar) instead of "
             "the card grid.",
             "UI");
+DEFINE_bool(dashboard_download_covers, true,
+            "Download box art for games that have no cover file of their own, "
+            "from XboxUnity and the Xbox 360 marketplace like Aurora does. "
+            "Kept under kixenia/covers in the storage folder.",
+            "UI");
 
 namespace xe {
 namespace app {
@@ -749,6 +754,19 @@ void GameListPanel::OnItemContextMenu(int index) {
     menu.AppendSeparator();
   }
 
+  bool has_download = false;
+  if (dashboard_mode_ && dashboard_->CanDownloadCover(index, &has_download)) {
+    auto* cover = menu.Append(wxID_ANY, has_download
+                                            ? _("Download another cover")
+                                            : _("Download cover"));
+    menu.Bind(
+        wxEVT_MENU,
+        [this, index](wxCommandEvent&) {
+          dashboard_->DownloadAnotherCover(index);
+        },
+        cover->GetId());
+  }
+
   auto* remove = menu.Append(wxID_ANY, _("Remove from list"));
   menu.Bind(
       wxEVT_MENU,
@@ -1068,6 +1086,12 @@ void GameListPanel::ShowActiveView() {
 }
 
 void GameListPanel::PopulateDashboard() {
+  if (auto* emulator =
+          emulator_window_ ? emulator_window_->emulator() : nullptr) {
+    dashboard_->SetCoverDownloads(
+        emulator->storage_root() / "kixenia" / "covers",
+        cvars::dashboard_download_covers);
+  }
   std::vector<ui::GameDashboard::Item> items;
   items.reserve(visible_indices_.size());
   auto* library = emulator_window_ ? emulator_window_->game_library() : nullptr;

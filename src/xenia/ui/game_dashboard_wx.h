@@ -11,6 +11,7 @@
 #define XENIA_UI_GAME_DASHBOARD_WX_H_
 
 #include <array>
+#include <atomic>
 #include <chrono>
 #include <condition_variable>
 #include <cstdint>
@@ -21,6 +22,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <set>
 #include <thread>
 #include <vector>
 
@@ -111,6 +113,17 @@ class GameDashboard : public wxWindow {
   // What the carousel says when it has no cards (no games, or none that
   // match a search).
   void SetEmptyText(const wxString& text);
+
+  // Where box art downloaded for games without a cover file is kept, and
+  // whether to download it on its own when a card comes into view.
+  void SetCoverDownloads(const std::filesystem::path& cache_dir,
+                         bool automatic);
+  // Whether card |index| shows art that came, or could come, from the
+  // network (it has no cover file of its own), and whether it has some yet.
+  bool CanDownloadCover(int index, bool* has_download = nullptr) const;
+  // Fetches the next cover in the sources' list for card |index|, replacing
+  // the one it shows.
+  void DownloadAnotherCover(int index);
 
   void SetPlayer(const wxString& name, const AvatarStyle& style);
   // The profile's console avatar, drawn in place of the dashboard's own
@@ -215,6 +228,10 @@ class GameDashboard : public wxWindow {
   void UpdateBackgroundArt();
   // Runs |job| on the worker thread; it reports back with CallAfter.
   void RunInBackground(std::function<void()> job);
+  // Queues the download of cover |choice| of |title_id|; one at a time per
+  // title.
+  void FetchCover(uint32_t title_id, int choice);
+  void OnCoverFetched(uint32_t title_id, bool saved);
   wxBitmap MakeFallbackCover(const Slot& slot) const;
 
   void DrawBackground(wxGraphicsContext* gc, const wxSize& size) const;
@@ -297,12 +314,32 @@ class GameDashboard : public wxWindow {
 
   wxTimer timer_;
 
+  // Runs queued jobs one at a time on a thread of its own.
+  class JobThread {
+   public:
+    JobThread();
+    ~JobThread() { Stop(); }
+    void Post(std::function<void()> job);
+    // Drops what is queued and waits for the running job.
+    void Stop();
+
+   private:
+    std::thread thread_;
+    std::mutex mutex_;
+    std::condition_variable cv_;
+    std::deque<std::function<void()>> jobs_;
+    bool stop_ = false;
+  };
   // Decodes covers and backgrounds off the UI thread.
-  std::thread worker_;
-  std::mutex worker_mutex_;
-  std::condition_variable worker_cv_;
-  std::deque<std::function<void()>> worker_jobs_;
-  bool worker_stop_ = false;
+  JobThread worker_;
+  // Downloads covers, slow enough to keep apart from the decoding.
+  JobThread fetcher_;
+  std::atomic<bool> fetch_cancel_ = false;
+  std::filesystem::path cover_cache_;
+  bool cover_auto_download_ = false;
+  // Titles being downloaded, and which cover of the list each one shows.
+  std::set<uint32_t> covers_fetching_;
+  std::map<uint32_t, int> cover_choice_;
 
   std::function<void()> selection_changed_cb_;
   std::function<void(int)> activated_cb_;

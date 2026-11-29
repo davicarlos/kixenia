@@ -22,16 +22,22 @@ if(_ui_exclude AND _ui_srcs)
   set_target_properties(xenia-ui PROPERTIES SOURCES "${_ui_srcs}")
 endif()
 target_link_libraries(xenia-ui PUBLIC xenia-base)
+# cover_download.cc reads XboxUnity's JSON.
+target_include_directories(xenia-ui PRIVATE
+    "${PROJECT_SOURCE_DIR}/third_party/rapidjson/include")
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Android")
   target_link_libraries(xenia-ui PUBLIC xe-wxWidgets)
 endif()
 if(WIN32)
-  target_link_libraries(xenia-ui PRIVATE dxgi)
+  # winhttp: http_fetch_win.cc.
+  target_link_libraries(xenia-ui PRIVATE dxgi winhttp)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   # xcb / X11 / X11-xcb: Vulkan surface creation in window_wx.cc.
   # fontconfig: imgui_drawer.cc font lookup.
   # GTK3: XCB handle extraction in window_wx.cc (gtk_widget_realize, etc.).
-  target_link_libraries(xenia-ui PRIVATE xcb X11 X11-xcb fontconfig ${GTK3_LIBRARIES})
+  # dl: http_fetch_posix.cc loads libcurl at run time.
+  target_link_libraries(xenia-ui PRIVATE xcb X11 X11-xcb fontconfig ${GTK3_LIBRARIES}
+                        ${CMAKE_DL_LIBS})
 elseif(APPLE)
   # xe_platform_sources globs *.cc only; .mm sources need explicit listing.
   target_sources(xenia-ui PRIVATE
