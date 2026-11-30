@@ -12,7 +12,7 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:55
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:56
 msgid "   %zu already installed"
 msgstr "   već instalirano: %zu"
 
@@ -28,7 +28,7 @@ msgstr " — %s (%08X)"
 msgid "%d degrees"
 msgstr "%d stupnjeva"
 
-#: src/xenia/app/emulator_window.cc:2442
+#: src/xenia/app/emulator_window.cc:2443
 msgid "%s (Slot %d)"
 msgstr "%s (utor %d)"
 
@@ -52,80 +52,80 @@ msgstr "%s pripada drugom izdanju ove igre."
 msgid "%s is not a content package."
 msgstr "%s nije paket sadržaja."
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:52
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:53
 msgid "%zu directories scanned   %zu files probed   %zu games found"
 msgstr ""
 "pretraženih mapa: %zu   provjerenih datoteka: %zu   pronađenih igara: %zu"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1694
+#: src/xenia/ui/game_dashboard_wx.cc:1718
 msgid "%zu of %zu earned"
 msgstr "Osvojeno %zu od %zu"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1803
+#: src/xenia/ui/game_dashboard_wx.cc:1827
 msgid "%zu of %zu unlocked"
 msgstr "Otključano %zu od %zu"
 
-#: src/xenia/app/emulator_window.cc:1126
+#: src/xenia/app/emulator_window.cc:1127
 msgid "&About..."
 msgstr "O progr&amu…"
 
-#: src/xenia/app/emulator_window.cc:1019
+#: src/xenia/app/emulator_window.cc:1020
 msgid "&Add Games..."
 msgstr "&Dodaj igre..."
 
-#: src/xenia/app/emulator_window.cc:1089
+#: src/xenia/app/emulator_window.cc:1090
 msgid "&Audio"
 msgstr "&Zvuk"
 
-#: src/xenia/app/emulator_window.cc:1049
+#: src/xenia/app/emulator_window.cc:1050
 msgid "&Configuration"
 msgstr "Konfigura&cija"
 
-#: src/xenia/app/emulator_window.cc:1011
+#: src/xenia/app/emulator_window.cc:1012
 msgid "&File"
 msgstr "&Datoteka"
 
-#: src/xenia/app/emulator_window.cc:1115
+#: src/xenia/app/emulator_window.cc:1116
 msgid "&Help"
 msgstr "Po&moć"
 
-#: src/xenia/app/emulator_window.cc:1108
+#: src/xenia/app/emulator_window.cc:1109
 msgid "&Install Content..."
 msgstr "&Instaliraj sadržaj…"
 
-#: src/xenia/app/emulator_window.cc:1051
+#: src/xenia/app/emulator_window.cc:1052
 msgid "&Main"
 msgstr "&Glavno"
 
-#: src/xenia/app/emulator_window.cc:1014
+#: src/xenia/app/emulator_window.cc:1015
 msgid "&Open..."
 msgstr "&Otvori…"
 
-#: src/xenia/app/emulator_window.cc:1041
+#: src/xenia/app/emulator_window.cc:1042
 msgid "&Profile"
 msgstr "&Profil"
 
-#: src/xenia/app/emulator_window.cc:1024
+#: src/xenia/app/emulator_window.cc:1025
 msgid "&Stop Game"
 msgstr "Zau&stavi igru"
 
-#: src/xenia/app/emulator_window.cc:1105
+#: src/xenia/app/emulator_window.cc:1106
 msgid "&Tools"
 msgstr "Ala&ti"
 
-#: src/xenia/app/emulator_window.cc:1078
+#: src/xenia/app/emulator_window.cc:1079
 msgid "&View"
 msgstr "P&rikaz"
 
-#: src/xenia/app/emulator_window.cc:1092
+#: src/xenia/app/emulator_window.cc:1093
 msgid "&Volume"
 msgstr "&Glasnoća"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1969
+#: src/xenia/ui/game_list_panel_wx.cc:2027
 msgid "(%zu discs)"
 msgstr "(broj diskova: %zu)"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:62
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:63
 msgid "(unknown title)"
 msgstr "(nepoznat naslov)"
 
@@ -141,17 +141,17 @@ msgstr "50 Hz"
 msgid "60Hz"
 msgstr "60 Hz"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1223
+#: src/xenia/ui/console_avatar_editor_wx.cc:1470
 msgid ""
 "A new avatar replaces this one, with its body type, clothes and colours. Nothing is saved until you choose \"Save and exit\". Go on?"
 msgstr ""
 "Novi avatar zamijenit će ovaj, zajedno s tipom tijela, odjećom i bojama. Ništa se ne sprema dok ne odaberete \"Spremi i izađi\". Nastaviti?"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1780
+#: src/xenia/ui/console_avatar_editor_wx.cc:2028
 msgid "A to keep it, B to go back"
 msgstr "A za zadržavanje, B za povratak"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1905
+#: src/xenia/ui/game_dashboard_wx.cc:1929
 msgid "About"
 msgstr "O aplikaciji"
 
@@ -163,8 +163,8 @@ msgstr "Upravljanje gasom"
 msgid "Accelerometer: x %d  y %d  z %d"
 msgstr "Akcelerometar: x %d  y %d  z %d"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:562
-#: src/xenia/ui/console_avatar_editor_wx.cc:564
+#: src/xenia/ui/console_avatar_editor_wx.cc:568
+#: src/xenia/ui/console_avatar_editor_wx.cc:570
 msgid "Accessories"
 msgstr "Dodaci"
 
@@ -176,14 +176,14 @@ msgstr "Dodatak"
 msgid "Accessory colour"
 msgstr "Boja dodatka"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1652
-#: src/xenia/ui/game_dashboard_wx.cc:1802
-#: src/xenia/ui/game_dashboard_wx.cc:1885
+#: src/xenia/ui/game_dashboard_wx.cc:1676
+#: src/xenia/ui/game_dashboard_wx.cc:1826
+#: src/xenia/ui/game_dashboard_wx.cc:1909
 #: src/xenia/ui/game_info_panel_wx.cc:437
 msgid "Achievements"
 msgstr "Postignuća"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1220
+#: src/xenia/ui/game_list_panel_wx.cc:1246
 msgid "Achievements to unlock"
 msgstr "Postignuća za otključavanje"
 
@@ -191,7 +191,7 @@ msgstr "Postignuća za otključavanje"
 msgid "Action Games Settings"
 msgstr "Postavke akcijskih igara"
 
-#: src/xenia/app/emulator_window.cc:2975
+#: src/xenia/app/emulator_window.cc:2976
 msgid "Add Games"
 msgstr "Dodaj igre"
 
@@ -200,7 +200,7 @@ msgstr "Dodaj igre"
 msgid "Add Override"
 msgstr "Dodaj zamjenu"
 
-#: src/xenia/app/emulator_window.cc:2976
+#: src/xenia/app/emulator_window.cc:2977
 msgid "Add games"
 msgstr "Dodaj igre"
 
@@ -223,13 +223,13 @@ msgstr "Albanija"
 msgid "Algeria"
 msgstr "Alžir"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1217
+#: src/xenia/ui/game_list_panel_wx.cc:1243
 #: src/xenia/ui/quick_settings_dialog_wx.cc:313
 msgid "All"
 msgstr "Sve"
 
-#: src/xenia/app/emulator_window.cc:1891
-#: src/xenia/app/emulator_window.cc:2259
+#: src/xenia/app/emulator_window.cc:1892
+#: src/xenia/app/emulator_window.cc:2260
 #: src/xenia/ui/file_picker_wx.cc:59
 msgid "All Files"
 msgstr "Sve datoteke"
@@ -242,11 +242,11 @@ msgstr "Sve datoteke (*.*)|*.*"
 msgid "All cvars are already overridden."
 msgstr "Sve cvar varijable već imaju zamjenu."
 
-#: src/xenia/app/emulator_window.cc:446
+#: src/xenia/app/emulator_window.cc:447
 msgid "Alternate Guitar"
 msgstr "Alternativna gitara"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:650
+#: src/xenia/ui/console_avatar_editor_wx.cc:660
 msgid "Another colour..."
 msgstr "Druga boja…"
 
@@ -255,17 +255,21 @@ msgstr "Druga boja…"
 msgid "Anti-Aliasing"
 msgstr "Zaglađivanje rubova"
 
-#: src/xenia/app/emulator_window.cc:452
+#: src/xenia/app/emulator_window.cc:453
 msgid "Arcade Pad"
 msgstr "Arcade pad"
 
-#: src/xenia/app/emulator_window.cc:438
+#: src/xenia/app/emulator_window.cc:439
 msgid "Arcade Stick"
 msgstr "Arcade stick"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:186
 msgid "Arched"
 msgstr "Zaobljene"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:895
+msgid "Are you sure you want to delete this outfit?"
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:45
 #: src/xenia/ui/profile_editor_dialog_wx.cc:68
@@ -281,7 +285,7 @@ msgstr "Armenija"
 msgid "Assigned to slot: {}"
 msgstr "Dodijeljeno utoru: {}"
 
-#: src/xenia/app/emulator_window.cc:1717
+#: src/xenia/app/emulator_window.cc:1718
 #: src/xenia/ui/imgui_audio_dialog.cc:60
 msgid "Audio"
 msgstr "Zvuk"
@@ -296,7 +300,7 @@ msgstr "Australija"
 msgid "Austria"
 msgstr "Austrija"
 
-#: src/xenia/app/emulator_window.cc:2746
+#: src/xenia/app/emulator_window.cc:2747
 msgid "Auto (%s)"
 msgstr "Automatski (%s)"
 
@@ -312,41 +316,41 @@ msgstr "Automatsko centriranje"
 msgid "Automatic"
 msgstr "Automatski"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:496
-#: src/xenia/ui/console_avatar_editor_wx.cc:1179
-#: src/xenia/ui/console_avatar_editor_wx.cc:1216
-#: src/xenia/ui/console_avatar_editor_wx.cc:1277
-#: src/xenia/ui/console_avatar_editor_wx.cc:1283
-#: src/xenia/ui/game_dashboard_wx.cc:2093
-#: src/xenia/ui/game_list_panel_wx.cc:1762
-#: src/xenia/ui/game_list_panel_wx.cc:1780
-#: src/xenia/ui/game_list_panel_wx.cc:1879
+#: src/xenia/ui/console_avatar_editor_wx.cc:502
+#: src/xenia/ui/console_avatar_editor_wx.cc:1426
+#: src/xenia/ui/console_avatar_editor_wx.cc:1463
+#: src/xenia/ui/console_avatar_editor_wx.cc:1524
+#: src/xenia/ui/console_avatar_editor_wx.cc:1530
+#: src/xenia/ui/game_dashboard_wx.cc:2117
+#: src/xenia/ui/game_list_panel_wx.cc:1788
+#: src/xenia/ui/game_list_panel_wx.cc:1806
+#: src/xenia/ui/game_list_panel_wx.cc:1931
 msgid "Avatar"
 msgstr "Avatar"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1636
-#: src/xenia/ui/game_list_panel_wx.cc:1647
-#: src/xenia/ui/game_list_panel_wx.cc:1653
-#: src/xenia/ui/game_list_panel_wx.cc:1659
+#: src/xenia/ui/game_list_panel_wx.cc:1662
+#: src/xenia/ui/game_list_panel_wx.cc:1673
+#: src/xenia/ui/game_list_panel_wx.cc:1679
+#: src/xenia/ui/game_list_panel_wx.cc:1685
 msgid "Avatar award"
 msgstr "Nagrada za avatar"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:573
-#: src/xenia/ui/console_avatar_editor_wx.cc:718
-#: src/xenia/ui/game_dashboard_wx.cc:1655
-#: src/xenia/ui/game_dashboard_wx.cc:1693
+#: src/xenia/ui/console_avatar_editor_wx.cc:583
+#: src/xenia/ui/console_avatar_editor_wx.cc:728
+#: src/xenia/ui/game_dashboard_wx.cc:1679
+#: src/xenia/ui/game_dashboard_wx.cc:1717
 msgid "Avatar awards"
 msgstr "Nagrade za avatar"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2092
+#: src/xenia/ui/console_avatar_editor_wx.cc:2344
 msgid "Avatar editor"
 msgstr "Uređivač avatara"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2093
+#: src/xenia/ui/console_avatar_editor_wx.cc:2345
 msgid "Avatar editor - %s"
 msgstr "Uređivač avatara — %s"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1965
+#: src/xenia/ui/game_dashboard_wx.cc:1989
 msgid "Awards"
 msgstr "Nagrade"
 
@@ -355,11 +359,11 @@ msgstr "Nagrade"
 msgid "Azerbaijan"
 msgstr "Azerbajdžan"
 
-#: src/xenia/app/emulator_window.cc:502
+#: src/xenia/app/emulator_window.cc:503
 msgid "BSD 3-Clause License"
 msgstr "licencijom BSD 3-Clause"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2013
+#: src/xenia/ui/console_avatar_editor_wx.cc:2262
 msgid "Back"
 msgstr "Natrag"
 
@@ -372,7 +376,7 @@ msgstr "Bahrein"
 msgid "Bald"
 msgstr "Ćelav"
 
-#: src/xenia/app/emulator_window.cc:448
+#: src/xenia/app/emulator_window.cc:449
 msgid "Bass Guitar"
 msgstr "Bas-gitara"
 
@@ -420,8 +424,8 @@ msgstr "Tijelo"
 msgid "Body Profile - {}"
 msgstr "Tjelesni profil — {}"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:531
-#: src/xenia/ui/console_avatar_editor_wx.cc:694
+#: src/xenia/ui/console_avatar_editor_wx.cc:537
+#: src/xenia/ui/console_avatar_editor_wx.cc:704
 msgid "Body size"
 msgstr "Veličina tijela"
 
@@ -434,7 +438,7 @@ msgstr "Bolivija"
 msgid "Boots"
 msgstr "Čizme"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1755
+#: src/xenia/ui/game_dashboard_wx.cc:1779
 msgid "Both"
 msgstr "Oboje"
 
@@ -446,7 +450,7 @@ msgstr "Dolje"
 msgid "Bottom colour"
 msgstr "Boja donjeg dijela"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:560
+#: src/xenia/ui/console_avatar_editor_wx.cc:566
 msgid "Bottoms"
 msgstr "Donji dijelovi"
 
@@ -454,7 +458,7 @@ msgstr "Donji dijelovi"
 msgid "Brake Control"
 msgstr "Upravljanje kočnicom"
 
-#: src/xenia/app/emulator_window.cc:497
+#: src/xenia/app/emulator_window.cc:498
 msgid ""
 "Branch: %s\n"
 "Commit: %s\n"
@@ -469,7 +473,7 @@ msgstr ""
 msgid "Brazil"
 msgstr "Brazil"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:765
+#: src/xenia/ui/console_avatar_editor_wx.cc:927
 msgid "Brightness"
 msgstr "Svjetlina"
 
@@ -481,7 +485,7 @@ msgstr "Široke"
 msgid "Brown"
 msgstr "Smeđa"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2095
+#: src/xenia/ui/game_dashboard_wx.cc:2119
 msgid "Browse"
 msgstr "Pregledaj"
 
@@ -518,7 +522,7 @@ msgstr "Tipka"
 msgid "Button nose"
 msgstr "Mali nos"
 
-#: src/xenia/app/emulator_window.cc:1100
+#: src/xenia/app/emulator_window.cc:1101
 msgid "C&ontrollers"
 msgstr "&Kontroleri"
 
@@ -552,18 +556,18 @@ msgstr "Canary"
 #: src/xenia/kernel/xam/ui/signin_ui.cc:230
 #: src/xenia/kernel/xam/xam_ui.cc:342
 #: src/xenia/kernel/xam/xam_ui.cc:633
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:192
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:193
 #: src/xenia/ui/install_progress_dialog_wx.cc:123
 #: src/xenia/ui/profile_editor_dialog_wx.cc:515
 #: src/xenia/ui/quick_settings_dialog_wx.cc:409
 msgid "Cancel"
 msgstr "Odustani"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:430
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:431
 msgid "Cancelled."
 msgstr "Otkazano."
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:463
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:464
 #: src/xenia/ui/install_progress_dialog_wx.cc:244
 msgid "Cancelling..."
 msgstr "Otkazivanje…"
@@ -576,7 +580,7 @@ msgstr "Šilterica"
 msgid "Capped"
 msgstr "Ograničeno"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2097
+#: src/xenia/ui/game_dashboard_wx.cc:2121
 msgid "Categories"
 msgstr "Kategorije"
 
@@ -595,7 +599,7 @@ msgstr "Promjena gamertaga trenutačno nije implementirana."
 msgid "Chile"
 msgstr "Čile"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:528
+#: src/xenia/ui/console_avatar_editor_wx.cc:534
 msgid "Chin"
 msgstr "Brada"
 
@@ -604,13 +608,13 @@ msgstr "Brada"
 msgid "China"
 msgstr "Kina"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2012
+#: src/xenia/ui/console_avatar_editor_wx.cc:2261
 msgid "Choose"
 msgstr "Odaberi"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:488
-#: src/xenia/ui/console_avatar_editor_wx.cc:1226
-#: src/xenia/ui/console_avatar_editor_wx.cc:1231
+#: src/xenia/ui/console_avatar_editor_wx.cc:494
+#: src/xenia/ui/console_avatar_editor_wx.cc:1473
+#: src/xenia/ui/console_avatar_editor_wx.cc:1478
 msgid "Choose a new avatar"
 msgstr "Odaberi novi avatar"
 
@@ -618,13 +622,13 @@ msgstr "Odaberi novi avatar"
 msgid "Clear Icon"
 msgstr "Ukloni ikonu"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2217
+#: src/xenia/ui/game_dashboard_wx.cc:2242
 msgid "Click to customize"
 msgstr "Kliknite za prilagodbu"
 
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:446
 #: src/xenia/ui/advanced_settings_dialog_wx.cc:228
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:205
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:206
 #: src/xenia/ui/install_progress_dialog_wx.cc:127
 msgid "Close"
 msgstr "Zatvori"
@@ -650,8 +654,8 @@ msgstr "Kolumbija"
 msgid "Color"
 msgstr "Boja"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:532
-#: src/xenia/ui/console_avatar_editor_wx.cc:536
+#: src/xenia/ui/console_avatar_editor_wx.cc:538
+#: src/xenia/ui/console_avatar_editor_wx.cc:542
 msgid "Colours"
 msgstr "Boje"
 
@@ -692,7 +696,7 @@ msgstr "Vrsta sadržaja: %s"
 msgid "Control Sensitivity"
 msgstr "Osjetljivost upravljanja"
 
-#: src/xenia/app/emulator_window.cc:3100
+#: src/xenia/app/emulator_window.cc:3101
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:557
 msgid "Controller Vibration"
 msgstr "Vibracija kontrolera"
@@ -710,10 +714,18 @@ msgstr "Kostarika"
 msgid "Could not decode the selected image."
 msgstr "Odabranu sliku nije moguće dekodirati."
 
-#: src/xenia/ui/game_list_panel_wx.cc:1762
-#: src/xenia/ui/game_list_panel_wx.cc:1879
+#: src/xenia/ui/console_avatar_editor_wx.cc:900
+msgid "Could not delete the outfit."
+msgstr ""
+
+#: src/xenia/ui/game_list_panel_wx.cc:1788
+#: src/xenia/ui/game_list_panel_wx.cc:1931
 msgid "Could not save the avatar."
 msgstr "Spremanje avatara nije uspjelo."
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:849
+msgid "Could not save the outfit."
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:501
 #: src/xenia/ui/profile_editor_dialog_wx.cc:449
@@ -733,19 +745,19 @@ msgstr "Stvori"
 msgid "Create Profile"
 msgstr "Stvori profil"
 
-#: src/xenia/app/emulator_window.cc:2520
+#: src/xenia/app/emulator_window.cc:2521
 msgid "Create new..."
 msgstr "Stvori novi…"
 
-#: src/xenia/app/emulator_window.cc:2524
-#: src/xenia/app/emulator_window.cc:2536
-#: src/xenia/app/emulator_window.cc:2923
-#: src/xenia/app/emulator_window.cc:2930
-#: src/xenia/app/emulator_window.cc:2942
+#: src/xenia/app/emulator_window.cc:2525
+#: src/xenia/app/emulator_window.cc:2537
+#: src/xenia/app/emulator_window.cc:2924
+#: src/xenia/app/emulator_window.cc:2931
+#: src/xenia/app/emulator_window.cc:2943
 msgid "Create profile"
 msgstr "Stvori profil"
 
-#: src/xenia/app/emulator_window.cc:2922
+#: src/xenia/app/emulator_window.cc:2923
 msgid "Create profile && migrate data"
 msgstr "Stvori profil i prenesi podatke"
 
@@ -783,30 +795,35 @@ msgid ""
 msgstr ""
 "D3D12SDKLayers.dll nije pronađen, potreban za Direct3D 12 sloj za otklanjanje pogrešaka. Preuzeti sada (~35 MB) i ponovno pokrenuti?"
 
-#: src/xenia/app/emulator_window.cc:442
+#: src/xenia/app/emulator_window.cc:443
 msgid "Dance Pad"
 msgstr "Plesna podloga"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1292
+#: src/xenia/ui/game_list_panel_wx.cc:1318
 msgid "Dashboard"
 msgstr "Nadzorna ploča"
 
-#: src/xenia/ui/game_list_panel_wx.cc:982
+#: src/xenia/ui/game_list_panel_wx.cc:1002
 msgid "Dashboard background"
 msgstr "Pozadina nadzorne ploče"
 
-#: src/xenia/app/emulator_window.cc:2958
+#: src/xenia/app/emulator_window.cc:2959
 msgid "Data migration"
 msgstr "Prijenos podataka"
 
-#: src/xenia/app/emulator_window.cc:1709
+#: src/xenia/app/emulator_window.cc:1710
 msgid "Debug Settings"
 msgstr "Postavke otklanjanja pogrešaka"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:294
-#: src/xenia/ui/game_list_panel_wx.cc:897
+#: src/xenia/ui/game_list_panel_wx.cc:917
 msgid "Default"
 msgstr "Zadano"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:867
+#: src/xenia/ui/console_avatar_editor_wx.cc:896
+msgid "Delete outfit"
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/title_info_ui.cc:170
 msgid "Delete title"
@@ -821,12 +838,12 @@ msgstr "Danska"
 msgid "Depth"
 msgstr "Dubina"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2092
+#: src/xenia/ui/game_dashboard_wx.cc:2116
 #: src/xenia/ui/game_info_panel_wx.cc:445
 msgid "Details"
 msgstr "Pojedinosti"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1641
+#: src/xenia/ui/game_dashboard_wx.cc:1665
 msgid "Developer"
 msgstr "Razvojni programer"
 
@@ -842,15 +859,15 @@ msgstr "Težina"
 msgid "Disabled"
 msgstr "Isključeno"
 
-#: src/xenia/ui/game_list_panel_wx.cc:789
+#: src/xenia/ui/game_list_panel_wx.cc:809
 msgid "Disc %zu"
 msgstr "Disk %zu"
 
-#: src/xenia/app/emulator_window.cc:1888
+#: src/xenia/app/emulator_window.cc:1889
 msgid "Disc Archive (*.zar)"
 msgstr "Arhiva diska (*.zar)"
 
-#: src/xenia/app/emulator_window.cc:1887
+#: src/xenia/app/emulator_window.cc:1888
 msgid "Disc Image (*.iso)"
 msgstr "Slika diska (*.iso)"
 
@@ -858,7 +875,7 @@ msgstr "Slika diska (*.iso)"
 msgid "Disc Read Error"
 msgstr "Pogreška čitanja diska"
 
-#: src/xenia/app/emulator_window.cc:833
+#: src/xenia/app/emulator_window.cc:834
 #: src/xenia/kernel/xam/ui/disc_swap_ui.cc:131
 msgid "Disc {}"
 msgstr "Disk {}"
@@ -872,7 +889,7 @@ msgstr "Odbaci promjene"
 msgid "Discard all unsaved changes?"
 msgstr "Odbaciti sve nespremljene promjene?"
 
-#: src/xenia/app/emulator_window.cc:2716
+#: src/xenia/app/emulator_window.cc:2717
 msgid "Disconnect"
 msgstr "Odspoji"
 
@@ -880,7 +897,7 @@ msgstr "Odspoji"
 msgid "Discord Rich Presence:"
 msgstr "Discord Rich Presence:"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1645
+#: src/xenia/ui/game_dashboard_wx.cc:1669
 msgid "Discs"
 msgstr "Diskovi"
 
@@ -897,12 +914,16 @@ msgstr "Prikaz"
 msgid "Dithering"
 msgstr "Dithering"
 
+#: src/xenia/ui/console_avatar_editor_wx.cc:861
+msgid "Do you want to wear this outfit, or delete it?"
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:67
 #: src/xenia/ui/profile_editor_dialog_wx.cc:90
 msgid "Dominican Republic"
 msgstr "Dominikanska Republika"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2216
+#: src/xenia/ui/game_dashboard_wx.cc:2241
 msgid "Double-click to edit"
 msgstr "Dvaput kliknite za uređivanje"
 
@@ -910,11 +931,11 @@ msgstr "Dvaput kliknite za uređivanje"
 msgid "Down"
 msgstr "Dolje"
 
-#: src/xenia/ui/game_list_panel_wx.cc:814
+#: src/xenia/ui/game_list_panel_wx.cc:834
 msgid "Download another cover"
 msgstr "Preuzmi drugi omot"
 
-#: src/xenia/ui/game_list_panel_wx.cc:815
+#: src/xenia/ui/game_list_panel_wx.cc:835
 msgid "Download cover"
 msgstr "Preuzmi omot"
 
@@ -928,27 +949,27 @@ msgstr ""
 msgid "Drag to turn"
 msgstr "Povucite za okretanje"
 
-#: src/xenia/app/emulator_window.cc:450
+#: src/xenia/app/emulator_window.cc:451
 msgid "Drum Kit"
 msgstr "Bubnjevi"
 
-#: src/xenia/app/emulator_window.cc:1034
+#: src/xenia/app/emulator_window.cc:1035
 msgid "E&xit"
 msgstr "&Izlaz"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1762
+#: src/xenia/ui/game_dashboard_wx.cc:1786
 msgid "Earned"
 msgstr "Osvojeno"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1763
+#: src/xenia/ui/game_dashboard_wx.cc:1787
 msgid "Earned on %s"
 msgstr "Osvojeno %s"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:569
+#: src/xenia/ui/console_avatar_editor_wx.cc:575
 msgid "Earrings"
 msgstr "Naušnice"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:530
+#: src/xenia/ui/console_avatar_editor_wx.cc:536
 msgid "Ears"
 msgstr "Uši"
 
@@ -961,7 +982,7 @@ msgstr "Lako"
 msgid "Ecuador"
 msgstr "Ekvador"
 
-#: src/xenia/app/emulator_window.cc:2500
+#: src/xenia/app/emulator_window.cc:2501
 msgid "Edit..."
 msgstr "Uredi…"
 
@@ -1012,8 +1033,12 @@ msgstr "Unesite pristupni kod"
 msgid "Enter a name for this version:"
 msgstr "Unesite naziv za ovo izdanje:"
 
-#: src/xenia/app/emulator_window.cc:2523
-#: src/xenia/app/emulator_window.cc:2929
+#: src/xenia/ui/console_avatar_editor_wx.cc:834
+msgid "Enter a name for your outfit."
+msgstr ""
+
+#: src/xenia/app/emulator_window.cc:2524
+#: src/xenia/app/emulator_window.cc:2930
 msgid "Enter gamertag for new profile:"
 msgstr "Unesite gamertag za novi profil:"
 
@@ -1030,11 +1055,11 @@ msgstr "Pogreška: %s"
 msgid "Estonia"
 msgstr "Estonija"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2013
+#: src/xenia/ui/console_avatar_editor_wx.cc:2262
 msgid "Exit"
 msgstr "Izlaz"
 
-#: src/xenia/app/emulator_window.cc:1681
+#: src/xenia/app/emulator_window.cc:1682
 msgid "Exit Fullscreen"
 msgstr "Izađi iz cijelog zaslona"
 
@@ -1042,28 +1067,28 @@ msgstr "Izađi iz cijelog zaslona"
 msgid "Eye colour"
 msgstr "Boja očiju"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:543
+#: src/xenia/ui/console_avatar_editor_wx.cc:549
 msgid "Eye shadow"
 msgstr "Sjenilo"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:272
-#: src/xenia/ui/console_avatar_editor_wx.cc:522
-#: src/xenia/ui/console_avatar_editor_wx.cc:540
+#: src/xenia/ui/console_avatar_editor_wx.cc:528
+#: src/xenia/ui/console_avatar_editor_wx.cc:546
 msgid "Eyebrows"
 msgstr "Obrve"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:269
-#: src/xenia/ui/console_avatar_editor_wx.cc:521
-#: src/xenia/ui/console_avatar_editor_wx.cc:539
+#: src/xenia/ui/console_avatar_editor_wx.cc:527
+#: src/xenia/ui/console_avatar_editor_wx.cc:545
 msgid "Eyes"
 msgstr "Oči"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:518
-#: src/xenia/ui/console_avatar_editor_wx.cc:520
+#: src/xenia/ui/console_avatar_editor_wx.cc:524
+#: src/xenia/ui/console_avatar_editor_wx.cc:526
 msgid "Eyes and eyebrows"
 msgstr "Oči i obrve"
 
-#: src/xenia/app/emulator_window.cc:1118
+#: src/xenia/app/emulator_window.cc:1119
 msgid "FA&Q..."
 msgstr "FA&Q…"
 
@@ -1081,8 +1106,8 @@ msgid "FXAA Extreme"
 msgstr "FXAA Extreme"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:290
-#: src/xenia/ui/console_avatar_editor_wx.cc:511
-#: src/xenia/ui/console_avatar_editor_wx.cc:513
+#: src/xenia/ui/console_avatar_editor_wx.cc:517
+#: src/xenia/ui/console_avatar_editor_wx.cc:519
 msgid "Face"
 msgstr "Lice"
 
@@ -1090,14 +1115,14 @@ msgstr "Lice"
 msgid "Face shape"
 msgstr "Oblik lica"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:515
-#: src/xenia/ui/console_avatar_editor_wx.cc:547
+#: src/xenia/ui/console_avatar_editor_wx.cc:521
+#: src/xenia/ui/console_avatar_editor_wx.cc:553
 msgid "Facial features"
 msgstr "Crte lica"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:277
-#: src/xenia/ui/console_avatar_editor_wx.cc:514
-#: src/xenia/ui/console_avatar_editor_wx.cc:545
+#: src/xenia/ui/console_avatar_editor_wx.cc:520
+#: src/xenia/ui/console_avatar_editor_wx.cc:551
 msgid "Facial hair"
 msgstr "Dlake na licu"
 
@@ -1109,7 +1134,7 @@ msgstr "Dlake na licu"
 msgid "Failed to install the downloaded files."
 msgstr "Preuzete datoteke nije moguće instalirati."
 
-#: src/xenia/app/emulator_window.cc:2063
+#: src/xenia/app/emulator_window.cc:2064
 msgid ""
 "Failed to launch title.\n"
 "\n"
@@ -1167,7 +1192,7 @@ msgid "Female"
 msgstr "Žensko"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:179
-#: src/xenia/ui/game_dashboard_wx.cc:1752
+#: src/xenia/ui/game_dashboard_wx.cc:1776
 msgid "Feminine"
 msgstr "Ženstveno"
 
@@ -1175,12 +1200,12 @@ msgstr "Ženstveno"
 msgid "Figure"
 msgstr "Figura"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1330
-#: src/xenia/ui/game_list_panel_wx.cc:1966
+#: src/xenia/ui/game_list_panel_wx.cc:1356
+#: src/xenia/ui/game_list_panel_wx.cc:2024
 msgid "File Corrupted"
 msgstr "Oštećena datoteka"
 
-#: src/xenia/app/emulator_window.cc:3657
+#: src/xenia/app/emulator_window.cc:3690
 msgid ""
 "File not found:\n"
 "%s"
@@ -1188,7 +1213,7 @@ msgstr ""
 "Datoteka nije pronađena:\n"
 "%s"
 
-#: src/xenia/ui/game_list_panel_wx.cc:616
+#: src/xenia/ui/game_list_panel_wx.cc:636
 msgid ""
 "File not found:\n"
 "%s\n"
@@ -1209,7 +1234,7 @@ msgstr "Filtriraj cvar varijable"
 msgid "Finland"
 msgstr "Finska"
 
-#: src/xenia/app/emulator_window.cc:440
+#: src/xenia/app/emulator_window.cc:441
 msgid "Flight Stick"
 msgstr "Letački joystick"
 
@@ -1243,11 +1268,11 @@ msgstr "Puno"
 msgid "Full Screen:"
 msgstr "Cijeli zaslon:"
 
-#: src/xenia/app/emulator_window.cc:1681
+#: src/xenia/app/emulator_window.cc:1682
 msgid "Fullscreen"
 msgstr "Cijeli zaslon"
 
-#: src/xenia/app/emulator_window.cc:1122
+#: src/xenia/app/emulator_window.cc:1123
 msgid "Game &compatibility..."
 msgstr "&Kompatibilnost igara…"
 
@@ -1295,8 +1320,8 @@ msgstr ""
 msgid "GameMode not in PATH; install to enable."
 msgstr "GameMode nije u PATH-u; instalirajte ga za omogućavanje."
 
-#: src/xenia/app/emulator_window.cc:434
-#: src/xenia/app/emulator_window.cc:454
+#: src/xenia/app/emulator_window.cc:435
+#: src/xenia/app/emulator_window.cc:455
 msgid "Gamepad"
 msgstr "Gamepad"
 
@@ -1346,7 +1371,7 @@ msgstr "Gamerscore"
 msgid "Gamertag:"
 msgstr "Gamertag:"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1638
+#: src/xenia/ui/game_dashboard_wx.cc:1662
 msgid "Genre"
 msgstr "Žanr"
 
@@ -1374,11 +1399,11 @@ msgid "Give this version its own name"
 msgstr "Daj ovom izdanju vlastiti naziv"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:197
-#: src/xenia/ui/console_avatar_editor_wx.cc:565
+#: src/xenia/ui/console_avatar_editor_wx.cc:571
 msgid "Glasses"
 msgstr "Naočale"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:567
+#: src/xenia/ui/console_avatar_editor_wx.cc:573
 msgid "Gloves"
 msgstr "Rukavice"
 
@@ -1409,7 +1434,7 @@ msgstr "Grčka"
 msgid "Green"
 msgstr "Zelena"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1292
+#: src/xenia/ui/game_list_panel_wx.cc:1318
 msgid "Grid"
 msgstr "Rešetka"
 
@@ -1422,16 +1447,16 @@ msgstr "Cerek"
 msgid "Guatemala"
 msgstr "Gvatemala"
 
-#: src/xenia/app/emulator_window.cc:2169
+#: src/xenia/app/emulator_window.cc:2170
 msgid "Guide"
 msgstr "Vodič"
 
-#: src/xenia/app/emulator_window.cc:444
+#: src/xenia/app/emulator_window.cc:445
 msgid "Guitar"
 msgstr "Gitara"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:266
-#: src/xenia/ui/console_avatar_editor_wx.cc:538
+#: src/xenia/ui/console_avatar_editor_wx.cc:544
 msgid "Hair"
 msgstr "Kosa"
 
@@ -1439,7 +1464,7 @@ msgstr "Kosa"
 msgid "Hair colour"
 msgstr "Boja kose"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:510
+#: src/xenia/ui/console_avatar_editor_wx.cc:516
 msgid "Hairstyle"
 msgstr "Frizura"
 
@@ -1455,12 +1480,12 @@ msgstr "Teško"
 msgid "Headphones"
 msgstr "Slušalice"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:558
+#: src/xenia/ui/console_avatar_editor_wx.cc:564
 msgid "Headwear"
 msgstr "Pokrivala za glavu"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:260
-#: src/xenia/ui/console_avatar_editor_wx.cc:698
+#: src/xenia/ui/console_avatar_editor_wx.cc:708
 msgid "Height"
 msgstr "Visina"
 
@@ -1490,7 +1515,7 @@ msgstr "Hong Kong"
 msgid "Hoodie"
 msgstr "Majica s kapuljačom"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:764
+#: src/xenia/ui/console_avatar_editor_wx.cc:926
 msgid "Hue"
 msgstr "Nijansa"
 
@@ -1512,23 +1537,23 @@ msgstr "Promjena ikone je onemogućena dok je naslov pokrenut."
 msgid "Icon change is disabled while a title is running."
 msgstr "Promjena ikone je onemogućena dok je naslov pokrenut."
 
-#: src/xenia/app/emulator_window.cc:507
+#: src/xenia/app/emulator_window.cc:508
 msgid "Icons by %s"
 msgstr "Ikone: %s"
 
-#: src/xenia/app/emulator_window.cc:507
+#: src/xenia/app/emulator_window.cc:508
 msgid "Icons8"
 msgstr "Icons8"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:197
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:198
 msgid "Import"
 msgstr "Uvezi"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:440
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:441
 msgid "Import %zu New Items"
 msgstr "Uvezi novih stavki: %zu"
 
-#: src/xenia/app/emulator_window.cc:1942
+#: src/xenia/app/emulator_window.cc:1943
 msgid "Import failed"
 msgstr "Uvoz nije uspio"
 
@@ -1592,7 +1617,7 @@ msgid ""
 msgstr ""
 "Okruženje za izvođenje Microsoft Visual C++ je instalirano, ali automatsko ponovno pokretanje nije uspjelo. Ponovno pokrenite Kixenia."
 
-#: src/xenia/app/emulator_window.cc:506
+#: src/xenia/app/emulator_window.cc:507
 msgid "Inter by Rasmus Andersson"
 msgstr "Inter, autor Rasmus Andersson"
 
@@ -1609,8 +1634,8 @@ msgstr "Neispravna datoteka"
 msgid "Invalid gamertag"
 msgstr "Neispravan gamertag"
 
-#: src/xenia/app/emulator_window.cc:2536
-#: src/xenia/app/emulator_window.cc:2942
+#: src/xenia/app/emulator_window.cc:2537
+#: src/xenia/app/emulator_window.cc:2943
 msgid "Invalid gamertag."
 msgstr "Neispravan gamertag."
 
@@ -1648,7 +1673,7 @@ msgstr "Talijanski"
 msgid "Italy"
 msgstr "Italija"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:609
+#: src/xenia/ui/console_avatar_editor_wx.cc:619
 msgid "Item %u"
 msgstr "Stavka %u"
 
@@ -1681,7 +1706,7 @@ msgstr "Jordan"
 msgid "Kazakhstan"
 msgstr "Kazahstan"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1866
+#: src/xenia/ui/game_dashboard_wx.cc:1890
 msgid "Keep playing to unlock it."
 msgstr "Nastavite igrati da biste ga otključali."
 
@@ -1690,11 +1715,11 @@ msgstr "Nastavite igrati da biste ga otključali."
 msgid "Kenya"
 msgstr "Kenija"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1640
+#: src/xenia/ui/game_dashboard_wx.cc:1664
 msgid "Kinect"
 msgstr "Kinect"
 
-#: src/xenia/app/emulator_window.cc:1722
+#: src/xenia/app/emulator_window.cc:1723
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:319
 msgid "Kinect Tuner"
 msgstr "Kinect Tuner"
@@ -1703,17 +1728,17 @@ msgstr "Kinect Tuner"
 msgid "Kinect titles estimate the calories you burn from these."
 msgstr "Naslovi za Kinect iz ovih podataka procjenjuju potrošene kalorije."
 
-#: src/xenia/app/emulator_window.cc:2323
+#: src/xenia/app/emulator_window.cc:2324
 msgid "Kixenia Debugger"
 msgstr "Program za otklanjanje pogrešaka Kixenia"
 
-#: src/xenia/app/emulator_window.cc:1940
+#: src/xenia/app/emulator_window.cc:1941
 msgid ""
 "Kixenia is not fully initialized yet. Try again after the app finishes starting up."
 msgstr ""
 "Kixenia još nije potpuno inicijalizirana. Pokušajte ponovno kada se aplikacija pokrene."
 
-#: src/xenia/app/emulator_window.cc:2324
+#: src/xenia/app/emulator_window.cc:2325
 msgid ""
 "Kixenia must be launched with the --debug flag in order to enable debugging."
 msgstr ""
@@ -1745,11 +1770,11 @@ msgid "Language:"
 msgstr "Jezik:"
 
 #: src/xenia/ui/game_info_panel_wx.cc:435
-#: src/xenia/ui/game_list_panel_wx.cc:160
+#: src/xenia/ui/game_list_panel_wx.cc:170
 msgid "Last Played"
 msgstr "Zadnje igrano"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1648
+#: src/xenia/ui/game_dashboard_wx.cc:1672
 msgid "Last played"
 msgstr "Zadnje igrano"
 
@@ -1766,12 +1791,12 @@ msgstr "Zadnje igrano: {:%Y-%m-%d %H:%M}"
 msgid "Latvia"
 msgstr "Latvija"
 
-#: src/xenia/ui/game_list_panel_wx.cc:798
-#: src/xenia/ui/game_list_panel_wx.cc:800
+#: src/xenia/ui/game_list_panel_wx.cc:818
+#: src/xenia/ui/game_list_panel_wx.cc:820
 msgid "Launch"
 msgstr "Pokreni"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1215
+#: src/xenia/ui/console_avatar_editor_wx.cc:1462
 msgid "Leave without saving the changes to the avatar?"
 msgstr "Izaći bez spremanja promjena avatara?"
 
@@ -1792,12 +1817,12 @@ msgstr "Lijeva palica"
 msgid "Letterbox:"
 msgstr "Letterbox:"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2004
-#: src/xenia/ui/game_dashboard_wx.cc:2005
+#: src/xenia/ui/game_dashboard_wx.cc:2028
+#: src/xenia/ui/game_dashboard_wx.cc:2029
 msgid "Library"
 msgstr "Biblioteka"
 
-#: src/xenia/app/emulator_window.cc:675
+#: src/xenia/app/emulator_window.cc:676
 msgid "Library updated"
 msgstr "Biblioteka ažurirana"
 
@@ -1823,7 +1848,7 @@ msgstr "Linux"
 msgid "Lip colour"
 msgstr "Boja usana"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:542
+#: src/xenia/ui/console_avatar_editor_wx.cc:548
 msgid "Lips"
 msgstr "Usne"
 
@@ -1838,8 +1863,8 @@ msgstr "Litva"
 msgid "Live Enabled"
 msgstr "Live omogućen"
 
-#: src/xenia/ui/game_list_panel_wx.cc:279
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:181
+#: src/xenia/ui/game_list_panel_wx.cc:299
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:182
 msgid "Loading titles..."
 msgstr "Učitavanje naslova..."
 
@@ -1847,7 +1872,7 @@ msgstr "Učitavanje naslova..."
 msgid "Loads"
 msgstr "Pokreće se"
 
-#: src/xenia/app/emulator_window.cc:2450
+#: src/xenia/app/emulator_window.cc:2451
 #: src/xenia/ui/profile_dialogs.cc:191
 msgid "Login"
 msgstr "Prijava"
@@ -1856,7 +1881,7 @@ msgstr "Prijava"
 msgid "Login to slot:"
 msgstr "Prijava u utor:"
 
-#: src/xenia/app/emulator_window.cc:2478
+#: src/xenia/app/emulator_window.cc:2479
 #: src/xenia/ui/profile_dialogs.cc:223
 msgid "Logout"
 msgstr "Odjava"
@@ -1918,7 +1943,7 @@ msgid "Manual"
 msgstr "Ručno"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:179
-#: src/xenia/ui/game_dashboard_wx.cc:1749
+#: src/xenia/ui/game_dashboard_wx.cc:1773
 msgid "Masculine"
 msgstr "Muževno"
 
@@ -1952,7 +1977,7 @@ msgstr "Meksiko"
 msgid "Microphones"
 msgstr "Mikrofoni"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:97
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:98
 msgid "Module: %s"
 msgstr "Modul: %s"
 
@@ -1971,7 +1996,7 @@ msgstr "Mongolija"
 msgid "Morocco"
 msgstr "Maroko"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2044
+#: src/xenia/ui/console_avatar_editor_wx.cc:2293
 msgid ""
 "Mouse: click to choose, right click to go back, drag the avatar to turn it, scroll to zoom"
 msgstr ""
@@ -1982,12 +2007,12 @@ msgid "Moustache"
 msgstr "Brkovi"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:274
-#: src/xenia/ui/console_avatar_editor_wx.cc:527
+#: src/xenia/ui/console_avatar_editor_wx.cc:533
 msgid "Mouth"
 msgstr "Usta"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:524
-#: src/xenia/ui/console_avatar_editor_wx.cc:526
+#: src/xenia/ui/console_avatar_editor_wx.cc:530
+#: src/xenia/ui/console_avatar_editor_wx.cc:532
 msgid "Mouth and chin"
 msgstr "Usta i brada"
 
@@ -1995,18 +2020,27 @@ msgstr "Usta i brada"
 msgid "Movement Control"
 msgstr "Upravljanje kretanjem"
 
-#: src/xenia/app/emulator_window.cc:1219
-#: src/xenia/app/emulator_window.cc:3063
+#: src/xenia/app/emulator_window.cc:1220
+#: src/xenia/app/emulator_window.cc:3064
 msgid "Mute"
 msgstr "Isključi zvuk"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:484
-#: src/xenia/ui/console_avatar_editor_wx.cc:509
+#: src/xenia/ui/console_avatar_editor_wx.cc:490
+#: src/xenia/ui/console_avatar_editor_wx.cc:515
 msgid "My features"
 msgstr "Moje crte"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:485
-#: src/xenia/ui/console_avatar_editor_wx.cc:557
+#: src/xenia/ui/console_avatar_editor_wx.cc:579
+#: src/xenia/ui/console_avatar_editor_wx.cc:774
+#: src/xenia/ui/console_avatar_editor_wx.cc:824
+#: src/xenia/ui/console_avatar_editor_wx.cc:830
+#: src/xenia/ui/console_avatar_editor_wx.cc:849
+#: src/xenia/ui/console_avatar_editor_wx.cc:900
+msgid "My outfits"
+msgstr ""
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:491
+#: src/xenia/ui/console_avatar_editor_wx.cc:563
 msgid "My style"
 msgstr "Moj stil"
 
@@ -2035,7 +2069,7 @@ msgstr "Neutralno"
 msgid "Never"
 msgstr "Nikad"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1219
+#: src/xenia/ui/game_list_panel_wx.cc:1245
 msgid "Never played"
 msgstr "Nikad igrano"
 
@@ -2051,6 +2085,7 @@ msgstr "Nikaragva"
 
 #: src/xenia/kernel/xam/xam_ui.cc:868
 #: src/xenia/ui/game_details.cc:74
+#: src/xenia/ui/game_details.cc:94
 #: src/xenia/ui/imgui_confirm_dialog.cc:117
 msgid "No"
 msgstr "Ne"
@@ -2065,7 +2100,7 @@ msgstr ""
 msgid "No Kinect microphones (they need the audio firmware too)."
 msgstr "Nema mikrofona Kinect (potreban im je i audio firmver)."
 
-#: src/xenia/app/emulator_window.cc:2920
+#: src/xenia/app/emulator_window.cc:2921
 msgid "No Profiles Found"
 msgstr "Nisu pronađeni profili"
 
@@ -2077,7 +2112,7 @@ msgstr "Nema podataka o postignućima!"
 msgid "No art"
 msgstr "Nema slike"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1225
+#: src/xenia/ui/game_list_panel_wx.cc:1251
 msgid "No category"
 msgstr "Bez kategorije"
 
@@ -2085,21 +2120,21 @@ msgstr "Bez kategorije"
 msgid "No compatibility report is linked."
 msgstr "Nije povezano nijedno izvješće o kompatibilnosti."
 
-#: src/xenia/ui/game_dashboard_wx.cc:1902
+#: src/xenia/ui/game_dashboard_wx.cc:1926
 msgid ""
 "No description yet. Put an info.toml next to the game (descricao, genero, jogadores...) to fill this side."
 msgstr ""
 "Još nema opisa. Stavite datoteku info.toml pokraj igre (descricao, genero, jogadores…) da biste ispunili ovaj dio."
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:639
+#: src/xenia/ui/console_avatar_editor_wx.cc:649
 msgid "No eye shadow"
 msgstr "Bez sjenila"
 
-#: src/xenia/app/emulator_window.cc:3655
+#: src/xenia/app/emulator_window.cc:3688
 msgid "No file path is set for this title."
 msgstr "Za ovaj naslov nije postavljena putanja datoteke."
 
-#: src/xenia/ui/game_list_panel_wx.cc:615
+#: src/xenia/ui/game_list_panel_wx.cc:635
 msgid ""
 "No file path is set for this title.\n"
 "\n"
@@ -2109,16 +2144,16 @@ msgstr ""
 "\n"
 "Potraži datoteku?"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:375
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:376
 msgid "No games found."
 msgstr "Nema pronađenih igara."
 
-#: src/xenia/ui/game_list_panel_wx.cc:1368
+#: src/xenia/ui/game_list_panel_wx.cc:1394
 msgid "No games match \"%s\"."
 msgstr "Nijedna igra ne odgovara \"%s\"."
 
 #: src/xenia/ui/game_dashboard_wx.cc:378
-#: src/xenia/ui/game_list_panel_wx.cc:1367
+#: src/xenia/ui/game_list_panel_wx.cc:1393
 msgid "No games yet. Use File > Open or scan a folder to add some."
 msgstr ""
 "Još nema igara. Dodajte ih putem Datoteka > Otvori ili skeniranjem mape."
@@ -2129,7 +2164,7 @@ msgid ""
 msgstr ""
 "Nije instalirana nijedna indie igra. Instalirajte je putem Alati > Instaliraj sadržaj, a zatim pokušajte ponovno."
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:375
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:376
 msgid "No new games found."
 msgstr "Nema pronađenih novih igara."
 
@@ -2152,7 +2187,7 @@ msgstr "Nije pronađen nijedan profil!"
 #: src/xenia/kernel/xam/ui/passcode_ui.h:34
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:190
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:197
-#: src/xenia/ui/console_avatar_editor_wx.cc:595
+#: src/xenia/ui/console_avatar_editor_wx.cc:605
 #: src/xenia/ui/imgui_postprocessing_dialog.cc:113
 #: src/xenia/ui/imgui_postprocessing_dialog.cc:218
 #: src/xenia/ui/profile_editor_dialog_wx.cc:177
@@ -2171,23 +2206,23 @@ msgid "Norway"
 msgstr "Norveška"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:273
-#: src/xenia/ui/console_avatar_editor_wx.cc:530
+#: src/xenia/ui/console_avatar_editor_wx.cc:536
 msgid "Nose"
 msgstr "Nos"
 
-#: src/xenia/ui/game_list_panel_wx.cc:177
+#: src/xenia/ui/game_list_panel_wx.cc:197
 msgid ""
 "Not\n"
 "played"
 msgstr "Nije igrano"
 
-#: src/xenia/app/emulator_window.cc:1288
-#: src/xenia/app/emulator_window.cc:2893
+#: src/xenia/app/emulator_window.cc:1289
+#: src/xenia/app/emulator_window.cc:2894
 msgid "Not logged in"
 msgstr "Nije prijavljen"
 
-#: src/xenia/app/emulator_window.cc:2924
-#: src/xenia/app/emulator_window.cc:2976
+#: src/xenia/app/emulator_window.cc:2925
+#: src/xenia/app/emulator_window.cc:2977
 msgid "Not now"
 msgstr "Ne sada"
 
@@ -2259,7 +2294,7 @@ msgstr "Postavke online profila"
 msgid "Online XUID:"
 msgstr "Online XUID:"
 
-#: src/xenia/app/emulator_window.cc:1181
+#: src/xenia/app/emulator_window.cc:1182
 msgid "Open"
 msgstr "Otvori"
 
@@ -2271,8 +2306,8 @@ msgstr "Otvori mapu DLC-a"
 msgid "Open Title Update directory"
 msgstr "Otvori mapu ažuriranja naslova"
 
-#: src/xenia/app/emulator_window.cc:1182
-#: src/xenia/app/emulator_window.cc:2163
+#: src/xenia/app/emulator_window.cc:1183
+#: src/xenia/app/emulator_window.cc:2164
 msgid "Open a title"
 msgstr "Otvori naslov"
 
@@ -2288,11 +2323,15 @@ msgstr "Otvori mapu sa spremljenim igrama"
 msgid "Open using Rosetta"
 msgstr "Otvori pomoću Rosette"
 
+#: src/xenia/ui/game_details.cc:97
+msgid "Optional"
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:177
 msgid "Orange"
 msgstr "Narančasta"
 
-#: src/xenia/app/emulator_window.cc:2071
+#: src/xenia/app/emulator_window.cc:2072
 msgid ""
 "Original Xbox games run through XeFu, the Xbox 360's backward compatibility emulator, and %s is missing from its folder:\n"
 "\n"
@@ -2310,9 +2349,17 @@ msgstr ""
 msgid "Other"
 msgstr "Ostalo"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:572
+#: src/xenia/ui/console_avatar_editor_wx.cc:818
+msgid "Outfit %u"
+msgstr ""
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:578
 msgid "Outfits"
 msgstr "Kompleti"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:829
+msgid "Outfits storage is full. Delete an outfit to save this one."
+msgstr ""
 
 #: src/xenia/ui/imgui_postprocessing_dialog.cc:346
 msgid "Output"
@@ -2334,11 +2381,11 @@ msgstr "PNG slike (*.png)|*.png|Sve datoteke (*.*)|*.*"
 msgid "PNG, 64x64 or 32x32. Refresh after re-login."
 msgstr "PNG, 64x64 ili 32x32. Osvježi nakon ponovne prijave."
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2016
+#: src/xenia/ui/console_avatar_editor_wx.cc:2265
 msgid "Page"
 msgstr "Stranica"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1788
+#: src/xenia/ui/console_avatar_editor_wx.cc:2036
 msgid "Page %d of %d"
 msgstr "Stranica %d od %d"
 
@@ -2374,7 +2421,7 @@ msgstr "Zakrpe"
 msgid "Path"
 msgstr "Putanja"
 
-#: src/xenia/app/emulator_window.cc:1705
+#: src/xenia/app/emulator_window.cc:1706
 #: src/xenia/ui/imgui_performance_dialog.cc:197
 msgid "Performance Settings"
 msgstr "Postavke performansi"
@@ -2393,12 +2440,12 @@ msgstr "Filipini"
 msgid "Pink"
 msgstr "Ružičasta"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1956
-#: src/xenia/ui/game_dashboard_wx.cc:2091
+#: src/xenia/ui/game_dashboard_wx.cc:1980
+#: src/xenia/ui/game_dashboard_wx.cc:2115
 msgid "Play"
 msgstr "Igraj"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1889
+#: src/xenia/ui/game_dashboard_wx.cc:1913
 msgid "Play it once with a profile signed in to list its achievements here."
 msgstr ""
 "Igrajte je jednom s prijavljenim profilom kako bi se njezina postignuća prikazala ovdje."
@@ -2407,15 +2454,15 @@ msgstr ""
 msgid "Playable"
 msgstr "Igrivo"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1221
+#: src/xenia/ui/game_list_panel_wx.cc:1247
 msgid "Playable titles"
 msgstr "Igrivi naslovi"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2182
+#: src/xenia/ui/game_dashboard_wx.cc:2207
 msgid "Player"
 msgstr "Igrač"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1639
+#: src/xenia/ui/game_dashboard_wx.cc:1663
 msgid "Players"
 msgstr "Igrači"
 
@@ -2423,7 +2470,7 @@ msgstr "Igrači"
 msgid "Players tracked by the game: %u (%u by position only)"
 msgstr "Igrači koje igra prati: %u (%u samo po položaju)"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1784
+#: src/xenia/ui/game_dashboard_wx.cc:1808
 msgid "Point at an award to see it and try it on."
 msgstr "Pokažite na nagradu da biste je vidjeli i isprobali."
 
@@ -2447,7 +2494,7 @@ msgstr "Portugal"
 msgid "Portuguese"
 msgstr "Portugalski"
 
-#: src/xenia/app/emulator_window.cc:1701
+#: src/xenia/app/emulator_window.cc:1702
 msgid "Post-Processing"
 msgstr "Naknadna obrada"
 
@@ -2460,8 +2507,8 @@ msgstr "Postavke naknadne obrade"
 msgid "Pro"
 msgstr "Pro"
 
-#: src/xenia/app/emulator_window.cc:1291
 #: src/xenia/app/emulator_window.cc:1292
+#: src/xenia/app/emulator_window.cc:1293
 msgid "Profile"
 msgstr "Profil"
 
@@ -2482,12 +2529,12 @@ msgstr "Profil nije prijavljen"
 msgid "Profile must be signed in to change the icon."
 msgstr "Za promjenu ikone profil mora biti prijavljen."
 
-#: src/xenia/app/emulator_window.cc:1714
+#: src/xenia/app/emulator_window.cc:1715
 #: src/xenia/ui/profile_dialogs.cc:120
 msgid "Profiles Menu"
 msgstr "Izbornik profila"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:571
+#: src/xenia/ui/console_avatar_editor_wx.cc:577
 msgid "Props"
 msgstr "Rekviziti"
 
@@ -2497,12 +2544,12 @@ msgid ""
 msgstr ""
 "Odaberite sliku PNG razlučivosti 64x64. Ikona će se osvježiti nakon ponovne prijave."
 
-#: src/xenia/ui/game_dashboard_wx.cc:1642
+#: src/xenia/ui/game_dashboard_wx.cc:1666
 msgid "Publisher"
 msgstr "Izdavač"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1238
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:93
+#: src/xenia/ui/game_list_panel_wx.cc:1264
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:94
 msgid "Publisher: %s"
 msgstr "Izdavač: %s"
 
@@ -2520,8 +2567,8 @@ msgstr "Ljubičasta"
 msgid "Qatar"
 msgstr "Katar"
 
-#: src/xenia/app/emulator_window.cc:1741
-#: src/xenia/app/emulator_window.cc:1743
+#: src/xenia/app/emulator_window.cc:1742
+#: src/xenia/app/emulator_window.cc:1744
 msgid "Quit Kixenia"
 msgstr "Zatvori Kixenia"
 
@@ -2529,16 +2576,16 @@ msgstr "Zatvori Kixenia"
 msgid "Racing Games Settings"
 msgstr "Postavke trkaćih igara"
 
-#: src/xenia/app/emulator_window.cc:1744
+#: src/xenia/app/emulator_window.cc:1745
 msgid "Really quit Kixenia? Unsaved progress will be lost."
 msgstr "Zaista zatvoriti Kixenia? Nespremljeni napredak bit će izgubljen."
 
-#: src/xenia/app/emulator_window.cc:1732
-#: src/xenia/app/emulator_window.cc:2005
+#: src/xenia/app/emulator_window.cc:1733
+#: src/xenia/app/emulator_window.cc:2006
 msgid "Really stop title? Unsaved progress will be lost."
 msgstr "Zaista zaustaviti naslov? Nespremljeni napredak bit će izgubljen."
 
-#: src/xenia/ui/game_list_panel_wx.cc:1218
+#: src/xenia/ui/game_list_panel_wx.cc:1244
 msgid "Recent"
 msgstr "Nedavno"
 
@@ -2563,7 +2610,7 @@ msgstr "Obične"
 msgid "Remove"
 msgstr "Ukloni"
 
-#: src/xenia/ui/game_list_panel_wx.cc:833
+#: src/xenia/ui/game_list_panel_wx.cc:853
 msgid ""
 "Remove %s from the list?\n"
 "\n"
@@ -2581,8 +2628,8 @@ msgstr "Ukloniti „%s” s popisa diskova?"
 msgid "Remove Disc"
 msgstr "Ukloni disk"
 
-#: src/xenia/ui/game_list_panel_wx.cc:824
-#: src/xenia/ui/game_list_panel_wx.cc:837
+#: src/xenia/ui/game_list_panel_wx.cc:844
+#: src/xenia/ui/game_list_panel_wx.cc:857
 msgid "Remove from list"
 msgstr "Ukloni s popisa"
 
@@ -2635,12 +2682,12 @@ msgstr "Vrati na zadano"
 msgid "Resolution Scale:"
 msgstr "Skala razlučivosti:"
 
-#: src/xenia/app/emulator_window.cc:1729
-#: src/xenia/app/emulator_window.cc:1731
+#: src/xenia/app/emulator_window.cc:1730
+#: src/xenia/app/emulator_window.cc:1732
 msgid "Return to Game List"
 msgstr "Natrag na popis igara"
 
-#: src/xenia/ui/game_list_panel_wx.cc:167
+#: src/xenia/ui/game_list_panel_wx.cc:187
 msgid "Reverse the sort order"
 msgstr "Obrni redoslijed sortiranja"
 
@@ -2652,7 +2699,7 @@ msgstr "Desno"
 msgid "Right Thumbstick"
 msgstr "Desna palica"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:568
+#: src/xenia/ui/console_avatar_editor_wx.cc:574
 msgid "Rings"
 msgstr "Prstenje"
 
@@ -2683,7 +2730,7 @@ msgstr "Ruski"
 msgid "Russian Federation"
 msgstr "Ruska Federacija"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:764
+#: src/xenia/ui/console_avatar_editor_wx.cc:926
 msgid "Saturation"
 msgstr "Zasićenost"
 
@@ -2703,9 +2750,14 @@ msgstr "Spremi"
 msgid "Save Changes"
 msgstr "Spremi promjene"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:492
+#: src/xenia/ui/console_avatar_editor_wx.cc:498
 msgid "Save and exit"
 msgstr "Spremi i izađi"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:780
+#: src/xenia/ui/console_avatar_editor_wx.cc:835
+msgid "Save this outfit"
+msgstr ""
 
 #: src/xenia/ui/game_config_panel_wx.cc:531
 msgid "Saved."
@@ -2727,32 +2779,32 @@ msgstr "Spremljene pozicije (%zu)"
 msgid "Saving disabled! Invalid gamertag provided."
 msgstr "Spremanje onemogućeno! Unesen je neispravan gamertag."
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:119
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:120
 msgid "Scan for Games"
 msgstr "Traži igre"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:45
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:46
 msgid "Scanning: %s"
 msgstr "Pretražujem: %s"
 
-#: src/xenia/app/emulator_window.cc:1813
+#: src/xenia/app/emulator_window.cc:1814
 msgid "Screenshot Created!"
 msgstr "Snimka zaslona stvorena!"
 
-#: src/xenia/app/emulator_window.cc:1808
+#: src/xenia/app/emulator_window.cc:1809
 msgid "Screenshot saved: {}"
 msgstr "Snimka zaslona spremljena: {}"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1961
+#: src/xenia/ui/game_dashboard_wx.cc:1985
 msgid "Scroll"
 msgstr "Pomicanje"
 
-#: src/xenia/ui/game_list_panel_wx.cc:405
+#: src/xenia/ui/game_list_panel_wx.cc:425
 msgid "Search %zu games..."
 msgstr "Pretraži %zu igara…"
 
-#: src/xenia/ui/game_list_panel_wx.cc:149
-#: src/xenia/ui/game_list_panel_wx.cc:401
+#: src/xenia/ui/game_list_panel_wx.cc:159
+#: src/xenia/ui/game_list_panel_wx.cc:421
 msgid "Search games..."
 msgstr "Traži igre…"
 
@@ -2760,11 +2812,11 @@ msgstr "Traži igre…"
 msgid "Search: "
 msgstr "Traži:"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1859
+#: src/xenia/ui/game_dashboard_wx.cc:1883
 msgid "Secret achievement"
 msgstr "Tajno postignuće"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1745
+#: src/xenia/ui/game_dashboard_wx.cc:1769
 msgid "Secret award"
 msgstr "Tajna nagrada"
 
@@ -2778,12 +2830,12 @@ msgstr "Tajni trofej"
 msgid "Select %s"
 msgstr "Odaberite %s"
 
-#: src/xenia/app/emulator_window.cc:1874
-#: src/xenia/ui/game_list_panel_wx.cc:625
+#: src/xenia/app/emulator_window.cc:1875
+#: src/xenia/ui/game_list_panel_wx.cc:645
 msgid "Select Content Package"
 msgstr "Odaberite paket sadržaja"
 
-#: src/xenia/app/emulator_window.cc:2251
+#: src/xenia/app/emulator_window.cc:2252
 msgid "Select Content Package(s)"
 msgstr "Odaberite pakete sadržaja"
 
@@ -2816,7 +2868,7 @@ msgstr "Odaberite pakete sadržaja"
 msgid "Select directory for %s"
 msgstr "Odaberite mapu za %s"
 
-#: src/xenia/app/emulator_window.cc:1908
+#: src/xenia/app/emulator_window.cc:1909
 msgid "Select directory to scan for games"
 msgstr "Odaberite mapu za traženje igara"
 
@@ -2828,7 +2880,7 @@ msgstr "Odaberite uređaj za pohranu"
 msgid "Selected file is not a valid PNG image."
 msgstr "Odabrana datoteka nije ispravna PNG slika."
 
-#: src/xenia/ui/game_list_panel_wx.cc:900
+#: src/xenia/ui/game_list_panel_wx.cc:920
 msgid "Selected game's art"
 msgstr "Slika odabrane igre"
 
@@ -2844,9 +2896,9 @@ msgstr "Nagib senzora: %+.0f stupnjeva (pomiče se)"
 msgid "Set"
 msgstr "Postavi"
 
-#: src/xenia/app/emulator_window.cc:1186
 #: src/xenia/app/emulator_window.cc:1187
-#: src/xenia/app/emulator_window.cc:2169
+#: src/xenia/app/emulator_window.cc:1188
+#: src/xenia/app/emulator_window.cc:2170
 msgid "Settings"
 msgstr "Postavke"
 
@@ -2855,7 +2907,7 @@ msgid "Shoe colour"
 msgstr "Boja cipela"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:284
-#: src/xenia/ui/console_avatar_editor_wx.cc:561
+#: src/xenia/ui/console_avatar_editor_wx.cc:567
 msgid "Shoes"
 msgstr "Cipele"
 
@@ -2867,11 +2919,11 @@ msgstr "Kratka"
 msgid "Shorts"
 msgstr "Kratke hlače"
 
-#: src/xenia/app/emulator_window.cc:1081
+#: src/xenia/app/emulator_window.cc:1082
 msgid "Show &Toolbar"
 msgstr "Prikaži ala&tnu traku"
 
-#: src/xenia/app/emulator_window.cc:1030
+#: src/xenia/app/emulator_window.cc:1031
 msgid "Show content directory..."
 msgstr "Prikaži mapu sadržaja…"
 
@@ -2879,7 +2931,7 @@ msgstr "Prikaži mapu sadržaja…"
 msgid "Show locked achievements information"
 msgstr "Prikaži podatke o zaključanim postignućima"
 
-#: src/xenia/ui/game_list_panel_wx.cc:158
+#: src/xenia/ui/game_list_panel_wx.cc:168
 msgid "Show one category of the library (LB and RB on the controller)"
 msgstr "Prikaži jednu kategoriju biblioteke (LB i RB na kontroleru)"
 
@@ -2892,11 +2944,11 @@ msgstr "Nasumično"
 msgid "Sign In"
 msgstr "Prijava"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1780
+#: src/xenia/ui/game_list_panel_wx.cc:1806
 msgid "Sign in to a profile to edit its avatar."
 msgstr "Prijavite se u profil da biste uredili njegov avatar."
 
-#: src/xenia/ui/game_list_panel_wx.cc:1635
+#: src/xenia/ui/game_list_panel_wx.cc:1661
 msgid "Sign in to a profile to wear avatar awards."
 msgstr "Prijavite se u profil da biste nosili nagrade za avatar."
 
@@ -2925,7 +2977,7 @@ msgid "Singapore"
 msgstr "Singapur"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:262
-#: src/xenia/ui/console_avatar_editor_wx.cc:537
+#: src/xenia/ui/console_avatar_editor_wx.cc:543
 msgid "Skin"
 msgstr "Koža"
 
@@ -2945,9 +2997,9 @@ msgstr "Pospano"
 msgid "Slim"
 msgstr "Vitko"
 
-#: src/xenia/app/emulator_window.cc:2454
-#: src/xenia/app/emulator_window.cc:2669
-#: src/xenia/app/emulator_window.cc:2782
+#: src/xenia/app/emulator_window.cc:2455
+#: src/xenia/app/emulator_window.cc:2670
+#: src/xenia/app/emulator_window.cc:2783
 msgid "Slot %d"
 msgstr "Utor %d"
 
@@ -2985,7 +3037,7 @@ msgstr "Osmijeh"
 msgid "Soft"
 msgstr "Meke"
 
-#: src/xenia/app/emulator_window.cc:2960
+#: src/xenia/app/emulator_window.cc:2961
 msgid ""
 "Some of your existing data couldn't be migrated to the new profile. Items that failed: %u\n"
 "\n"
@@ -3029,7 +3081,7 @@ msgstr ""
 "Stanite 1,8 do 3 m od senzora, okrenuti prema njemu, tako da cijelo tijelo, uključujući stopala, bude na slici dubine. Zeleno je raspon koji koristi praćenje kostura; crveno je preblizu."
 
 #: src/xenia/ui/game_info_panel_wx.cc:464
-#: src/xenia/ui/game_list_panel_wx.cc:162
+#: src/xenia/ui/game_list_panel_wx.cc:172
 msgid "Status"
 msgstr "Stanje"
 
@@ -3037,11 +3089,11 @@ msgstr "Stanje"
 msgid "Status: %s"
 msgstr "Stanje: %s"
 
-#: src/xenia/app/emulator_window.cc:2160
+#: src/xenia/app/emulator_window.cc:2161
 msgid "Stop the running title and return to the list"
 msgstr "Zaustavi pokrenuti naslov i vrati se na popis"
 
-#: src/xenia/app/emulator_window.cc:2004
+#: src/xenia/app/emulator_window.cc:2005
 msgid "Stop title"
 msgstr "Zaustavi naslov"
 
@@ -3067,11 +3119,11 @@ msgstr "Razina pretplate:"
 msgid "Successfully installed %d package(s)."
 msgstr "Instalirani paketi: %d."
 
-#: src/xenia/app/emulator_window.cc:1886
+#: src/xenia/app/emulator_window.cc:1887
 msgid "Supported Files"
 msgstr "Podržane datoteke"
 
-#: src/xenia/ui/game_list_panel_wx.cc:630
+#: src/xenia/ui/game_list_panel_wx.cc:650
 msgid ""
 "Supported Files|*;*.iso;*.xex;*.zar|Disc Image (*.iso)|*.iso|Disc Archive (*.zar)|*.zar|Xbox Executable (*.xex)|*.xex|All Files (*.*)|*.*"
 msgstr ""
@@ -3082,7 +3134,7 @@ msgstr ""
 msgid "Sweden"
 msgstr "Švedska"
 
-#: src/xenia/ui/game_list_panel_wx.cc:171
+#: src/xenia/ui/game_list_panel_wx.cc:191
 msgid "Switch between the dashboard and the card grid"
 msgstr "Prebacivanje između nadzorne ploče i rešetke kartica"
 
@@ -3109,7 +3161,7 @@ msgstr "Majica kratkih rukava"
 msgid "Taiwan"
 msgstr "Tajvan"
 
-#: src/xenia/app/emulator_window.cc:1696
+#: src/xenia/app/emulator_window.cc:1697
 msgid "Take Screenshot"
 msgstr "Snimi zaslon"
 
@@ -3134,21 +3186,21 @@ msgid ""
 msgstr ""
 "Microsoft Visual C++ runtime (%u.%u ili noviji) nije instaliran. Preuzeti s Microsofta sada (~25 MB) i instalirati?"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1724
+#: src/xenia/ui/console_avatar_editor_wx.cc:1972
 msgid "The avatar can't be shown."
 msgstr "Avatar se ne može prikazati."
 
-#: src/xenia/ui/game_list_panel_wx.cc:1659
+#: src/xenia/ui/game_list_panel_wx.cc:1685
 msgid "The avatar can't wear this award."
 msgstr "Avatar ne može nositi ovu nagradu."
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1177
+#: src/xenia/ui/console_avatar_editor_wx.cc:1424
 msgid ""
 "The avatar is wearing too many things to add this. Take something off first."
 msgstr ""
 "Avatar nosi previše stvari da bi se ovo dodalo. Najprije nešto skinite."
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1275
+#: src/xenia/ui/console_avatar_editor_wx.cc:1522
 msgid ""
 "The avatar was wearing avatar awards this profile hasn't earned. They were taken off."
 msgstr "Avatar je nosio nagrade koje ovaj profil nije osvojio. Skinute su."
@@ -3187,7 +3239,7 @@ msgstr ""
 msgid "There are no titles, so far."
 msgstr "Zasad nema naslova."
 
-#: src/xenia/app/emulator_window.cc:2918
+#: src/xenia/app/emulator_window.cc:2919
 msgid ""
 "There is no profile available. You will not be able to save without one.\n"
 "\n"
@@ -3205,7 +3257,7 @@ msgstr ""
 "Došlo je do problema pri čitanju sadržaja s diska igre.\n"
 "Uzrok su vjerojatno neispravni ili neimplementirani pozivi datotečnog I/O-a."
 
-#: src/xenia/app/emulator_window.cc:668
+#: src/xenia/app/emulator_window.cc:669
 msgid ""
 "These games were found in more than one version, and each version now has its own entry in the list. Saves and updates belong to a single version, so they are kept apart.\n"
 "\n"
@@ -3223,13 +3275,13 @@ msgstr "Guste"
 msgid "Thin"
 msgstr "Tanke"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1281
+#: src/xenia/ui/console_avatar_editor_wx.cc:1528
 msgid ""
 "This avatar's body isn't one of the stock ones. Choose a new avatar to edit it."
 msgstr ""
 "Tijelo ovog avatara nije jedno od standardnih. Odaberite novi avatar da biste ga uredili."
 
-#: src/xenia/ui/game_list_panel_wx.cc:1652
+#: src/xenia/ui/game_list_panel_wx.cc:1678
 msgid "This award is made for the other body type."
 msgstr "Ova je nagrada namijenjena drugom tipu tijela."
 
@@ -3237,7 +3289,11 @@ msgstr "Ova je nagrada namijenjena drugom tipu tijela."
 msgid "This game has %zu discs. Select which disc to load:"
 msgstr "Ova igra ima %zu diska. Odaberite disk za učitavanje:"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1645
+#: src/xenia/ui/console_avatar_editor_wx.cc:824
+msgid "This outfit is already saved."
+msgstr ""
+
+#: src/xenia/ui/game_list_panel_wx.cc:1671
 msgid "This profile has no avatar yet. Make one in the Avatar Editor first."
 msgstr "Ovaj profil još nema avatar. Najprije ga izradite u uređivaču avatara."
 
@@ -3255,15 +3311,15 @@ msgstr ""
 msgid "Tilt to"
 msgstr "Nagni na"
 
-#: src/xenia/ui/game_list_panel_wx.cc:161
+#: src/xenia/ui/game_list_panel_wx.cc:171
 msgid "Title"
 msgstr "Naslov"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1597
+#: src/xenia/ui/game_dashboard_wx.cc:1621
 msgid "Title ID %08X"
 msgstr "Title ID %08X"
 
-#: src/xenia/app/emulator_window.cc:2062
+#: src/xenia/app/emulator_window.cc:2063
 msgid "Title Launch Failed!"
 msgstr "Pokretanje naslova nije uspjelo!"
 
@@ -3271,8 +3327,8 @@ msgstr "Pokretanje naslova nije uspjelo!"
 msgid "Title Updates (%zu)"
 msgstr "Ažuriranja naslova (%zu)"
 
-#: src/xenia/app/emulator_window.cc:3653
-#: src/xenia/ui/game_list_panel_wx.cc:618
+#: src/xenia/app/emulator_window.cc:3686
+#: src/xenia/ui/game_list_panel_wx.cc:638
 msgid "Title not found"
 msgstr "Naslov nije pronađen"
 
@@ -3306,7 +3362,7 @@ msgstr "Gore"
 msgid "Top colour"
 msgstr "Boja gornjeg dijela"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:559
+#: src/xenia/ui/console_avatar_editor_wx.cc:565
 msgid "Tops"
 msgstr "Gornji dijelovi"
 
@@ -3355,20 +3411,20 @@ msgstr "Tunis"
 msgid "Turkey"
 msgstr "Turska"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2015
+#: src/xenia/ui/console_avatar_editor_wx.cc:2264
 msgid "Turn"
 msgstr "Okreni"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1958
+#: src/xenia/ui/game_dashboard_wx.cc:1982
 msgid "Turn back"
 msgstr "Okreni natrag"
 
-#: src/xenia/app/emulator_window.cc:2738
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:88
+#: src/xenia/app/emulator_window.cc:2739
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:89
 msgid "Type: %s"
 msgstr "Vrsta: %s"
 
-#: src/xenia/app/emulator_window.cc:505
+#: src/xenia/app/emulator_window.cc:506
 msgid "UI font: %s (SIL Open Font License 1.1)"
 msgstr "Font sučelja: %s (SIL Open Font License 1.1)"
 
@@ -3387,7 +3443,7 @@ msgstr "Bez ograničenja"
 msgid "Underground"
 msgstr "Underground"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2014
+#: src/xenia/ui/console_avatar_editor_wx.cc:2263
 msgid "Undo"
 msgstr "Poništi"
 
@@ -3422,15 +3478,15 @@ msgstr "Nepoznat naslov"
 msgid "Unlimited"
 msgstr "Neograničeno"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1777
+#: src/xenia/ui/game_dashboard_wx.cc:1801
 msgid "Unlock it to learn more."
 msgstr "Otključajte ga da biste saznali više."
 
-#: src/xenia/ui/game_dashboard_wx.cc:1872
+#: src/xenia/ui/game_dashboard_wx.cc:1896
 msgid "Unlocked"
 msgstr "Otključano"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1873
+#: src/xenia/ui/game_dashboard_wx.cc:1897
 msgid "Unlocked on %s"
 msgstr "Otključano %s"
 
@@ -3446,7 +3502,7 @@ msgstr "Otključano: izvanmrežno ({:%Y-%m-%d %H:%M})"
 msgid "Unlocked: Online {:%Y-%m-%d %H:%M}"
 msgstr "Otključano: mrežno {:%Y-%m-%d %H:%M}"
 
-#: src/xenia/app/emulator_window.cc:3062
+#: src/xenia/app/emulator_window.cc:3063
 msgid "Unmute"
 msgstr "Uključi zvuk"
 
@@ -3459,7 +3515,7 @@ msgstr "Neigrivo"
 msgid "Unsaved Changes"
 msgstr "Nespremljene promjene"
 
-#: src/xenia/app/emulator_window.cc:3721
+#: src/xenia/app/emulator_window.cc:3754
 msgid ""
 "Unsupported format!\n"
 "Kixenia does not support running software in an archived format."
@@ -3514,24 +3570,24 @@ msgstr "Venezuela"
 msgid "Version"
 msgstr "Verzija"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1974
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:101
+#: src/xenia/ui/game_list_panel_wx.cc:2032
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:102
 msgid "Version: %s"
 msgstr "Verzija: %s"
 
-#: src/xenia/app/emulator_window.cc:3095
+#: src/xenia/app/emulator_window.cc:3096
 msgid "Vibration is now Off"
 msgstr "Vibracija je sada isključena"
 
-#: src/xenia/app/emulator_window.cc:3094
+#: src/xenia/app/emulator_window.cc:3095
 msgid "Vibration is now On"
 msgstr "Vibracija je sada uključena"
 
-#: src/xenia/app/emulator_window.cc:1691
+#: src/xenia/app/emulator_window.cc:1692
 msgid "Vibration: Off"
 msgstr "Vibracija: isključena"
 
-#: src/xenia/app/emulator_window.cc:1690
+#: src/xenia/app/emulator_window.cc:1691
 msgid "Vibration: On"
 msgstr "Vibracija: uključena"
 
@@ -3540,7 +3596,7 @@ msgstr "Vibracija: uključena"
 msgid "Viet Nam"
 msgstr "Vijetnam"
 
-#: src/xenia/app/emulator_window.cc:1229
+#: src/xenia/app/emulator_window.cc:1230
 #: src/xenia/ui/imgui_audio_dialog.cc:82
 msgid "Volume"
 msgstr "Glasnoća"
@@ -3553,16 +3609,20 @@ msgstr "Čekaj izvoze pixel shadera (zaustavlja GPU)"
 msgid "Wait for vertex shader exports (slower)"
 msgstr "Čekaj izvoze vertex shadera (sporije)"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2309
+#: src/xenia/ui/console_avatar_editor_wx.cc:866
+msgid "Wear"
+msgstr ""
+
+#: src/xenia/ui/game_dashboard_wx.cc:2334
 msgid "Wear on the avatar"
 msgstr "Odjeni na avatar"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2310
+#: src/xenia/ui/game_dashboard_wx.cc:2335
 msgid "Wear on the avatar (earn it first)"
 msgstr "Odjeni na avatar (najprije je osvojite)"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:261
-#: src/xenia/ui/console_avatar_editor_wx.cc:700
+#: src/xenia/ui/console_avatar_editor_wx.cc:710
 msgid "Weight"
 msgstr "Težina"
 
@@ -3570,7 +3630,7 @@ msgstr "Težina"
 msgid "Weight (kg)"
 msgstr "Težina (kg)"
 
-#: src/xenia/app/emulator_window.cc:436
+#: src/xenia/app/emulator_window.cc:437
 msgid "Wheel"
 msgstr "Volan"
 
@@ -3578,7 +3638,7 @@ msgstr "Volan"
 msgid "White"
 msgstr "Bijela"
 
-#: src/xenia/app/emulator_window.cc:2973
+#: src/xenia/app/emulator_window.cc:2974
 msgid ""
 "Would you like to add games now?\n"
 "\n"
@@ -3588,7 +3648,7 @@ msgstr ""
 "\n"
 "Možete to učiniti i kasnije iz izbornika Datoteka -> Dodaj igre."
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:566
+#: src/xenia/ui/console_avatar_editor_wx.cc:572
 msgid "Wristwear"
 msgstr "Za zapešće"
 
@@ -3596,11 +3656,11 @@ msgstr "Za zapešće"
 msgid "Xbox 360 Launch Team"
 msgstr "Xbox 360 Launch Team"
 
-#: src/xenia/app/emulator_window.cc:3150
+#: src/xenia/app/emulator_window.cc:3151
 msgid "Xbox 360 emulator based on Xenia Edge."
 msgstr "Emulator za Xbox 360 temeljen na Xenia Edge."
 
-#: src/xenia/app/emulator_window.cc:1889
+#: src/xenia/app/emulator_window.cc:1890
 msgid "Xbox Executable (*.xex)"
 msgstr "Izvršna datoteka za Xbox (*.xex)"
 
@@ -3616,11 +3676,11 @@ msgid ""
 msgstr ""
 "Xbox Marketplace zatražio je pristup stranici s podacima o kreditnoj kartici 0x{:016X}."
 
-#: src/xenia/app/emulator_window.cc:2077
+#: src/xenia/app/emulator_window.cc:2078
 msgid "XeFu not found"
 msgstr "XeFu nije pronađen"
 
-#: src/xenia/app/emulator_window.cc:501
+#: src/xenia/app/emulator_window.cc:502
 msgid "Xenia is distributed under the %s"
 msgstr "Xenia se distribuira pod %s"
 
@@ -3628,7 +3688,7 @@ msgstr "Xenia se distribuira pod %s"
 msgid "Y-axis Inversion"
 msgstr "Inverzija osi Y"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1643
+#: src/xenia/ui/game_dashboard_wx.cc:1667
 msgid "Year"
 msgstr "Godina"
 
@@ -3636,7 +3696,7 @@ msgstr "Godina"
 msgid "Year of birth"
 msgstr "Godina rođenja"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1232
+#: src/xenia/ui/game_list_panel_wx.cc:1258
 msgid "Years %s"
 msgstr "Godine %s"
 
@@ -3650,8 +3710,9 @@ msgid "Yemen"
 msgstr "Jemen"
 
 #: src/xenia/kernel/xam/xam_ui.cc:867
-#: src/xenia/ui/game_catalog.cc:458
+#: src/xenia/ui/game_catalog.cc:484
 #: src/xenia/ui/game_details.cc:74
+#: src/xenia/ui/game_details.cc:91
 #: src/xenia/ui/imgui_confirm_dialog.cc:124
 msgid "Yes"
 msgstr "Da"
@@ -3669,11 +3730,11 @@ msgid "You have unsaved changes. Save them before opening advanced settings?"
 msgstr ""
 "Imate nespremljene promjene. Spremiti ih prije otvaranja naprednih postavki?"
 
-#: src/xenia/app/emulator_window.cc:2964
+#: src/xenia/app/emulator_window.cc:2965
 msgid "Your existing data was migrated to the new profile."
 msgstr "Vaši postojeći podaci preneseni su u novi profil."
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:758
+#: src/xenia/ui/console_avatar_editor_wx.cc:920
 msgid "Your own colour"
 msgstr "Vlastita boja"
 
@@ -3704,9 +3765,13 @@ msgstr "macOS"
 msgid "slot {}"
 msgstr "utor {}"
 
-#: src/xenia/ui/game_list_panel_wx.cc:830
+#: src/xenia/ui/game_list_panel_wx.cc:850
 msgid "title %08X"
 msgstr "naslov %08X"
+
+#: src/xenia/ui/game_catalog.cc:470
+msgid "up to %d online"
+msgstr ""
 
 #: src/xenia/ui/redist_installer_wx.cc:743
 msgid ""

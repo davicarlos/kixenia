@@ -75,6 +75,30 @@ void ReadString(const toml::table& tbl, const char* key, std::string& out) {
   }
 }
 
+bool InterfaceIsPortuguese() {
+  return xe::i18n::Language().rfind("pt", 0) == 0;
+}
+
+// The "kinect" field in the interface's language: yes, no or optional,
+// whichever language it was written in. Anything else is prose, Portuguese
+// as the generator writes it, and shown only in Portuguese.
+std::string KinectText(const std::string& value) {
+  const std::string v = xe::utf8::lower_ascii(xe::string_util::trim(value));
+  if (v.empty()) {
+    return {};
+  }
+  if (v == "sim" || v == "yes" || v == "true" || v == "1") {
+    return XE_TR("Yes");
+  }
+  if (v == "não" || v == "nao" || v == "no" || v == "false" || v == "0") {
+    return XE_TR("No");
+  }
+  if (v == "opcional" || v == "optional") {
+    return XE_TR("Optional");
+  }
+  return InterfaceIsPortuguese() ? value : std::string();
+}
+
 void ReadInfoToml(const std::filesystem::path& path, GameDetails& details) {
   toml::table tbl;
   try {
@@ -85,12 +109,21 @@ void ReadInfoToml(const std::filesystem::path& path, GameDetails& details) {
            e.description());
     return;
   }
-  // Portuguese keys first: the generator writes them. English ones are
-  // accepted for hand-written files.
-  ReadString(tbl, "descricao", details.description);
-  ReadString(tbl, "description", details.description);
-  ReadString(tbl, "genero", details.genre);
-  ReadString(tbl, "genre", details.genre);
+  // The prose is in one language per key: Portuguese under the keys the
+  // generator writes (descricao, genero, nota), English under the others.
+  // Only the interface's language is shown, so a card never mixes the two;
+  // what is left out comes from the marketplace catalog, which is asked in
+  // the interface's language.
+  if (InterfaceIsPortuguese()) {
+    ReadString(tbl, "descricao", details.description);
+    ReadString(tbl, "genero", details.genre);
+    ReadString(tbl, "nota", details.note);
+  } else {
+    ReadString(tbl, "description", details.description);
+    ReadString(tbl, "genre", details.genre);
+    ReadString(tbl, "note", details.note);
+  }
+  // Facts that read the same in any language.
   ReadString(tbl, "jogadores", details.players);
   ReadString(tbl, "players", details.players);
   ReadString(tbl, "desenvolvedora", details.developer);
@@ -99,9 +132,9 @@ void ReadInfoToml(const std::filesystem::path& path, GameDetails& details) {
   ReadString(tbl, "publisher", details.publisher);
   ReadString(tbl, "ano", details.year);
   ReadString(tbl, "year", details.year);
-  ReadString(tbl, "kinect", details.kinect);
-  ReadString(tbl, "nota", details.note);
-  ReadString(tbl, "note", details.note);
+  std::string kinect;
+  ReadString(tbl, "kinect", kinect);
+  details.kinect = KinectText(kinect);
 }
 
 void ReadPackage(const std::filesystem::path& path, GameDetails& details) {

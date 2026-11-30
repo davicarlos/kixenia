@@ -11,7 +11,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:55
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:56
 msgid "   %zu already installed"
 msgstr "   %zu redan installerade"
 
@@ -27,7 +27,7 @@ msgstr " — %s (%08X)"
 msgid "%d degrees"
 msgstr "%d grader"
 
-#: src/xenia/app/emulator_window.cc:2442
+#: src/xenia/app/emulator_window.cc:2443
 msgid "%s (Slot %d)"
 msgstr "%s (Plats %d)"
 
@@ -51,79 +51,79 @@ msgstr "%s hör till en annan utgåva av det här spelet."
 msgid "%s is not a content package."
 msgstr "%s är inte ett innehållspaket."
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:52
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:53
 msgid "%zu directories scanned   %zu files probed   %zu games found"
 msgstr "%zu mappar skannade   %zu filer undersökta   %zu spel hittade"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1694
+#: src/xenia/ui/game_dashboard_wx.cc:1718
 msgid "%zu of %zu earned"
 msgstr "%zu av %zu intjänade"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1803
+#: src/xenia/ui/game_dashboard_wx.cc:1827
 msgid "%zu of %zu unlocked"
 msgstr "%zu av %zu upplåsta"
 
-#: src/xenia/app/emulator_window.cc:1126
+#: src/xenia/app/emulator_window.cc:1127
 msgid "&About..."
 msgstr "&Om…"
 
-#: src/xenia/app/emulator_window.cc:1019
+#: src/xenia/app/emulator_window.cc:1020
 msgid "&Add Games..."
 msgstr "&Lägg till spel…"
 
-#: src/xenia/app/emulator_window.cc:1089
+#: src/xenia/app/emulator_window.cc:1090
 msgid "&Audio"
 msgstr "&Ljud"
 
-#: src/xenia/app/emulator_window.cc:1049
+#: src/xenia/app/emulator_window.cc:1050
 msgid "&Configuration"
 msgstr "&Konfiguration"
 
-#: src/xenia/app/emulator_window.cc:1011
+#: src/xenia/app/emulator_window.cc:1012
 msgid "&File"
 msgstr "&Arkiv"
 
-#: src/xenia/app/emulator_window.cc:1115
+#: src/xenia/app/emulator_window.cc:1116
 msgid "&Help"
 msgstr "&Hjälp"
 
-#: src/xenia/app/emulator_window.cc:1108
+#: src/xenia/app/emulator_window.cc:1109
 msgid "&Install Content..."
 msgstr "&Installera innehåll…"
 
-#: src/xenia/app/emulator_window.cc:1051
+#: src/xenia/app/emulator_window.cc:1052
 msgid "&Main"
 msgstr "All&mänt"
 
-#: src/xenia/app/emulator_window.cc:1014
+#: src/xenia/app/emulator_window.cc:1015
 msgid "&Open..."
 msgstr "&Öppna…"
 
-#: src/xenia/app/emulator_window.cc:1041
+#: src/xenia/app/emulator_window.cc:1042
 msgid "&Profile"
 msgstr "&Profil"
 
-#: src/xenia/app/emulator_window.cc:1024
+#: src/xenia/app/emulator_window.cc:1025
 msgid "&Stop Game"
 msgstr "&Stoppa spel"
 
-#: src/xenia/app/emulator_window.cc:1105
+#: src/xenia/app/emulator_window.cc:1106
 msgid "&Tools"
 msgstr "Verk&tyg"
 
-#: src/xenia/app/emulator_window.cc:1078
+#: src/xenia/app/emulator_window.cc:1079
 msgid "&View"
 msgstr "&Visa"
 
-#: src/xenia/app/emulator_window.cc:1092
+#: src/xenia/app/emulator_window.cc:1093
 msgid "&Volume"
 msgstr "&Volym"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1969
+#: src/xenia/ui/game_list_panel_wx.cc:2027
 msgid "(%zu discs)"
 msgstr "(%zu skivor)"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:62
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:63
 msgid "(unknown title)"
 msgstr "(okänd titel)"
 
@@ -139,17 +139,17 @@ msgstr "50 Hz"
 msgid "60Hz"
 msgstr "60 Hz"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1223
+#: src/xenia/ui/console_avatar_editor_wx.cc:1470
 msgid ""
 "A new avatar replaces this one, with its body type, clothes and colours. Nothing is saved until you choose \"Save and exit\". Go on?"
 msgstr ""
 "En ny avatar ersätter den här, med kroppstyp, kläder och färger. Inget sparas förrän du väljer \"Spara och avsluta\". Fortsätta?"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1780
+#: src/xenia/ui/console_avatar_editor_wx.cc:2028
 msgid "A to keep it, B to go back"
 msgstr "A för att behålla, B för att gå tillbaka"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1905
+#: src/xenia/ui/game_dashboard_wx.cc:1929
 msgid "About"
 msgstr "Om"
 
@@ -161,8 +161,8 @@ msgstr "Gasreglage"
 msgid "Accelerometer: x %d  y %d  z %d"
 msgstr "Accelerometer: x %d  y %d  z %d"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:562
-#: src/xenia/ui/console_avatar_editor_wx.cc:564
+#: src/xenia/ui/console_avatar_editor_wx.cc:568
+#: src/xenia/ui/console_avatar_editor_wx.cc:570
 msgid "Accessories"
 msgstr "Tillbehör"
 
@@ -174,14 +174,14 @@ msgstr "Tillbehör"
 msgid "Accessory colour"
 msgstr "Tillbehörsfärg"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1652
-#: src/xenia/ui/game_dashboard_wx.cc:1802
-#: src/xenia/ui/game_dashboard_wx.cc:1885
+#: src/xenia/ui/game_dashboard_wx.cc:1676
+#: src/xenia/ui/game_dashboard_wx.cc:1826
+#: src/xenia/ui/game_dashboard_wx.cc:1909
 #: src/xenia/ui/game_info_panel_wx.cc:437
 msgid "Achievements"
 msgstr "Prestationer"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1220
+#: src/xenia/ui/game_list_panel_wx.cc:1246
 msgid "Achievements to unlock"
 msgstr "Prestationer att låsa upp"
 
@@ -189,7 +189,7 @@ msgstr "Prestationer att låsa upp"
 msgid "Action Games Settings"
 msgstr "Inställningar för actionspel"
 
-#: src/xenia/app/emulator_window.cc:2975
+#: src/xenia/app/emulator_window.cc:2976
 msgid "Add Games"
 msgstr "Lägg till spel"
 
@@ -198,7 +198,7 @@ msgstr "Lägg till spel"
 msgid "Add Override"
 msgstr "Lägg till överstyrning"
 
-#: src/xenia/app/emulator_window.cc:2976
+#: src/xenia/app/emulator_window.cc:2977
 msgid "Add games"
 msgstr "Lägg till spel"
 
@@ -221,13 +221,13 @@ msgstr "Albanien"
 msgid "Algeria"
 msgstr "Algeriet"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1217
+#: src/xenia/ui/game_list_panel_wx.cc:1243
 #: src/xenia/ui/quick_settings_dialog_wx.cc:313
 msgid "All"
 msgstr "Alla"
 
-#: src/xenia/app/emulator_window.cc:1891
-#: src/xenia/app/emulator_window.cc:2259
+#: src/xenia/app/emulator_window.cc:1892
+#: src/xenia/app/emulator_window.cc:2260
 #: src/xenia/ui/file_picker_wx.cc:59
 msgid "All Files"
 msgstr "Alla filer"
@@ -240,11 +240,11 @@ msgstr "Alla filer (*.*)|*.*"
 msgid "All cvars are already overridden."
 msgstr "Alla cvars är redan överstyrda."
 
-#: src/xenia/app/emulator_window.cc:446
+#: src/xenia/app/emulator_window.cc:447
 msgid "Alternate Guitar"
 msgstr "Alternativ gitarr"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:650
+#: src/xenia/ui/console_avatar_editor_wx.cc:660
 msgid "Another colour..."
 msgstr "Annan färg…"
 
@@ -253,17 +253,21 @@ msgstr "Annan färg…"
 msgid "Anti-Aliasing"
 msgstr "Kantutjämning"
 
-#: src/xenia/app/emulator_window.cc:452
+#: src/xenia/app/emulator_window.cc:453
 msgid "Arcade Pad"
 msgstr "Arkadkontroll"
 
-#: src/xenia/app/emulator_window.cc:438
+#: src/xenia/app/emulator_window.cc:439
 msgid "Arcade Stick"
 msgstr "Arkadspak"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:186
 msgid "Arched"
 msgstr "Välvda"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:895
+msgid "Are you sure you want to delete this outfit?"
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:45
 #: src/xenia/ui/profile_editor_dialog_wx.cc:68
@@ -279,7 +283,7 @@ msgstr "Armenien"
 msgid "Assigned to slot: {}"
 msgstr "Tilldelad plats: {}"
 
-#: src/xenia/app/emulator_window.cc:1717
+#: src/xenia/app/emulator_window.cc:1718
 #: src/xenia/ui/imgui_audio_dialog.cc:60
 msgid "Audio"
 msgstr "Ljud"
@@ -294,7 +298,7 @@ msgstr "Australien"
 msgid "Austria"
 msgstr "Österrike"
 
-#: src/xenia/app/emulator_window.cc:2746
+#: src/xenia/app/emulator_window.cc:2747
 msgid "Auto (%s)"
 msgstr "Automatisk (%s)"
 
@@ -310,41 +314,41 @@ msgstr "Autocentrering"
 msgid "Automatic"
 msgstr "Automatisk"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:496
-#: src/xenia/ui/console_avatar_editor_wx.cc:1179
-#: src/xenia/ui/console_avatar_editor_wx.cc:1216
-#: src/xenia/ui/console_avatar_editor_wx.cc:1277
-#: src/xenia/ui/console_avatar_editor_wx.cc:1283
-#: src/xenia/ui/game_dashboard_wx.cc:2093
-#: src/xenia/ui/game_list_panel_wx.cc:1762
-#: src/xenia/ui/game_list_panel_wx.cc:1780
-#: src/xenia/ui/game_list_panel_wx.cc:1879
+#: src/xenia/ui/console_avatar_editor_wx.cc:502
+#: src/xenia/ui/console_avatar_editor_wx.cc:1426
+#: src/xenia/ui/console_avatar_editor_wx.cc:1463
+#: src/xenia/ui/console_avatar_editor_wx.cc:1524
+#: src/xenia/ui/console_avatar_editor_wx.cc:1530
+#: src/xenia/ui/game_dashboard_wx.cc:2117
+#: src/xenia/ui/game_list_panel_wx.cc:1788
+#: src/xenia/ui/game_list_panel_wx.cc:1806
+#: src/xenia/ui/game_list_panel_wx.cc:1931
 msgid "Avatar"
 msgstr "Avatar"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1636
-#: src/xenia/ui/game_list_panel_wx.cc:1647
-#: src/xenia/ui/game_list_panel_wx.cc:1653
-#: src/xenia/ui/game_list_panel_wx.cc:1659
+#: src/xenia/ui/game_list_panel_wx.cc:1662
+#: src/xenia/ui/game_list_panel_wx.cc:1673
+#: src/xenia/ui/game_list_panel_wx.cc:1679
+#: src/xenia/ui/game_list_panel_wx.cc:1685
 msgid "Avatar award"
 msgstr "Avatarbelöning"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:573
-#: src/xenia/ui/console_avatar_editor_wx.cc:718
-#: src/xenia/ui/game_dashboard_wx.cc:1655
-#: src/xenia/ui/game_dashboard_wx.cc:1693
+#: src/xenia/ui/console_avatar_editor_wx.cc:583
+#: src/xenia/ui/console_avatar_editor_wx.cc:728
+#: src/xenia/ui/game_dashboard_wx.cc:1679
+#: src/xenia/ui/game_dashboard_wx.cc:1717
 msgid "Avatar awards"
 msgstr "Avatarbelöningar"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2092
+#: src/xenia/ui/console_avatar_editor_wx.cc:2344
 msgid "Avatar editor"
 msgstr "Avatarredigerare"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2093
+#: src/xenia/ui/console_avatar_editor_wx.cc:2345
 msgid "Avatar editor - %s"
 msgstr "Avatarredigerare — %s"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1965
+#: src/xenia/ui/game_dashboard_wx.cc:1989
 msgid "Awards"
 msgstr "Belöningar"
 
@@ -353,11 +357,11 @@ msgstr "Belöningar"
 msgid "Azerbaijan"
 msgstr "Azerbajdzjan"
 
-#: src/xenia/app/emulator_window.cc:502
+#: src/xenia/app/emulator_window.cc:503
 msgid "BSD 3-Clause License"
 msgstr "BSD 3-Clause-licensen"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2013
+#: src/xenia/ui/console_avatar_editor_wx.cc:2262
 msgid "Back"
 msgstr "Tillbaka"
 
@@ -370,7 +374,7 @@ msgstr "Bahrain"
 msgid "Bald"
 msgstr "Flintskallig"
 
-#: src/xenia/app/emulator_window.cc:448
+#: src/xenia/app/emulator_window.cc:449
 msgid "Bass Guitar"
 msgstr "Basgitarr"
 
@@ -418,8 +422,8 @@ msgstr "Kropp"
 msgid "Body Profile - {}"
 msgstr "Kroppsprofil — {}"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:531
-#: src/xenia/ui/console_avatar_editor_wx.cc:694
+#: src/xenia/ui/console_avatar_editor_wx.cc:537
+#: src/xenia/ui/console_avatar_editor_wx.cc:704
 msgid "Body size"
 msgstr "Kroppsstorlek"
 
@@ -432,7 +436,7 @@ msgstr "Bolivia"
 msgid "Boots"
 msgstr "Stövlar"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1755
+#: src/xenia/ui/game_dashboard_wx.cc:1779
 msgid "Both"
 msgstr "Båda"
 
@@ -444,7 +448,7 @@ msgstr "Nederdel"
 msgid "Bottom colour"
 msgstr "Färg på nederdel"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:560
+#: src/xenia/ui/console_avatar_editor_wx.cc:566
 msgid "Bottoms"
 msgstr "Nederdelar"
 
@@ -452,7 +456,7 @@ msgstr "Nederdelar"
 msgid "Brake Control"
 msgstr "Bromsreglage"
 
-#: src/xenia/app/emulator_window.cc:497
+#: src/xenia/app/emulator_window.cc:498
 msgid ""
 "Branch: %s\n"
 "Commit: %s\n"
@@ -467,7 +471,7 @@ msgstr ""
 msgid "Brazil"
 msgstr "Brasilien"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:765
+#: src/xenia/ui/console_avatar_editor_wx.cc:927
 msgid "Brightness"
 msgstr "Ljusstyrka"
 
@@ -479,7 +483,7 @@ msgstr "Bred"
 msgid "Brown"
 msgstr "Brun"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2095
+#: src/xenia/ui/game_dashboard_wx.cc:2119
 msgid "Browse"
 msgstr "Bläddra"
 
@@ -516,7 +520,7 @@ msgstr "Knapp"
 msgid "Button nose"
 msgstr "Trubbnäsa"
 
-#: src/xenia/app/emulator_window.cc:1100
+#: src/xenia/app/emulator_window.cc:1101
 msgid "C&ontrollers"
 msgstr "K&ontroller"
 
@@ -550,18 +554,18 @@ msgstr "Canary"
 #: src/xenia/kernel/xam/ui/signin_ui.cc:230
 #: src/xenia/kernel/xam/xam_ui.cc:342
 #: src/xenia/kernel/xam/xam_ui.cc:633
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:192
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:193
 #: src/xenia/ui/install_progress_dialog_wx.cc:123
 #: src/xenia/ui/profile_editor_dialog_wx.cc:515
 #: src/xenia/ui/quick_settings_dialog_wx.cc:409
 msgid "Cancel"
 msgstr "Avbryt"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:430
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:431
 msgid "Cancelled."
 msgstr "Avbruten."
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:463
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:464
 #: src/xenia/ui/install_progress_dialog_wx.cc:244
 msgid "Cancelling..."
 msgstr "Avbryter…"
@@ -574,7 +578,7 @@ msgstr "Keps"
 msgid "Capped"
 msgstr "Begränsad"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2097
+#: src/xenia/ui/game_dashboard_wx.cc:2121
 msgid "Categories"
 msgstr "Kategorier"
 
@@ -593,7 +597,7 @@ msgstr "Det går ännu inte att byta gamertag."
 msgid "Chile"
 msgstr "Chile"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:528
+#: src/xenia/ui/console_avatar_editor_wx.cc:534
 msgid "Chin"
 msgstr "Haka"
 
@@ -602,13 +606,13 @@ msgstr "Haka"
 msgid "China"
 msgstr "Kina"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2012
+#: src/xenia/ui/console_avatar_editor_wx.cc:2261
 msgid "Choose"
 msgstr "Välj"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:488
-#: src/xenia/ui/console_avatar_editor_wx.cc:1226
-#: src/xenia/ui/console_avatar_editor_wx.cc:1231
+#: src/xenia/ui/console_avatar_editor_wx.cc:494
+#: src/xenia/ui/console_avatar_editor_wx.cc:1473
+#: src/xenia/ui/console_avatar_editor_wx.cc:1478
 msgid "Choose a new avatar"
 msgstr "Välj en ny avatar"
 
@@ -616,13 +620,13 @@ msgstr "Välj en ny avatar"
 msgid "Clear Icon"
 msgstr "Rensa ikon"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2217
+#: src/xenia/ui/game_dashboard_wx.cc:2242
 msgid "Click to customize"
 msgstr "Klicka för att anpassa"
 
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:446
 #: src/xenia/ui/advanced_settings_dialog_wx.cc:228
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:205
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:206
 #: src/xenia/ui/install_progress_dialog_wx.cc:127
 msgid "Close"
 msgstr "Stäng"
@@ -648,8 +652,8 @@ msgstr "Colombia"
 msgid "Color"
 msgstr "Färg"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:532
-#: src/xenia/ui/console_avatar_editor_wx.cc:536
+#: src/xenia/ui/console_avatar_editor_wx.cc:538
+#: src/xenia/ui/console_avatar_editor_wx.cc:542
 msgid "Colours"
 msgstr "Färger"
 
@@ -690,7 +694,7 @@ msgstr "Innehållstyp: %s"
 msgid "Control Sensitivity"
 msgstr "Kontrollkänslighet"
 
-#: src/xenia/app/emulator_window.cc:3100
+#: src/xenia/app/emulator_window.cc:3101
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:557
 msgid "Controller Vibration"
 msgstr "Vibration i handkontrollen"
@@ -708,10 +712,18 @@ msgstr "Costa Rica"
 msgid "Could not decode the selected image."
 msgstr "Kunde inte avkoda den valda bilden."
 
-#: src/xenia/ui/game_list_panel_wx.cc:1762
-#: src/xenia/ui/game_list_panel_wx.cc:1879
+#: src/xenia/ui/console_avatar_editor_wx.cc:900
+msgid "Could not delete the outfit."
+msgstr ""
+
+#: src/xenia/ui/game_list_panel_wx.cc:1788
+#: src/xenia/ui/game_list_panel_wx.cc:1931
 msgid "Could not save the avatar."
 msgstr "Det gick inte att spara avataren."
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:849
+msgid "Could not save the outfit."
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:501
 #: src/xenia/ui/profile_editor_dialog_wx.cc:449
@@ -731,19 +743,19 @@ msgstr "Skapa"
 msgid "Create Profile"
 msgstr "Skapa profil"
 
-#: src/xenia/app/emulator_window.cc:2520
+#: src/xenia/app/emulator_window.cc:2521
 msgid "Create new..."
 msgstr "Skapa ny…"
 
-#: src/xenia/app/emulator_window.cc:2524
-#: src/xenia/app/emulator_window.cc:2536
-#: src/xenia/app/emulator_window.cc:2923
-#: src/xenia/app/emulator_window.cc:2930
-#: src/xenia/app/emulator_window.cc:2942
+#: src/xenia/app/emulator_window.cc:2525
+#: src/xenia/app/emulator_window.cc:2537
+#: src/xenia/app/emulator_window.cc:2924
+#: src/xenia/app/emulator_window.cc:2931
+#: src/xenia/app/emulator_window.cc:2943
 msgid "Create profile"
 msgstr "Skapa profil"
 
-#: src/xenia/app/emulator_window.cc:2922
+#: src/xenia/app/emulator_window.cc:2923
 msgid "Create profile && migrate data"
 msgstr "Skapa profil och migrera data"
 
@@ -781,30 +793,35 @@ msgid ""
 msgstr ""
 "D3D12SDKLayers.dll hittades inte, krävs för Direct3D 12-felsökningslagret. Ladda ner nu (~35 MB) och starta om?"
 
-#: src/xenia/app/emulator_window.cc:442
+#: src/xenia/app/emulator_window.cc:443
 msgid "Dance Pad"
 msgstr "Dansmatta"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1292
+#: src/xenia/ui/game_list_panel_wx.cc:1318
 msgid "Dashboard"
 msgstr "Instrumentpanel"
 
-#: src/xenia/ui/game_list_panel_wx.cc:982
+#: src/xenia/ui/game_list_panel_wx.cc:1002
 msgid "Dashboard background"
 msgstr "Bakgrund för instrumentpanelen"
 
-#: src/xenia/app/emulator_window.cc:2958
+#: src/xenia/app/emulator_window.cc:2959
 msgid "Data migration"
 msgstr "Datamigrering"
 
-#: src/xenia/app/emulator_window.cc:1709
+#: src/xenia/app/emulator_window.cc:1710
 msgid "Debug Settings"
 msgstr "Felsökningsinställningar"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:294
-#: src/xenia/ui/game_list_panel_wx.cc:897
+#: src/xenia/ui/game_list_panel_wx.cc:917
 msgid "Default"
 msgstr "Standard"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:867
+#: src/xenia/ui/console_avatar_editor_wx.cc:896
+msgid "Delete outfit"
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/title_info_ui.cc:170
 msgid "Delete title"
@@ -819,12 +836,12 @@ msgstr "Danmark"
 msgid "Depth"
 msgstr "Djup"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2092
+#: src/xenia/ui/game_dashboard_wx.cc:2116
 #: src/xenia/ui/game_info_panel_wx.cc:445
 msgid "Details"
 msgstr "Detaljer"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1641
+#: src/xenia/ui/game_dashboard_wx.cc:1665
 msgid "Developer"
 msgstr "Utvecklare"
 
@@ -840,15 +857,15 @@ msgstr "Svårighetsgrad"
 msgid "Disabled"
 msgstr "Inaktiverad"
 
-#: src/xenia/ui/game_list_panel_wx.cc:789
+#: src/xenia/ui/game_list_panel_wx.cc:809
 msgid "Disc %zu"
 msgstr "Skiva %zu"
 
-#: src/xenia/app/emulator_window.cc:1888
+#: src/xenia/app/emulator_window.cc:1889
 msgid "Disc Archive (*.zar)"
 msgstr "Skivarkiv (*.zar)"
 
-#: src/xenia/app/emulator_window.cc:1887
+#: src/xenia/app/emulator_window.cc:1888
 msgid "Disc Image (*.iso)"
 msgstr "Skivavbild (*.iso)"
 
@@ -856,7 +873,7 @@ msgstr "Skivavbild (*.iso)"
 msgid "Disc Read Error"
 msgstr "Fel vid läsning av skiva"
 
-#: src/xenia/app/emulator_window.cc:833
+#: src/xenia/app/emulator_window.cc:834
 #: src/xenia/kernel/xam/ui/disc_swap_ui.cc:131
 msgid "Disc {}"
 msgstr "Skiva {}"
@@ -870,7 +887,7 @@ msgstr "Förkasta ändringar"
 msgid "Discard all unsaved changes?"
 msgstr "Förkasta alla osparade ändringar?"
 
-#: src/xenia/app/emulator_window.cc:2716
+#: src/xenia/app/emulator_window.cc:2717
 msgid "Disconnect"
 msgstr "Koppla från"
 
@@ -878,7 +895,7 @@ msgstr "Koppla från"
 msgid "Discord Rich Presence:"
 msgstr "Discord Rich Presence:"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1645
+#: src/xenia/ui/game_dashboard_wx.cc:1669
 msgid "Discs"
 msgstr "Skivor"
 
@@ -895,12 +912,16 @@ msgstr "Bildskärm"
 msgid "Dithering"
 msgstr "Dithering"
 
+#: src/xenia/ui/console_avatar_editor_wx.cc:861
+msgid "Do you want to wear this outfit, or delete it?"
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:67
 #: src/xenia/ui/profile_editor_dialog_wx.cc:90
 msgid "Dominican Republic"
 msgstr "Dominikanska republiken"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2216
+#: src/xenia/ui/game_dashboard_wx.cc:2241
 msgid "Double-click to edit"
 msgstr "Dubbelklicka för att redigera"
 
@@ -908,11 +929,11 @@ msgstr "Dubbelklicka för att redigera"
 msgid "Down"
 msgstr "Ned"
 
-#: src/xenia/ui/game_list_panel_wx.cc:814
+#: src/xenia/ui/game_list_panel_wx.cc:834
 msgid "Download another cover"
 msgstr "Hämta ett annat omslag"
 
-#: src/xenia/ui/game_list_panel_wx.cc:815
+#: src/xenia/ui/game_list_panel_wx.cc:835
 msgid "Download cover"
 msgstr "Hämta omslag"
 
@@ -926,27 +947,27 @@ msgstr ""
 msgid "Drag to turn"
 msgstr "Dra för att vrida"
 
-#: src/xenia/app/emulator_window.cc:450
+#: src/xenia/app/emulator_window.cc:451
 msgid "Drum Kit"
 msgstr "Trumset"
 
-#: src/xenia/app/emulator_window.cc:1034
+#: src/xenia/app/emulator_window.cc:1035
 msgid "E&xit"
 msgstr "&Avsluta"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1762
+#: src/xenia/ui/game_dashboard_wx.cc:1786
 msgid "Earned"
 msgstr "Intjänad"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1763
+#: src/xenia/ui/game_dashboard_wx.cc:1787
 msgid "Earned on %s"
 msgstr "Intjänad %s"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:569
+#: src/xenia/ui/console_avatar_editor_wx.cc:575
 msgid "Earrings"
 msgstr "Örhängen"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:530
+#: src/xenia/ui/console_avatar_editor_wx.cc:536
 msgid "Ears"
 msgstr "Öron"
 
@@ -959,7 +980,7 @@ msgstr "Lätt"
 msgid "Ecuador"
 msgstr "Ecuador"
 
-#: src/xenia/app/emulator_window.cc:2500
+#: src/xenia/app/emulator_window.cc:2501
 msgid "Edit..."
 msgstr "Redigera…"
 
@@ -1010,8 +1031,12 @@ msgstr "Ange lösenkod"
 msgid "Enter a name for this version:"
 msgstr "Ange ett namn för den här utgåvan:"
 
-#: src/xenia/app/emulator_window.cc:2523
-#: src/xenia/app/emulator_window.cc:2929
+#: src/xenia/ui/console_avatar_editor_wx.cc:834
+msgid "Enter a name for your outfit."
+msgstr ""
+
+#: src/xenia/app/emulator_window.cc:2524
+#: src/xenia/app/emulator_window.cc:2930
 msgid "Enter gamertag for new profile:"
 msgstr "Ange en Gamertag för den nya profilen:"
 
@@ -1028,11 +1053,11 @@ msgstr "Fel: %s"
 msgid "Estonia"
 msgstr "Estland"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2013
+#: src/xenia/ui/console_avatar_editor_wx.cc:2262
 msgid "Exit"
 msgstr "Avsluta"
 
-#: src/xenia/app/emulator_window.cc:1681
+#: src/xenia/app/emulator_window.cc:1682
 msgid "Exit Fullscreen"
 msgstr "Lämna helskärm"
 
@@ -1040,28 +1065,28 @@ msgstr "Lämna helskärm"
 msgid "Eye colour"
 msgstr "Ögonfärg"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:543
+#: src/xenia/ui/console_avatar_editor_wx.cc:549
 msgid "Eye shadow"
 msgstr "Ögonskugga"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:272
-#: src/xenia/ui/console_avatar_editor_wx.cc:522
-#: src/xenia/ui/console_avatar_editor_wx.cc:540
+#: src/xenia/ui/console_avatar_editor_wx.cc:528
+#: src/xenia/ui/console_avatar_editor_wx.cc:546
 msgid "Eyebrows"
 msgstr "Ögonbryn"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:269
-#: src/xenia/ui/console_avatar_editor_wx.cc:521
-#: src/xenia/ui/console_avatar_editor_wx.cc:539
+#: src/xenia/ui/console_avatar_editor_wx.cc:527
+#: src/xenia/ui/console_avatar_editor_wx.cc:545
 msgid "Eyes"
 msgstr "Ögon"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:518
-#: src/xenia/ui/console_avatar_editor_wx.cc:520
+#: src/xenia/ui/console_avatar_editor_wx.cc:524
+#: src/xenia/ui/console_avatar_editor_wx.cc:526
 msgid "Eyes and eyebrows"
 msgstr "Ögon och ögonbryn"
 
-#: src/xenia/app/emulator_window.cc:1118
+#: src/xenia/app/emulator_window.cc:1119
 msgid "FA&Q..."
 msgstr "FA&Q…"
 
@@ -1079,8 +1104,8 @@ msgid "FXAA Extreme"
 msgstr "FXAA Extreme"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:290
-#: src/xenia/ui/console_avatar_editor_wx.cc:511
-#: src/xenia/ui/console_avatar_editor_wx.cc:513
+#: src/xenia/ui/console_avatar_editor_wx.cc:517
+#: src/xenia/ui/console_avatar_editor_wx.cc:519
 msgid "Face"
 msgstr "Ansikte"
 
@@ -1088,14 +1113,14 @@ msgstr "Ansikte"
 msgid "Face shape"
 msgstr "Ansiktsform"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:515
-#: src/xenia/ui/console_avatar_editor_wx.cc:547
+#: src/xenia/ui/console_avatar_editor_wx.cc:521
+#: src/xenia/ui/console_avatar_editor_wx.cc:553
 msgid "Facial features"
 msgstr "Ansiktsdrag"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:277
-#: src/xenia/ui/console_avatar_editor_wx.cc:514
-#: src/xenia/ui/console_avatar_editor_wx.cc:545
+#: src/xenia/ui/console_avatar_editor_wx.cc:520
+#: src/xenia/ui/console_avatar_editor_wx.cc:551
 msgid "Facial hair"
 msgstr "Ansiktsbehåring"
 
@@ -1107,7 +1132,7 @@ msgstr "Ansiktsbehåring"
 msgid "Failed to install the downloaded files."
 msgstr "Det gick inte att installera de nedladdade filerna."
 
-#: src/xenia/app/emulator_window.cc:2063
+#: src/xenia/app/emulator_window.cc:2064
 msgid ""
 "Failed to launch title.\n"
 "\n"
@@ -1165,7 +1190,7 @@ msgid "Female"
 msgstr "Kvinna"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:179
-#: src/xenia/ui/game_dashboard_wx.cc:1752
+#: src/xenia/ui/game_dashboard_wx.cc:1776
 msgid "Feminine"
 msgstr "Feminin"
 
@@ -1173,12 +1198,12 @@ msgstr "Feminin"
 msgid "Figure"
 msgstr "Figur"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1330
-#: src/xenia/ui/game_list_panel_wx.cc:1966
+#: src/xenia/ui/game_list_panel_wx.cc:1356
+#: src/xenia/ui/game_list_panel_wx.cc:2024
 msgid "File Corrupted"
 msgstr "Filen är skadad"
 
-#: src/xenia/app/emulator_window.cc:3657
+#: src/xenia/app/emulator_window.cc:3690
 msgid ""
 "File not found:\n"
 "%s"
@@ -1186,7 +1211,7 @@ msgstr ""
 "Filen hittades inte:\n"
 "%s"
 
-#: src/xenia/ui/game_list_panel_wx.cc:616
+#: src/xenia/ui/game_list_panel_wx.cc:636
 msgid ""
 "File not found:\n"
 "%s\n"
@@ -1207,7 +1232,7 @@ msgstr "Filtrera cvars"
 msgid "Finland"
 msgstr "Finland"
 
-#: src/xenia/app/emulator_window.cc:440
+#: src/xenia/app/emulator_window.cc:441
 msgid "Flight Stick"
 msgstr "Flygspak"
 
@@ -1241,11 +1266,11 @@ msgstr "Fullständig"
 msgid "Full Screen:"
 msgstr "Helskärm:"
 
-#: src/xenia/app/emulator_window.cc:1681
+#: src/xenia/app/emulator_window.cc:1682
 msgid "Fullscreen"
 msgstr "Helskärm"
 
-#: src/xenia/app/emulator_window.cc:1122
+#: src/xenia/app/emulator_window.cc:1123
 msgid "Game &compatibility..."
 msgstr "&Spelkompatibilitet…"
 
@@ -1293,8 +1318,8 @@ msgstr ""
 msgid "GameMode not in PATH; install to enable."
 msgstr "GameMode finns inte i PATH; installera för att aktivera."
 
-#: src/xenia/app/emulator_window.cc:434
-#: src/xenia/app/emulator_window.cc:454
+#: src/xenia/app/emulator_window.cc:435
+#: src/xenia/app/emulator_window.cc:455
 msgid "Gamepad"
 msgstr "Handkontroll"
 
@@ -1344,7 +1369,7 @@ msgstr "Gamerscore"
 msgid "Gamertag:"
 msgstr "Gamertag:"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1638
+#: src/xenia/ui/game_dashboard_wx.cc:1662
 msgid "Genre"
 msgstr "Genre"
 
@@ -1372,11 +1397,11 @@ msgid "Give this version its own name"
 msgstr "Ge den här utgåvan ett eget namn"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:197
-#: src/xenia/ui/console_avatar_editor_wx.cc:565
+#: src/xenia/ui/console_avatar_editor_wx.cc:571
 msgid "Glasses"
 msgstr "Glasögon"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:567
+#: src/xenia/ui/console_avatar_editor_wx.cc:573
 msgid "Gloves"
 msgstr "Handskar"
 
@@ -1407,7 +1432,7 @@ msgstr "Grekland"
 msgid "Green"
 msgstr "Grön"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1292
+#: src/xenia/ui/game_list_panel_wx.cc:1318
 msgid "Grid"
 msgstr "Rutnät"
 
@@ -1420,16 +1445,16 @@ msgstr "Flin"
 msgid "Guatemala"
 msgstr "Guatemala"
 
-#: src/xenia/app/emulator_window.cc:2169
+#: src/xenia/app/emulator_window.cc:2170
 msgid "Guide"
 msgstr "Guide"
 
-#: src/xenia/app/emulator_window.cc:444
+#: src/xenia/app/emulator_window.cc:445
 msgid "Guitar"
 msgstr "Gitarr"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:266
-#: src/xenia/ui/console_avatar_editor_wx.cc:538
+#: src/xenia/ui/console_avatar_editor_wx.cc:544
 msgid "Hair"
 msgstr "Hår"
 
@@ -1437,7 +1462,7 @@ msgstr "Hår"
 msgid "Hair colour"
 msgstr "Hårfärg"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:510
+#: src/xenia/ui/console_avatar_editor_wx.cc:516
 msgid "Hairstyle"
 msgstr "Frisyr"
 
@@ -1453,12 +1478,12 @@ msgstr "Svår"
 msgid "Headphones"
 msgstr "Hörlurar"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:558
+#: src/xenia/ui/console_avatar_editor_wx.cc:564
 msgid "Headwear"
 msgstr "Huvudbonader"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:260
-#: src/xenia/ui/console_avatar_editor_wx.cc:698
+#: src/xenia/ui/console_avatar_editor_wx.cc:708
 msgid "Height"
 msgstr "Längd"
 
@@ -1488,7 +1513,7 @@ msgstr "Hongkong"
 msgid "Hoodie"
 msgstr "Huvtröja"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:764
+#: src/xenia/ui/console_avatar_editor_wx.cc:926
 msgid "Hue"
 msgstr "Nyans"
 
@@ -1510,23 +1535,23 @@ msgstr "Det går inte att byta ikon medan en titel körs."
 msgid "Icon change is disabled while a title is running."
 msgstr "Ändring av ikon är inaktiverad medan en titel körs."
 
-#: src/xenia/app/emulator_window.cc:507
+#: src/xenia/app/emulator_window.cc:508
 msgid "Icons by %s"
 msgstr "Ikoner av %s"
 
-#: src/xenia/app/emulator_window.cc:507
+#: src/xenia/app/emulator_window.cc:508
 msgid "Icons8"
 msgstr "Icons8"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:197
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:198
 msgid "Import"
 msgstr "Importera"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:440
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:441
 msgid "Import %zu New Items"
 msgstr "Importera %zu nya objekt"
 
-#: src/xenia/app/emulator_window.cc:1942
+#: src/xenia/app/emulator_window.cc:1943
 msgid "Import failed"
 msgstr "Importen misslyckades"
 
@@ -1590,7 +1615,7 @@ msgid ""
 msgstr ""
 "Körmiljön för Microsoft Visual C++ installerades, men det gick inte att starta om automatiskt. Starta om Kixenia."
 
-#: src/xenia/app/emulator_window.cc:506
+#: src/xenia/app/emulator_window.cc:507
 msgid "Inter by Rasmus Andersson"
 msgstr "Inter av Rasmus Andersson"
 
@@ -1607,8 +1632,8 @@ msgstr "Ogiltig fil"
 msgid "Invalid gamertag"
 msgstr "Ogiltig Gamertag"
 
-#: src/xenia/app/emulator_window.cc:2536
-#: src/xenia/app/emulator_window.cc:2942
+#: src/xenia/app/emulator_window.cc:2537
+#: src/xenia/app/emulator_window.cc:2943
 msgid "Invalid gamertag."
 msgstr "Ogiltig Gamertag."
 
@@ -1646,7 +1671,7 @@ msgstr "Italienska"
 msgid "Italy"
 msgstr "Italien"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:609
+#: src/xenia/ui/console_avatar_editor_wx.cc:619
 msgid "Item %u"
 msgstr "Föremål %u"
 
@@ -1679,7 +1704,7 @@ msgstr "Jordanien"
 msgid "Kazakhstan"
 msgstr "Kazakstan"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1866
+#: src/xenia/ui/game_dashboard_wx.cc:1890
 msgid "Keep playing to unlock it."
 msgstr "Fortsätt spela för att låsa upp den."
 
@@ -1688,11 +1713,11 @@ msgstr "Fortsätt spela för att låsa upp den."
 msgid "Kenya"
 msgstr "Kenya"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1640
+#: src/xenia/ui/game_dashboard_wx.cc:1664
 msgid "Kinect"
 msgstr "Kinect"
 
-#: src/xenia/app/emulator_window.cc:1722
+#: src/xenia/app/emulator_window.cc:1723
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:319
 msgid "Kinect Tuner"
 msgstr "Kinect-justering"
@@ -1702,17 +1727,17 @@ msgid "Kinect titles estimate the calories you burn from these."
 msgstr ""
 "Kinect-titlar uppskattar hur många kalorier du förbränner utifrån dessa."
 
-#: src/xenia/app/emulator_window.cc:2323
+#: src/xenia/app/emulator_window.cc:2324
 msgid "Kixenia Debugger"
 msgstr "Kixenia-felsökare"
 
-#: src/xenia/app/emulator_window.cc:1940
+#: src/xenia/app/emulator_window.cc:1941
 msgid ""
 "Kixenia is not fully initialized yet. Try again after the app finishes starting up."
 msgstr ""
 "Kixenia har inte startat helt ännu. Försök igen när appen har startat klart."
 
-#: src/xenia/app/emulator_window.cc:2324
+#: src/xenia/app/emulator_window.cc:2325
 msgid ""
 "Kixenia must be launched with the --debug flag in order to enable debugging."
 msgstr ""
@@ -1744,11 +1769,11 @@ msgid "Language:"
 msgstr "Språk:"
 
 #: src/xenia/ui/game_info_panel_wx.cc:435
-#: src/xenia/ui/game_list_panel_wx.cc:160
+#: src/xenia/ui/game_list_panel_wx.cc:170
 msgid "Last Played"
 msgstr "Senast spelat"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1648
+#: src/xenia/ui/game_dashboard_wx.cc:1672
 msgid "Last played"
 msgstr "Senast spelad"
 
@@ -1765,12 +1790,12 @@ msgstr "Senast spelad: {:%Y-%m-%d %H:%M}"
 msgid "Latvia"
 msgstr "Lettland"
 
-#: src/xenia/ui/game_list_panel_wx.cc:798
-#: src/xenia/ui/game_list_panel_wx.cc:800
+#: src/xenia/ui/game_list_panel_wx.cc:818
+#: src/xenia/ui/game_list_panel_wx.cc:820
 msgid "Launch"
 msgstr "Starta"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1215
+#: src/xenia/ui/console_avatar_editor_wx.cc:1462
 msgid "Leave without saving the changes to the avatar?"
 msgstr "Lämna utan att spara ändringarna av avataren?"
 
@@ -1791,12 +1816,12 @@ msgstr "Vänster styrspak"
 msgid "Letterbox:"
 msgstr "Letterbox:"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2004
-#: src/xenia/ui/game_dashboard_wx.cc:2005
+#: src/xenia/ui/game_dashboard_wx.cc:2028
+#: src/xenia/ui/game_dashboard_wx.cc:2029
 msgid "Library"
 msgstr "Bibliotek"
 
-#: src/xenia/app/emulator_window.cc:675
+#: src/xenia/app/emulator_window.cc:676
 msgid "Library updated"
 msgstr "Biblioteket har uppdaterats"
 
@@ -1822,7 +1847,7 @@ msgstr "Linux"
 msgid "Lip colour"
 msgstr "Läppfärg"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:542
+#: src/xenia/ui/console_avatar_editor_wx.cc:548
 msgid "Lips"
 msgstr "Läppar"
 
@@ -1837,8 +1862,8 @@ msgstr "Litauen"
 msgid "Live Enabled"
 msgstr "Live aktiverat"
 
-#: src/xenia/ui/game_list_panel_wx.cc:279
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:181
+#: src/xenia/ui/game_list_panel_wx.cc:299
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:182
 msgid "Loading titles..."
 msgstr "Läser in titlar…"
 
@@ -1846,7 +1871,7 @@ msgstr "Läser in titlar…"
 msgid "Loads"
 msgstr "Startar"
 
-#: src/xenia/app/emulator_window.cc:2450
+#: src/xenia/app/emulator_window.cc:2451
 #: src/xenia/ui/profile_dialogs.cc:191
 msgid "Login"
 msgstr "Logga in"
@@ -1855,7 +1880,7 @@ msgstr "Logga in"
 msgid "Login to slot:"
 msgstr "Logga in på plats:"
 
-#: src/xenia/app/emulator_window.cc:2478
+#: src/xenia/app/emulator_window.cc:2479
 #: src/xenia/ui/profile_dialogs.cc:223
 msgid "Logout"
 msgstr "Logga ut"
@@ -1917,7 +1942,7 @@ msgid "Manual"
 msgstr "Manuell"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:179
-#: src/xenia/ui/game_dashboard_wx.cc:1749
+#: src/xenia/ui/game_dashboard_wx.cc:1773
 msgid "Masculine"
 msgstr "Maskulin"
 
@@ -1951,7 +1976,7 @@ msgstr "Mexiko"
 msgid "Microphones"
 msgstr "Mikrofoner"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:97
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:98
 msgid "Module: %s"
 msgstr "Modul: %s"
 
@@ -1970,7 +1995,7 @@ msgstr "Mongoliet"
 msgid "Morocco"
 msgstr "Marocko"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2044
+#: src/xenia/ui/console_avatar_editor_wx.cc:2293
 msgid ""
 "Mouse: click to choose, right click to go back, drag the avatar to turn it, scroll to zoom"
 msgstr ""
@@ -1981,12 +2006,12 @@ msgid "Moustache"
 msgstr "Mustasch"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:274
-#: src/xenia/ui/console_avatar_editor_wx.cc:527
+#: src/xenia/ui/console_avatar_editor_wx.cc:533
 msgid "Mouth"
 msgstr "Mun"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:524
-#: src/xenia/ui/console_avatar_editor_wx.cc:526
+#: src/xenia/ui/console_avatar_editor_wx.cc:530
+#: src/xenia/ui/console_avatar_editor_wx.cc:532
 msgid "Mouth and chin"
 msgstr "Mun och haka"
 
@@ -1994,18 +2019,27 @@ msgstr "Mun och haka"
 msgid "Movement Control"
 msgstr "Rörelsereglage"
 
-#: src/xenia/app/emulator_window.cc:1219
-#: src/xenia/app/emulator_window.cc:3063
+#: src/xenia/app/emulator_window.cc:1220
+#: src/xenia/app/emulator_window.cc:3064
 msgid "Mute"
 msgstr "Ljud av"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:484
-#: src/xenia/ui/console_avatar_editor_wx.cc:509
+#: src/xenia/ui/console_avatar_editor_wx.cc:490
+#: src/xenia/ui/console_avatar_editor_wx.cc:515
 msgid "My features"
 msgstr "Mina drag"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:485
-#: src/xenia/ui/console_avatar_editor_wx.cc:557
+#: src/xenia/ui/console_avatar_editor_wx.cc:579
+#: src/xenia/ui/console_avatar_editor_wx.cc:774
+#: src/xenia/ui/console_avatar_editor_wx.cc:824
+#: src/xenia/ui/console_avatar_editor_wx.cc:830
+#: src/xenia/ui/console_avatar_editor_wx.cc:849
+#: src/xenia/ui/console_avatar_editor_wx.cc:900
+msgid "My outfits"
+msgstr ""
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:491
+#: src/xenia/ui/console_avatar_editor_wx.cc:563
 msgid "My style"
 msgstr "Min stil"
 
@@ -2034,7 +2068,7 @@ msgstr "Neutral"
 msgid "Never"
 msgstr "Aldrig"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1219
+#: src/xenia/ui/game_list_panel_wx.cc:1245
 msgid "Never played"
 msgstr "Aldrig spelad"
 
@@ -2050,6 +2084,7 @@ msgstr "Nicaragua"
 
 #: src/xenia/kernel/xam/xam_ui.cc:868
 #: src/xenia/ui/game_details.cc:74
+#: src/xenia/ui/game_details.cc:94
 #: src/xenia/ui/imgui_confirm_dialog.cc:117
 msgid "No"
 msgstr "Nej"
@@ -2064,7 +2099,7 @@ msgstr ""
 msgid "No Kinect microphones (they need the audio firmware too)."
 msgstr "Inga Kinect-mikrofoner (de kräver även ljudfirmwaren)."
 
-#: src/xenia/app/emulator_window.cc:2920
+#: src/xenia/app/emulator_window.cc:2921
 msgid "No Profiles Found"
 msgstr "Inga profiler hittades"
 
@@ -2076,7 +2111,7 @@ msgstr "Inga prestationsdata!"
 msgid "No art"
 msgstr "Ingen bild"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1225
+#: src/xenia/ui/game_list_panel_wx.cc:1251
 msgid "No category"
 msgstr "Ingen kategori"
 
@@ -2084,21 +2119,21 @@ msgstr "Ingen kategori"
 msgid "No compatibility report is linked."
 msgstr "Ingen kompatibilitetsrapport är länkad."
 
-#: src/xenia/ui/game_dashboard_wx.cc:1902
+#: src/xenia/ui/game_dashboard_wx.cc:1926
 msgid ""
 "No description yet. Put an info.toml next to the game (descricao, genero, jogadores...) to fill this side."
 msgstr ""
 "Ingen beskrivning ännu. Lägg en info.toml bredvid spelet (descricao, genero, jogadores...) för att fylla den här sidan."
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:639
+#: src/xenia/ui/console_avatar_editor_wx.cc:649
 msgid "No eye shadow"
 msgstr "Ingen ögonskugga"
 
-#: src/xenia/app/emulator_window.cc:3655
+#: src/xenia/app/emulator_window.cc:3688
 msgid "No file path is set for this title."
 msgstr "Ingen filsökväg har angetts för denna titel."
 
-#: src/xenia/ui/game_list_panel_wx.cc:615
+#: src/xenia/ui/game_list_panel_wx.cc:635
 msgid ""
 "No file path is set for this title.\n"
 "\n"
@@ -2108,16 +2143,16 @@ msgstr ""
 "\n"
 "Bläddra efter filen?"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:375
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:376
 msgid "No games found."
 msgstr "Inga spel hittades."
 
-#: src/xenia/ui/game_list_panel_wx.cc:1368
+#: src/xenia/ui/game_list_panel_wx.cc:1394
 msgid "No games match \"%s\"."
 msgstr "Inga spel matchar \"%s\"."
 
 #: src/xenia/ui/game_dashboard_wx.cc:378
-#: src/xenia/ui/game_list_panel_wx.cc:1367
+#: src/xenia/ui/game_list_panel_wx.cc:1393
 msgid "No games yet. Use File > Open or scan a folder to add some."
 msgstr ""
 "Inga spel ännu. Använd Arkiv > Öppna eller skanna en mapp för att lägga till några."
@@ -2128,7 +2163,7 @@ msgid ""
 msgstr ""
 "Inga indiespel är installerade. Installera ett med Verktyg > Installera innehåll och försök igen."
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:375
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:376
 msgid "No new games found."
 msgstr "Inga nya spel hittades."
 
@@ -2151,7 +2186,7 @@ msgstr "Inga profiler hittades!"
 #: src/xenia/kernel/xam/ui/passcode_ui.h:34
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:190
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:197
-#: src/xenia/ui/console_avatar_editor_wx.cc:595
+#: src/xenia/ui/console_avatar_editor_wx.cc:605
 #: src/xenia/ui/imgui_postprocessing_dialog.cc:113
 #: src/xenia/ui/imgui_postprocessing_dialog.cc:218
 #: src/xenia/ui/profile_editor_dialog_wx.cc:177
@@ -2170,11 +2205,11 @@ msgid "Norway"
 msgstr "Norge"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:273
-#: src/xenia/ui/console_avatar_editor_wx.cc:530
+#: src/xenia/ui/console_avatar_editor_wx.cc:536
 msgid "Nose"
 msgstr "Näsa"
 
-#: src/xenia/ui/game_list_panel_wx.cc:177
+#: src/xenia/ui/game_list_panel_wx.cc:197
 msgid ""
 "Not\n"
 "played"
@@ -2182,13 +2217,13 @@ msgstr ""
 "Inte\n"
 "spelat"
 
-#: src/xenia/app/emulator_window.cc:1288
-#: src/xenia/app/emulator_window.cc:2893
+#: src/xenia/app/emulator_window.cc:1289
+#: src/xenia/app/emulator_window.cc:2894
 msgid "Not logged in"
 msgstr "Inte inloggad"
 
-#: src/xenia/app/emulator_window.cc:2924
-#: src/xenia/app/emulator_window.cc:2976
+#: src/xenia/app/emulator_window.cc:2925
+#: src/xenia/app/emulator_window.cc:2977
 msgid "Not now"
 msgstr "Inte nu"
 
@@ -2260,7 +2295,7 @@ msgstr "Onlineprofilinställningar"
 msgid "Online XUID:"
 msgstr "Online-XUID:"
 
-#: src/xenia/app/emulator_window.cc:1181
+#: src/xenia/app/emulator_window.cc:1182
 msgid "Open"
 msgstr "Öppna"
 
@@ -2272,8 +2307,8 @@ msgstr "Öppna DLC-mappen"
 msgid "Open Title Update directory"
 msgstr "Öppna mappen för titeluppdateringar"
 
-#: src/xenia/app/emulator_window.cc:1182
-#: src/xenia/app/emulator_window.cc:2163
+#: src/xenia/app/emulator_window.cc:1183
+#: src/xenia/app/emulator_window.cc:2164
 msgid "Open a title"
 msgstr "Öppna en titel"
 
@@ -2289,11 +2324,15 @@ msgstr "Öppna mappen för sparfiler"
 msgid "Open using Rosetta"
 msgstr "Öppna med Rosetta"
 
+#: src/xenia/ui/game_details.cc:97
+msgid "Optional"
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:177
 msgid "Orange"
 msgstr "Orange"
 
-#: src/xenia/app/emulator_window.cc:2071
+#: src/xenia/app/emulator_window.cc:2072
 msgid ""
 "Original Xbox games run through XeFu, the Xbox 360's backward compatibility emulator, and %s is missing from its folder:\n"
 "\n"
@@ -2311,9 +2350,17 @@ msgstr ""
 msgid "Other"
 msgstr "Övrigt"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:572
+#: src/xenia/ui/console_avatar_editor_wx.cc:818
+msgid "Outfit %u"
+msgstr ""
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:578
 msgid "Outfits"
 msgstr "Klädsel"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:829
+msgid "Outfits storage is full. Delete an outfit to save this one."
+msgstr ""
 
 #: src/xenia/ui/imgui_postprocessing_dialog.cc:346
 msgid "Output"
@@ -2335,11 +2382,11 @@ msgstr "PNG-bilder (*.png)|*.png|Alla filer (*.*)|*.*"
 msgid "PNG, 64x64 or 32x32. Refresh after re-login."
 msgstr "PNG, 64x64 eller 32x32. Uppdatera efter återinloggning."
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2016
+#: src/xenia/ui/console_avatar_editor_wx.cc:2265
 msgid "Page"
 msgstr "Sida"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1788
+#: src/xenia/ui/console_avatar_editor_wx.cc:2036
 msgid "Page %d of %d"
 msgstr "Sida %d av %d"
 
@@ -2375,7 +2422,7 @@ msgstr "Patchar"
 msgid "Path"
 msgstr "Sökväg"
 
-#: src/xenia/app/emulator_window.cc:1705
+#: src/xenia/app/emulator_window.cc:1706
 #: src/xenia/ui/imgui_performance_dialog.cc:197
 msgid "Performance Settings"
 msgstr "Prestandainställningar"
@@ -2394,12 +2441,12 @@ msgstr "Filippinerna"
 msgid "Pink"
 msgstr "Rosa"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1956
-#: src/xenia/ui/game_dashboard_wx.cc:2091
+#: src/xenia/ui/game_dashboard_wx.cc:1980
+#: src/xenia/ui/game_dashboard_wx.cc:2115
 msgid "Play"
 msgstr "Spela"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1889
+#: src/xenia/ui/game_dashboard_wx.cc:1913
 msgid "Play it once with a profile signed in to list its achievements here."
 msgstr ""
 "Spela det en gång med en inloggad profil för att visa dess prestationer här."
@@ -2408,15 +2455,15 @@ msgstr ""
 msgid "Playable"
 msgstr "Spelbar"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1221
+#: src/xenia/ui/game_list_panel_wx.cc:1247
 msgid "Playable titles"
 msgstr "Spelbara titlar"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2182
+#: src/xenia/ui/game_dashboard_wx.cc:2207
 msgid "Player"
 msgstr "Spelare"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1639
+#: src/xenia/ui/game_dashboard_wx.cc:1663
 msgid "Players"
 msgstr "Spelare"
 
@@ -2424,7 +2471,7 @@ msgstr "Spelare"
 msgid "Players tracked by the game: %u (%u by position only)"
 msgstr "Spelare som spelet följer: %u (%u endast efter position)"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1784
+#: src/xenia/ui/game_dashboard_wx.cc:1808
 msgid "Point at an award to see it and try it on."
 msgstr "Peka på en belöning för att se den och prova den."
 
@@ -2448,7 +2495,7 @@ msgstr "Portugal"
 msgid "Portuguese"
 msgstr "Portugisiska"
 
-#: src/xenia/app/emulator_window.cc:1701
+#: src/xenia/app/emulator_window.cc:1702
 msgid "Post-Processing"
 msgstr "Efterbehandling"
 
@@ -2461,8 +2508,8 @@ msgstr "Inställningar för efterbehandling"
 msgid "Pro"
 msgstr "Pro"
 
-#: src/xenia/app/emulator_window.cc:1291
 #: src/xenia/app/emulator_window.cc:1292
+#: src/xenia/app/emulator_window.cc:1293
 msgid "Profile"
 msgstr "Profil"
 
@@ -2483,12 +2530,12 @@ msgstr "Profilen är inte inloggad"
 msgid "Profile must be signed in to change the icon."
 msgstr "Profilen måste vara inloggad för att kunna ändra ikon."
 
-#: src/xenia/app/emulator_window.cc:1714
+#: src/xenia/app/emulator_window.cc:1715
 #: src/xenia/ui/profile_dialogs.cc:120
 msgid "Profiles Menu"
 msgstr "Profilmeny"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:571
+#: src/xenia/ui/console_avatar_editor_wx.cc:577
 msgid "Props"
 msgstr "Rekvisita"
 
@@ -2498,12 +2545,12 @@ msgid ""
 msgstr ""
 "Ange en PNG-bild med upplösningen 64x64. Ikonen uppdateras efter ny inloggning."
 
-#: src/xenia/ui/game_dashboard_wx.cc:1642
+#: src/xenia/ui/game_dashboard_wx.cc:1666
 msgid "Publisher"
 msgstr "Utgivare"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1238
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:93
+#: src/xenia/ui/game_list_panel_wx.cc:1264
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:94
 msgid "Publisher: %s"
 msgstr "Utgivare: %s"
 
@@ -2521,8 +2568,8 @@ msgstr "Lila"
 msgid "Qatar"
 msgstr "Qatar"
 
-#: src/xenia/app/emulator_window.cc:1741
-#: src/xenia/app/emulator_window.cc:1743
+#: src/xenia/app/emulator_window.cc:1742
+#: src/xenia/app/emulator_window.cc:1744
 msgid "Quit Kixenia"
 msgstr "Avsluta Kixenia"
 
@@ -2530,16 +2577,16 @@ msgstr "Avsluta Kixenia"
 msgid "Racing Games Settings"
 msgstr "Inställningar för racingspel"
 
-#: src/xenia/app/emulator_window.cc:1744
+#: src/xenia/app/emulator_window.cc:1745
 msgid "Really quit Kixenia? Unsaved progress will be lost."
 msgstr "Vill du verkligen avsluta Kixenia? Osparade framsteg går förlorade."
 
-#: src/xenia/app/emulator_window.cc:1732
-#: src/xenia/app/emulator_window.cc:2005
+#: src/xenia/app/emulator_window.cc:1733
+#: src/xenia/app/emulator_window.cc:2006
 msgid "Really stop title? Unsaved progress will be lost."
 msgstr "Vill du verkligen stoppa titeln? Osparade framsteg går förlorade."
 
-#: src/xenia/ui/game_list_panel_wx.cc:1218
+#: src/xenia/ui/game_list_panel_wx.cc:1244
 msgid "Recent"
 msgstr "Senaste"
 
@@ -2564,7 +2611,7 @@ msgstr "Vanlig"
 msgid "Remove"
 msgstr "Ta bort"
 
-#: src/xenia/ui/game_list_panel_wx.cc:833
+#: src/xenia/ui/game_list_panel_wx.cc:853
 msgid ""
 "Remove %s from the list?\n"
 "\n"
@@ -2582,8 +2629,8 @@ msgstr "Ta bort '%s' från skivlistan?"
 msgid "Remove Disc"
 msgstr "Ta bort skiva"
 
-#: src/xenia/ui/game_list_panel_wx.cc:824
-#: src/xenia/ui/game_list_panel_wx.cc:837
+#: src/xenia/ui/game_list_panel_wx.cc:844
+#: src/xenia/ui/game_list_panel_wx.cc:857
 msgid "Remove from list"
 msgstr "Ta bort från lista"
 
@@ -2636,12 +2683,12 @@ msgstr "Återställ till standardvärden"
 msgid "Resolution Scale:"
 msgstr "Upplösningsskalning:"
 
-#: src/xenia/app/emulator_window.cc:1729
-#: src/xenia/app/emulator_window.cc:1731
+#: src/xenia/app/emulator_window.cc:1730
+#: src/xenia/app/emulator_window.cc:1732
 msgid "Return to Game List"
 msgstr "Tillbaka till spellistan"
 
-#: src/xenia/ui/game_list_panel_wx.cc:167
+#: src/xenia/ui/game_list_panel_wx.cc:187
 msgid "Reverse the sort order"
 msgstr "Omvänd sorteringsordning"
 
@@ -2653,7 +2700,7 @@ msgstr "Höger"
 msgid "Right Thumbstick"
 msgstr "Höger styrspak"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:568
+#: src/xenia/ui/console_avatar_editor_wx.cc:574
 msgid "Rings"
 msgstr "Ringar"
 
@@ -2684,7 +2731,7 @@ msgstr "Ryska"
 msgid "Russian Federation"
 msgstr "Ryska federationen"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:764
+#: src/xenia/ui/console_avatar_editor_wx.cc:926
 msgid "Saturation"
 msgstr "Mättnad"
 
@@ -2704,9 +2751,14 @@ msgstr "Spara"
 msgid "Save Changes"
 msgstr "Spara ändringar"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:492
+#: src/xenia/ui/console_avatar_editor_wx.cc:498
 msgid "Save and exit"
 msgstr "Spara och avsluta"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:780
+#: src/xenia/ui/console_avatar_editor_wx.cc:835
+msgid "Save this outfit"
+msgstr ""
 
 #: src/xenia/ui/game_config_panel_wx.cc:531
 msgid "Saved."
@@ -2728,32 +2780,32 @@ msgstr "Sparfiler (%zu)"
 msgid "Saving disabled! Invalid gamertag provided."
 msgstr "Sparande inaktiverat! Ogiltig gamertag angavs."
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:119
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:120
 msgid "Scan for Games"
 msgstr "Skanna efter spel"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:45
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:46
 msgid "Scanning: %s"
 msgstr "Skannar: %s"
 
-#: src/xenia/app/emulator_window.cc:1813
+#: src/xenia/app/emulator_window.cc:1814
 msgid "Screenshot Created!"
 msgstr "Skärmbild skapad!"
 
-#: src/xenia/app/emulator_window.cc:1808
+#: src/xenia/app/emulator_window.cc:1809
 msgid "Screenshot saved: {}"
 msgstr "Skärmbild sparad: {}"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1961
+#: src/xenia/ui/game_dashboard_wx.cc:1985
 msgid "Scroll"
 msgstr "Rulla"
 
-#: src/xenia/ui/game_list_panel_wx.cc:405
+#: src/xenia/ui/game_list_panel_wx.cc:425
 msgid "Search %zu games..."
 msgstr "Sök bland %zu spel…"
 
-#: src/xenia/ui/game_list_panel_wx.cc:149
-#: src/xenia/ui/game_list_panel_wx.cc:401
+#: src/xenia/ui/game_list_panel_wx.cc:159
+#: src/xenia/ui/game_list_panel_wx.cc:421
 msgid "Search games..."
 msgstr "Sök spel…"
 
@@ -2761,11 +2813,11 @@ msgstr "Sök spel…"
 msgid "Search: "
 msgstr "Sök:"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1859
+#: src/xenia/ui/game_dashboard_wx.cc:1883
 msgid "Secret achievement"
 msgstr "Hemlig prestation"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1745
+#: src/xenia/ui/game_dashboard_wx.cc:1769
 msgid "Secret award"
 msgstr "Hemlig belöning"
 
@@ -2779,12 +2831,12 @@ msgstr "Hemlig trofé"
 msgid "Select %s"
 msgstr "Välj %s"
 
-#: src/xenia/app/emulator_window.cc:1874
-#: src/xenia/ui/game_list_panel_wx.cc:625
+#: src/xenia/app/emulator_window.cc:1875
+#: src/xenia/ui/game_list_panel_wx.cc:645
 msgid "Select Content Package"
 msgstr "Välj innehållspaket"
 
-#: src/xenia/app/emulator_window.cc:2251
+#: src/xenia/app/emulator_window.cc:2252
 msgid "Select Content Package(s)"
 msgstr "Välj innehållspaket"
 
@@ -2817,7 +2869,7 @@ msgstr "Välj innehållspaket"
 msgid "Select directory for %s"
 msgstr "Välj mapp för %s"
 
-#: src/xenia/app/emulator_window.cc:1908
+#: src/xenia/app/emulator_window.cc:1909
 msgid "Select directory to scan for games"
 msgstr "Välj mapp att söka efter spel i"
 
@@ -2829,7 +2881,7 @@ msgstr "Välj lagringsenhet"
 msgid "Selected file is not a valid PNG image."
 msgstr "Den valda filen är inte en giltig PNG-bild."
 
-#: src/xenia/ui/game_list_panel_wx.cc:900
+#: src/xenia/ui/game_list_panel_wx.cc:920
 msgid "Selected game's art"
 msgstr "Bild för valt spel"
 
@@ -2845,9 +2897,9 @@ msgstr "Sensorns lutning: %+.0f grader (rör sig)"
 msgid "Set"
 msgstr "Ange"
 
-#: src/xenia/app/emulator_window.cc:1186
 #: src/xenia/app/emulator_window.cc:1187
-#: src/xenia/app/emulator_window.cc:2169
+#: src/xenia/app/emulator_window.cc:1188
+#: src/xenia/app/emulator_window.cc:2170
 msgid "Settings"
 msgstr "Inställningar"
 
@@ -2856,7 +2908,7 @@ msgid "Shoe colour"
 msgstr "Skofärg"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:284
-#: src/xenia/ui/console_avatar_editor_wx.cc:561
+#: src/xenia/ui/console_avatar_editor_wx.cc:567
 msgid "Shoes"
 msgstr "Skor"
 
@@ -2868,11 +2920,11 @@ msgstr "Kort"
 msgid "Shorts"
 msgstr "Shorts"
 
-#: src/xenia/app/emulator_window.cc:1081
+#: src/xenia/app/emulator_window.cc:1082
 msgid "Show &Toolbar"
 msgstr "Visa &verktygsfält"
 
-#: src/xenia/app/emulator_window.cc:1030
+#: src/xenia/app/emulator_window.cc:1031
 msgid "Show content directory..."
 msgstr "Visa innehållsmapp…"
 
@@ -2880,7 +2932,7 @@ msgstr "Visa innehållsmapp…"
 msgid "Show locked achievements information"
 msgstr "Visa information om låsta prestationer"
 
-#: src/xenia/ui/game_list_panel_wx.cc:158
+#: src/xenia/ui/game_list_panel_wx.cc:168
 msgid "Show one category of the library (LB and RB on the controller)"
 msgstr "Visa en kategori i biblioteket (LB och RB på handkontrollen)"
 
@@ -2893,11 +2945,11 @@ msgstr "Slumpa"
 msgid "Sign In"
 msgstr "Logga in"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1780
+#: src/xenia/ui/game_list_panel_wx.cc:1806
 msgid "Sign in to a profile to edit its avatar."
 msgstr "Logga in på en profil för att redigera dess avatar."
 
-#: src/xenia/ui/game_list_panel_wx.cc:1635
+#: src/xenia/ui/game_list_panel_wx.cc:1661
 msgid "Sign in to a profile to wear avatar awards."
 msgstr "Logga in på en profil för att bära avatarbelöningar."
 
@@ -2926,7 +2978,7 @@ msgid "Singapore"
 msgstr "Singapore"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:262
-#: src/xenia/ui/console_avatar_editor_wx.cc:537
+#: src/xenia/ui/console_avatar_editor_wx.cc:543
 msgid "Skin"
 msgstr "Hud"
 
@@ -2946,9 +2998,9 @@ msgstr "Sömnig"
 msgid "Slim"
 msgstr "Smal"
 
-#: src/xenia/app/emulator_window.cc:2454
-#: src/xenia/app/emulator_window.cc:2669
-#: src/xenia/app/emulator_window.cc:2782
+#: src/xenia/app/emulator_window.cc:2455
+#: src/xenia/app/emulator_window.cc:2670
+#: src/xenia/app/emulator_window.cc:2783
 msgid "Slot %d"
 msgstr "Plats %d"
 
@@ -2986,7 +3038,7 @@ msgstr "Leende"
 msgid "Soft"
 msgstr "Mjuk"
 
-#: src/xenia/app/emulator_window.cc:2960
+#: src/xenia/app/emulator_window.cc:2961
 msgid ""
 "Some of your existing data couldn't be migrated to the new profile. Items that failed: %u\n"
 "\n"
@@ -3030,7 +3082,7 @@ msgstr ""
 "Stå 1,8–3 m från sensorn, vänd mot den, med hela kroppen inklusive fötterna i djupbilden. Grönt är området som skelettspårningen använder; rött är för nära."
 
 #: src/xenia/ui/game_info_panel_wx.cc:464
-#: src/xenia/ui/game_list_panel_wx.cc:162
+#: src/xenia/ui/game_list_panel_wx.cc:172
 msgid "Status"
 msgstr "Status"
 
@@ -3038,11 +3090,11 @@ msgstr "Status"
 msgid "Status: %s"
 msgstr "Status: %s"
 
-#: src/xenia/app/emulator_window.cc:2160
+#: src/xenia/app/emulator_window.cc:2161
 msgid "Stop the running title and return to the list"
 msgstr "Stoppa den körande titeln och återgå till listan"
 
-#: src/xenia/app/emulator_window.cc:2004
+#: src/xenia/app/emulator_window.cc:2005
 msgid "Stop title"
 msgstr "Stoppa titel"
 
@@ -3068,11 +3120,11 @@ msgstr "Prenumerationsnivå:"
 msgid "Successfully installed %d package(s)."
 msgstr "%d paket har installerats."
 
-#: src/xenia/app/emulator_window.cc:1886
+#: src/xenia/app/emulator_window.cc:1887
 msgid "Supported Files"
 msgstr "Filer som stöds"
 
-#: src/xenia/ui/game_list_panel_wx.cc:630
+#: src/xenia/ui/game_list_panel_wx.cc:650
 msgid ""
 "Supported Files|*;*.iso;*.xex;*.zar|Disc Image (*.iso)|*.iso|Disc Archive (*.zar)|*.zar|Xbox Executable (*.xex)|*.xex|All Files (*.*)|*.*"
 msgstr ""
@@ -3083,7 +3135,7 @@ msgstr ""
 msgid "Sweden"
 msgstr "Sverige"
 
-#: src/xenia/ui/game_list_panel_wx.cc:171
+#: src/xenia/ui/game_list_panel_wx.cc:191
 msgid "Switch between the dashboard and the card grid"
 msgstr "Växla mellan instrumentpanelen och kortrutnätet"
 
@@ -3110,7 +3162,7 @@ msgstr "T-shirt"
 msgid "Taiwan"
 msgstr "Taiwan"
 
-#: src/xenia/app/emulator_window.cc:1696
+#: src/xenia/app/emulator_window.cc:1697
 msgid "Take Screenshot"
 msgstr "Ta skärmbild"
 
@@ -3135,21 +3187,21 @@ msgid ""
 msgstr ""
 "Microsoft Visual C++-körtiden (%u.%u eller nyare) är inte installerad. Ladda ner från Microsoft nu (~25 MB) och installera?"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1724
+#: src/xenia/ui/console_avatar_editor_wx.cc:1972
 msgid "The avatar can't be shown."
 msgstr "Avataren kan inte visas."
 
-#: src/xenia/ui/game_list_panel_wx.cc:1659
+#: src/xenia/ui/game_list_panel_wx.cc:1685
 msgid "The avatar can't wear this award."
 msgstr "Avataren kan inte bära den här belöningen."
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1177
+#: src/xenia/ui/console_avatar_editor_wx.cc:1424
 msgid ""
 "The avatar is wearing too many things to add this. Take something off first."
 msgstr ""
 "Avataren bär för många saker för att lägga till detta. Ta av något först."
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1275
+#: src/xenia/ui/console_avatar_editor_wx.cc:1522
 msgid ""
 "The avatar was wearing avatar awards this profile hasn't earned. They were taken off."
 msgstr ""
@@ -3190,7 +3242,7 @@ msgstr ""
 msgid "There are no titles, so far."
 msgstr "Det finns inga titlar än."
 
-#: src/xenia/app/emulator_window.cc:2918
+#: src/xenia/app/emulator_window.cc:2919
 msgid ""
 "There is no profile available. You will not be able to save without one.\n"
 "\n"
@@ -3208,7 +3260,7 @@ msgstr ""
 "Det uppstod ett problem vid läsning av innehåll från spelskivan.\n"
 "Detta orsakas troligen av felaktiga eller ej implementerade fil-I/O-anrop."
 
-#: src/xenia/app/emulator_window.cc:668
+#: src/xenia/app/emulator_window.cc:669
 msgid ""
 "These games were found in more than one version, and each version now has its own entry in the list. Saves and updates belong to a single version, so they are kept apart.\n"
 "\n"
@@ -3226,13 +3278,13 @@ msgstr "Tjocka"
 msgid "Thin"
 msgstr "Tunna"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1281
+#: src/xenia/ui/console_avatar_editor_wx.cc:1528
 msgid ""
 "This avatar's body isn't one of the stock ones. Choose a new avatar to edit it."
 msgstr ""
 "Den här avatarens kropp är inte en av standardkropparna. Välj en ny avatar för att redigera den."
 
-#: src/xenia/ui/game_list_panel_wx.cc:1652
+#: src/xenia/ui/game_list_panel_wx.cc:1678
 msgid "This award is made for the other body type."
 msgstr "Den här belöningen är gjord för den andra kroppstypen."
 
@@ -3240,7 +3292,11 @@ msgstr "Den här belöningen är gjord för den andra kroppstypen."
 msgid "This game has %zu discs. Select which disc to load:"
 msgstr "Det här spelet har %zu skivor. Välj vilken skiva som ska läsas in:"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1645
+#: src/xenia/ui/console_avatar_editor_wx.cc:824
+msgid "This outfit is already saved."
+msgstr ""
+
+#: src/xenia/ui/game_list_panel_wx.cc:1671
 msgid "This profile has no avatar yet. Make one in the Avatar Editor first."
 msgstr ""
 "Den här profilen har ingen avatar ännu. Skapa en i avatarredigeraren först."
@@ -3259,15 +3315,15 @@ msgstr ""
 msgid "Tilt to"
 msgstr "Luta till"
 
-#: src/xenia/ui/game_list_panel_wx.cc:161
+#: src/xenia/ui/game_list_panel_wx.cc:171
 msgid "Title"
 msgstr "Titel"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1597
+#: src/xenia/ui/game_dashboard_wx.cc:1621
 msgid "Title ID %08X"
 msgstr "Title ID %08X"
 
-#: src/xenia/app/emulator_window.cc:2062
+#: src/xenia/app/emulator_window.cc:2063
 msgid "Title Launch Failed!"
 msgstr "Det gick inte att starta titeln!"
 
@@ -3275,8 +3331,8 @@ msgstr "Det gick inte att starta titeln!"
 msgid "Title Updates (%zu)"
 msgstr "Titeluppdateringar (%zu)"
 
-#: src/xenia/app/emulator_window.cc:3653
-#: src/xenia/ui/game_list_panel_wx.cc:618
+#: src/xenia/app/emulator_window.cc:3686
+#: src/xenia/ui/game_list_panel_wx.cc:638
 msgid "Title not found"
 msgstr "Titeln hittades inte"
 
@@ -3310,7 +3366,7 @@ msgstr "Överdel"
 msgid "Top colour"
 msgstr "Färg på överdel"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:559
+#: src/xenia/ui/console_avatar_editor_wx.cc:565
 msgid "Tops"
 msgstr "Överdelar"
 
@@ -3359,20 +3415,20 @@ msgstr "Tunisien"
 msgid "Turkey"
 msgstr "Turkiet"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2015
+#: src/xenia/ui/console_avatar_editor_wx.cc:2264
 msgid "Turn"
 msgstr "Vrid"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1958
+#: src/xenia/ui/game_dashboard_wx.cc:1982
 msgid "Turn back"
 msgstr "Vänd tillbaka"
 
-#: src/xenia/app/emulator_window.cc:2738
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:88
+#: src/xenia/app/emulator_window.cc:2739
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:89
 msgid "Type: %s"
 msgstr "Typ: %s"
 
-#: src/xenia/app/emulator_window.cc:505
+#: src/xenia/app/emulator_window.cc:506
 msgid "UI font: %s (SIL Open Font License 1.1)"
 msgstr "Gränssnittstypsnitt: %s (SIL Open Font License 1.1)"
 
@@ -3391,7 +3447,7 @@ msgstr "Obegränsad"
 msgid "Underground"
 msgstr "Underground"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2014
+#: src/xenia/ui/console_avatar_editor_wx.cc:2263
 msgid "Undo"
 msgstr "Ångra"
 
@@ -3426,15 +3482,15 @@ msgstr "Okänd titel"
 msgid "Unlimited"
 msgstr "Obegränsad"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1777
+#: src/xenia/ui/game_dashboard_wx.cc:1801
 msgid "Unlock it to learn more."
 msgstr "Lås upp den för att få veta mer."
 
-#: src/xenia/ui/game_dashboard_wx.cc:1872
+#: src/xenia/ui/game_dashboard_wx.cc:1896
 msgid "Unlocked"
 msgstr "Upplåst"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1873
+#: src/xenia/ui/game_dashboard_wx.cc:1897
 msgid "Unlocked on %s"
 msgstr "Upplåst %s"
 
@@ -3450,7 +3506,7 @@ msgstr "Upplåst: offline ({:%Y-%m-%d %H:%M})"
 msgid "Unlocked: Online {:%Y-%m-%d %H:%M}"
 msgstr "Upplåst: online {:%Y-%m-%d %H:%M}"
 
-#: src/xenia/app/emulator_window.cc:3062
+#: src/xenia/app/emulator_window.cc:3063
 msgid "Unmute"
 msgstr "Ljud på"
 
@@ -3463,7 +3519,7 @@ msgstr "Ospelbar"
 msgid "Unsaved Changes"
 msgstr "Osparade ändringar"
 
-#: src/xenia/app/emulator_window.cc:3721
+#: src/xenia/app/emulator_window.cc:3754
 msgid ""
 "Unsupported format!\n"
 "Kixenia does not support running software in an archived format."
@@ -3518,24 +3574,24 @@ msgstr "Venezuela"
 msgid "Version"
 msgstr "Version"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1974
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:101
+#: src/xenia/ui/game_list_panel_wx.cc:2032
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:102
 msgid "Version: %s"
 msgstr "Version: %s"
 
-#: src/xenia/app/emulator_window.cc:3095
+#: src/xenia/app/emulator_window.cc:3096
 msgid "Vibration is now Off"
 msgstr "Vibrationen är nu av"
 
-#: src/xenia/app/emulator_window.cc:3094
+#: src/xenia/app/emulator_window.cc:3095
 msgid "Vibration is now On"
 msgstr "Vibrationen är nu på"
 
-#: src/xenia/app/emulator_window.cc:1691
+#: src/xenia/app/emulator_window.cc:1692
 msgid "Vibration: Off"
 msgstr "Vibration: av"
 
-#: src/xenia/app/emulator_window.cc:1690
+#: src/xenia/app/emulator_window.cc:1691
 msgid "Vibration: On"
 msgstr "Vibration: på"
 
@@ -3544,7 +3600,7 @@ msgstr "Vibration: på"
 msgid "Viet Nam"
 msgstr "Vietnam"
 
-#: src/xenia/app/emulator_window.cc:1229
+#: src/xenia/app/emulator_window.cc:1230
 #: src/xenia/ui/imgui_audio_dialog.cc:82
 msgid "Volume"
 msgstr "Volym"
@@ -3557,16 +3613,20 @@ msgstr "Vänta på pixelshaderexporter (stoppar GPU:n)"
 msgid "Wait for vertex shader exports (slower)"
 msgstr "Vänta på vertexshaderexporter (långsammare)"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2309
+#: src/xenia/ui/console_avatar_editor_wx.cc:866
+msgid "Wear"
+msgstr ""
+
+#: src/xenia/ui/game_dashboard_wx.cc:2334
 msgid "Wear on the avatar"
 msgstr "Bär på avataren"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2310
+#: src/xenia/ui/game_dashboard_wx.cc:2335
 msgid "Wear on the avatar (earn it first)"
 msgstr "Bär på avataren (tjäna in den först)"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:261
-#: src/xenia/ui/console_avatar_editor_wx.cc:700
+#: src/xenia/ui/console_avatar_editor_wx.cc:710
 msgid "Weight"
 msgstr "Vikt"
 
@@ -3574,7 +3634,7 @@ msgstr "Vikt"
 msgid "Weight (kg)"
 msgstr "Vikt (kg)"
 
-#: src/xenia/app/emulator_window.cc:436
+#: src/xenia/app/emulator_window.cc:437
 msgid "Wheel"
 msgstr "Ratt"
 
@@ -3582,7 +3642,7 @@ msgstr "Ratt"
 msgid "White"
 msgstr "Vit"
 
-#: src/xenia/app/emulator_window.cc:2973
+#: src/xenia/app/emulator_window.cc:2974
 msgid ""
 "Would you like to add games now?\n"
 "\n"
@@ -3592,7 +3652,7 @@ msgstr ""
 "\n"
 "Du kan också göra detta senare från Arkiv -> Lägg till spel."
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:566
+#: src/xenia/ui/console_avatar_editor_wx.cc:572
 msgid "Wristwear"
 msgstr "Armband och klockor"
 
@@ -3600,11 +3660,11 @@ msgstr "Armband och klockor"
 msgid "Xbox 360 Launch Team"
 msgstr "Xbox 360 Launch Team"
 
-#: src/xenia/app/emulator_window.cc:3150
+#: src/xenia/app/emulator_window.cc:3151
 msgid "Xbox 360 emulator based on Xenia Edge."
 msgstr "Xbox 360-emulator baserad på Xenia Edge."
 
-#: src/xenia/app/emulator_window.cc:1889
+#: src/xenia/app/emulator_window.cc:1890
 msgid "Xbox Executable (*.xex)"
 msgstr "Xbox-körbar fil (*.xex)"
 
@@ -3620,11 +3680,11 @@ msgid ""
 msgstr ""
 "Xbox Marketplace begärde åtkomst till sidan för kreditkortsuppgifter 0x{:016X}."
 
-#: src/xenia/app/emulator_window.cc:2077
+#: src/xenia/app/emulator_window.cc:2078
 msgid "XeFu not found"
 msgstr "XeFu hittades inte"
 
-#: src/xenia/app/emulator_window.cc:501
+#: src/xenia/app/emulator_window.cc:502
 msgid "Xenia is distributed under the %s"
 msgstr "Xenia distribueras under %s"
 
@@ -3632,7 +3692,7 @@ msgstr "Xenia distribueras under %s"
 msgid "Y-axis Inversion"
 msgstr "Inverterad Y-axel"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1643
+#: src/xenia/ui/game_dashboard_wx.cc:1667
 msgid "Year"
 msgstr "År"
 
@@ -3640,7 +3700,7 @@ msgstr "År"
 msgid "Year of birth"
 msgstr "Födelseår"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1232
+#: src/xenia/ui/game_list_panel_wx.cc:1258
 msgid "Years %s"
 msgstr "År %s"
 
@@ -3654,8 +3714,9 @@ msgid "Yemen"
 msgstr "Jemen"
 
 #: src/xenia/kernel/xam/xam_ui.cc:867
-#: src/xenia/ui/game_catalog.cc:458
+#: src/xenia/ui/game_catalog.cc:484
 #: src/xenia/ui/game_details.cc:74
+#: src/xenia/ui/game_details.cc:91
 #: src/xenia/ui/imgui_confirm_dialog.cc:124
 msgid "Yes"
 msgstr "Ja"
@@ -3673,11 +3734,11 @@ msgid "You have unsaved changes. Save them before opening advanced settings?"
 msgstr ""
 "Du har osparade ändringar. Spara dem innan du öppnar de avancerade inställningarna?"
 
-#: src/xenia/app/emulator_window.cc:2964
+#: src/xenia/app/emulator_window.cc:2965
 msgid "Your existing data was migrated to the new profile."
 msgstr "Dina befintliga data har migrerats till den nya profilen."
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:758
+#: src/xenia/ui/console_avatar_editor_wx.cc:920
 msgid "Your own colour"
 msgstr "Egen färg"
 
@@ -3708,9 +3769,13 @@ msgstr "macOS"
 msgid "slot {}"
 msgstr "plats {}"
 
-#: src/xenia/ui/game_list_panel_wx.cc:830
+#: src/xenia/ui/game_list_panel_wx.cc:850
 msgid "title %08X"
 msgstr "titel %08X"
+
+#: src/xenia/ui/game_catalog.cc:470
+msgid "up to %d online"
+msgstr ""
 
 #: src/xenia/ui/redist_installer_wx.cc:743
 msgid ""

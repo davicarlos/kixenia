@@ -35,7 +35,10 @@ struct CatalogInfo {
   std::string developer;
   std::string publisher;
   std::string year;
-  std::string players;
+  // Most players on one console and online, 0 when the catalog doesn't say;
+  // put into words in the interface's language when shown.
+  int players_local = 0;
+  int players_online = 0;
   std::string description;
 };
 

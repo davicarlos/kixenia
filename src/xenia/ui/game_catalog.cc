@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <cctype>
 #include <chrono>
+#include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <sstream>
@@ -227,18 +228,10 @@ Parsed ParseCatalog(std::string_view xml) {
   if (date.size() >= 4 && date.compare(0, 4, "2000") > 0) {
     info.year = date.substr(0, 4);
   }
-  const int local = std::atoi(TagText(xml, "offlinePlayersMax").c_str());
-  const int online = std::atoi(TagText(xml, "onlineMultiplayerMax").c_str());
-  if (local > 1) {
-    info.players = fmt::format("1–{}", local);
-  } else if (local == 1) {
-    info.players = "1";
-  }
-  if (online > 1) {
-    info.players += info.players.empty()
-                        ? fmt::format("até {} online", online)
-                        : fmt::format(" (até {} online)", online);
-  }
+  info.players_local =
+      std::atoi(TagText(xml, "offlinePlayersMax").c_str());
+  info.players_online =
+      std::atoi(TagText(xml, "onlineMultiplayerMax").c_str());
   info.description = CleanDescription(TagText(xml, "description"));
   if (info.description.empty()) {
     info.description = CleanDescription(TagText(xml, "reducedDescription"));
@@ -295,7 +288,8 @@ bool WriteCache(const std::filesystem::path& path, const Parsed& parsed) {
     out << "developer\t" << Escape(info.developer) << '\n';
     out << "publisher\t" << Escape(info.publisher) << '\n';
     out << "year\t" << Escape(info.year) << '\n';
-    out << "players\t" << Escape(info.players) << '\n';
+    out << "players_local\t" << info.players_local << '\n';
+    out << "players_online\t" << info.players_online << '\n';
     out << "description\t" << Escape(info.description) << '\n';
     if (!out) {
       out.close();
@@ -345,7 +339,23 @@ std::optional<CatalogInfo> LoadCatalogInfo(
     } else if (key == "year") {
       info.year = value;
     } else if (key == "players") {
-      info.players = value;
+      // Written as words by earlier versions, in Portuguese: "1–4 (até 8
+      // online)". The numbers are what's kept.
+      int local = 0, online = 0;
+      if (std::sscanf(value.c_str(), "1–%d", &local) != 1 &&
+          value.rfind("1", 0) == 0) {
+        local = 1;
+      }
+      const size_t upto = value.find("até ");
+      if (upto != std::string::npos) {
+        online = std::atoi(value.c_str() + upto + 4);
+      }
+      info.players_local = local;
+      info.players_online = online;
+    } else if (key == "players_local") {
+      info.players_local = std::atoi(value.c_str());
+    } else if (key == "players_online") {
+      info.players_online = std::atoi(value.c_str());
     } else if (key == "description") {
       info.description = value;
     }
@@ -447,6 +457,22 @@ bool FetchCatalogInfo(const std::filesystem::path& cache_dir,
   return true;
 }
 
+// "1–4 (up to 8 online)", in the interface's language.
+static std::string PlayersText(const CatalogInfo& info) {
+  wxString text;
+  if (info.players_local > 1) {
+    text = wxString::FromUTF8("1–") << info.players_local;
+  } else if (info.players_local == 1) {
+    text = "1";
+  }
+  if (info.players_online > 1) {
+    const wxString online =
+        wxString::Format(_("up to %d online"), info.players_online);
+    text = text.empty() ? online : text + " (" + online + ")";
+  }
+  return text.utf8_string();
+}
+
 void MergeCatalogInfo(GameDetails& details, const CatalogInfo& info) {
   auto fill = [](std::string& field, const std::string& value) {
     if (field.empty()) {
@@ -460,7 +486,7 @@ void MergeCatalogInfo(GameDetails& details, const CatalogInfo& info) {
   fill(details.developer, info.developer);
   fill(details.publisher, info.publisher);
   fill(details.year, info.year);
-  fill(details.players, info.players);
+  fill(details.players, PlayersText(info));
   fill(details.description, info.description);
 }
 

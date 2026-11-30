@@ -12,7 +12,7 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:55
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:56
 msgid "   %zu already installed"
 msgstr "   %zu مثبتة مسبقًا"
 
@@ -28,7 +28,7 @@ msgstr " - %s (%08X)"
 msgid "%d degrees"
 msgstr "%d درجة"
 
-#: src/xenia/app/emulator_window.cc:2442
+#: src/xenia/app/emulator_window.cc:2443
 msgid "%s (Slot %d)"
 msgstr "%s (الفتحة %d)"
 
@@ -52,79 +52,79 @@ msgstr "%s يخص إصدارًا آخر من هذه اللعبة."
 msgid "%s is not a content package."
 msgstr "%s ليس حزمة محتوى."
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:52
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:53
 msgid "%zu directories scanned   %zu files probed   %zu games found"
 msgstr "%zu مجلد تم فحصه   %zu ملف تم فحصه   %zu لعبة تم العثور عليها"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1694
+#: src/xenia/ui/game_dashboard_wx.cc:1718
 msgid "%zu of %zu earned"
 msgstr "تم الحصول على %zu من %zu"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1803
+#: src/xenia/ui/game_dashboard_wx.cc:1827
 msgid "%zu of %zu unlocked"
 msgstr "تم فتح %zu من %zu"
 
-#: src/xenia/app/emulator_window.cc:1126
+#: src/xenia/app/emulator_window.cc:1127
 msgid "&About..."
 msgstr "حول(&A)…"
 
-#: src/xenia/app/emulator_window.cc:1019
+#: src/xenia/app/emulator_window.cc:1020
 msgid "&Add Games..."
 msgstr "إضافة ألعاب(&A)…"
 
-#: src/xenia/app/emulator_window.cc:1089
+#: src/xenia/app/emulator_window.cc:1090
 msgid "&Audio"
 msgstr "الصوت(&A)"
 
-#: src/xenia/app/emulator_window.cc:1049
+#: src/xenia/app/emulator_window.cc:1050
 msgid "&Configuration"
 msgstr "إعدادات(&C)"
 
-#: src/xenia/app/emulator_window.cc:1011
+#: src/xenia/app/emulator_window.cc:1012
 msgid "&File"
 msgstr "ملف(&F)"
 
-#: src/xenia/app/emulator_window.cc:1115
+#: src/xenia/app/emulator_window.cc:1116
 msgid "&Help"
 msgstr "مساعدة(&H)"
 
-#: src/xenia/app/emulator_window.cc:1108
+#: src/xenia/app/emulator_window.cc:1109
 msgid "&Install Content..."
 msgstr "تثبيت المحتوى(&I)…"
 
-#: src/xenia/app/emulator_window.cc:1051
+#: src/xenia/app/emulator_window.cc:1052
 msgid "&Main"
 msgstr "رئيسي(&M)"
 
-#: src/xenia/app/emulator_window.cc:1014
+#: src/xenia/app/emulator_window.cc:1015
 msgid "&Open..."
 msgstr "فتح(&O)…"
 
-#: src/xenia/app/emulator_window.cc:1041
+#: src/xenia/app/emulator_window.cc:1042
 msgid "&Profile"
 msgstr "الملف الشخصي(&P)"
 
-#: src/xenia/app/emulator_window.cc:1024
+#: src/xenia/app/emulator_window.cc:1025
 msgid "&Stop Game"
 msgstr "إيقاف اللعبة(&S)"
 
-#: src/xenia/app/emulator_window.cc:1105
+#: src/xenia/app/emulator_window.cc:1106
 msgid "&Tools"
 msgstr "أدوات(&T)"
 
-#: src/xenia/app/emulator_window.cc:1078
+#: src/xenia/app/emulator_window.cc:1079
 msgid "&View"
 msgstr "عرض(&V)"
 
-#: src/xenia/app/emulator_window.cc:1092
+#: src/xenia/app/emulator_window.cc:1093
 msgid "&Volume"
 msgstr "مستوى الصوت(&V)"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1969
+#: src/xenia/ui/game_list_panel_wx.cc:2027
 msgid "(%zu discs)"
 msgstr "(عدد الأقراص: %zu)"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:62
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:63
 msgid "(unknown title)"
 msgstr "(لعبة غير معروفة)"
 
@@ -140,17 +140,17 @@ msgstr "50Hz"
 msgid "60Hz"
 msgstr "60Hz"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1223
+#: src/xenia/ui/console_avatar_editor_wx.cc:1470
 msgid ""
 "A new avatar replaces this one, with its body type, clothes and colours. Nothing is saved until you choose \"Save and exit\". Go on?"
 msgstr ""
 "ستحل صورة رمزية جديدة محل هذه، بنوع جسمها وملابسها وألوانها. لن يُحفظ شيء حتى تختار \"حفظ وخروج\". هل تريد المتابعة؟"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1780
+#: src/xenia/ui/console_avatar_editor_wx.cc:2028
 msgid "A to keep it, B to go back"
 msgstr "A للإبقاء عليها، B للرجوع"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1905
+#: src/xenia/ui/game_dashboard_wx.cc:1929
 msgid "About"
 msgstr "حول"
 
@@ -162,8 +162,8 @@ msgstr "التحكم في التسارع"
 msgid "Accelerometer: x %d  y %d  z %d"
 msgstr "مقياس التسارع: x %d  y %d  z %d"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:562
-#: src/xenia/ui/console_avatar_editor_wx.cc:564
+#: src/xenia/ui/console_avatar_editor_wx.cc:568
+#: src/xenia/ui/console_avatar_editor_wx.cc:570
 msgid "Accessories"
 msgstr "الإكسسوارات"
 
@@ -175,14 +175,14 @@ msgstr "إكسسوار"
 msgid "Accessory colour"
 msgstr "لون الإكسسوار"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1652
-#: src/xenia/ui/game_dashboard_wx.cc:1802
-#: src/xenia/ui/game_dashboard_wx.cc:1885
+#: src/xenia/ui/game_dashboard_wx.cc:1676
+#: src/xenia/ui/game_dashboard_wx.cc:1826
+#: src/xenia/ui/game_dashboard_wx.cc:1909
 #: src/xenia/ui/game_info_panel_wx.cc:437
 msgid "Achievements"
 msgstr "الإنجازات"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1220
+#: src/xenia/ui/game_list_panel_wx.cc:1246
 msgid "Achievements to unlock"
 msgstr "إنجازات لفتحها"
 
@@ -190,7 +190,7 @@ msgstr "إنجازات لفتحها"
 msgid "Action Games Settings"
 msgstr "إعدادات ألعاب الحركة"
 
-#: src/xenia/app/emulator_window.cc:2975
+#: src/xenia/app/emulator_window.cc:2976
 msgid "Add Games"
 msgstr "إضافة الألعاب"
 
@@ -199,7 +199,7 @@ msgstr "إضافة الألعاب"
 msgid "Add Override"
 msgstr "إضافة تجاوز"
 
-#: src/xenia/app/emulator_window.cc:2976
+#: src/xenia/app/emulator_window.cc:2977
 msgid "Add games"
 msgstr "إضافة الألعاب"
 
@@ -222,13 +222,13 @@ msgstr "ألبانيا"
 msgid "Algeria"
 msgstr "الجزائر"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1217
+#: src/xenia/ui/game_list_panel_wx.cc:1243
 #: src/xenia/ui/quick_settings_dialog_wx.cc:313
 msgid "All"
 msgstr "الكل"
 
-#: src/xenia/app/emulator_window.cc:1891
-#: src/xenia/app/emulator_window.cc:2259
+#: src/xenia/app/emulator_window.cc:1892
+#: src/xenia/app/emulator_window.cc:2260
 #: src/xenia/ui/file_picker_wx.cc:59
 msgid "All Files"
 msgstr "جميع الملفات"
@@ -241,11 +241,11 @@ msgstr "كل الملفات (*.*)|*.*"
 msgid "All cvars are already overridden."
 msgstr "جميع cvars متجاوزة بالفعل."
 
-#: src/xenia/app/emulator_window.cc:446
+#: src/xenia/app/emulator_window.cc:447
 msgid "Alternate Guitar"
 msgstr "غيتار بديل"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:650
+#: src/xenia/ui/console_avatar_editor_wx.cc:660
 msgid "Another colour..."
 msgstr "لون آخر..."
 
@@ -254,17 +254,21 @@ msgstr "لون آخر..."
 msgid "Anti-Aliasing"
 msgstr "مانع التسنن"
 
-#: src/xenia/app/emulator_window.cc:452
+#: src/xenia/app/emulator_window.cc:453
 msgid "Arcade Pad"
 msgstr "لوحة الأركيد"
 
-#: src/xenia/app/emulator_window.cc:438
+#: src/xenia/app/emulator_window.cc:439
 msgid "Arcade Stick"
 msgstr "عصا الأركيد"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:186
 msgid "Arched"
 msgstr "مقوّس"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:895
+msgid "Are you sure you want to delete this outfit?"
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:45
 #: src/xenia/ui/profile_editor_dialog_wx.cc:68
@@ -280,7 +284,7 @@ msgstr "أرمينيا"
 msgid "Assigned to slot: {}"
 msgstr "مُعيَّن للخانة: {}"
 
-#: src/xenia/app/emulator_window.cc:1717
+#: src/xenia/app/emulator_window.cc:1718
 #: src/xenia/ui/imgui_audio_dialog.cc:60
 msgid "Audio"
 msgstr "الصوت"
@@ -295,7 +299,7 @@ msgstr "أستراليا"
 msgid "Austria"
 msgstr "النمسا"
 
-#: src/xenia/app/emulator_window.cc:2746
+#: src/xenia/app/emulator_window.cc:2747
 msgid "Auto (%s)"
 msgstr "تلقائي (%s)"
 
@@ -311,41 +315,41 @@ msgstr "التوسيط التلقائي"
 msgid "Automatic"
 msgstr "تلقائي"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:496
-#: src/xenia/ui/console_avatar_editor_wx.cc:1179
-#: src/xenia/ui/console_avatar_editor_wx.cc:1216
-#: src/xenia/ui/console_avatar_editor_wx.cc:1277
-#: src/xenia/ui/console_avatar_editor_wx.cc:1283
-#: src/xenia/ui/game_dashboard_wx.cc:2093
-#: src/xenia/ui/game_list_panel_wx.cc:1762
-#: src/xenia/ui/game_list_panel_wx.cc:1780
-#: src/xenia/ui/game_list_panel_wx.cc:1879
+#: src/xenia/ui/console_avatar_editor_wx.cc:502
+#: src/xenia/ui/console_avatar_editor_wx.cc:1426
+#: src/xenia/ui/console_avatar_editor_wx.cc:1463
+#: src/xenia/ui/console_avatar_editor_wx.cc:1524
+#: src/xenia/ui/console_avatar_editor_wx.cc:1530
+#: src/xenia/ui/game_dashboard_wx.cc:2117
+#: src/xenia/ui/game_list_panel_wx.cc:1788
+#: src/xenia/ui/game_list_panel_wx.cc:1806
+#: src/xenia/ui/game_list_panel_wx.cc:1931
 msgid "Avatar"
 msgstr "الصورة الرمزية"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1636
-#: src/xenia/ui/game_list_panel_wx.cc:1647
-#: src/xenia/ui/game_list_panel_wx.cc:1653
-#: src/xenia/ui/game_list_panel_wx.cc:1659
+#: src/xenia/ui/game_list_panel_wx.cc:1662
+#: src/xenia/ui/game_list_panel_wx.cc:1673
+#: src/xenia/ui/game_list_panel_wx.cc:1679
+#: src/xenia/ui/game_list_panel_wx.cc:1685
 msgid "Avatar award"
 msgstr "جائزة الصورة الرمزية"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:573
-#: src/xenia/ui/console_avatar_editor_wx.cc:718
-#: src/xenia/ui/game_dashboard_wx.cc:1655
-#: src/xenia/ui/game_dashboard_wx.cc:1693
+#: src/xenia/ui/console_avatar_editor_wx.cc:583
+#: src/xenia/ui/console_avatar_editor_wx.cc:728
+#: src/xenia/ui/game_dashboard_wx.cc:1679
+#: src/xenia/ui/game_dashboard_wx.cc:1717
 msgid "Avatar awards"
 msgstr "جوائز الصورة الرمزية"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2092
+#: src/xenia/ui/console_avatar_editor_wx.cc:2344
 msgid "Avatar editor"
 msgstr "محرر الصورة الرمزية"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2093
+#: src/xenia/ui/console_avatar_editor_wx.cc:2345
 msgid "Avatar editor - %s"
 msgstr "محرر الصورة الرمزية - %s"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1965
+#: src/xenia/ui/game_dashboard_wx.cc:1989
 msgid "Awards"
 msgstr "الجوائز"
 
@@ -354,11 +358,11 @@ msgstr "الجوائز"
 msgid "Azerbaijan"
 msgstr "أذربيجان"
 
-#: src/xenia/app/emulator_window.cc:502
+#: src/xenia/app/emulator_window.cc:503
 msgid "BSD 3-Clause License"
 msgstr "رخصة BSD 3-Clause"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2013
+#: src/xenia/ui/console_avatar_editor_wx.cc:2262
 msgid "Back"
 msgstr "رجوع"
 
@@ -371,7 +375,7 @@ msgstr "البحرين"
 msgid "Bald"
 msgstr "أصلع"
 
-#: src/xenia/app/emulator_window.cc:448
+#: src/xenia/app/emulator_window.cc:449
 msgid "Bass Guitar"
 msgstr "غيتار باس"
 
@@ -419,8 +423,8 @@ msgstr "الجسم"
 msgid "Body Profile - {}"
 msgstr "ملف الجسم - {}"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:531
-#: src/xenia/ui/console_avatar_editor_wx.cc:694
+#: src/xenia/ui/console_avatar_editor_wx.cc:537
+#: src/xenia/ui/console_avatar_editor_wx.cc:704
 msgid "Body size"
 msgstr "حجم الجسم"
 
@@ -433,7 +437,7 @@ msgstr "بوليفيا"
 msgid "Boots"
 msgstr "أحذية طويلة"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1755
+#: src/xenia/ui/game_dashboard_wx.cc:1779
 msgid "Both"
 msgstr "كلاهما"
 
@@ -445,7 +449,7 @@ msgstr "أسفل"
 msgid "Bottom colour"
 msgstr "لون الجزء السفلي"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:560
+#: src/xenia/ui/console_avatar_editor_wx.cc:566
 msgid "Bottoms"
 msgstr "الملابس السفلية"
 
@@ -453,7 +457,7 @@ msgstr "الملابس السفلية"
 msgid "Brake Control"
 msgstr "التحكم في الفرامل"
 
-#: src/xenia/app/emulator_window.cc:497
+#: src/xenia/app/emulator_window.cc:498
 msgid ""
 "Branch: %s\n"
 "Commit: %s\n"
@@ -468,7 +472,7 @@ msgstr ""
 msgid "Brazil"
 msgstr "البرازيل"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:765
+#: src/xenia/ui/console_avatar_editor_wx.cc:927
 msgid "Brightness"
 msgstr "السطوع"
 
@@ -480,7 +484,7 @@ msgstr "عريض"
 msgid "Brown"
 msgstr "بني"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2095
+#: src/xenia/ui/game_dashboard_wx.cc:2119
 msgid "Browse"
 msgstr "استعراض"
 
@@ -517,7 +521,7 @@ msgstr "زر"
 msgid "Button nose"
 msgstr "أنف صغير"
 
-#: src/xenia/app/emulator_window.cc:1100
+#: src/xenia/app/emulator_window.cc:1101
 msgid "C&ontrollers"
 msgstr "وحدات التحكم(&O)"
 
@@ -551,18 +555,18 @@ msgstr "Canary"
 #: src/xenia/kernel/xam/ui/signin_ui.cc:230
 #: src/xenia/kernel/xam/xam_ui.cc:342
 #: src/xenia/kernel/xam/xam_ui.cc:633
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:192
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:193
 #: src/xenia/ui/install_progress_dialog_wx.cc:123
 #: src/xenia/ui/profile_editor_dialog_wx.cc:515
 #: src/xenia/ui/quick_settings_dialog_wx.cc:409
 msgid "Cancel"
 msgstr "إلغاء"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:430
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:431
 msgid "Cancelled."
 msgstr "تم الإلغاء."
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:463
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:464
 #: src/xenia/ui/install_progress_dialog_wx.cc:244
 msgid "Cancelling..."
 msgstr "جارٍ الإلغاء…"
@@ -575,7 +579,7 @@ msgstr "قبعة"
 msgid "Capped"
 msgstr "محدود"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2097
+#: src/xenia/ui/game_dashboard_wx.cc:2121
 msgid "Categories"
 msgstr "الفئات"
 
@@ -594,7 +598,7 @@ msgstr "تغيير علامة اللاعب غير مُنفَّذ حاليًا."
 msgid "Chile"
 msgstr "تشيلي"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:528
+#: src/xenia/ui/console_avatar_editor_wx.cc:534
 msgid "Chin"
 msgstr "الذقن"
 
@@ -603,13 +607,13 @@ msgstr "الذقن"
 msgid "China"
 msgstr "الصين"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2012
+#: src/xenia/ui/console_avatar_editor_wx.cc:2261
 msgid "Choose"
 msgstr "اختيار"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:488
-#: src/xenia/ui/console_avatar_editor_wx.cc:1226
-#: src/xenia/ui/console_avatar_editor_wx.cc:1231
+#: src/xenia/ui/console_avatar_editor_wx.cc:494
+#: src/xenia/ui/console_avatar_editor_wx.cc:1473
+#: src/xenia/ui/console_avatar_editor_wx.cc:1478
 msgid "Choose a new avatar"
 msgstr "اختيار صورة رمزية جديدة"
 
@@ -617,13 +621,13 @@ msgstr "اختيار صورة رمزية جديدة"
 msgid "Clear Icon"
 msgstr "مسح الأيقونة"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2217
+#: src/xenia/ui/game_dashboard_wx.cc:2242
 msgid "Click to customize"
 msgstr "انقر للتخصيص"
 
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:446
 #: src/xenia/ui/advanced_settings_dialog_wx.cc:228
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:205
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:206
 #: src/xenia/ui/install_progress_dialog_wx.cc:127
 msgid "Close"
 msgstr "إغلاق"
@@ -649,8 +653,8 @@ msgstr "كولومبيا"
 msgid "Color"
 msgstr "اللون"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:532
-#: src/xenia/ui/console_avatar_editor_wx.cc:536
+#: src/xenia/ui/console_avatar_editor_wx.cc:538
+#: src/xenia/ui/console_avatar_editor_wx.cc:542
 msgid "Colours"
 msgstr "الألوان"
 
@@ -691,7 +695,7 @@ msgstr "نوع المحتوى: %s"
 msgid "Control Sensitivity"
 msgstr "حساسية التحكم"
 
-#: src/xenia/app/emulator_window.cc:3100
+#: src/xenia/app/emulator_window.cc:3101
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:557
 msgid "Controller Vibration"
 msgstr "اهتزاز وحدة التحكم"
@@ -709,10 +713,18 @@ msgstr "كوستاريكا"
 msgid "Could not decode the selected image."
 msgstr "تعذّر فك ترميز الصورة المحددة."
 
-#: src/xenia/ui/game_list_panel_wx.cc:1762
-#: src/xenia/ui/game_list_panel_wx.cc:1879
+#: src/xenia/ui/console_avatar_editor_wx.cc:900
+msgid "Could not delete the outfit."
+msgstr ""
+
+#: src/xenia/ui/game_list_panel_wx.cc:1788
+#: src/xenia/ui/game_list_panel_wx.cc:1931
 msgid "Could not save the avatar."
 msgstr "تعذر حفظ الصورة الرمزية."
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:849
+msgid "Could not save the outfit."
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:501
 #: src/xenia/ui/profile_editor_dialog_wx.cc:449
@@ -732,19 +744,19 @@ msgstr "إنشاء"
 msgid "Create Profile"
 msgstr "إنشاء ملف شخصي"
 
-#: src/xenia/app/emulator_window.cc:2520
+#: src/xenia/app/emulator_window.cc:2521
 msgid "Create new..."
 msgstr "إنشاء جديد…"
 
-#: src/xenia/app/emulator_window.cc:2524
-#: src/xenia/app/emulator_window.cc:2536
-#: src/xenia/app/emulator_window.cc:2923
-#: src/xenia/app/emulator_window.cc:2930
-#: src/xenia/app/emulator_window.cc:2942
+#: src/xenia/app/emulator_window.cc:2525
+#: src/xenia/app/emulator_window.cc:2537
+#: src/xenia/app/emulator_window.cc:2924
+#: src/xenia/app/emulator_window.cc:2931
+#: src/xenia/app/emulator_window.cc:2943
 msgid "Create profile"
 msgstr "إنشاء ملف شخصي"
 
-#: src/xenia/app/emulator_window.cc:2922
+#: src/xenia/app/emulator_window.cc:2923
 msgid "Create profile && migrate data"
 msgstr "إنشاء ملف تعريف ونقل البيانات"
 
@@ -782,30 +794,35 @@ msgid ""
 msgstr ""
 "لم يتم العثور على D3D12SDKLayers.dll، وهو مطلوب لطبقة تصحيح أخطاء Direct3D 12. التنزيل الآن (~35 MB) وإعادة التشغيل؟"
 
-#: src/xenia/app/emulator_window.cc:442
+#: src/xenia/app/emulator_window.cc:443
 msgid "Dance Pad"
 msgstr "وسادة الرقص"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1292
+#: src/xenia/ui/game_list_panel_wx.cc:1318
 msgid "Dashboard"
 msgstr "لوحة المعلومات"
 
-#: src/xenia/ui/game_list_panel_wx.cc:982
+#: src/xenia/ui/game_list_panel_wx.cc:1002
 msgid "Dashboard background"
 msgstr "خلفية لوحة المعلومات"
 
-#: src/xenia/app/emulator_window.cc:2958
+#: src/xenia/app/emulator_window.cc:2959
 msgid "Data migration"
 msgstr "نقل البيانات"
 
-#: src/xenia/app/emulator_window.cc:1709
+#: src/xenia/app/emulator_window.cc:1710
 msgid "Debug Settings"
 msgstr "إعدادات التصحيح"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:294
-#: src/xenia/ui/game_list_panel_wx.cc:897
+#: src/xenia/ui/game_list_panel_wx.cc:917
 msgid "Default"
 msgstr "افتراضي"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:867
+#: src/xenia/ui/console_avatar_editor_wx.cc:896
+msgid "Delete outfit"
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/title_info_ui.cc:170
 msgid "Delete title"
@@ -820,12 +837,12 @@ msgstr "الدنمارك"
 msgid "Depth"
 msgstr "العمق"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2092
+#: src/xenia/ui/game_dashboard_wx.cc:2116
 #: src/xenia/ui/game_info_panel_wx.cc:445
 msgid "Details"
 msgstr "التفاصيل"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1641
+#: src/xenia/ui/game_dashboard_wx.cc:1665
 msgid "Developer"
 msgstr "المطوّر"
 
@@ -841,15 +858,15 @@ msgstr "الصعوبة"
 msgid "Disabled"
 msgstr "معطّل"
 
-#: src/xenia/ui/game_list_panel_wx.cc:789
+#: src/xenia/ui/game_list_panel_wx.cc:809
 msgid "Disc %zu"
 msgstr "القرص %zu"
 
-#: src/xenia/app/emulator_window.cc:1888
+#: src/xenia/app/emulator_window.cc:1889
 msgid "Disc Archive (*.zar)"
 msgstr "أرشيف القرص (*.zar)"
 
-#: src/xenia/app/emulator_window.cc:1887
+#: src/xenia/app/emulator_window.cc:1888
 msgid "Disc Image (*.iso)"
 msgstr "صورة القرص (*.iso)"
 
@@ -857,7 +874,7 @@ msgstr "صورة القرص (*.iso)"
 msgid "Disc Read Error"
 msgstr "خطأ في قراءة القرص"
 
-#: src/xenia/app/emulator_window.cc:833
+#: src/xenia/app/emulator_window.cc:834
 #: src/xenia/kernel/xam/ui/disc_swap_ui.cc:131
 msgid "Disc {}"
 msgstr "القرص {}"
@@ -871,7 +888,7 @@ msgstr "تجاهل التغييرات"
 msgid "Discard all unsaved changes?"
 msgstr "تجاهل جميع التغييرات غير المحفوظة؟"
 
-#: src/xenia/app/emulator_window.cc:2716
+#: src/xenia/app/emulator_window.cc:2717
 msgid "Disconnect"
 msgstr "فصل"
 
@@ -879,7 +896,7 @@ msgstr "فصل"
 msgid "Discord Rich Presence:"
 msgstr "Discord Rich Presence:"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1645
+#: src/xenia/ui/game_dashboard_wx.cc:1669
 msgid "Discs"
 msgstr "الأقراص"
 
@@ -896,12 +913,16 @@ msgstr "العرض"
 msgid "Dithering"
 msgstr "التنقيط"
 
+#: src/xenia/ui/console_avatar_editor_wx.cc:861
+msgid "Do you want to wear this outfit, or delete it?"
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:67
 #: src/xenia/ui/profile_editor_dialog_wx.cc:90
 msgid "Dominican Republic"
 msgstr "جمهورية الدومينيكان"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2216
+#: src/xenia/ui/game_dashboard_wx.cc:2241
 msgid "Double-click to edit"
 msgstr "انقر نقرًا مزدوجًا للتحرير"
 
@@ -909,11 +930,11 @@ msgstr "انقر نقرًا مزدوجًا للتحرير"
 msgid "Down"
 msgstr "لأسفل"
 
-#: src/xenia/ui/game_list_panel_wx.cc:814
+#: src/xenia/ui/game_list_panel_wx.cc:834
 msgid "Download another cover"
 msgstr "تنزيل غلاف آخر"
 
-#: src/xenia/ui/game_list_panel_wx.cc:815
+#: src/xenia/ui/game_list_panel_wx.cc:835
 msgid "Download cover"
 msgstr "تنزيل الغلاف"
 
@@ -926,27 +947,27 @@ msgstr "فشل التنزيل. تحقق من اتصالك بالإنترنت و�
 msgid "Drag to turn"
 msgstr "اسحب للتدوير"
 
-#: src/xenia/app/emulator_window.cc:450
+#: src/xenia/app/emulator_window.cc:451
 msgid "Drum Kit"
 msgstr "مجموعة طبول"
 
-#: src/xenia/app/emulator_window.cc:1034
+#: src/xenia/app/emulator_window.cc:1035
 msgid "E&xit"
 msgstr "خروج(&X)"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1762
+#: src/xenia/ui/game_dashboard_wx.cc:1786
 msgid "Earned"
 msgstr "تم الحصول عليها"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1763
+#: src/xenia/ui/game_dashboard_wx.cc:1787
 msgid "Earned on %s"
 msgstr "تم الحصول عليها في %s"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:569
+#: src/xenia/ui/console_avatar_editor_wx.cc:575
 msgid "Earrings"
 msgstr "أقراط"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:530
+#: src/xenia/ui/console_avatar_editor_wx.cc:536
 msgid "Ears"
 msgstr "الأذنان"
 
@@ -959,7 +980,7 @@ msgstr "سهل"
 msgid "Ecuador"
 msgstr "الإكوادور"
 
-#: src/xenia/app/emulator_window.cc:2500
+#: src/xenia/app/emulator_window.cc:2501
 msgid "Edit..."
 msgstr "تعديل…"
 
@@ -1010,8 +1031,12 @@ msgstr "أدخل رمز المرور"
 msgid "Enter a name for this version:"
 msgstr "أدخل اسمًا لهذا الإصدار:"
 
-#: src/xenia/app/emulator_window.cc:2523
-#: src/xenia/app/emulator_window.cc:2929
+#: src/xenia/ui/console_avatar_editor_wx.cc:834
+msgid "Enter a name for your outfit."
+msgstr ""
+
+#: src/xenia/app/emulator_window.cc:2524
+#: src/xenia/app/emulator_window.cc:2930
 msgid "Enter gamertag for new profile:"
 msgstr "أدخل علامة اللاعب للملف الشخصي الجديد:"
 
@@ -1028,11 +1053,11 @@ msgstr "خطأ: %s"
 msgid "Estonia"
 msgstr "إستونيا"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2013
+#: src/xenia/ui/console_avatar_editor_wx.cc:2262
 msgid "Exit"
 msgstr "خروج"
 
-#: src/xenia/app/emulator_window.cc:1681
+#: src/xenia/app/emulator_window.cc:1682
 msgid "Exit Fullscreen"
 msgstr "الخروج من ملء الشاشة"
 
@@ -1040,28 +1065,28 @@ msgstr "الخروج من ملء الشاشة"
 msgid "Eye colour"
 msgstr "لون العينين"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:543
+#: src/xenia/ui/console_avatar_editor_wx.cc:549
 msgid "Eye shadow"
 msgstr "ظل العيون"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:272
-#: src/xenia/ui/console_avatar_editor_wx.cc:522
-#: src/xenia/ui/console_avatar_editor_wx.cc:540
+#: src/xenia/ui/console_avatar_editor_wx.cc:528
+#: src/xenia/ui/console_avatar_editor_wx.cc:546
 msgid "Eyebrows"
 msgstr "الحاجبان"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:269
-#: src/xenia/ui/console_avatar_editor_wx.cc:521
-#: src/xenia/ui/console_avatar_editor_wx.cc:539
+#: src/xenia/ui/console_avatar_editor_wx.cc:527
+#: src/xenia/ui/console_avatar_editor_wx.cc:545
 msgid "Eyes"
 msgstr "العينان"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:518
-#: src/xenia/ui/console_avatar_editor_wx.cc:520
+#: src/xenia/ui/console_avatar_editor_wx.cc:524
+#: src/xenia/ui/console_avatar_editor_wx.cc:526
 msgid "Eyes and eyebrows"
 msgstr "العينان والحاجبان"
 
-#: src/xenia/app/emulator_window.cc:1118
+#: src/xenia/app/emulator_window.cc:1119
 msgid "FA&Q..."
 msgstr "FAQ(&Q)…"
 
@@ -1079,8 +1104,8 @@ msgid "FXAA Extreme"
 msgstr "FXAA الأقصى"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:290
-#: src/xenia/ui/console_avatar_editor_wx.cc:511
-#: src/xenia/ui/console_avatar_editor_wx.cc:513
+#: src/xenia/ui/console_avatar_editor_wx.cc:517
+#: src/xenia/ui/console_avatar_editor_wx.cc:519
 msgid "Face"
 msgstr "الوجه"
 
@@ -1088,14 +1113,14 @@ msgstr "الوجه"
 msgid "Face shape"
 msgstr "شكل الوجه"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:515
-#: src/xenia/ui/console_avatar_editor_wx.cc:547
+#: src/xenia/ui/console_avatar_editor_wx.cc:521
+#: src/xenia/ui/console_avatar_editor_wx.cc:553
 msgid "Facial features"
 msgstr "ملامح الوجه"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:277
-#: src/xenia/ui/console_avatar_editor_wx.cc:514
-#: src/xenia/ui/console_avatar_editor_wx.cc:545
+#: src/xenia/ui/console_avatar_editor_wx.cc:520
+#: src/xenia/ui/console_avatar_editor_wx.cc:551
 msgid "Facial hair"
 msgstr "شعر الوجه"
 
@@ -1107,7 +1132,7 @@ msgstr "شعر الوجه"
 msgid "Failed to install the downloaded files."
 msgstr "تعذّر تثبيت الملفات التي تم تنزيلها."
 
-#: src/xenia/app/emulator_window.cc:2063
+#: src/xenia/app/emulator_window.cc:2064
 msgid ""
 "Failed to launch title.\n"
 "\n"
@@ -1165,7 +1190,7 @@ msgid "Female"
 msgstr "أنثى"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:179
-#: src/xenia/ui/game_dashboard_wx.cc:1752
+#: src/xenia/ui/game_dashboard_wx.cc:1776
 msgid "Feminine"
 msgstr "أنثوي"
 
@@ -1173,12 +1198,12 @@ msgstr "أنثوي"
 msgid "Figure"
 msgstr "القوام"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1330
-#: src/xenia/ui/game_list_panel_wx.cc:1966
+#: src/xenia/ui/game_list_panel_wx.cc:1356
+#: src/xenia/ui/game_list_panel_wx.cc:2024
 msgid "File Corrupted"
 msgstr "ملف تالف"
 
-#: src/xenia/app/emulator_window.cc:3657
+#: src/xenia/app/emulator_window.cc:3690
 msgid ""
 "File not found:\n"
 "%s"
@@ -1186,7 +1211,7 @@ msgstr ""
 "الملف غير موجود:\n"
 "%s"
 
-#: src/xenia/ui/game_list_panel_wx.cc:616
+#: src/xenia/ui/game_list_panel_wx.cc:636
 msgid ""
 "File not found:\n"
 "%s\n"
@@ -1207,7 +1232,7 @@ msgstr "تصفية cvars"
 msgid "Finland"
 msgstr "فنلندا"
 
-#: src/xenia/app/emulator_window.cc:440
+#: src/xenia/app/emulator_window.cc:441
 msgid "Flight Stick"
 msgstr "عصا طيران"
 
@@ -1241,11 +1266,11 @@ msgstr "كامل"
 msgid "Full Screen:"
 msgstr "ملء الشاشة:"
 
-#: src/xenia/app/emulator_window.cc:1681
+#: src/xenia/app/emulator_window.cc:1682
 msgid "Fullscreen"
 msgstr "ملء الشاشة"
 
-#: src/xenia/app/emulator_window.cc:1122
+#: src/xenia/app/emulator_window.cc:1123
 msgid "Game &compatibility..."
 msgstr "توافق الألعاب(&C)…"
 
@@ -1288,8 +1313,8 @@ msgstr "طلبت اللعبة فتح صفحة المتجر مع كل المحت�
 msgid "GameMode not in PATH; install to enable."
 msgstr "GameMode غير موجود في PATH؛ ثبّته لتمكينه."
 
-#: src/xenia/app/emulator_window.cc:434
-#: src/xenia/app/emulator_window.cc:454
+#: src/xenia/app/emulator_window.cc:435
+#: src/xenia/app/emulator_window.cc:455
 msgid "Gamepad"
 msgstr "وحدة تحكم"
 
@@ -1339,7 +1364,7 @@ msgstr "نقاط اللاعب"
 msgid "Gamertag:"
 msgstr "علامة اللاعب:"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1638
+#: src/xenia/ui/game_dashboard_wx.cc:1662
 msgid "Genre"
 msgstr "النوع"
 
@@ -1367,11 +1392,11 @@ msgid "Give this version its own name"
 msgstr "منح هذا الإصدار اسمًا خاصًا به"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:197
-#: src/xenia/ui/console_avatar_editor_wx.cc:565
+#: src/xenia/ui/console_avatar_editor_wx.cc:571
 msgid "Glasses"
 msgstr "نظارات"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:567
+#: src/xenia/ui/console_avatar_editor_wx.cc:573
 msgid "Gloves"
 msgstr "قفازات"
 
@@ -1402,7 +1427,7 @@ msgstr "اليونان"
 msgid "Green"
 msgstr "أخضر"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1292
+#: src/xenia/ui/game_list_panel_wx.cc:1318
 msgid "Grid"
 msgstr "الشبكة"
 
@@ -1415,16 +1440,16 @@ msgstr "ابتسامة عريضة"
 msgid "Guatemala"
 msgstr "غواتيمالا"
 
-#: src/xenia/app/emulator_window.cc:2169
+#: src/xenia/app/emulator_window.cc:2170
 msgid "Guide"
 msgstr "دليل"
 
-#: src/xenia/app/emulator_window.cc:444
+#: src/xenia/app/emulator_window.cc:445
 msgid "Guitar"
 msgstr "غيتار"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:266
-#: src/xenia/ui/console_avatar_editor_wx.cc:538
+#: src/xenia/ui/console_avatar_editor_wx.cc:544
 msgid "Hair"
 msgstr "الشعر"
 
@@ -1432,7 +1457,7 @@ msgstr "الشعر"
 msgid "Hair colour"
 msgstr "لون الشعر"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:510
+#: src/xenia/ui/console_avatar_editor_wx.cc:516
 msgid "Hairstyle"
 msgstr "تسريحة الشعر"
 
@@ -1448,12 +1473,12 @@ msgstr "صعب"
 msgid "Headphones"
 msgstr "سماعات الرأس"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:558
+#: src/xenia/ui/console_avatar_editor_wx.cc:564
 msgid "Headwear"
 msgstr "أغطية الرأس"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:260
-#: src/xenia/ui/console_avatar_editor_wx.cc:698
+#: src/xenia/ui/console_avatar_editor_wx.cc:708
 msgid "Height"
 msgstr "الطول"
 
@@ -1483,7 +1508,7 @@ msgstr "هونغ كونغ"
 msgid "Hoodie"
 msgstr "هودي"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:764
+#: src/xenia/ui/console_avatar_editor_wx.cc:926
 msgid "Hue"
 msgstr "تدرج اللون"
 
@@ -1505,23 +1530,23 @@ msgstr "تغيير الأيقونة معطّل أثناء تشغيل اللعب�
 msgid "Icon change is disabled while a title is running."
 msgstr "لا يمكن تغيير الأيقونة أثناء تشغيل لعبة."
 
-#: src/xenia/app/emulator_window.cc:507
+#: src/xenia/app/emulator_window.cc:508
 msgid "Icons by %s"
 msgstr "الأيقونات من %s"
 
-#: src/xenia/app/emulator_window.cc:507
+#: src/xenia/app/emulator_window.cc:508
 msgid "Icons8"
 msgstr "Icons8"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:197
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:198
 msgid "Import"
 msgstr "استيراد"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:440
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:441
 msgid "Import %zu New Items"
 msgstr "استيراد %zu عنصر جديد"
 
-#: src/xenia/app/emulator_window.cc:1942
+#: src/xenia/app/emulator_window.cc:1943
 msgid "Import failed"
 msgstr "فشل الاستيراد"
 
@@ -1585,7 +1610,7 @@ msgid ""
 msgstr ""
 "تم تثبيت وقت تشغيل Microsoft Visual C++، لكن تعذرت إعادة التشغيل تلقائيًا. يُرجى إعادة تشغيل Kixenia."
 
-#: src/xenia/app/emulator_window.cc:506
+#: src/xenia/app/emulator_window.cc:507
 msgid "Inter by Rasmus Andersson"
 msgstr "Inter بواسطة Rasmus Andersson"
 
@@ -1602,8 +1627,8 @@ msgstr "ملف غير صالح"
 msgid "Invalid gamertag"
 msgstr "علامة لاعب غير صالحة"
 
-#: src/xenia/app/emulator_window.cc:2536
-#: src/xenia/app/emulator_window.cc:2942
+#: src/xenia/app/emulator_window.cc:2537
+#: src/xenia/app/emulator_window.cc:2943
 msgid "Invalid gamertag."
 msgstr "علامة اللاعب غير صالحة."
 
@@ -1641,7 +1666,7 @@ msgstr "الإيطالية"
 msgid "Italy"
 msgstr "إيطاليا"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:609
+#: src/xenia/ui/console_avatar_editor_wx.cc:619
 msgid "Item %u"
 msgstr "العنصر %u"
 
@@ -1674,7 +1699,7 @@ msgstr "الأردن"
 msgid "Kazakhstan"
 msgstr "كازاخستان"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1866
+#: src/xenia/ui/game_dashboard_wx.cc:1890
 msgid "Keep playing to unlock it."
 msgstr "واصل اللعب لفتحه."
 
@@ -1683,11 +1708,11 @@ msgstr "واصل اللعب لفتحه."
 msgid "Kenya"
 msgstr "كينيا"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1640
+#: src/xenia/ui/game_dashboard_wx.cc:1664
 msgid "Kinect"
 msgstr "Kinect"
 
-#: src/xenia/app/emulator_window.cc:1722
+#: src/xenia/app/emulator_window.cc:1723
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:319
 msgid "Kinect Tuner"
 msgstr "موالف Kinect"
@@ -1696,17 +1721,17 @@ msgstr "موالف Kinect"
 msgid "Kinect titles estimate the calories you burn from these."
 msgstr "تقدّر ألعاب Kinect السعرات الحرارية التي تحرقها بناءً على هذه القيم."
 
-#: src/xenia/app/emulator_window.cc:2323
+#: src/xenia/app/emulator_window.cc:2324
 msgid "Kixenia Debugger"
 msgstr "مصحح أخطاء Kixenia"
 
-#: src/xenia/app/emulator_window.cc:1940
+#: src/xenia/app/emulator_window.cc:1941
 msgid ""
 "Kixenia is not fully initialized yet. Try again after the app finishes starting up."
 msgstr ""
 "لم تكتمل تهيئة Kixenia بعد. حاول مرة أخرى بعد انتهاء بدء تشغيل التطبيق."
 
-#: src/xenia/app/emulator_window.cc:2324
+#: src/xenia/app/emulator_window.cc:2325
 msgid ""
 "Kixenia must be launched with the --debug flag in order to enable debugging."
 msgstr "يجب تشغيل Kixenia مع الخيار --debug لتمكين التصحيح."
@@ -1737,11 +1762,11 @@ msgid "Language:"
 msgstr "اللغة:"
 
 #: src/xenia/ui/game_info_panel_wx.cc:435
-#: src/xenia/ui/game_list_panel_wx.cc:160
+#: src/xenia/ui/game_list_panel_wx.cc:170
 msgid "Last Played"
 msgstr "آخر تشغيل"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1648
+#: src/xenia/ui/game_dashboard_wx.cc:1672
 msgid "Last played"
 msgstr "آخر تشغيل"
 
@@ -1758,12 +1783,12 @@ msgstr "آخر تشغيل: {:%Y-%m-%d %H:%M}"
 msgid "Latvia"
 msgstr "لاتفيا"
 
-#: src/xenia/ui/game_list_panel_wx.cc:798
-#: src/xenia/ui/game_list_panel_wx.cc:800
+#: src/xenia/ui/game_list_panel_wx.cc:818
+#: src/xenia/ui/game_list_panel_wx.cc:820
 msgid "Launch"
 msgstr "تشغيل"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1215
+#: src/xenia/ui/console_avatar_editor_wx.cc:1462
 msgid "Leave without saving the changes to the avatar?"
 msgstr "هل تريد المغادرة دون حفظ تغييرات الصورة الرمزية؟"
 
@@ -1784,12 +1809,12 @@ msgstr "عصا التحكم اليسرى"
 msgid "Letterbox:"
 msgstr "نمط الشاشة الواسعة:"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2004
-#: src/xenia/ui/game_dashboard_wx.cc:2005
+#: src/xenia/ui/game_dashboard_wx.cc:2028
+#: src/xenia/ui/game_dashboard_wx.cc:2029
 msgid "Library"
 msgstr "المكتبة"
 
-#: src/xenia/app/emulator_window.cc:675
+#: src/xenia/app/emulator_window.cc:676
 msgid "Library updated"
 msgstr "تم تحديث المكتبة"
 
@@ -1815,7 +1840,7 @@ msgstr "Linux"
 msgid "Lip colour"
 msgstr "لون الشفاه"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:542
+#: src/xenia/ui/console_avatar_editor_wx.cc:548
 msgid "Lips"
 msgstr "الشفاه"
 
@@ -1830,8 +1855,8 @@ msgstr "ليتوانيا"
 msgid "Live Enabled"
 msgstr "Live مُمكَّن"
 
-#: src/xenia/ui/game_list_panel_wx.cc:279
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:181
+#: src/xenia/ui/game_list_panel_wx.cc:299
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:182
 msgid "Loading titles..."
 msgstr "جارٍ تحميل الألعاب…"
 
@@ -1839,7 +1864,7 @@ msgstr "جارٍ تحميل الألعاب…"
 msgid "Loads"
 msgstr "يبدأ التشغيل"
 
-#: src/xenia/app/emulator_window.cc:2450
+#: src/xenia/app/emulator_window.cc:2451
 #: src/xenia/ui/profile_dialogs.cc:191
 msgid "Login"
 msgstr "تسجيل الدخول"
@@ -1848,7 +1873,7 @@ msgstr "تسجيل الدخول"
 msgid "Login to slot:"
 msgstr "تسجيل الدخول في الخانة:"
 
-#: src/xenia/app/emulator_window.cc:2478
+#: src/xenia/app/emulator_window.cc:2479
 #: src/xenia/ui/profile_dialogs.cc:223
 msgid "Logout"
 msgstr "تسجيل الخروج"
@@ -1910,7 +1935,7 @@ msgid "Manual"
 msgstr "يدوي"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:179
-#: src/xenia/ui/game_dashboard_wx.cc:1749
+#: src/xenia/ui/game_dashboard_wx.cc:1773
 msgid "Masculine"
 msgstr "ذكوري"
 
@@ -1944,7 +1969,7 @@ msgstr "المكسيك"
 msgid "Microphones"
 msgstr "الميكروفونات"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:97
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:98
 msgid "Module: %s"
 msgstr "الوحدة: %s"
 
@@ -1963,7 +1988,7 @@ msgstr "منغوليا"
 msgid "Morocco"
 msgstr "المغرب"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2044
+#: src/xenia/ui/console_avatar_editor_wx.cc:2293
 msgid ""
 "Mouse: click to choose, right click to go back, drag the avatar to turn it, scroll to zoom"
 msgstr ""
@@ -1974,12 +1999,12 @@ msgid "Moustache"
 msgstr "شارب"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:274
-#: src/xenia/ui/console_avatar_editor_wx.cc:527
+#: src/xenia/ui/console_avatar_editor_wx.cc:533
 msgid "Mouth"
 msgstr "الفم"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:524
-#: src/xenia/ui/console_avatar_editor_wx.cc:526
+#: src/xenia/ui/console_avatar_editor_wx.cc:530
+#: src/xenia/ui/console_avatar_editor_wx.cc:532
 msgid "Mouth and chin"
 msgstr "الفم والذقن"
 
@@ -1987,18 +2012,27 @@ msgstr "الفم والذقن"
 msgid "Movement Control"
 msgstr "التحكم في الحركة"
 
-#: src/xenia/app/emulator_window.cc:1219
-#: src/xenia/app/emulator_window.cc:3063
+#: src/xenia/app/emulator_window.cc:1220
+#: src/xenia/app/emulator_window.cc:3064
 msgid "Mute"
 msgstr "كتم الصوت"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:484
-#: src/xenia/ui/console_avatar_editor_wx.cc:509
+#: src/xenia/ui/console_avatar_editor_wx.cc:490
+#: src/xenia/ui/console_avatar_editor_wx.cc:515
 msgid "My features"
 msgstr "ملامحي"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:485
-#: src/xenia/ui/console_avatar_editor_wx.cc:557
+#: src/xenia/ui/console_avatar_editor_wx.cc:579
+#: src/xenia/ui/console_avatar_editor_wx.cc:774
+#: src/xenia/ui/console_avatar_editor_wx.cc:824
+#: src/xenia/ui/console_avatar_editor_wx.cc:830
+#: src/xenia/ui/console_avatar_editor_wx.cc:849
+#: src/xenia/ui/console_avatar_editor_wx.cc:900
+msgid "My outfits"
+msgstr ""
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:491
+#: src/xenia/ui/console_avatar_editor_wx.cc:563
 msgid "My style"
 msgstr "أسلوبي"
 
@@ -2027,7 +2061,7 @@ msgstr "محايد"
 msgid "Never"
 msgstr "أبدًا"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1219
+#: src/xenia/ui/game_list_panel_wx.cc:1245
 msgid "Never played"
 msgstr "لم تُلعب قط"
 
@@ -2043,6 +2077,7 @@ msgstr "نيكاراغوا"
 
 #: src/xenia/kernel/xam/xam_ui.cc:868
 #: src/xenia/ui/game_details.cc:74
+#: src/xenia/ui/game_details.cc:94
 #: src/xenia/ui/imgui_confirm_dialog.cc:117
 msgid "No"
 msgstr "لا"
@@ -2057,7 +2092,7 @@ msgstr ""
 msgid "No Kinect microphones (they need the audio firmware too)."
 msgstr "لا توجد ميكروفونات Kinect (تحتاج أيضًا إلى البرنامج الثابت للصوت)."
 
-#: src/xenia/app/emulator_window.cc:2920
+#: src/xenia/app/emulator_window.cc:2921
 msgid "No Profiles Found"
 msgstr "لم يتم العثور على ملفات تعريف"
 
@@ -2069,7 +2104,7 @@ msgstr "لا توجد بيانات إنجازات!"
 msgid "No art"
 msgstr "لا توجد صورة"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1225
+#: src/xenia/ui/game_list_panel_wx.cc:1251
 msgid "No category"
 msgstr "بلا فئة"
 
@@ -2077,21 +2112,21 @@ msgstr "بلا فئة"
 msgid "No compatibility report is linked."
 msgstr "لا يوجد تقرير توافق مرتبط."
 
-#: src/xenia/ui/game_dashboard_wx.cc:1902
+#: src/xenia/ui/game_dashboard_wx.cc:1926
 msgid ""
 "No description yet. Put an info.toml next to the game (descricao, genero, jogadores...) to fill this side."
 msgstr ""
 "لا يوجد وصف بعد. ضع ملف info.toml بجانب اللعبة (descricao, genero, jogadores...) لملء هذا الجانب."
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:639
+#: src/xenia/ui/console_avatar_editor_wx.cc:649
 msgid "No eye shadow"
 msgstr "بلا ظل للعيون"
 
-#: src/xenia/app/emulator_window.cc:3655
+#: src/xenia/app/emulator_window.cc:3688
 msgid "No file path is set for this title."
 msgstr "لم يتم تعيين مسار للملف لهذه اللعبة."
 
-#: src/xenia/ui/game_list_panel_wx.cc:615
+#: src/xenia/ui/game_list_panel_wx.cc:635
 msgid ""
 "No file path is set for this title.\n"
 "\n"
@@ -2101,16 +2136,16 @@ msgstr ""
 "\n"
 "هل تريد استعراض الملف؟"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:375
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:376
 msgid "No games found."
 msgstr "لم يتم العثور على أي ألعاب."
 
-#: src/xenia/ui/game_list_panel_wx.cc:1368
+#: src/xenia/ui/game_list_panel_wx.cc:1394
 msgid "No games match \"%s\"."
 msgstr "لا توجد ألعاب تطابق \"%s\"."
 
 #: src/xenia/ui/game_dashboard_wx.cc:378
-#: src/xenia/ui/game_list_panel_wx.cc:1367
+#: src/xenia/ui/game_list_panel_wx.cc:1393
 msgid "No games yet. Use File > Open or scan a folder to add some."
 msgstr "لا توجد ألعاب بعد. استخدم ملف > فتح أو افحص مجلدًا لإضافة بعضها."
 
@@ -2120,7 +2155,7 @@ msgid ""
 msgstr ""
 "لا توجد ألعاب مستقلة مثبتة. ثبّت واحدة من أدوات > تثبيت المحتوى، ثم حاول مرة أخرى."
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:375
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:376
 msgid "No new games found."
 msgstr "لم يتم العثور على ألعاب جديدة."
 
@@ -2143,7 +2178,7 @@ msgstr "لم يتم العثور على ملفات شخصية!"
 #: src/xenia/kernel/xam/ui/passcode_ui.h:34
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:190
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:197
-#: src/xenia/ui/console_avatar_editor_wx.cc:595
+#: src/xenia/ui/console_avatar_editor_wx.cc:605
 #: src/xenia/ui/imgui_postprocessing_dialog.cc:113
 #: src/xenia/ui/imgui_postprocessing_dialog.cc:218
 #: src/xenia/ui/profile_editor_dialog_wx.cc:177
@@ -2162,23 +2197,23 @@ msgid "Norway"
 msgstr "النرويج"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:273
-#: src/xenia/ui/console_avatar_editor_wx.cc:530
+#: src/xenia/ui/console_avatar_editor_wx.cc:536
 msgid "Nose"
 msgstr "الأنف"
 
-#: src/xenia/ui/game_list_panel_wx.cc:177
+#: src/xenia/ui/game_list_panel_wx.cc:197
 msgid ""
 "Not\n"
 "played"
 msgstr "لم تُلعب"
 
-#: src/xenia/app/emulator_window.cc:1288
-#: src/xenia/app/emulator_window.cc:2893
+#: src/xenia/app/emulator_window.cc:1289
+#: src/xenia/app/emulator_window.cc:2894
 msgid "Not logged in"
 msgstr "غير مسجَّل الدخول"
 
-#: src/xenia/app/emulator_window.cc:2924
-#: src/xenia/app/emulator_window.cc:2976
+#: src/xenia/app/emulator_window.cc:2925
+#: src/xenia/app/emulator_window.cc:2977
 msgid "Not now"
 msgstr "ليس الآن"
 
@@ -2250,7 +2285,7 @@ msgstr "إعدادات الملف الشخصي عبر الإنترنت"
 msgid "Online XUID:"
 msgstr "XUID عبر الإنترنت:"
 
-#: src/xenia/app/emulator_window.cc:1181
+#: src/xenia/app/emulator_window.cc:1182
 msgid "Open"
 msgstr "فتح"
 
@@ -2262,8 +2297,8 @@ msgstr "فتح مجلد المحتوى الإضافي (DLC)"
 msgid "Open Title Update directory"
 msgstr "فتح مجلد تحديثات اللعبة"
 
-#: src/xenia/app/emulator_window.cc:1182
-#: src/xenia/app/emulator_window.cc:2163
+#: src/xenia/app/emulator_window.cc:1183
+#: src/xenia/app/emulator_window.cc:2164
 msgid "Open a title"
 msgstr "فتح لعبة"
 
@@ -2279,11 +2314,15 @@ msgstr "فتح مجلد ملفات الحفظ"
 msgid "Open using Rosetta"
 msgstr "فتح باستخدام Rosetta"
 
+#: src/xenia/ui/game_details.cc:97
+msgid "Optional"
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:177
 msgid "Orange"
 msgstr "برتقالي"
 
-#: src/xenia/app/emulator_window.cc:2071
+#: src/xenia/app/emulator_window.cc:2072
 msgid ""
 "Original Xbox games run through XeFu, the Xbox 360's backward compatibility emulator, and %s is missing from its folder:\n"
 "\n"
@@ -2301,9 +2340,17 @@ msgstr ""
 msgid "Other"
 msgstr "أخرى"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:572
+#: src/xenia/ui/console_avatar_editor_wx.cc:818
+msgid "Outfit %u"
+msgstr ""
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:578
 msgid "Outfits"
 msgstr "الأزياء"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:829
+msgid "Outfits storage is full. Delete an outfit to save this one."
+msgstr ""
 
 #: src/xenia/ui/imgui_postprocessing_dialog.cc:346
 msgid "Output"
@@ -2325,11 +2372,11 @@ msgstr "صور PNG (*.png)|*.png|جميع الملفات (*.*)|*.*"
 msgid "PNG, 64x64 or 32x32. Refresh after re-login."
 msgstr "PNG، 64x64 أو 32x32. سيتم التحديث بعد إعادة تسجيل الدخول."
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2016
+#: src/xenia/ui/console_avatar_editor_wx.cc:2265
 msgid "Page"
 msgstr "الصفحة"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1788
+#: src/xenia/ui/console_avatar_editor_wx.cc:2036
 msgid "Page %d of %d"
 msgstr "الصفحة %d من %d"
 
@@ -2365,7 +2412,7 @@ msgstr "التصحيحات"
 msgid "Path"
 msgstr "مسار"
 
-#: src/xenia/app/emulator_window.cc:1705
+#: src/xenia/app/emulator_window.cc:1706
 #: src/xenia/ui/imgui_performance_dialog.cc:197
 msgid "Performance Settings"
 msgstr "إعدادات الأداء"
@@ -2384,12 +2431,12 @@ msgstr "الفلبين"
 msgid "Pink"
 msgstr "وردي"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1956
-#: src/xenia/ui/game_dashboard_wx.cc:2091
+#: src/xenia/ui/game_dashboard_wx.cc:1980
+#: src/xenia/ui/game_dashboard_wx.cc:2115
 msgid "Play"
 msgstr "العب"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1889
+#: src/xenia/ui/game_dashboard_wx.cc:1913
 msgid "Play it once with a profile signed in to list its achievements here."
 msgstr "العبها مرة واحدة مع تسجيل الدخول بملف شخصي لعرض إنجازاتها هنا."
 
@@ -2397,15 +2444,15 @@ msgstr "العبها مرة واحدة مع تسجيل الدخول بملف ش�
 msgid "Playable"
 msgstr "قابل للعب"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1221
+#: src/xenia/ui/game_list_panel_wx.cc:1247
 msgid "Playable titles"
 msgstr "الألعاب القابلة للتشغيل"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2182
+#: src/xenia/ui/game_dashboard_wx.cc:2207
 msgid "Player"
 msgstr "اللاعب"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1639
+#: src/xenia/ui/game_dashboard_wx.cc:1663
 msgid "Players"
 msgstr "اللاعبون"
 
@@ -2413,7 +2460,7 @@ msgstr "اللاعبون"
 msgid "Players tracked by the game: %u (%u by position only)"
 msgstr "اللاعبون الذين تتتبعهم اللعبة: %u (%u بالموضع فقط)"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1784
+#: src/xenia/ui/game_dashboard_wx.cc:1808
 msgid "Point at an award to see it and try it on."
 msgstr "أشر إلى جائزة لرؤيتها وتجربتها."
 
@@ -2437,7 +2484,7 @@ msgstr "البرتغال"
 msgid "Portuguese"
 msgstr "البرتغالية"
 
-#: src/xenia/app/emulator_window.cc:1701
+#: src/xenia/app/emulator_window.cc:1702
 msgid "Post-Processing"
 msgstr "المعالجة اللاحقة"
 
@@ -2450,8 +2497,8 @@ msgstr "إعدادات المعالجة اللاحقة"
 msgid "Pro"
 msgstr "Pro"
 
-#: src/xenia/app/emulator_window.cc:1291
 #: src/xenia/app/emulator_window.cc:1292
+#: src/xenia/app/emulator_window.cc:1293
 msgid "Profile"
 msgstr "الملف الشخصي"
 
@@ -2473,12 +2520,12 @@ msgstr "لم يتم تسجيل الدخول إلى الملف الشخصي"
 msgid "Profile must be signed in to change the icon."
 msgstr "يجب تسجيل الدخول إلى الملف الشخصي لتغيير الأيقونة."
 
-#: src/xenia/app/emulator_window.cc:1714
+#: src/xenia/app/emulator_window.cc:1715
 #: src/xenia/ui/profile_dialogs.cc:120
 msgid "Profiles Menu"
 msgstr "قائمة الملفات الشخصية"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:571
+#: src/xenia/ui/console_avatar_editor_wx.cc:577
 msgid "Props"
 msgstr "المقتنيات"
 
@@ -2487,12 +2534,12 @@ msgid ""
 "Provide a PNG image with a resolution of 64x64. Icon will refresh after relog."
 msgstr "قدّم صورة PNG بدقة 64x64. سيتم تحديث الأيقونة بعد إعادة تسجيل الدخول."
 
-#: src/xenia/ui/game_dashboard_wx.cc:1642
+#: src/xenia/ui/game_dashboard_wx.cc:1666
 msgid "Publisher"
 msgstr "الناشر"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1238
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:93
+#: src/xenia/ui/game_list_panel_wx.cc:1264
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:94
 msgid "Publisher: %s"
 msgstr "الناشر: %s"
 
@@ -2510,8 +2557,8 @@ msgstr "بنفسجي"
 msgid "Qatar"
 msgstr "قطر"
 
-#: src/xenia/app/emulator_window.cc:1741
-#: src/xenia/app/emulator_window.cc:1743
+#: src/xenia/app/emulator_window.cc:1742
+#: src/xenia/app/emulator_window.cc:1744
 msgid "Quit Kixenia"
 msgstr "إنهاء Kixenia"
 
@@ -2519,16 +2566,16 @@ msgstr "إنهاء Kixenia"
 msgid "Racing Games Settings"
 msgstr "إعدادات ألعاب السباق"
 
-#: src/xenia/app/emulator_window.cc:1744
+#: src/xenia/app/emulator_window.cc:1745
 msgid "Really quit Kixenia? Unsaved progress will be lost."
 msgstr "هل تريد فعلًا إنهاء Kixenia؟ سيُفقد التقدم غير المحفوظ."
 
-#: src/xenia/app/emulator_window.cc:1732
-#: src/xenia/app/emulator_window.cc:2005
+#: src/xenia/app/emulator_window.cc:1733
+#: src/xenia/app/emulator_window.cc:2006
 msgid "Really stop title? Unsaved progress will be lost."
 msgstr "هل تريد فعلًا إيقاف اللعبة؟ سيُفقد التقدم غير المحفوظ."
 
-#: src/xenia/ui/game_list_panel_wx.cc:1218
+#: src/xenia/ui/game_list_panel_wx.cc:1244
 msgid "Recent"
 msgstr "الأحدث"
 
@@ -2553,7 +2600,7 @@ msgstr "عادي"
 msgid "Remove"
 msgstr "إزالة"
 
-#: src/xenia/ui/game_list_panel_wx.cc:833
+#: src/xenia/ui/game_list_panel_wx.cc:853
 msgid ""
 "Remove %s from the list?\n"
 "\n"
@@ -2571,8 +2618,8 @@ msgstr "إزالة '%s' من قائمة الأقراص؟"
 msgid "Remove Disc"
 msgstr "إزالة القرص"
 
-#: src/xenia/ui/game_list_panel_wx.cc:824
-#: src/xenia/ui/game_list_panel_wx.cc:837
+#: src/xenia/ui/game_list_panel_wx.cc:844
+#: src/xenia/ui/game_list_panel_wx.cc:857
 msgid "Remove from list"
 msgstr "إزالة من القائمة"
 
@@ -2625,12 +2672,12 @@ msgstr "إعادة التعيين إلى الافتراضي"
 msgid "Resolution Scale:"
 msgstr "مقياس الدقة:"
 
-#: src/xenia/app/emulator_window.cc:1729
-#: src/xenia/app/emulator_window.cc:1731
+#: src/xenia/app/emulator_window.cc:1730
+#: src/xenia/app/emulator_window.cc:1732
 msgid "Return to Game List"
 msgstr "العودة إلى قائمة الألعاب"
 
-#: src/xenia/ui/game_list_panel_wx.cc:167
+#: src/xenia/ui/game_list_panel_wx.cc:187
 msgid "Reverse the sort order"
 msgstr "عكس ترتيب الفرز"
 
@@ -2642,7 +2689,7 @@ msgstr "يمين"
 msgid "Right Thumbstick"
 msgstr "عصا التحكم اليمنى"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:568
+#: src/xenia/ui/console_avatar_editor_wx.cc:574
 msgid "Rings"
 msgstr "خواتم"
 
@@ -2673,7 +2720,7 @@ msgstr "الروسية"
 msgid "Russian Federation"
 msgstr "الاتحاد الروسي"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:764
+#: src/xenia/ui/console_avatar_editor_wx.cc:926
 msgid "Saturation"
 msgstr "التشبع"
 
@@ -2693,9 +2740,14 @@ msgstr "حفظ"
 msgid "Save Changes"
 msgstr "حفظ التغييرات"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:492
+#: src/xenia/ui/console_avatar_editor_wx.cc:498
 msgid "Save and exit"
 msgstr "حفظ وخروج"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:780
+#: src/xenia/ui/console_avatar_editor_wx.cc:835
+msgid "Save this outfit"
+msgstr ""
 
 #: src/xenia/ui/game_config_panel_wx.cc:531
 msgid "Saved."
@@ -2717,32 +2769,32 @@ msgstr "الحفظات (%zu)"
 msgid "Saving disabled! Invalid gamertag provided."
 msgstr "الحفظ معطّل! علامة اللاعب المقدّمة غير صالحة."
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:119
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:120
 msgid "Scan for Games"
 msgstr "البحث عن الألعاب"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:45
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:46
 msgid "Scanning: %s"
 msgstr "جارٍ الفحص: %s"
 
-#: src/xenia/app/emulator_window.cc:1813
+#: src/xenia/app/emulator_window.cc:1814
 msgid "Screenshot Created!"
 msgstr "تم التقاط لقطة الشاشة!"
 
-#: src/xenia/app/emulator_window.cc:1808
+#: src/xenia/app/emulator_window.cc:1809
 msgid "Screenshot saved: {}"
 msgstr "تم حفظ لقطة الشاشة: {}"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1961
+#: src/xenia/ui/game_dashboard_wx.cc:1985
 msgid "Scroll"
 msgstr "التمرير"
 
-#: src/xenia/ui/game_list_panel_wx.cc:405
+#: src/xenia/ui/game_list_panel_wx.cc:425
 msgid "Search %zu games..."
 msgstr "البحث في %zu لعبة..."
 
-#: src/xenia/ui/game_list_panel_wx.cc:149
-#: src/xenia/ui/game_list_panel_wx.cc:401
+#: src/xenia/ui/game_list_panel_wx.cc:159
+#: src/xenia/ui/game_list_panel_wx.cc:421
 msgid "Search games..."
 msgstr "البحث عن الألعاب…"
 
@@ -2750,11 +2802,11 @@ msgstr "البحث عن الألعاب…"
 msgid "Search: "
 msgstr "بحث: "
 
-#: src/xenia/ui/game_dashboard_wx.cc:1859
+#: src/xenia/ui/game_dashboard_wx.cc:1883
 msgid "Secret achievement"
 msgstr "إنجاز سري"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1745
+#: src/xenia/ui/game_dashboard_wx.cc:1769
 msgid "Secret award"
 msgstr "جائزة سرية"
 
@@ -2768,12 +2820,12 @@ msgstr "كأس سرية"
 msgid "Select %s"
 msgstr "تحديد %s"
 
-#: src/xenia/app/emulator_window.cc:1874
-#: src/xenia/ui/game_list_panel_wx.cc:625
+#: src/xenia/app/emulator_window.cc:1875
+#: src/xenia/ui/game_list_panel_wx.cc:645
 msgid "Select Content Package"
 msgstr "تحديد حزمة المحتوى"
 
-#: src/xenia/app/emulator_window.cc:2251
+#: src/xenia/app/emulator_window.cc:2252
 msgid "Select Content Package(s)"
 msgstr "تحديد حزم المحتوى"
 
@@ -2806,7 +2858,7 @@ msgstr "اختر حزم المحتوى"
 msgid "Select directory for %s"
 msgstr "تحديد مجلد لـ %s"
 
-#: src/xenia/app/emulator_window.cc:1908
+#: src/xenia/app/emulator_window.cc:1909
 msgid "Select directory to scan for games"
 msgstr "اختر مجلدًا لفحصه بحثًا عن الألعاب"
 
@@ -2818,7 +2870,7 @@ msgstr "اختر جهاز تخزين"
 msgid "Selected file is not a valid PNG image."
 msgstr "الملف المحدد ليس صورة PNG صالحة."
 
-#: src/xenia/ui/game_list_panel_wx.cc:900
+#: src/xenia/ui/game_list_panel_wx.cc:920
 msgid "Selected game's art"
 msgstr "صورة اللعبة المحددة"
 
@@ -2834,9 +2886,9 @@ msgstr "ارتفاع المستشعر: %+.0f درجة (يتحرك)"
 msgid "Set"
 msgstr "تعيين"
 
-#: src/xenia/app/emulator_window.cc:1186
 #: src/xenia/app/emulator_window.cc:1187
-#: src/xenia/app/emulator_window.cc:2169
+#: src/xenia/app/emulator_window.cc:1188
+#: src/xenia/app/emulator_window.cc:2170
 msgid "Settings"
 msgstr "الإعدادات"
 
@@ -2845,7 +2897,7 @@ msgid "Shoe colour"
 msgstr "لون الحذاء"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:284
-#: src/xenia/ui/console_avatar_editor_wx.cc:561
+#: src/xenia/ui/console_avatar_editor_wx.cc:567
 msgid "Shoes"
 msgstr "الأحذية"
 
@@ -2857,11 +2909,11 @@ msgstr "قصير"
 msgid "Shorts"
 msgstr "سروال قصير"
 
-#: src/xenia/app/emulator_window.cc:1081
+#: src/xenia/app/emulator_window.cc:1082
 msgid "Show &Toolbar"
 msgstr "إظهار شريط الأدوات(&T)"
 
-#: src/xenia/app/emulator_window.cc:1030
+#: src/xenia/app/emulator_window.cc:1031
 msgid "Show content directory..."
 msgstr "إظهار مجلد المحتوى…"
 
@@ -2869,7 +2921,7 @@ msgstr "إظهار مجلد المحتوى…"
 msgid "Show locked achievements information"
 msgstr "إظهار معلومات الإنجازات المقفلة"
 
-#: src/xenia/ui/game_list_panel_wx.cc:158
+#: src/xenia/ui/game_list_panel_wx.cc:168
 msgid "Show one category of the library (LB and RB on the controller)"
 msgstr "إظهار فئة واحدة من المكتبة (LB وRB في وحدة التحكم)"
 
@@ -2882,11 +2934,11 @@ msgstr "عشوائي"
 msgid "Sign In"
 msgstr "تسجيل الدخول"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1780
+#: src/xenia/ui/game_list_panel_wx.cc:1806
 msgid "Sign in to a profile to edit its avatar."
 msgstr "سجّل الدخول إلى ملف شخصي لتحرير صورته الرمزية."
 
-#: src/xenia/ui/game_list_panel_wx.cc:1635
+#: src/xenia/ui/game_list_panel_wx.cc:1661
 msgid "Sign in to a profile to wear avatar awards."
 msgstr "سجّل الدخول إلى ملف شخصي لارتداء جوائز الصورة الرمزية."
 
@@ -2915,7 +2967,7 @@ msgid "Singapore"
 msgstr "سنغافورة"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:262
-#: src/xenia/ui/console_avatar_editor_wx.cc:537
+#: src/xenia/ui/console_avatar_editor_wx.cc:543
 msgid "Skin"
 msgstr "البشرة"
 
@@ -2935,9 +2987,9 @@ msgstr "نعسان"
 msgid "Slim"
 msgstr "نحيف"
 
-#: src/xenia/app/emulator_window.cc:2454
-#: src/xenia/app/emulator_window.cc:2669
-#: src/xenia/app/emulator_window.cc:2782
+#: src/xenia/app/emulator_window.cc:2455
+#: src/xenia/app/emulator_window.cc:2670
+#: src/xenia/app/emulator_window.cc:2783
 msgid "Slot %d"
 msgstr "الفتحة %d"
 
@@ -2975,7 +3027,7 @@ msgstr "ابتسامة"
 msgid "Soft"
 msgstr "ناعم"
 
-#: src/xenia/app/emulator_window.cc:2960
+#: src/xenia/app/emulator_window.cc:2961
 msgid ""
 "Some of your existing data couldn't be migrated to the new profile. Items that failed: %u\n"
 "\n"
@@ -3019,7 +3071,7 @@ msgstr ""
 "قف على بعد 1.8 إلى 3 م من المستشعر مواجهًا له، بحيث يظهر جسمك كله بما في ذلك قدماك في صورة العمق. الأخضر هو النطاق الذي يستخدمه متتبع الهيكل العظمي؛ والأحمر قريب جدًا."
 
 #: src/xenia/ui/game_info_panel_wx.cc:464
-#: src/xenia/ui/game_list_panel_wx.cc:162
+#: src/xenia/ui/game_list_panel_wx.cc:172
 msgid "Status"
 msgstr "الحالة"
 
@@ -3027,11 +3079,11 @@ msgstr "الحالة"
 msgid "Status: %s"
 msgstr "الحالة: %s"
 
-#: src/xenia/app/emulator_window.cc:2160
+#: src/xenia/app/emulator_window.cc:2161
 msgid "Stop the running title and return to the list"
 msgstr "إيقاف اللعبة الجارية والعودة إلى القائمة"
 
-#: src/xenia/app/emulator_window.cc:2004
+#: src/xenia/app/emulator_window.cc:2005
 msgid "Stop title"
 msgstr "إيقاف اللعبة"
 
@@ -3057,11 +3109,11 @@ msgstr "مستوى الاشتراك:"
 msgid "Successfully installed %d package(s)."
 msgstr "تم تثبيت %d حزمة بنجاح."
 
-#: src/xenia/app/emulator_window.cc:1886
+#: src/xenia/app/emulator_window.cc:1887
 msgid "Supported Files"
 msgstr "الملفات المدعومة"
 
-#: src/xenia/ui/game_list_panel_wx.cc:630
+#: src/xenia/ui/game_list_panel_wx.cc:650
 msgid ""
 "Supported Files|*;*.iso;*.xex;*.zar|Disc Image (*.iso)|*.iso|Disc Archive (*.zar)|*.zar|Xbox Executable (*.xex)|*.xex|All Files (*.*)|*.*"
 msgstr ""
@@ -3072,7 +3124,7 @@ msgstr ""
 msgid "Sweden"
 msgstr "السويد"
 
-#: src/xenia/ui/game_list_panel_wx.cc:171
+#: src/xenia/ui/game_list_panel_wx.cc:191
 msgid "Switch between the dashboard and the card grid"
 msgstr "التبديل بين لوحة المعلومات وشبكة البطاقات"
 
@@ -3099,7 +3151,7 @@ msgstr "قميص"
 msgid "Taiwan"
 msgstr "تايوان"
 
-#: src/xenia/app/emulator_window.cc:1696
+#: src/xenia/app/emulator_window.cc:1697
 msgid "Take Screenshot"
 msgstr "التقاط لقطة شاشة"
 
@@ -3124,20 +3176,20 @@ msgid ""
 msgstr ""
 "بيئة تشغيل Microsoft Visual C++ (%u.%u أو أحدث) غير مثبَّتة. التنزيل من Microsoft الآن (~25 MB) والتثبيت؟"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1724
+#: src/xenia/ui/console_avatar_editor_wx.cc:1972
 msgid "The avatar can't be shown."
 msgstr "لا يمكن عرض الصورة الرمزية."
 
-#: src/xenia/ui/game_list_panel_wx.cc:1659
+#: src/xenia/ui/game_list_panel_wx.cc:1685
 msgid "The avatar can't wear this award."
 msgstr "لا يمكن للصورة الرمزية ارتداء هذه الجائزة."
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1177
+#: src/xenia/ui/console_avatar_editor_wx.cc:1424
 msgid ""
 "The avatar is wearing too many things to add this. Take something off first."
 msgstr "الصورة الرمزية ترتدي أشياء كثيرة جدًا لإضافة هذا. انزع شيئًا أولًا."
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1275
+#: src/xenia/ui/console_avatar_editor_wx.cc:1522
 msgid ""
 "The avatar was wearing avatar awards this profile hasn't earned. They were taken off."
 msgstr ""
@@ -3176,7 +3228,7 @@ msgstr "لا توجد خطط حالية لتنزيل الملفات من Xbox Ma
 msgid "There are no titles, so far."
 msgstr "لا توجد ألعاب حتى الآن."
 
-#: src/xenia/app/emulator_window.cc:2918
+#: src/xenia/app/emulator_window.cc:2919
 msgid ""
 "There is no profile available. You will not be able to save without one.\n"
 "\n"
@@ -3194,7 +3246,7 @@ msgstr ""
 "حدثت مشكلة في قراءة المحتوى من قرص اللعبة.\n"
 "من المرجح أن السبب هو استدعاءات إدخال/إخراج ملفات خاطئة أو غير مُنفَّذة."
 
-#: src/xenia/app/emulator_window.cc:668
+#: src/xenia/app/emulator_window.cc:669
 msgid ""
 "These games were found in more than one version, and each version now has its own entry in the list. Saves and updates belong to a single version, so they are kept apart.\n"
 "\n"
@@ -3212,13 +3264,13 @@ msgstr "سميك"
 msgid "Thin"
 msgstr "رفيع"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1281
+#: src/xenia/ui/console_avatar_editor_wx.cc:1528
 msgid ""
 "This avatar's body isn't one of the stock ones. Choose a new avatar to edit it."
 msgstr ""
 "جسم هذه الصورة الرمزية ليس من الأجسام القياسية. اختر صورة رمزية جديدة لتحريرها."
 
-#: src/xenia/ui/game_list_panel_wx.cc:1652
+#: src/xenia/ui/game_list_panel_wx.cc:1678
 msgid "This award is made for the other body type."
 msgstr "هذه الجائزة مصممة لنوع الجسم الآخر."
 
@@ -3226,7 +3278,11 @@ msgstr "هذه الجائزة مصممة لنوع الجسم الآخر."
 msgid "This game has %zu discs. Select which disc to load:"
 msgstr "تحتوي هذه اللعبة على %zu أقراص. اختر القرص المراد تحميله:"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1645
+#: src/xenia/ui/console_avatar_editor_wx.cc:824
+msgid "This outfit is already saved."
+msgstr ""
+
+#: src/xenia/ui/game_list_panel_wx.cc:1671
 msgid "This profile has no avatar yet. Make one in the Avatar Editor first."
 msgstr ""
 "لا يملك هذا الملف الشخصي صورة رمزية بعد. أنشئ واحدة في محرر الصورة الرمزية أولًا."
@@ -3245,15 +3301,15 @@ msgstr ""
 msgid "Tilt to"
 msgstr "إمالة إلى"
 
-#: src/xenia/ui/game_list_panel_wx.cc:161
+#: src/xenia/ui/game_list_panel_wx.cc:171
 msgid "Title"
 msgstr "العنوان"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1597
+#: src/xenia/ui/game_dashboard_wx.cc:1621
 msgid "Title ID %08X"
 msgstr "Title ID %08X"
 
-#: src/xenia/app/emulator_window.cc:2062
+#: src/xenia/app/emulator_window.cc:2063
 msgid "Title Launch Failed!"
 msgstr "فشل تشغيل اللعبة!"
 
@@ -3261,8 +3317,8 @@ msgstr "فشل تشغيل اللعبة!"
 msgid "Title Updates (%zu)"
 msgstr "تحديثات اللعبة (%zu)"
 
-#: src/xenia/app/emulator_window.cc:3653
-#: src/xenia/ui/game_list_panel_wx.cc:618
+#: src/xenia/app/emulator_window.cc:3686
+#: src/xenia/ui/game_list_panel_wx.cc:638
 msgid "Title not found"
 msgstr "اللعبة غير موجودة"
 
@@ -3296,7 +3352,7 @@ msgstr "أعلى"
 msgid "Top colour"
 msgstr "لون الجزء العلوي"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:559
+#: src/xenia/ui/console_avatar_editor_wx.cc:565
 msgid "Tops"
 msgstr "الملابس العلوية"
 
@@ -3345,20 +3401,20 @@ msgstr "تونس"
 msgid "Turkey"
 msgstr "تركيا"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2015
+#: src/xenia/ui/console_avatar_editor_wx.cc:2264
 msgid "Turn"
 msgstr "تدوير"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1958
+#: src/xenia/ui/game_dashboard_wx.cc:1982
 msgid "Turn back"
 msgstr "الاستدارة للخلف"
 
-#: src/xenia/app/emulator_window.cc:2738
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:88
+#: src/xenia/app/emulator_window.cc:2739
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:89
 msgid "Type: %s"
 msgstr "النوع: %s"
 
-#: src/xenia/app/emulator_window.cc:505
+#: src/xenia/app/emulator_window.cc:506
 msgid "UI font: %s (SIL Open Font License 1.1)"
 msgstr "خط الواجهة: %s (SIL Open Font License 1.1)"
 
@@ -3377,7 +3433,7 @@ msgstr "غير محدود"
 msgid "Underground"
 msgstr "Underground"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2014
+#: src/xenia/ui/console_avatar_editor_wx.cc:2263
 msgid "Undo"
 msgstr "تراجع"
 
@@ -3412,15 +3468,15 @@ msgstr "لعبة غير معروفة"
 msgid "Unlimited"
 msgstr "بلا حد"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1777
+#: src/xenia/ui/game_dashboard_wx.cc:1801
 msgid "Unlock it to learn more."
 msgstr "افتحه لمعرفة المزيد."
 
-#: src/xenia/ui/game_dashboard_wx.cc:1872
+#: src/xenia/ui/game_dashboard_wx.cc:1896
 msgid "Unlocked"
 msgstr "مفتوح"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1873
+#: src/xenia/ui/game_dashboard_wx.cc:1897
 msgid "Unlocked on %s"
 msgstr "فُتح في %s"
 
@@ -3436,7 +3492,7 @@ msgstr "مفتوح: دون اتصال ({:%Y-%m-%d %H:%M})"
 msgid "Unlocked: Online {:%Y-%m-%d %H:%M}"
 msgstr "مفتوح: عبر الإنترنت {:%Y-%m-%d %H:%M}"
 
-#: src/xenia/app/emulator_window.cc:3062
+#: src/xenia/app/emulator_window.cc:3063
 msgid "Unmute"
 msgstr "إلغاء كتم الصوت"
 
@@ -3449,7 +3505,7 @@ msgstr "غير قابل للعب"
 msgid "Unsaved Changes"
 msgstr "تغييرات غير محفوظة"
 
-#: src/xenia/app/emulator_window.cc:3721
+#: src/xenia/app/emulator_window.cc:3754
 msgid ""
 "Unsupported format!\n"
 "Kixenia does not support running software in an archived format."
@@ -3504,24 +3560,24 @@ msgstr "فنزويلا"
 msgid "Version"
 msgstr "الإصدار"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1974
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:101
+#: src/xenia/ui/game_list_panel_wx.cc:2032
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:102
 msgid "Version: %s"
 msgstr "الإصدار: %s"
 
-#: src/xenia/app/emulator_window.cc:3095
+#: src/xenia/app/emulator_window.cc:3096
 msgid "Vibration is now Off"
 msgstr "الاهتزاز الآن متوقف"
 
-#: src/xenia/app/emulator_window.cc:3094
+#: src/xenia/app/emulator_window.cc:3095
 msgid "Vibration is now On"
 msgstr "الاهتزاز الآن قيد التشغيل"
 
-#: src/xenia/app/emulator_window.cc:1691
+#: src/xenia/app/emulator_window.cc:1692
 msgid "Vibration: Off"
 msgstr "الاهتزاز: إيقاف"
 
-#: src/xenia/app/emulator_window.cc:1690
+#: src/xenia/app/emulator_window.cc:1691
 msgid "Vibration: On"
 msgstr "الاهتزاز: تشغيل"
 
@@ -3530,7 +3586,7 @@ msgstr "الاهتزاز: تشغيل"
 msgid "Viet Nam"
 msgstr "فيتنام"
 
-#: src/xenia/app/emulator_window.cc:1229
+#: src/xenia/app/emulator_window.cc:1230
 #: src/xenia/ui/imgui_audio_dialog.cc:82
 msgid "Volume"
 msgstr "مستوى الصوت"
@@ -3543,16 +3599,20 @@ msgstr "انتظار تصديرات مظلل البكسل (يوقف GPU)"
 msgid "Wait for vertex shader exports (slower)"
 msgstr "انتظار تصديرات مظلل الرؤوس (أبطأ)"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2309
+#: src/xenia/ui/console_avatar_editor_wx.cc:866
+msgid "Wear"
+msgstr ""
+
+#: src/xenia/ui/game_dashboard_wx.cc:2334
 msgid "Wear on the avatar"
 msgstr "ارتداء على الصورة الرمزية"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2310
+#: src/xenia/ui/game_dashboard_wx.cc:2335
 msgid "Wear on the avatar (earn it first)"
 msgstr "ارتداء على الصورة الرمزية (احصل عليها أولًا)"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:261
-#: src/xenia/ui/console_avatar_editor_wx.cc:700
+#: src/xenia/ui/console_avatar_editor_wx.cc:710
 msgid "Weight"
 msgstr "الوزن"
 
@@ -3560,7 +3620,7 @@ msgstr "الوزن"
 msgid "Weight (kg)"
 msgstr "الوزن (كغ)"
 
-#: src/xenia/app/emulator_window.cc:436
+#: src/xenia/app/emulator_window.cc:437
 msgid "Wheel"
 msgstr "عجلة قيادة"
 
@@ -3568,7 +3628,7 @@ msgstr "عجلة قيادة"
 msgid "White"
 msgstr "أبيض"
 
-#: src/xenia/app/emulator_window.cc:2973
+#: src/xenia/app/emulator_window.cc:2974
 msgid ""
 "Would you like to add games now?\n"
 "\n"
@@ -3578,7 +3638,7 @@ msgstr ""
 "\n"
 "يمكنك أيضًا القيام بذلك لاحقًا من ملف -> إضافة الألعاب."
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:566
+#: src/xenia/ui/console_avatar_editor_wx.cc:572
 msgid "Wristwear"
 msgstr "إكسسوارات المعصم"
 
@@ -3586,11 +3646,11 @@ msgstr "إكسسوارات المعصم"
 msgid "Xbox 360 Launch Team"
 msgstr "فريق إطلاق Xbox 360"
 
-#: src/xenia/app/emulator_window.cc:3150
+#: src/xenia/app/emulator_window.cc:3151
 msgid "Xbox 360 emulator based on Xenia Edge."
 msgstr "محاكي Xbox 360 مبني على Xenia Edge."
 
-#: src/xenia/app/emulator_window.cc:1889
+#: src/xenia/app/emulator_window.cc:1890
 msgid "Xbox Executable (*.xex)"
 msgstr "ملف Xbox تنفيذي (*.xex)"
 
@@ -3606,11 +3666,11 @@ msgid ""
 msgstr ""
 "طلب Xbox Marketplace الوصول إلى صفحة معلومات بطاقة الائتمان رقم 0x{:016X}."
 
-#: src/xenia/app/emulator_window.cc:2077
+#: src/xenia/app/emulator_window.cc:2078
 msgid "XeFu not found"
 msgstr "لم يتم العثور على XeFu"
 
-#: src/xenia/app/emulator_window.cc:501
+#: src/xenia/app/emulator_window.cc:502
 msgid "Xenia is distributed under the %s"
 msgstr "يتم توزيع Xenia بموجب %s"
 
@@ -3618,7 +3678,7 @@ msgstr "يتم توزيع Xenia بموجب %s"
 msgid "Y-axis Inversion"
 msgstr "عكس المحور Y"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1643
+#: src/xenia/ui/game_dashboard_wx.cc:1667
 msgid "Year"
 msgstr "السنة"
 
@@ -3626,7 +3686,7 @@ msgstr "السنة"
 msgid "Year of birth"
 msgstr "سنة الميلاد"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1232
+#: src/xenia/ui/game_list_panel_wx.cc:1258
 msgid "Years %s"
 msgstr "السنوات %s"
 
@@ -3640,8 +3700,9 @@ msgid "Yemen"
 msgstr "اليمن"
 
 #: src/xenia/kernel/xam/xam_ui.cc:867
-#: src/xenia/ui/game_catalog.cc:458
+#: src/xenia/ui/game_catalog.cc:484
 #: src/xenia/ui/game_details.cc:74
+#: src/xenia/ui/game_details.cc:91
 #: src/xenia/ui/imgui_confirm_dialog.cc:124
 msgid "Yes"
 msgstr "نعم"
@@ -3658,11 +3719,11 @@ msgstr "لديك تغييرات غير محفوظة. هل تريد تجاهله�
 msgid "You have unsaved changes. Save them before opening advanced settings?"
 msgstr "لديك تغييرات غير محفوظة. هل تريد حفظها قبل فتح الإعدادات المتقدمة؟"
 
-#: src/xenia/app/emulator_window.cc:2964
+#: src/xenia/app/emulator_window.cc:2965
 msgid "Your existing data was migrated to the new profile."
 msgstr "تم نقل بياناتك الحالية إلى ملف التعريف الجديد."
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:758
+#: src/xenia/ui/console_avatar_editor_wx.cc:920
 msgid "Your own colour"
 msgstr "لونك الخاص"
 
@@ -3693,9 +3754,13 @@ msgstr "macOS"
 msgid "slot {}"
 msgstr "الخانة {}"
 
-#: src/xenia/ui/game_list_panel_wx.cc:830
+#: src/xenia/ui/game_list_panel_wx.cc:850
 msgid "title %08X"
 msgstr "اللعبة %08X"
+
+#: src/xenia/ui/game_catalog.cc:470
+msgid "up to %d online"
+msgstr ""
 
 #: src/xenia/ui/redist_installer_wx.cc:743
 msgid ""

@@ -38,7 +38,8 @@ struct GameDetails {
   std::string developer;
   std::string publisher;
   std::string year;
-  // "sim", "não", "opcional"... free text, shown as written.
+  // Yes, no or optional in the interface's language (info.toml may say
+  // "sim", "não", "opcional" or the English words).
   std::string kinect;
   // Short emulation note, e.g. the state the docs record.
   std::string note;

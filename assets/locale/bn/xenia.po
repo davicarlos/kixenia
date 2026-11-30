@@ -11,7 +11,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:55
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:56
 msgid "   %zu already installed"
 msgstr "   %zuটি ইতিমধ্যে ইনস্টল করা"
 
@@ -27,7 +27,7 @@ msgstr " — %s (%08X)"
 msgid "%d degrees"
 msgstr "%d ডিগ্রি"
 
-#: src/xenia/app/emulator_window.cc:2442
+#: src/xenia/app/emulator_window.cc:2443
 msgid "%s (Slot %d)"
 msgstr "%s (স্লট %d)"
 
@@ -51,80 +51,80 @@ msgstr "%s এই গেমের অন্য একটি সংস্কর�
 msgid "%s is not a content package."
 msgstr "%s কোনো কনটেন্ট প্যাকেজ নয়।"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:52
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:53
 msgid "%zu directories scanned   %zu files probed   %zu games found"
 msgstr ""
 "%zuটি ডিরেক্টরি স্ক্যান করা   %zuটি ফাইল পরীক্ষা করা   %zuটি গেম পাওয়া গেছে"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1694
+#: src/xenia/ui/game_dashboard_wx.cc:1718
 msgid "%zu of %zu earned"
 msgstr "%zu-এর মধ্যে %zu অর্জিত"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1803
+#: src/xenia/ui/game_dashboard_wx.cc:1827
 msgid "%zu of %zu unlocked"
 msgstr "%zu-এর মধ্যে %zu আনলক"
 
-#: src/xenia/app/emulator_window.cc:1126
+#: src/xenia/app/emulator_window.cc:1127
 msgid "&About..."
 msgstr "এ সম্পর্কে(&A)…"
 
-#: src/xenia/app/emulator_window.cc:1019
+#: src/xenia/app/emulator_window.cc:1020
 msgid "&Add Games..."
 msgstr "গেম যোগ করুন(&A)…"
 
-#: src/xenia/app/emulator_window.cc:1089
+#: src/xenia/app/emulator_window.cc:1090
 msgid "&Audio"
 msgstr "অডিও(&A)"
 
-#: src/xenia/app/emulator_window.cc:1049
+#: src/xenia/app/emulator_window.cc:1050
 msgid "&Configuration"
 msgstr "কনফিগারেশন(&C)"
 
-#: src/xenia/app/emulator_window.cc:1011
+#: src/xenia/app/emulator_window.cc:1012
 msgid "&File"
 msgstr "ফাইল(&F)"
 
-#: src/xenia/app/emulator_window.cc:1115
+#: src/xenia/app/emulator_window.cc:1116
 msgid "&Help"
 msgstr "সহায়তা(&H)"
 
-#: src/xenia/app/emulator_window.cc:1108
+#: src/xenia/app/emulator_window.cc:1109
 msgid "&Install Content..."
 msgstr "কনটেন্ট ইনস্টল করুন(&I)…"
 
-#: src/xenia/app/emulator_window.cc:1051
+#: src/xenia/app/emulator_window.cc:1052
 msgid "&Main"
 msgstr "প্রধান(&M)"
 
-#: src/xenia/app/emulator_window.cc:1014
+#: src/xenia/app/emulator_window.cc:1015
 msgid "&Open..."
 msgstr "খুলুন(&O)…"
 
-#: src/xenia/app/emulator_window.cc:1041
+#: src/xenia/app/emulator_window.cc:1042
 msgid "&Profile"
 msgstr "প্রোফাইল(&P)"
 
-#: src/xenia/app/emulator_window.cc:1024
+#: src/xenia/app/emulator_window.cc:1025
 msgid "&Stop Game"
 msgstr "গেম বন্ধ করুন(&S)"
 
-#: src/xenia/app/emulator_window.cc:1105
+#: src/xenia/app/emulator_window.cc:1106
 msgid "&Tools"
 msgstr "টুল(&T)"
 
-#: src/xenia/app/emulator_window.cc:1078
+#: src/xenia/app/emulator_window.cc:1079
 msgid "&View"
 msgstr "দেখুন(&V)"
 
-#: src/xenia/app/emulator_window.cc:1092
+#: src/xenia/app/emulator_window.cc:1093
 msgid "&Volume"
 msgstr "ভলিউম(&V)"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1969
+#: src/xenia/ui/game_list_panel_wx.cc:2027
 msgid "(%zu discs)"
 msgstr "(%zu ডিস্ক)"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:62
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:63
 msgid "(unknown title)"
 msgstr "(অজানা টাইটেল)"
 
@@ -140,17 +140,17 @@ msgstr "50Hz"
 msgid "60Hz"
 msgstr "60Hz"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1223
+#: src/xenia/ui/console_avatar_editor_wx.cc:1470
 msgid ""
 "A new avatar replaces this one, with its body type, clothes and colours. Nothing is saved until you choose \"Save and exit\". Go on?"
 msgstr ""
 "নতুন অ্যাভাটার এটির জায়গা নেবে, নিজের দেহের ধরন, পোশাক ও রং সহ। \"সংরক্ষণ করে প্রস্থান\" না বাছা পর্যন্ত কিছুই সংরক্ষিত হবে না। এগিয়ে যাবেন?"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1780
+#: src/xenia/ui/console_avatar_editor_wx.cc:2028
 msgid "A to keep it, B to go back"
 msgstr "রাখতে A, ফিরে যেতে B"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1905
+#: src/xenia/ui/game_dashboard_wx.cc:1929
 msgid "About"
 msgstr "সম্পর্কে"
 
@@ -162,8 +162,8 @@ msgstr "অ্যাক্সিলারেটর নিয়ন্ত্র�
 msgid "Accelerometer: x %d  y %d  z %d"
 msgstr "অ্যাক্সিলেরোমিটার: x %d  y %d  z %d"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:562
-#: src/xenia/ui/console_avatar_editor_wx.cc:564
+#: src/xenia/ui/console_avatar_editor_wx.cc:568
+#: src/xenia/ui/console_avatar_editor_wx.cc:570
 msgid "Accessories"
 msgstr "আনুষঙ্গিক"
 
@@ -175,14 +175,14 @@ msgstr "আনুষঙ্গিক"
 msgid "Accessory colour"
 msgstr "আনুষঙ্গিকের রং"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1652
-#: src/xenia/ui/game_dashboard_wx.cc:1802
-#: src/xenia/ui/game_dashboard_wx.cc:1885
+#: src/xenia/ui/game_dashboard_wx.cc:1676
+#: src/xenia/ui/game_dashboard_wx.cc:1826
+#: src/xenia/ui/game_dashboard_wx.cc:1909
 #: src/xenia/ui/game_info_panel_wx.cc:437
 msgid "Achievements"
 msgstr "অ্যাচিভমেন্ট"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1220
+#: src/xenia/ui/game_list_panel_wx.cc:1246
 msgid "Achievements to unlock"
 msgstr "আনলক করার মতো অ্যাচিভমেন্ট"
 
@@ -190,7 +190,7 @@ msgstr "আনলক করার মতো অ্যাচিভমেন্ট
 msgid "Action Games Settings"
 msgstr "অ্যাকশন গেম সেটিংস"
 
-#: src/xenia/app/emulator_window.cc:2975
+#: src/xenia/app/emulator_window.cc:2976
 msgid "Add Games"
 msgstr "গেম যোগ করুন"
 
@@ -199,7 +199,7 @@ msgstr "গেম যোগ করুন"
 msgid "Add Override"
 msgstr "ওভাররাইড যোগ করুন"
 
-#: src/xenia/app/emulator_window.cc:2976
+#: src/xenia/app/emulator_window.cc:2977
 msgid "Add games"
 msgstr "গেম যোগ করুন"
 
@@ -222,13 +222,13 @@ msgstr "আলবেনিয়া"
 msgid "Algeria"
 msgstr "আলজেরিয়া"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1217
+#: src/xenia/ui/game_list_panel_wx.cc:1243
 #: src/xenia/ui/quick_settings_dialog_wx.cc:313
 msgid "All"
 msgstr "সব"
 
-#: src/xenia/app/emulator_window.cc:1891
-#: src/xenia/app/emulator_window.cc:2259
+#: src/xenia/app/emulator_window.cc:1892
+#: src/xenia/app/emulator_window.cc:2260
 #: src/xenia/ui/file_picker_wx.cc:59
 msgid "All Files"
 msgstr "সব ফাইল"
@@ -241,11 +241,11 @@ msgstr "সব ফাইল (*.*)|*.*"
 msgid "All cvars are already overridden."
 msgstr "সব cvar ইতিমধ্যে ওভাররাইড করা হয়েছে।"
 
-#: src/xenia/app/emulator_window.cc:446
+#: src/xenia/app/emulator_window.cc:447
 msgid "Alternate Guitar"
 msgstr "বিকল্প গিটার"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:650
+#: src/xenia/ui/console_avatar_editor_wx.cc:660
 msgid "Another colour..."
 msgstr "অন্য রং..."
 
@@ -254,17 +254,21 @@ msgstr "অন্য রং..."
 msgid "Anti-Aliasing"
 msgstr "অ্যান্টি-অ্যালিয়াসিং"
 
-#: src/xenia/app/emulator_window.cc:452
+#: src/xenia/app/emulator_window.cc:453
 msgid "Arcade Pad"
 msgstr "আর্কেড প্যাড"
 
-#: src/xenia/app/emulator_window.cc:438
+#: src/xenia/app/emulator_window.cc:439
 msgid "Arcade Stick"
 msgstr "আর্কেড স্টিক"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:186
 msgid "Arched"
 msgstr "বাঁকানো"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:895
+msgid "Are you sure you want to delete this outfit?"
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:45
 #: src/xenia/ui/profile_editor_dialog_wx.cc:68
@@ -280,7 +284,7 @@ msgstr "আর্মেনিয়া"
 msgid "Assigned to slot: {}"
 msgstr "স্লটে বরাদ্দ: {}"
 
-#: src/xenia/app/emulator_window.cc:1717
+#: src/xenia/app/emulator_window.cc:1718
 #: src/xenia/ui/imgui_audio_dialog.cc:60
 msgid "Audio"
 msgstr "অডিও"
@@ -295,7 +299,7 @@ msgstr "অস্ট্রেলিয়া"
 msgid "Austria"
 msgstr "অস্ট্রিয়া"
 
-#: src/xenia/app/emulator_window.cc:2746
+#: src/xenia/app/emulator_window.cc:2747
 msgid "Auto (%s)"
 msgstr "স্বয়ংক্রিয় (%s)"
 
@@ -311,41 +315,41 @@ msgstr "অটো সেন্টার"
 msgid "Automatic"
 msgstr "স্বয়ংক্রিয়"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:496
-#: src/xenia/ui/console_avatar_editor_wx.cc:1179
-#: src/xenia/ui/console_avatar_editor_wx.cc:1216
-#: src/xenia/ui/console_avatar_editor_wx.cc:1277
-#: src/xenia/ui/console_avatar_editor_wx.cc:1283
-#: src/xenia/ui/game_dashboard_wx.cc:2093
-#: src/xenia/ui/game_list_panel_wx.cc:1762
-#: src/xenia/ui/game_list_panel_wx.cc:1780
-#: src/xenia/ui/game_list_panel_wx.cc:1879
+#: src/xenia/ui/console_avatar_editor_wx.cc:502
+#: src/xenia/ui/console_avatar_editor_wx.cc:1426
+#: src/xenia/ui/console_avatar_editor_wx.cc:1463
+#: src/xenia/ui/console_avatar_editor_wx.cc:1524
+#: src/xenia/ui/console_avatar_editor_wx.cc:1530
+#: src/xenia/ui/game_dashboard_wx.cc:2117
+#: src/xenia/ui/game_list_panel_wx.cc:1788
+#: src/xenia/ui/game_list_panel_wx.cc:1806
+#: src/xenia/ui/game_list_panel_wx.cc:1931
 msgid "Avatar"
 msgstr "অ্যাভাটার"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1636
-#: src/xenia/ui/game_list_panel_wx.cc:1647
-#: src/xenia/ui/game_list_panel_wx.cc:1653
-#: src/xenia/ui/game_list_panel_wx.cc:1659
+#: src/xenia/ui/game_list_panel_wx.cc:1662
+#: src/xenia/ui/game_list_panel_wx.cc:1673
+#: src/xenia/ui/game_list_panel_wx.cc:1679
+#: src/xenia/ui/game_list_panel_wx.cc:1685
 msgid "Avatar award"
 msgstr "অ্যাভাটার পুরস্কার"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:573
-#: src/xenia/ui/console_avatar_editor_wx.cc:718
-#: src/xenia/ui/game_dashboard_wx.cc:1655
-#: src/xenia/ui/game_dashboard_wx.cc:1693
+#: src/xenia/ui/console_avatar_editor_wx.cc:583
+#: src/xenia/ui/console_avatar_editor_wx.cc:728
+#: src/xenia/ui/game_dashboard_wx.cc:1679
+#: src/xenia/ui/game_dashboard_wx.cc:1717
 msgid "Avatar awards"
 msgstr "অ্যাভাটার পুরস্কার"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2092
+#: src/xenia/ui/console_avatar_editor_wx.cc:2344
 msgid "Avatar editor"
 msgstr "অ্যাভাটার এডিটর"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2093
+#: src/xenia/ui/console_avatar_editor_wx.cc:2345
 msgid "Avatar editor - %s"
 msgstr "অ্যাভাটার এডিটর - %s"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1965
+#: src/xenia/ui/game_dashboard_wx.cc:1989
 msgid "Awards"
 msgstr "পুরস্কার"
 
@@ -354,11 +358,11 @@ msgstr "পুরস্কার"
 msgid "Azerbaijan"
 msgstr "আজারবাইজান"
 
-#: src/xenia/app/emulator_window.cc:502
+#: src/xenia/app/emulator_window.cc:503
 msgid "BSD 3-Clause License"
 msgstr "BSD 3-Clause লাইসেন্স"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2013
+#: src/xenia/ui/console_avatar_editor_wx.cc:2262
 msgid "Back"
 msgstr "ফিরে যান"
 
@@ -371,7 +375,7 @@ msgstr "বাহরাইন"
 msgid "Bald"
 msgstr "টাক"
 
-#: src/xenia/app/emulator_window.cc:448
+#: src/xenia/app/emulator_window.cc:449
 msgid "Bass Guitar"
 msgstr "বেস গিটার"
 
@@ -419,8 +423,8 @@ msgstr "দেহ"
 msgid "Body Profile - {}"
 msgstr "দেহের প্রোফাইল - {}"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:531
-#: src/xenia/ui/console_avatar_editor_wx.cc:694
+#: src/xenia/ui/console_avatar_editor_wx.cc:537
+#: src/xenia/ui/console_avatar_editor_wx.cc:704
 msgid "Body size"
 msgstr "দেহের আকার"
 
@@ -433,7 +437,7 @@ msgstr "বলিভিয়া"
 msgid "Boots"
 msgstr "বুট"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1755
+#: src/xenia/ui/game_dashboard_wx.cc:1779
 msgid "Both"
 msgstr "উভয়"
 
@@ -445,7 +449,7 @@ msgstr "নিচে"
 msgid "Bottom colour"
 msgstr "নিচের পোশাকের রং"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:560
+#: src/xenia/ui/console_avatar_editor_wx.cc:566
 msgid "Bottoms"
 msgstr "নিচের পোশাক"
 
@@ -453,7 +457,7 @@ msgstr "নিচের পোশাক"
 msgid "Brake Control"
 msgstr "ব্রেক নিয়ন্ত্রণ"
 
-#: src/xenia/app/emulator_window.cc:497
+#: src/xenia/app/emulator_window.cc:498
 msgid ""
 "Branch: %s\n"
 "Commit: %s\n"
@@ -468,7 +472,7 @@ msgstr ""
 msgid "Brazil"
 msgstr "ব্রাজিল"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:765
+#: src/xenia/ui/console_avatar_editor_wx.cc:927
 msgid "Brightness"
 msgstr "উজ্জ্বলতা"
 
@@ -480,7 +484,7 @@ msgstr "চওড়া"
 msgid "Brown"
 msgstr "বাদামি"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2095
+#: src/xenia/ui/game_dashboard_wx.cc:2119
 msgid "Browse"
 msgstr "ব্রাউজ করুন"
 
@@ -517,7 +521,7 @@ msgstr "বোতাম"
 msgid "Button nose"
 msgstr "ছোট নাক"
 
-#: src/xenia/app/emulator_window.cc:1100
+#: src/xenia/app/emulator_window.cc:1101
 msgid "C&ontrollers"
 msgstr "নিয়ন্ত্রক(&O)"
 
@@ -551,18 +555,18 @@ msgstr "Canary"
 #: src/xenia/kernel/xam/ui/signin_ui.cc:230
 #: src/xenia/kernel/xam/xam_ui.cc:342
 #: src/xenia/kernel/xam/xam_ui.cc:633
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:192
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:193
 #: src/xenia/ui/install_progress_dialog_wx.cc:123
 #: src/xenia/ui/profile_editor_dialog_wx.cc:515
 #: src/xenia/ui/quick_settings_dialog_wx.cc:409
 msgid "Cancel"
 msgstr "বাতিল"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:430
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:431
 msgid "Cancelled."
 msgstr "বাতিল করা হয়েছে।"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:463
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:464
 #: src/xenia/ui/install_progress_dialog_wx.cc:244
 msgid "Cancelling..."
 msgstr "বাতিল করা হচ্ছে…"
@@ -575,7 +579,7 @@ msgstr "ক্যাপ"
 msgid "Capped"
 msgstr "সীমিত"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2097
+#: src/xenia/ui/game_dashboard_wx.cc:2121
 msgid "Categories"
 msgstr "বিভাগ"
 
@@ -594,7 +598,7 @@ msgstr "গেমারট্যাগ পরিবর্তন এখনও চ
 msgid "Chile"
 msgstr "চিলি"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:528
+#: src/xenia/ui/console_avatar_editor_wx.cc:534
 msgid "Chin"
 msgstr "থুতনি"
 
@@ -603,13 +607,13 @@ msgstr "থুতনি"
 msgid "China"
 msgstr "চীন"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2012
+#: src/xenia/ui/console_avatar_editor_wx.cc:2261
 msgid "Choose"
 msgstr "বাছুন"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:488
-#: src/xenia/ui/console_avatar_editor_wx.cc:1226
-#: src/xenia/ui/console_avatar_editor_wx.cc:1231
+#: src/xenia/ui/console_avatar_editor_wx.cc:494
+#: src/xenia/ui/console_avatar_editor_wx.cc:1473
+#: src/xenia/ui/console_avatar_editor_wx.cc:1478
 msgid "Choose a new avatar"
 msgstr "নতুন অ্যাভাটার বাছুন"
 
@@ -617,13 +621,13 @@ msgstr "নতুন অ্যাভাটার বাছুন"
 msgid "Clear Icon"
 msgstr "আইকন মুছুন"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2217
+#: src/xenia/ui/game_dashboard_wx.cc:2242
 msgid "Click to customize"
 msgstr "কাস্টমাইজ করতে ক্লিক করুন"
 
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:446
 #: src/xenia/ui/advanced_settings_dialog_wx.cc:228
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:205
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:206
 #: src/xenia/ui/install_progress_dialog_wx.cc:127
 msgid "Close"
 msgstr "বন্ধ করুন"
@@ -649,8 +653,8 @@ msgstr "কলম্বিয়া"
 msgid "Color"
 msgstr "রং"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:532
-#: src/xenia/ui/console_avatar_editor_wx.cc:536
+#: src/xenia/ui/console_avatar_editor_wx.cc:538
+#: src/xenia/ui/console_avatar_editor_wx.cc:542
 msgid "Colours"
 msgstr "রং"
 
@@ -691,7 +695,7 @@ msgstr "কনটেন্ট টাইপ: %s"
 msgid "Control Sensitivity"
 msgstr "নিয়ন্ত্রণ সংবেদনশীলতা"
 
-#: src/xenia/app/emulator_window.cc:3100
+#: src/xenia/app/emulator_window.cc:3101
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:557
 msgid "Controller Vibration"
 msgstr "কন্ট্রোলার ভাইব্রেশন"
@@ -709,10 +713,18 @@ msgstr "কোস্টা রিকা"
 msgid "Could not decode the selected image."
 msgstr "নির্বাচিত ছবিটি ডিকোড করা যায়নি।"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1762
-#: src/xenia/ui/game_list_panel_wx.cc:1879
+#: src/xenia/ui/console_avatar_editor_wx.cc:900
+msgid "Could not delete the outfit."
+msgstr ""
+
+#: src/xenia/ui/game_list_panel_wx.cc:1788
+#: src/xenia/ui/game_list_panel_wx.cc:1931
 msgid "Could not save the avatar."
 msgstr "অ্যাভাটার সংরক্ষণ করা যায়নি।"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:849
+msgid "Could not save the outfit."
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:501
 #: src/xenia/ui/profile_editor_dialog_wx.cc:449
@@ -732,19 +744,19 @@ msgstr "তৈরি করুন"
 msgid "Create Profile"
 msgstr "প্রোফাইল তৈরি করুন"
 
-#: src/xenia/app/emulator_window.cc:2520
+#: src/xenia/app/emulator_window.cc:2521
 msgid "Create new..."
 msgstr "নতুন তৈরি করুন…"
 
-#: src/xenia/app/emulator_window.cc:2524
-#: src/xenia/app/emulator_window.cc:2536
-#: src/xenia/app/emulator_window.cc:2923
-#: src/xenia/app/emulator_window.cc:2930
-#: src/xenia/app/emulator_window.cc:2942
+#: src/xenia/app/emulator_window.cc:2525
+#: src/xenia/app/emulator_window.cc:2537
+#: src/xenia/app/emulator_window.cc:2924
+#: src/xenia/app/emulator_window.cc:2931
+#: src/xenia/app/emulator_window.cc:2943
 msgid "Create profile"
 msgstr "প্রোফাইল তৈরি করুন"
 
-#: src/xenia/app/emulator_window.cc:2922
+#: src/xenia/app/emulator_window.cc:2923
 msgid "Create profile && migrate data"
 msgstr "প্রোফাইল তৈরি করুন এবং ডেটা স্থানান্তর করুন"
 
@@ -782,30 +794,35 @@ msgid ""
 msgstr ""
 "D3D12SDKLayers.dll পাওয়া যায়নি, যা Direct3D 12 ডিবাগ লেয়ারের জন্য প্রয়োজন। এখনই ডাউনলোড করে পুনরায় চালু করবেন (~35 MB)?"
 
-#: src/xenia/app/emulator_window.cc:442
+#: src/xenia/app/emulator_window.cc:443
 msgid "Dance Pad"
 msgstr "ডান্স প্যাড"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1292
+#: src/xenia/ui/game_list_panel_wx.cc:1318
 msgid "Dashboard"
 msgstr "ড্যাশবোর্ড"
 
-#: src/xenia/ui/game_list_panel_wx.cc:982
+#: src/xenia/ui/game_list_panel_wx.cc:1002
 msgid "Dashboard background"
 msgstr "ড্যাশবোর্ডের পটভূমি"
 
-#: src/xenia/app/emulator_window.cc:2958
+#: src/xenia/app/emulator_window.cc:2959
 msgid "Data migration"
 msgstr "ডেটা স্থানান্তর"
 
-#: src/xenia/app/emulator_window.cc:1709
+#: src/xenia/app/emulator_window.cc:1710
 msgid "Debug Settings"
 msgstr "ডিবাগ সেটিংস"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:294
-#: src/xenia/ui/game_list_panel_wx.cc:897
+#: src/xenia/ui/game_list_panel_wx.cc:917
 msgid "Default"
 msgstr "ডিফল্ট"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:867
+#: src/xenia/ui/console_avatar_editor_wx.cc:896
+msgid "Delete outfit"
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/title_info_ui.cc:170
 msgid "Delete title"
@@ -820,12 +837,12 @@ msgstr "ডেনমার্ক"
 msgid "Depth"
 msgstr "গভীরতা"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2092
+#: src/xenia/ui/game_dashboard_wx.cc:2116
 #: src/xenia/ui/game_info_panel_wx.cc:445
 msgid "Details"
 msgstr "বিস্তারিত"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1641
+#: src/xenia/ui/game_dashboard_wx.cc:1665
 msgid "Developer"
 msgstr "ডেভেলপার"
 
@@ -841,15 +858,15 @@ msgstr "কাঠিন্য"
 msgid "Disabled"
 msgstr "নিষ্ক্রিয়"
 
-#: src/xenia/ui/game_list_panel_wx.cc:789
+#: src/xenia/ui/game_list_panel_wx.cc:809
 msgid "Disc %zu"
 msgstr "ডিস্ক %zu"
 
-#: src/xenia/app/emulator_window.cc:1888
+#: src/xenia/app/emulator_window.cc:1889
 msgid "Disc Archive (*.zar)"
 msgstr "ডিস্ক আর্কাইভ (*.zar)"
 
-#: src/xenia/app/emulator_window.cc:1887
+#: src/xenia/app/emulator_window.cc:1888
 msgid "Disc Image (*.iso)"
 msgstr "ডিস্ক ইমেজ (*.iso)"
 
@@ -857,7 +874,7 @@ msgstr "ডিস্ক ইমেজ (*.iso)"
 msgid "Disc Read Error"
 msgstr "ডিস্ক পড়ার ত্রুটি"
 
-#: src/xenia/app/emulator_window.cc:833
+#: src/xenia/app/emulator_window.cc:834
 #: src/xenia/kernel/xam/ui/disc_swap_ui.cc:131
 msgid "Disc {}"
 msgstr "ডিস্ক {}"
@@ -871,7 +888,7 @@ msgstr "পরিবর্তন বাতিল করুন"
 msgid "Discard all unsaved changes?"
 msgstr "সংরক্ষণ না করা সব পরিবর্তন বাতিল করবেন?"
 
-#: src/xenia/app/emulator_window.cc:2716
+#: src/xenia/app/emulator_window.cc:2717
 msgid "Disconnect"
 msgstr "সংযোগ বিচ্ছিন্ন করুন"
 
@@ -879,7 +896,7 @@ msgstr "সংযোগ বিচ্ছিন্ন করুন"
 msgid "Discord Rich Presence:"
 msgstr "Discord Rich Presence:"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1645
+#: src/xenia/ui/game_dashboard_wx.cc:1669
 msgid "Discs"
 msgstr "ডিস্ক"
 
@@ -896,12 +913,16 @@ msgstr "ডিসপ্লে"
 msgid "Dithering"
 msgstr "ডিদারিং"
 
+#: src/xenia/ui/console_avatar_editor_wx.cc:861
+msgid "Do you want to wear this outfit, or delete it?"
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:67
 #: src/xenia/ui/profile_editor_dialog_wx.cc:90
 msgid "Dominican Republic"
 msgstr "ডোমিনিকান প্রজাতন্ত্র"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2216
+#: src/xenia/ui/game_dashboard_wx.cc:2241
 msgid "Double-click to edit"
 msgstr "সম্পাদনা করতে ডাবল-ক্লিক করুন"
 
@@ -909,11 +930,11 @@ msgstr "সম্পাদনা করতে ডাবল-ক্লিক ক�
 msgid "Down"
 msgstr "নিচে"
 
-#: src/xenia/ui/game_list_panel_wx.cc:814
+#: src/xenia/ui/game_list_panel_wx.cc:834
 msgid "Download another cover"
 msgstr "অন্য কভার ডাউনলোড করুন"
 
-#: src/xenia/ui/game_list_panel_wx.cc:815
+#: src/xenia/ui/game_list_panel_wx.cc:835
 msgid "Download cover"
 msgstr "কভার ডাউনলোড করুন"
 
@@ -927,27 +948,27 @@ msgstr ""
 msgid "Drag to turn"
 msgstr "ঘোরাতে টেনে আনুন"
 
-#: src/xenia/app/emulator_window.cc:450
+#: src/xenia/app/emulator_window.cc:451
 msgid "Drum Kit"
 msgstr "ড্রাম কিট"
 
-#: src/xenia/app/emulator_window.cc:1034
+#: src/xenia/app/emulator_window.cc:1035
 msgid "E&xit"
 msgstr "প্রস্থান(&X)"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1762
+#: src/xenia/ui/game_dashboard_wx.cc:1786
 msgid "Earned"
 msgstr "অর্জিত"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1763
+#: src/xenia/ui/game_dashboard_wx.cc:1787
 msgid "Earned on %s"
 msgstr "%s তারিখে অর্জিত"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:569
+#: src/xenia/ui/console_avatar_editor_wx.cc:575
 msgid "Earrings"
 msgstr "কানের দুল"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:530
+#: src/xenia/ui/console_avatar_editor_wx.cc:536
 msgid "Ears"
 msgstr "কান"
 
@@ -960,7 +981,7 @@ msgstr "সহজ"
 msgid "Ecuador"
 msgstr "ইকুয়েডর"
 
-#: src/xenia/app/emulator_window.cc:2500
+#: src/xenia/app/emulator_window.cc:2501
 msgid "Edit..."
 msgstr "সম্পাদনা…"
 
@@ -1011,8 +1032,12 @@ msgstr "পাসকোড লিখুন"
 msgid "Enter a name for this version:"
 msgstr "এই সংস্করণের জন্য একটি নাম লিখুন:"
 
-#: src/xenia/app/emulator_window.cc:2523
-#: src/xenia/app/emulator_window.cc:2929
+#: src/xenia/ui/console_avatar_editor_wx.cc:834
+msgid "Enter a name for your outfit."
+msgstr ""
+
+#: src/xenia/app/emulator_window.cc:2524
+#: src/xenia/app/emulator_window.cc:2930
 msgid "Enter gamertag for new profile:"
 msgstr "নতুন প্রোফাইলের জন্য গেমারট্যাগ লিখুন:"
 
@@ -1029,11 +1054,11 @@ msgstr "ত্রুটি: %s"
 msgid "Estonia"
 msgstr "এস্তোনিয়া"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2013
+#: src/xenia/ui/console_avatar_editor_wx.cc:2262
 msgid "Exit"
 msgstr "প্রস্থান"
 
-#: src/xenia/app/emulator_window.cc:1681
+#: src/xenia/app/emulator_window.cc:1682
 msgid "Exit Fullscreen"
 msgstr "ফুলস্ক্রিন থেকে প্রস্থান"
 
@@ -1041,28 +1066,28 @@ msgstr "ফুলস্ক্রিন থেকে প্রস্থান"
 msgid "Eye colour"
 msgstr "চোখের রং"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:543
+#: src/xenia/ui/console_avatar_editor_wx.cc:549
 msgid "Eye shadow"
 msgstr "আই শ্যাডো"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:272
-#: src/xenia/ui/console_avatar_editor_wx.cc:522
-#: src/xenia/ui/console_avatar_editor_wx.cc:540
+#: src/xenia/ui/console_avatar_editor_wx.cc:528
+#: src/xenia/ui/console_avatar_editor_wx.cc:546
 msgid "Eyebrows"
 msgstr "ভুরু"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:269
-#: src/xenia/ui/console_avatar_editor_wx.cc:521
-#: src/xenia/ui/console_avatar_editor_wx.cc:539
+#: src/xenia/ui/console_avatar_editor_wx.cc:527
+#: src/xenia/ui/console_avatar_editor_wx.cc:545
 msgid "Eyes"
 msgstr "চোখ"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:518
-#: src/xenia/ui/console_avatar_editor_wx.cc:520
+#: src/xenia/ui/console_avatar_editor_wx.cc:524
+#: src/xenia/ui/console_avatar_editor_wx.cc:526
 msgid "Eyes and eyebrows"
 msgstr "চোখ ও ভুরু"
 
-#: src/xenia/app/emulator_window.cc:1118
+#: src/xenia/app/emulator_window.cc:1119
 msgid "FA&Q..."
 msgstr "FAQ(&Q)…"
 
@@ -1080,8 +1105,8 @@ msgid "FXAA Extreme"
 msgstr "FXAA এক্সট্রিম"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:290
-#: src/xenia/ui/console_avatar_editor_wx.cc:511
-#: src/xenia/ui/console_avatar_editor_wx.cc:513
+#: src/xenia/ui/console_avatar_editor_wx.cc:517
+#: src/xenia/ui/console_avatar_editor_wx.cc:519
 msgid "Face"
 msgstr "মুখ"
 
@@ -1089,14 +1114,14 @@ msgstr "মুখ"
 msgid "Face shape"
 msgstr "মুখের আকৃতি"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:515
-#: src/xenia/ui/console_avatar_editor_wx.cc:547
+#: src/xenia/ui/console_avatar_editor_wx.cc:521
+#: src/xenia/ui/console_avatar_editor_wx.cc:553
 msgid "Facial features"
 msgstr "মুখের বৈশিষ্ট্য"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:277
-#: src/xenia/ui/console_avatar_editor_wx.cc:514
-#: src/xenia/ui/console_avatar_editor_wx.cc:545
+#: src/xenia/ui/console_avatar_editor_wx.cc:520
+#: src/xenia/ui/console_avatar_editor_wx.cc:551
 msgid "Facial hair"
 msgstr "মুখের লোম"
 
@@ -1108,7 +1133,7 @@ msgstr "মুখের লোম"
 msgid "Failed to install the downloaded files."
 msgstr "ডাউনলোড করা ফাইলগুলি ইনস্টল করা যায়নি।"
 
-#: src/xenia/app/emulator_window.cc:2063
+#: src/xenia/app/emulator_window.cc:2064
 msgid ""
 "Failed to launch title.\n"
 "\n"
@@ -1166,7 +1191,7 @@ msgid "Female"
 msgstr "নারী"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:179
-#: src/xenia/ui/game_dashboard_wx.cc:1752
+#: src/xenia/ui/game_dashboard_wx.cc:1776
 msgid "Feminine"
 msgstr "নারীসুলভ"
 
@@ -1174,12 +1199,12 @@ msgstr "নারীসুলভ"
 msgid "Figure"
 msgstr "গড়ন"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1330
-#: src/xenia/ui/game_list_panel_wx.cc:1966
+#: src/xenia/ui/game_list_panel_wx.cc:1356
+#: src/xenia/ui/game_list_panel_wx.cc:2024
 msgid "File Corrupted"
 msgstr "ফাইল ক্ষতিগ্রস্ত"
 
-#: src/xenia/app/emulator_window.cc:3657
+#: src/xenia/app/emulator_window.cc:3690
 msgid ""
 "File not found:\n"
 "%s"
@@ -1187,7 +1212,7 @@ msgstr ""
 "ফাইল পাওয়া যায়নি:\n"
 "%s"
 
-#: src/xenia/ui/game_list_panel_wx.cc:616
+#: src/xenia/ui/game_list_panel_wx.cc:636
 msgid ""
 "File not found:\n"
 "%s\n"
@@ -1208,7 +1233,7 @@ msgstr "cvar ফিল্টার করুন"
 msgid "Finland"
 msgstr "ফিনল্যান্ড"
 
-#: src/xenia/app/emulator_window.cc:440
+#: src/xenia/app/emulator_window.cc:441
 msgid "Flight Stick"
 msgstr "ফ্লাইট স্টিক"
 
@@ -1242,11 +1267,11 @@ msgstr "পূর্ণ"
 msgid "Full Screen:"
 msgstr "ফুল স্ক্রিন:"
 
-#: src/xenia/app/emulator_window.cc:1681
+#: src/xenia/app/emulator_window.cc:1682
 msgid "Fullscreen"
 msgstr "ফুলস্ক্রিন"
 
-#: src/xenia/app/emulator_window.cc:1122
+#: src/xenia/app/emulator_window.cc:1123
 msgid "Game &compatibility..."
 msgstr "গেম সামঞ্জস্যতা(&C)…"
 
@@ -1291,8 +1316,8 @@ msgstr ""
 msgid "GameMode not in PATH; install to enable."
 msgstr "GameMode PATH-এ নেই; সক্রিয় করতে ইনস্টল করুন।"
 
-#: src/xenia/app/emulator_window.cc:434
-#: src/xenia/app/emulator_window.cc:454
+#: src/xenia/app/emulator_window.cc:435
+#: src/xenia/app/emulator_window.cc:455
 msgid "Gamepad"
 msgstr "গেমপ্যাড"
 
@@ -1342,7 +1367,7 @@ msgstr "গেমারস্কোর"
 msgid "Gamertag:"
 msgstr "গেমারট্যাগ:"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1638
+#: src/xenia/ui/game_dashboard_wx.cc:1662
 msgid "Genre"
 msgstr "ধরন"
 
@@ -1370,11 +1395,11 @@ msgid "Give this version its own name"
 msgstr "এই সংস্করণকে নিজস্ব নাম দিন"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:197
-#: src/xenia/ui/console_avatar_editor_wx.cc:565
+#: src/xenia/ui/console_avatar_editor_wx.cc:571
 msgid "Glasses"
 msgstr "চশমা"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:567
+#: src/xenia/ui/console_avatar_editor_wx.cc:573
 msgid "Gloves"
 msgstr "দস্তানা"
 
@@ -1405,7 +1430,7 @@ msgstr "গ্রিস"
 msgid "Green"
 msgstr "সবুজ"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1292
+#: src/xenia/ui/game_list_panel_wx.cc:1318
 msgid "Grid"
 msgstr "গ্রিড"
 
@@ -1418,16 +1443,16 @@ msgstr "দাঁত বের করা হাসি"
 msgid "Guatemala"
 msgstr "গুয়াতেমালা"
 
-#: src/xenia/app/emulator_window.cc:2169
+#: src/xenia/app/emulator_window.cc:2170
 msgid "Guide"
 msgstr "গাইড"
 
-#: src/xenia/app/emulator_window.cc:444
+#: src/xenia/app/emulator_window.cc:445
 msgid "Guitar"
 msgstr "গিটার"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:266
-#: src/xenia/ui/console_avatar_editor_wx.cc:538
+#: src/xenia/ui/console_avatar_editor_wx.cc:544
 msgid "Hair"
 msgstr "চুল"
 
@@ -1435,7 +1460,7 @@ msgstr "চুল"
 msgid "Hair colour"
 msgstr "চুলের রং"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:510
+#: src/xenia/ui/console_avatar_editor_wx.cc:516
 msgid "Hairstyle"
 msgstr "চুলের স্টাইল"
 
@@ -1451,12 +1476,12 @@ msgstr "কঠিন"
 msgid "Headphones"
 msgstr "হেডফোন"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:558
+#: src/xenia/ui/console_avatar_editor_wx.cc:564
 msgid "Headwear"
 msgstr "মাথার পোশাক"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:260
-#: src/xenia/ui/console_avatar_editor_wx.cc:698
+#: src/xenia/ui/console_avatar_editor_wx.cc:708
 msgid "Height"
 msgstr "উচ্চতা"
 
@@ -1486,7 +1511,7 @@ msgstr "হংকং"
 msgid "Hoodie"
 msgstr "হুডি"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:764
+#: src/xenia/ui/console_avatar_editor_wx.cc:926
 msgid "Hue"
 msgstr "হিউ"
 
@@ -1508,23 +1533,23 @@ msgstr "টাইটেল চলার সময় আইকন পরিব�
 msgid "Icon change is disabled while a title is running."
 msgstr "টাইটেল চলাকালীন আইকন পরিবর্তন নিষ্ক্রিয় থাকে।"
 
-#: src/xenia/app/emulator_window.cc:507
+#: src/xenia/app/emulator_window.cc:508
 msgid "Icons by %s"
 msgstr "আইকন: %s"
 
-#: src/xenia/app/emulator_window.cc:507
+#: src/xenia/app/emulator_window.cc:508
 msgid "Icons8"
 msgstr "Icons8"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:197
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:198
 msgid "Import"
 msgstr "ইম্পোর্ট"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:440
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:441
 msgid "Import %zu New Items"
 msgstr "%zuটি নতুন আইটেম ইম্পোর্ট করুন"
 
-#: src/xenia/app/emulator_window.cc:1942
+#: src/xenia/app/emulator_window.cc:1943
 msgid "Import failed"
 msgstr "ইম্পোর্ট ব্যর্থ"
 
@@ -1588,7 +1613,7 @@ msgid ""
 msgstr ""
 "Microsoft Visual C++ রানটাইম ইনস্টল হয়েছে, কিন্তু স্বয়ংক্রিয়ভাবে পুনরায় চালু করা যায়নি। অনুগ্রহ করে Kixenia পুনরায় চালু করুন।"
 
-#: src/xenia/app/emulator_window.cc:506
+#: src/xenia/app/emulator_window.cc:507
 msgid "Inter by Rasmus Andersson"
 msgstr "Inter, নির্মাতা Rasmus Andersson"
 
@@ -1605,8 +1630,8 @@ msgstr "অবৈধ ফাইল"
 msgid "Invalid gamertag"
 msgstr "অবৈধ গেমারট্যাগ"
 
-#: src/xenia/app/emulator_window.cc:2536
-#: src/xenia/app/emulator_window.cc:2942
+#: src/xenia/app/emulator_window.cc:2537
+#: src/xenia/app/emulator_window.cc:2943
 msgid "Invalid gamertag."
 msgstr "অবৈধ গেমারট্যাগ।"
 
@@ -1644,7 +1669,7 @@ msgstr "ইতালীয়"
 msgid "Italy"
 msgstr "ইতালি"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:609
+#: src/xenia/ui/console_avatar_editor_wx.cc:619
 msgid "Item %u"
 msgstr "আইটেম %u"
 
@@ -1677,7 +1702,7 @@ msgstr "জর্ডান"
 msgid "Kazakhstan"
 msgstr "কাজাখস্তান"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1866
+#: src/xenia/ui/game_dashboard_wx.cc:1890
 msgid "Keep playing to unlock it."
 msgstr "আনলক করতে খেলতে থাকুন।"
 
@@ -1686,11 +1711,11 @@ msgstr "আনলক করতে খেলতে থাকুন।"
 msgid "Kenya"
 msgstr "কেনিয়া"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1640
+#: src/xenia/ui/game_dashboard_wx.cc:1664
 msgid "Kinect"
 msgstr "Kinect"
 
-#: src/xenia/app/emulator_window.cc:1722
+#: src/xenia/app/emulator_window.cc:1723
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:319
 msgid "Kinect Tuner"
 msgstr "Kinect টিউনার"
@@ -1699,17 +1724,17 @@ msgstr "Kinect টিউনার"
 msgid "Kinect titles estimate the calories you burn from these."
 msgstr "Kinect টাইটেলগুলো এগুলো থেকে আপনার খরচ করা ক্যালোরি অনুমান করে।"
 
-#: src/xenia/app/emulator_window.cc:2323
+#: src/xenia/app/emulator_window.cc:2324
 msgid "Kixenia Debugger"
 msgstr "Kixenia ডিবাগার"
 
-#: src/xenia/app/emulator_window.cc:1940
+#: src/xenia/app/emulator_window.cc:1941
 msgid ""
 "Kixenia is not fully initialized yet. Try again after the app finishes starting up."
 msgstr ""
 "Kixenia এখনও পুরোপুরি চালু হয়নি। অ্যাপ চালু হওয়া শেষ হলে আবার চেষ্টা করুন।"
 
-#: src/xenia/app/emulator_window.cc:2324
+#: src/xenia/app/emulator_window.cc:2325
 msgid ""
 "Kixenia must be launched with the --debug flag in order to enable debugging."
 msgstr ""
@@ -1741,11 +1766,11 @@ msgid "Language:"
 msgstr "ভাষা:"
 
 #: src/xenia/ui/game_info_panel_wx.cc:435
-#: src/xenia/ui/game_list_panel_wx.cc:160
+#: src/xenia/ui/game_list_panel_wx.cc:170
 msgid "Last Played"
 msgstr "সর্বশেষ খেলা"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1648
+#: src/xenia/ui/game_dashboard_wx.cc:1672
 msgid "Last played"
 msgstr "শেষ খেলা"
 
@@ -1762,12 +1787,12 @@ msgstr "শেষ খেলা: {:%Y-%m-%d %H:%M}"
 msgid "Latvia"
 msgstr "লাটভিয়া"
 
-#: src/xenia/ui/game_list_panel_wx.cc:798
-#: src/xenia/ui/game_list_panel_wx.cc:800
+#: src/xenia/ui/game_list_panel_wx.cc:818
+#: src/xenia/ui/game_list_panel_wx.cc:820
 msgid "Launch"
 msgstr "চালু করুন"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1215
+#: src/xenia/ui/console_avatar_editor_wx.cc:1462
 msgid "Leave without saving the changes to the avatar?"
 msgstr "অ্যাভাটারের পরিবর্তন সংরক্ষণ না করে প্রস্থান করবেন?"
 
@@ -1788,12 +1813,12 @@ msgstr "বাম থাম্বস্টিক"
 msgid "Letterbox:"
 msgstr "লেটারবক্স:"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2004
-#: src/xenia/ui/game_dashboard_wx.cc:2005
+#: src/xenia/ui/game_dashboard_wx.cc:2028
+#: src/xenia/ui/game_dashboard_wx.cc:2029
 msgid "Library"
 msgstr "লাইব্রেরি"
 
-#: src/xenia/app/emulator_window.cc:675
+#: src/xenia/app/emulator_window.cc:676
 msgid "Library updated"
 msgstr "লাইব্রেরি আপডেট হয়েছে"
 
@@ -1819,7 +1844,7 @@ msgstr "Linux"
 msgid "Lip colour"
 msgstr "ঠোঁটের রং"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:542
+#: src/xenia/ui/console_avatar_editor_wx.cc:548
 msgid "Lips"
 msgstr "ঠোঁট"
 
@@ -1834,8 +1859,8 @@ msgstr "লিথুয়ানিয়া"
 msgid "Live Enabled"
 msgstr "Live সক্রিয়"
 
-#: src/xenia/ui/game_list_panel_wx.cc:279
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:181
+#: src/xenia/ui/game_list_panel_wx.cc:299
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:182
 msgid "Loading titles..."
 msgstr "টাইটেল লোড করা হচ্ছে…"
 
@@ -1843,7 +1868,7 @@ msgstr "টাইটেল লোড করা হচ্ছে…"
 msgid "Loads"
 msgstr "চালু হয়"
 
-#: src/xenia/app/emulator_window.cc:2450
+#: src/xenia/app/emulator_window.cc:2451
 #: src/xenia/ui/profile_dialogs.cc:191
 msgid "Login"
 msgstr "লগইন"
@@ -1852,7 +1877,7 @@ msgstr "লগইন"
 msgid "Login to slot:"
 msgstr "স্লটে লগইন করুন:"
 
-#: src/xenia/app/emulator_window.cc:2478
+#: src/xenia/app/emulator_window.cc:2479
 #: src/xenia/ui/profile_dialogs.cc:223
 msgid "Logout"
 msgstr "লগআউট"
@@ -1914,7 +1939,7 @@ msgid "Manual"
 msgstr "ম্যানুয়াল"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:179
-#: src/xenia/ui/game_dashboard_wx.cc:1749
+#: src/xenia/ui/game_dashboard_wx.cc:1773
 msgid "Masculine"
 msgstr "পুরুষালি"
 
@@ -1948,7 +1973,7 @@ msgstr "মেক্সিকো"
 msgid "Microphones"
 msgstr "মাইক্রোফোন"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:97
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:98
 msgid "Module: %s"
 msgstr "মডিউল: %s"
 
@@ -1967,7 +1992,7 @@ msgstr "মঙ্গোলিয়া"
 msgid "Morocco"
 msgstr "মরক্কো"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2044
+#: src/xenia/ui/console_avatar_editor_wx.cc:2293
 msgid ""
 "Mouse: click to choose, right click to go back, drag the avatar to turn it, scroll to zoom"
 msgstr ""
@@ -1978,12 +2003,12 @@ msgid "Moustache"
 msgstr "গোঁফ"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:274
-#: src/xenia/ui/console_avatar_editor_wx.cc:527
+#: src/xenia/ui/console_avatar_editor_wx.cc:533
 msgid "Mouth"
 msgstr "মুখগহ্বর"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:524
-#: src/xenia/ui/console_avatar_editor_wx.cc:526
+#: src/xenia/ui/console_avatar_editor_wx.cc:530
+#: src/xenia/ui/console_avatar_editor_wx.cc:532
 msgid "Mouth and chin"
 msgstr "মুখগহ্বর ও থুতনি"
 
@@ -1991,18 +2016,27 @@ msgstr "মুখগহ্বর ও থুতনি"
 msgid "Movement Control"
 msgstr "চলাচল নিয়ন্ত্রণ"
 
-#: src/xenia/app/emulator_window.cc:1219
-#: src/xenia/app/emulator_window.cc:3063
+#: src/xenia/app/emulator_window.cc:1220
+#: src/xenia/app/emulator_window.cc:3064
 msgid "Mute"
 msgstr "নিঃশব্দ করুন"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:484
-#: src/xenia/ui/console_avatar_editor_wx.cc:509
+#: src/xenia/ui/console_avatar_editor_wx.cc:490
+#: src/xenia/ui/console_avatar_editor_wx.cc:515
 msgid "My features"
 msgstr "আমার বৈশিষ্ট্য"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:485
-#: src/xenia/ui/console_avatar_editor_wx.cc:557
+#: src/xenia/ui/console_avatar_editor_wx.cc:579
+#: src/xenia/ui/console_avatar_editor_wx.cc:774
+#: src/xenia/ui/console_avatar_editor_wx.cc:824
+#: src/xenia/ui/console_avatar_editor_wx.cc:830
+#: src/xenia/ui/console_avatar_editor_wx.cc:849
+#: src/xenia/ui/console_avatar_editor_wx.cc:900
+msgid "My outfits"
+msgstr ""
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:491
+#: src/xenia/ui/console_avatar_editor_wx.cc:563
 msgid "My style"
 msgstr "আমার স্টাইল"
 
@@ -2031,7 +2065,7 @@ msgstr "স্বাভাবিক"
 msgid "Never"
 msgstr "কখনও নয়"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1219
+#: src/xenia/ui/game_list_panel_wx.cc:1245
 msgid "Never played"
 msgstr "কখনও খেলা হয়নি"
 
@@ -2047,6 +2081,7 @@ msgstr "নিকারাগুয়া"
 
 #: src/xenia/kernel/xam/xam_ui.cc:868
 #: src/xenia/ui/game_details.cc:74
+#: src/xenia/ui/game_details.cc:94
 #: src/xenia/ui/imgui_confirm_dialog.cc:117
 msgid "No"
 msgstr "না"
@@ -2061,7 +2096,7 @@ msgstr ""
 msgid "No Kinect microphones (they need the audio firmware too)."
 msgstr "কোনো Kinect মাইক্রোফোন নেই (এগুলোর জন্য অডিও ফার্মওয়্যারও লাগে)।"
 
-#: src/xenia/app/emulator_window.cc:2920
+#: src/xenia/app/emulator_window.cc:2921
 msgid "No Profiles Found"
 msgstr "কোনো প্রোফাইল পাওয়া যায়নি"
 
@@ -2073,7 +2108,7 @@ msgstr "অ্যাচিভমেন্টের কোনো ডেটা ন
 msgid "No art"
 msgstr "কোনো ছবি নেই"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1225
+#: src/xenia/ui/game_list_panel_wx.cc:1251
 msgid "No category"
 msgstr "কোনো বিভাগ নেই"
 
@@ -2081,21 +2116,21 @@ msgstr "কোনো বিভাগ নেই"
 msgid "No compatibility report is linked."
 msgstr "কোনো সামঞ্জস্য প্রতিবেদন সংযুক্ত নেই।"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1902
+#: src/xenia/ui/game_dashboard_wx.cc:1926
 msgid ""
 "No description yet. Put an info.toml next to the game (descricao, genero, jogadores...) to fill this side."
 msgstr ""
 "এখনও কোনো বিবরণ নেই। এই অংশ পূরণ করতে গেমের পাশে একটি info.toml রাখুন (descricao, genero, jogadores...)।"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:639
+#: src/xenia/ui/console_avatar_editor_wx.cc:649
 msgid "No eye shadow"
 msgstr "আই শ্যাডো নেই"
 
-#: src/xenia/app/emulator_window.cc:3655
+#: src/xenia/app/emulator_window.cc:3688
 msgid "No file path is set for this title."
 msgstr "এই টাইটেলের জন্য কোনো ফাইল পাথ সেট করা নেই।"
 
-#: src/xenia/ui/game_list_panel_wx.cc:615
+#: src/xenia/ui/game_list_panel_wx.cc:635
 msgid ""
 "No file path is set for this title.\n"
 "\n"
@@ -2105,16 +2140,16 @@ msgstr ""
 "\n"
 "ফাইলটি খুঁজে দেখবেন?"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:375
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:376
 msgid "No games found."
 msgstr "কোনো গেম পাওয়া যায়নি।"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1368
+#: src/xenia/ui/game_list_panel_wx.cc:1394
 msgid "No games match \"%s\"."
 msgstr "\"%s\"-এর সাথে কোনো গেম মেলেনি।"
 
 #: src/xenia/ui/game_dashboard_wx.cc:378
-#: src/xenia/ui/game_list_panel_wx.cc:1367
+#: src/xenia/ui/game_list_panel_wx.cc:1393
 msgid "No games yet. Use File > Open or scan a folder to add some."
 msgstr ""
 "এখনও কোনো গেম নেই। যোগ করতে ফাইল > খুলুন ব্যবহার করুন বা একটি ফোল্ডার স্ক্যান করুন।"
@@ -2125,7 +2160,7 @@ msgid ""
 msgstr ""
 "কোনো ইন্ডি গেম ইনস্টল করা নেই। টুলস > কনটেন্ট ইনস্টল করুন দিয়ে একটি ইনস্টল করে আবার চেষ্টা করুন।"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:375
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:376
 msgid "No new games found."
 msgstr "কোনো নতুন গেম পাওয়া যায়নি।"
 
@@ -2148,7 +2183,7 @@ msgstr "কোনো প্রোফাইল পাওয়া যায়ন
 #: src/xenia/kernel/xam/ui/passcode_ui.h:34
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:190
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:197
-#: src/xenia/ui/console_avatar_editor_wx.cc:595
+#: src/xenia/ui/console_avatar_editor_wx.cc:605
 #: src/xenia/ui/imgui_postprocessing_dialog.cc:113
 #: src/xenia/ui/imgui_postprocessing_dialog.cc:218
 #: src/xenia/ui/profile_editor_dialog_wx.cc:177
@@ -2167,11 +2202,11 @@ msgid "Norway"
 msgstr "নরওয়ে"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:273
-#: src/xenia/ui/console_avatar_editor_wx.cc:530
+#: src/xenia/ui/console_avatar_editor_wx.cc:536
 msgid "Nose"
 msgstr "নাক"
 
-#: src/xenia/ui/game_list_panel_wx.cc:177
+#: src/xenia/ui/game_list_panel_wx.cc:197
 msgid ""
 "Not\n"
 "played"
@@ -2179,13 +2214,13 @@ msgstr ""
 "খেলা\n"
 "হয়নি"
 
-#: src/xenia/app/emulator_window.cc:1288
-#: src/xenia/app/emulator_window.cc:2893
+#: src/xenia/app/emulator_window.cc:1289
+#: src/xenia/app/emulator_window.cc:2894
 msgid "Not logged in"
 msgstr "লগইন করা নেই"
 
-#: src/xenia/app/emulator_window.cc:2924
-#: src/xenia/app/emulator_window.cc:2976
+#: src/xenia/app/emulator_window.cc:2925
+#: src/xenia/app/emulator_window.cc:2977
 msgid "Not now"
 msgstr "এখন নয়"
 
@@ -2257,7 +2292,7 @@ msgstr "অনলাইন প্রোফাইল সেটিংস"
 msgid "Online XUID:"
 msgstr "অনলাইন XUID:"
 
-#: src/xenia/app/emulator_window.cc:1181
+#: src/xenia/app/emulator_window.cc:1182
 msgid "Open"
 msgstr "খুলুন"
 
@@ -2269,8 +2304,8 @@ msgstr "DLC ডিরেক্টরি খুলুন"
 msgid "Open Title Update directory"
 msgstr "টাইটেল আপডেট ডিরেক্টরি খুলুন"
 
-#: src/xenia/app/emulator_window.cc:1182
-#: src/xenia/app/emulator_window.cc:2163
+#: src/xenia/app/emulator_window.cc:1183
+#: src/xenia/app/emulator_window.cc:2164
 msgid "Open a title"
 msgstr "একটি টাইটেল খুলুন"
 
@@ -2286,11 +2321,15 @@ msgstr "সেভ ফাইলের ডিরেক্টরি খুলুন
 msgid "Open using Rosetta"
 msgstr "Rosetta দিয়ে খুলুন"
 
+#: src/xenia/ui/game_details.cc:97
+msgid "Optional"
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:177
 msgid "Orange"
 msgstr "কমলা"
 
-#: src/xenia/app/emulator_window.cc:2071
+#: src/xenia/app/emulator_window.cc:2072
 msgid ""
 "Original Xbox games run through XeFu, the Xbox 360's backward compatibility emulator, and %s is missing from its folder:\n"
 "\n"
@@ -2308,9 +2347,17 @@ msgstr ""
 msgid "Other"
 msgstr "অন্যান্য"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:572
+#: src/xenia/ui/console_avatar_editor_wx.cc:818
+msgid "Outfit %u"
+msgstr ""
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:578
 msgid "Outfits"
 msgstr "পোশাকের সেট"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:829
+msgid "Outfits storage is full. Delete an outfit to save this one."
+msgstr ""
 
 #: src/xenia/ui/imgui_postprocessing_dialog.cc:346
 msgid "Output"
@@ -2332,11 +2379,11 @@ msgstr "PNG ছবি (*.png)|*.png|সব ফাইল (*.*)|*.*"
 msgid "PNG, 64x64 or 32x32. Refresh after re-login."
 msgstr "PNG, 64x64 বা 32x32। পুনরায় লগইনের পর রিফ্রেশ করুন।"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2016
+#: src/xenia/ui/console_avatar_editor_wx.cc:2265
 msgid "Page"
 msgstr "পৃষ্ঠা"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1788
+#: src/xenia/ui/console_avatar_editor_wx.cc:2036
 msgid "Page %d of %d"
 msgstr "পৃষ্ঠা %d / %d"
 
@@ -2372,7 +2419,7 @@ msgstr "প্যাচ"
 msgid "Path"
 msgstr "পাথ"
 
-#: src/xenia/app/emulator_window.cc:1705
+#: src/xenia/app/emulator_window.cc:1706
 #: src/xenia/ui/imgui_performance_dialog.cc:197
 msgid "Performance Settings"
 msgstr "পারফরম্যান্স সেটিংস"
@@ -2391,12 +2438,12 @@ msgstr "ফিলিপাইন"
 msgid "Pink"
 msgstr "গোলাপি"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1956
-#: src/xenia/ui/game_dashboard_wx.cc:2091
+#: src/xenia/ui/game_dashboard_wx.cc:1980
+#: src/xenia/ui/game_dashboard_wx.cc:2115
 msgid "Play"
 msgstr "খেলুন"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1889
+#: src/xenia/ui/game_dashboard_wx.cc:1913
 msgid "Play it once with a profile signed in to list its achievements here."
 msgstr "এখানে এর অ্যাচিভমেন্ট দেখাতে একটি প্রোফাইলে সাইন ইন করে একবার খেলুন।"
 
@@ -2404,15 +2451,15 @@ msgstr "এখানে এর অ্যাচিভমেন্ট দেখা
 msgid "Playable"
 msgstr "খেলার যোগ্য"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1221
+#: src/xenia/ui/game_list_panel_wx.cc:1247
 msgid "Playable titles"
 msgstr "খেলার যোগ্য টাইটেল"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2182
+#: src/xenia/ui/game_dashboard_wx.cc:2207
 msgid "Player"
 msgstr "খেলোয়াড়"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1639
+#: src/xenia/ui/game_dashboard_wx.cc:1663
 msgid "Players"
 msgstr "খেলোয়াড়"
 
@@ -2420,7 +2467,7 @@ msgstr "খেলোয়াড়"
 msgid "Players tracked by the game: %u (%u by position only)"
 msgstr "গেম দ্বারা ট্র্যাক করা খেলোয়াড়: %u (%u শুধু অবস্থান দিয়ে)"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1784
+#: src/xenia/ui/game_dashboard_wx.cc:1808
 msgid "Point at an award to see it and try it on."
 msgstr "পুরস্কার দেখতে ও পরে দেখতে সেটির দিকে নির্দেশ করুন।"
 
@@ -2444,7 +2491,7 @@ msgstr "পর্তুগাল"
 msgid "Portuguese"
 msgstr "পর্তুগিজ"
 
-#: src/xenia/app/emulator_window.cc:1701
+#: src/xenia/app/emulator_window.cc:1702
 msgid "Post-Processing"
 msgstr "পোস্ট-প্রসেসিং"
 
@@ -2457,8 +2504,8 @@ msgstr "পোস্ট-প্রসেসিং সেটিংস"
 msgid "Pro"
 msgstr "Pro"
 
-#: src/xenia/app/emulator_window.cc:1291
 #: src/xenia/app/emulator_window.cc:1292
+#: src/xenia/app/emulator_window.cc:1293
 msgid "Profile"
 msgstr "প্রোফাইল"
 
@@ -2479,12 +2526,12 @@ msgstr "প্রোফাইল সাইন ইন করা নেই"
 msgid "Profile must be signed in to change the icon."
 msgstr "আইকন পরিবর্তন করতে প্রোফাইল সাইন ইন থাকতে হবে।"
 
-#: src/xenia/app/emulator_window.cc:1714
+#: src/xenia/app/emulator_window.cc:1715
 #: src/xenia/ui/profile_dialogs.cc:120
 msgid "Profiles Menu"
 msgstr "প্রোফাইল মেনু"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:571
+#: src/xenia/ui/console_avatar_editor_wx.cc:577
 msgid "Props"
 msgstr "প্রপস"
 
@@ -2493,12 +2540,12 @@ msgid ""
 "Provide a PNG image with a resolution of 64x64. Icon will refresh after relog."
 msgstr "64x64 রেজোলিউশনের একটি PNG ছবি দিন। আবার লগইন করলে আইকন হালনাগাদ হবে।"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1642
+#: src/xenia/ui/game_dashboard_wx.cc:1666
 msgid "Publisher"
 msgstr "প্রকাশক"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1238
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:93
+#: src/xenia/ui/game_list_panel_wx.cc:1264
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:94
 msgid "Publisher: %s"
 msgstr "প্রকাশক: %s"
 
@@ -2516,8 +2563,8 @@ msgstr "বেগুনি"
 msgid "Qatar"
 msgstr "কাতার"
 
-#: src/xenia/app/emulator_window.cc:1741
-#: src/xenia/app/emulator_window.cc:1743
+#: src/xenia/app/emulator_window.cc:1742
+#: src/xenia/app/emulator_window.cc:1744
 msgid "Quit Kixenia"
 msgstr "Kixenia বন্ধ করুন"
 
@@ -2525,16 +2572,16 @@ msgstr "Kixenia বন্ধ করুন"
 msgid "Racing Games Settings"
 msgstr "রেসিং গেম সেটিংস"
 
-#: src/xenia/app/emulator_window.cc:1744
+#: src/xenia/app/emulator_window.cc:1745
 msgid "Really quit Kixenia? Unsaved progress will be lost."
 msgstr "সত্যিই Kixenia বন্ধ করবেন? সংরক্ষণ না করা অগ্রগতি হারিয়ে যাবে।"
 
-#: src/xenia/app/emulator_window.cc:1732
-#: src/xenia/app/emulator_window.cc:2005
+#: src/xenia/app/emulator_window.cc:1733
+#: src/xenia/app/emulator_window.cc:2006
 msgid "Really stop title? Unsaved progress will be lost."
 msgstr "সত্যিই টাইটেল বন্ধ করবেন? সংরক্ষণ না করা অগ্রগতি হারিয়ে যাবে।"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1218
+#: src/xenia/ui/game_list_panel_wx.cc:1244
 msgid "Recent"
 msgstr "সাম্প্রতিক"
 
@@ -2559,7 +2606,7 @@ msgstr "সাধারণ"
 msgid "Remove"
 msgstr "সরান"
 
-#: src/xenia/ui/game_list_panel_wx.cc:833
+#: src/xenia/ui/game_list_panel_wx.cc:853
 msgid ""
 "Remove %s from the list?\n"
 "\n"
@@ -2577,8 +2624,8 @@ msgstr "ডিস্ক তালিকা থেকে '%s' সরাবেন?
 msgid "Remove Disc"
 msgstr "ডিস্ক সরান"
 
-#: src/xenia/ui/game_list_panel_wx.cc:824
-#: src/xenia/ui/game_list_panel_wx.cc:837
+#: src/xenia/ui/game_list_panel_wx.cc:844
+#: src/xenia/ui/game_list_panel_wx.cc:857
 msgid "Remove from list"
 msgstr "তালিকা থেকে সরান"
 
@@ -2631,12 +2678,12 @@ msgstr "ডিফল্টে রিসেট"
 msgid "Resolution Scale:"
 msgstr "রেজোলিউশন স্কেল:"
 
-#: src/xenia/app/emulator_window.cc:1729
-#: src/xenia/app/emulator_window.cc:1731
+#: src/xenia/app/emulator_window.cc:1730
+#: src/xenia/app/emulator_window.cc:1732
 msgid "Return to Game List"
 msgstr "গেম তালিকায় ফিরুন"
 
-#: src/xenia/ui/game_list_panel_wx.cc:167
+#: src/xenia/ui/game_list_panel_wx.cc:187
 msgid "Reverse the sort order"
 msgstr "সাজানোর ক্রম উল্টান"
 
@@ -2648,7 +2695,7 @@ msgstr "ডান"
 msgid "Right Thumbstick"
 msgstr "ডান থাম্বস্টিক"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:568
+#: src/xenia/ui/console_avatar_editor_wx.cc:574
 msgid "Rings"
 msgstr "আংটি"
 
@@ -2679,7 +2726,7 @@ msgstr "রুশ"
 msgid "Russian Federation"
 msgstr "রাশিয়ান ফেডারেশন"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:764
+#: src/xenia/ui/console_avatar_editor_wx.cc:926
 msgid "Saturation"
 msgstr "স্যাচুরেশন"
 
@@ -2699,9 +2746,14 @@ msgstr "সংরক্ষণ"
 msgid "Save Changes"
 msgstr "পরিবর্তন সংরক্ষণ করুন"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:492
+#: src/xenia/ui/console_avatar_editor_wx.cc:498
 msgid "Save and exit"
 msgstr "সংরক্ষণ করে প্রস্থান"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:780
+#: src/xenia/ui/console_avatar_editor_wx.cc:835
+msgid "Save this outfit"
+msgstr ""
 
 #: src/xenia/ui/game_config_panel_wx.cc:531
 msgid "Saved."
@@ -2723,32 +2775,32 @@ msgstr "সেভ (%zu)"
 msgid "Saving disabled! Invalid gamertag provided."
 msgstr "সংরক্ষণ নিষ্ক্রিয়! অবৈধ গেমারট্যাগ দেওয়া হয়েছে।"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:119
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:120
 msgid "Scan for Games"
 msgstr "গেম স্ক্যান করুন"
 
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:45
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:46
 msgid "Scanning: %s"
 msgstr "স্ক্যান করা হচ্ছে: %s"
 
-#: src/xenia/app/emulator_window.cc:1813
+#: src/xenia/app/emulator_window.cc:1814
 msgid "Screenshot Created!"
 msgstr "স্ক্রিনশট তৈরি হয়েছে!"
 
-#: src/xenia/app/emulator_window.cc:1808
+#: src/xenia/app/emulator_window.cc:1809
 msgid "Screenshot saved: {}"
 msgstr "স্ক্রিনশট সংরক্ষিত: {}"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1961
+#: src/xenia/ui/game_dashboard_wx.cc:1985
 msgid "Scroll"
 msgstr "স্ক্রল"
 
-#: src/xenia/ui/game_list_panel_wx.cc:405
+#: src/xenia/ui/game_list_panel_wx.cc:425
 msgid "Search %zu games..."
 msgstr "%zu গেম অনুসন্ধান করুন..."
 
-#: src/xenia/ui/game_list_panel_wx.cc:149
-#: src/xenia/ui/game_list_panel_wx.cc:401
+#: src/xenia/ui/game_list_panel_wx.cc:159
+#: src/xenia/ui/game_list_panel_wx.cc:421
 msgid "Search games..."
 msgstr "গেম খুঁজুন…"
 
@@ -2756,11 +2808,11 @@ msgstr "গেম খুঁজুন…"
 msgid "Search: "
 msgstr "অনুসন্ধান: "
 
-#: src/xenia/ui/game_dashboard_wx.cc:1859
+#: src/xenia/ui/game_dashboard_wx.cc:1883
 msgid "Secret achievement"
 msgstr "গোপন অ্যাচিভমেন্ট"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1745
+#: src/xenia/ui/game_dashboard_wx.cc:1769
 msgid "Secret award"
 msgstr "গোপন পুরস্কার"
 
@@ -2774,12 +2826,12 @@ msgstr "গোপন ট্রফি"
 msgid "Select %s"
 msgstr "%s নির্বাচন করুন"
 
-#: src/xenia/app/emulator_window.cc:1874
-#: src/xenia/ui/game_list_panel_wx.cc:625
+#: src/xenia/app/emulator_window.cc:1875
+#: src/xenia/ui/game_list_panel_wx.cc:645
 msgid "Select Content Package"
 msgstr "কনটেন্ট প্যাকেজ নির্বাচন করুন"
 
-#: src/xenia/app/emulator_window.cc:2251
+#: src/xenia/app/emulator_window.cc:2252
 msgid "Select Content Package(s)"
 msgstr "কনটেন্ট প্যাকেজ বাছুন"
 
@@ -2812,7 +2864,7 @@ msgstr "কনটেন্ট প্যাকেজ নির্বাচন ক
 msgid "Select directory for %s"
 msgstr "%s-এর জন্য ডিরেক্টরি নির্বাচন করুন"
 
-#: src/xenia/app/emulator_window.cc:1908
+#: src/xenia/app/emulator_window.cc:1909
 msgid "Select directory to scan for games"
 msgstr "গেম স্ক্যান করার ডিরেক্টরি বাছুন"
 
@@ -2824,7 +2876,7 @@ msgstr "স্টোরেজ ডিভাইস বাছুন"
 msgid "Selected file is not a valid PNG image."
 msgstr "নির্বাচিত ফাইলটি বৈধ PNG ছবি নয়।"
 
-#: src/xenia/ui/game_list_panel_wx.cc:900
+#: src/xenia/ui/game_list_panel_wx.cc:920
 msgid "Selected game's art"
 msgstr "বাছাই করা গেমের আর্ট"
 
@@ -2840,9 +2892,9 @@ msgstr "সেন্সরের উচ্চতা: %+.0f ডিগ্রি (�
 msgid "Set"
 msgstr "সেট করুন"
 
-#: src/xenia/app/emulator_window.cc:1186
 #: src/xenia/app/emulator_window.cc:1187
-#: src/xenia/app/emulator_window.cc:2169
+#: src/xenia/app/emulator_window.cc:1188
+#: src/xenia/app/emulator_window.cc:2170
 msgid "Settings"
 msgstr "সেটিংস"
 
@@ -2851,7 +2903,7 @@ msgid "Shoe colour"
 msgstr "জুতার রং"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:284
-#: src/xenia/ui/console_avatar_editor_wx.cc:561
+#: src/xenia/ui/console_avatar_editor_wx.cc:567
 msgid "Shoes"
 msgstr "জুতা"
 
@@ -2863,11 +2915,11 @@ msgstr "ছোট"
 msgid "Shorts"
 msgstr "শর্টস"
 
-#: src/xenia/app/emulator_window.cc:1081
+#: src/xenia/app/emulator_window.cc:1082
 msgid "Show &Toolbar"
 msgstr "টুলবার দেখান(&T)"
 
-#: src/xenia/app/emulator_window.cc:1030
+#: src/xenia/app/emulator_window.cc:1031
 msgid "Show content directory..."
 msgstr "কনটেন্ট ডিরেক্টরি দেখান…"
 
@@ -2875,7 +2927,7 @@ msgstr "কনটেন্ট ডিরেক্টরি দেখান…"
 msgid "Show locked achievements information"
 msgstr "লক করা অ্যাচিভমেন্টের তথ্য দেখান"
 
-#: src/xenia/ui/game_list_panel_wx.cc:158
+#: src/xenia/ui/game_list_panel_wx.cc:168
 msgid "Show one category of the library (LB and RB on the controller)"
 msgstr "লাইব্রেরির একটি বিভাগ দেখান (কন্ট্রোলারে LB ও RB)"
 
@@ -2888,11 +2940,11 @@ msgstr "এলোমেলো"
 msgid "Sign In"
 msgstr "সাইন ইন"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1780
+#: src/xenia/ui/game_list_panel_wx.cc:1806
 msgid "Sign in to a profile to edit its avatar."
 msgstr "অ্যাভাটার সম্পাদনা করতে একটি প্রোফাইলে সাইন ইন করুন।"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1635
+#: src/xenia/ui/game_list_panel_wx.cc:1661
 msgid "Sign in to a profile to wear avatar awards."
 msgstr "অ্যাভাটার পুরস্কার পরতে একটি প্রোফাইলে সাইন ইন করুন।"
 
@@ -2921,7 +2973,7 @@ msgid "Singapore"
 msgstr "সিঙ্গাপুর"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:262
-#: src/xenia/ui/console_avatar_editor_wx.cc:537
+#: src/xenia/ui/console_avatar_editor_wx.cc:543
 msgid "Skin"
 msgstr "ত্বক"
 
@@ -2941,9 +2993,9 @@ msgstr "ঘুমঘুম"
 msgid "Slim"
 msgstr "রোগা"
 
-#: src/xenia/app/emulator_window.cc:2454
-#: src/xenia/app/emulator_window.cc:2669
-#: src/xenia/app/emulator_window.cc:2782
+#: src/xenia/app/emulator_window.cc:2455
+#: src/xenia/app/emulator_window.cc:2670
+#: src/xenia/app/emulator_window.cc:2783
 msgid "Slot %d"
 msgstr "স্লট %d"
 
@@ -2981,7 +3033,7 @@ msgstr "হাসি"
 msgid "Soft"
 msgstr "নরম"
 
-#: src/xenia/app/emulator_window.cc:2960
+#: src/xenia/app/emulator_window.cc:2961
 msgid ""
 "Some of your existing data couldn't be migrated to the new profile. Items that failed: %u\n"
 "\n"
@@ -3025,7 +3077,7 @@ msgstr ""
 "সেন্সর থেকে ১.৮ থেকে ৩ মিটার দূরে, সেটির দিকে মুখ করে দাঁড়ান, যাতে পা সহ আপনার পুরো দেহ ডেপথ ছবিতে থাকে। সবুজ হলো স্কেলেটন ট্র্যাকারের ব্যবহৃত পরিসর; লাল মানে খুব কাছে।"
 
 #: src/xenia/ui/game_info_panel_wx.cc:464
-#: src/xenia/ui/game_list_panel_wx.cc:162
+#: src/xenia/ui/game_list_panel_wx.cc:172
 msgid "Status"
 msgstr "অবস্থা"
 
@@ -3033,11 +3085,11 @@ msgstr "অবস্থা"
 msgid "Status: %s"
 msgstr "অবস্থা: %s"
 
-#: src/xenia/app/emulator_window.cc:2160
+#: src/xenia/app/emulator_window.cc:2161
 msgid "Stop the running title and return to the list"
 msgstr "চলমান টাইটেল বন্ধ করুন এবং তালিকায় ফিরে যান"
 
-#: src/xenia/app/emulator_window.cc:2004
+#: src/xenia/app/emulator_window.cc:2005
 msgid "Stop title"
 msgstr "টাইটেল বন্ধ করুন"
 
@@ -3063,11 +3115,11 @@ msgstr "সাবস্ক্রিপশন স্তর:"
 msgid "Successfully installed %d package(s)."
 msgstr "সফলভাবে %dটি প্যাকেজ ইনস্টল হয়েছে।"
 
-#: src/xenia/app/emulator_window.cc:1886
+#: src/xenia/app/emulator_window.cc:1887
 msgid "Supported Files"
 msgstr "সমর্থিত ফাইল"
 
-#: src/xenia/ui/game_list_panel_wx.cc:630
+#: src/xenia/ui/game_list_panel_wx.cc:650
 msgid ""
 "Supported Files|*;*.iso;*.xex;*.zar|Disc Image (*.iso)|*.iso|Disc Archive (*.zar)|*.zar|Xbox Executable (*.xex)|*.xex|All Files (*.*)|*.*"
 msgstr ""
@@ -3078,7 +3130,7 @@ msgstr ""
 msgid "Sweden"
 msgstr "সুইডেন"
 
-#: src/xenia/ui/game_list_panel_wx.cc:171
+#: src/xenia/ui/game_list_panel_wx.cc:191
 msgid "Switch between the dashboard and the card grid"
 msgstr "ড্যাশবোর্ড ও কার্ড গ্রিডের মধ্যে বদলান"
 
@@ -3105,7 +3157,7 @@ msgstr "টি-শার্ট"
 msgid "Taiwan"
 msgstr "তাইওয়ান"
 
-#: src/xenia/app/emulator_window.cc:1696
+#: src/xenia/app/emulator_window.cc:1697
 msgid "Take Screenshot"
 msgstr "স্ক্রিনশট নিন"
 
@@ -3130,21 +3182,21 @@ msgid ""
 msgstr ""
 "Microsoft Visual C++ রানটাইম (%u.%u বা নতুনতর) ইনস্টল করা নেই। এখনই Microsoft থেকে ডাউনলোড করে ইনস্টল করবেন (~25 MB)?"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1724
+#: src/xenia/ui/console_avatar_editor_wx.cc:1972
 msgid "The avatar can't be shown."
 msgstr "অ্যাভাটার দেখানো যাচ্ছে না।"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1659
+#: src/xenia/ui/game_list_panel_wx.cc:1685
 msgid "The avatar can't wear this award."
 msgstr "অ্যাভাটার এই পুরস্কার পরতে পারবে না।"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1177
+#: src/xenia/ui/console_avatar_editor_wx.cc:1424
 msgid ""
 "The avatar is wearing too many things to add this. Take something off first."
 msgstr ""
 "এটি যোগ করার জন্য অ্যাভাটার অনেক বেশি জিনিস পরে আছে। আগে কিছু খুলে নিন।"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1275
+#: src/xenia/ui/console_avatar_editor_wx.cc:1522
 msgid ""
 "The avatar was wearing avatar awards this profile hasn't earned. They were taken off."
 msgstr ""
@@ -3184,7 +3236,7 @@ msgstr "Xbox Marketplace থেকে ফাইল ডাউনলোড কর�
 msgid "There are no titles, so far."
 msgstr "এখনও কোনো টাইটেল নেই।"
 
-#: src/xenia/app/emulator_window.cc:2918
+#: src/xenia/app/emulator_window.cc:2919
 msgid ""
 "There is no profile available. You will not be able to save without one.\n"
 "\n"
@@ -3202,7 +3254,7 @@ msgstr ""
 "গেম ডিস্ক থেকে কনটেন্ট পড়তে সমস্যা হয়েছে।\n"
 "সম্ভবত ভুল বা অবাস্তবায়িত ফাইল IO কলের কারণে এটি হয়েছে।"
 
-#: src/xenia/app/emulator_window.cc:668
+#: src/xenia/app/emulator_window.cc:669
 msgid ""
 "These games were found in more than one version, and each version now has its own entry in the list. Saves and updates belong to a single version, so they are kept apart.\n"
 "\n"
@@ -3220,13 +3272,13 @@ msgstr "ঘন"
 msgid "Thin"
 msgstr "পাতলা"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:1281
+#: src/xenia/ui/console_avatar_editor_wx.cc:1528
 msgid ""
 "This avatar's body isn't one of the stock ones. Choose a new avatar to edit it."
 msgstr ""
 "এই অ্যাভাটারের দেহ আদর্শ দেহগুলোর একটি নয়। সম্পাদনা করতে নতুন অ্যাভাটার বাছুন।"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1652
+#: src/xenia/ui/game_list_panel_wx.cc:1678
 msgid "This award is made for the other body type."
 msgstr "এই পুরস্কারটি অন্য দেহের ধরনের জন্য তৈরি।"
 
@@ -3234,7 +3286,11 @@ msgstr "এই পুরস্কারটি অন্য দেহের ধ�
 msgid "This game has %zu discs. Select which disc to load:"
 msgstr "এই গেমে %zuটি ডিস্ক আছে। কোন ডিস্ক লোড করবেন বাছুন:"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1645
+#: src/xenia/ui/console_avatar_editor_wx.cc:824
+msgid "This outfit is already saved."
+msgstr ""
+
+#: src/xenia/ui/game_list_panel_wx.cc:1671
 msgid "This profile has no avatar yet. Make one in the Avatar Editor first."
 msgstr ""
 "এই প্রোফাইলের এখনও কোনো অ্যাভাটার নেই। আগে অ্যাভাটার এডিটরে একটি তৈরি করুন।"
@@ -3253,15 +3309,15 @@ msgstr ""
 msgid "Tilt to"
 msgstr "হেলান"
 
-#: src/xenia/ui/game_list_panel_wx.cc:161
+#: src/xenia/ui/game_list_panel_wx.cc:171
 msgid "Title"
 msgstr "টাইটেল"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1597
+#: src/xenia/ui/game_dashboard_wx.cc:1621
 msgid "Title ID %08X"
 msgstr "Title ID %08X"
 
-#: src/xenia/app/emulator_window.cc:2062
+#: src/xenia/app/emulator_window.cc:2063
 msgid "Title Launch Failed!"
 msgstr "টাইটেল চালু করা যায়নি!"
 
@@ -3269,8 +3325,8 @@ msgstr "টাইটেল চালু করা যায়নি!"
 msgid "Title Updates (%zu)"
 msgstr "টাইটেল আপডেট (%zu)"
 
-#: src/xenia/app/emulator_window.cc:3653
-#: src/xenia/ui/game_list_panel_wx.cc:618
+#: src/xenia/app/emulator_window.cc:3686
+#: src/xenia/ui/game_list_panel_wx.cc:638
 msgid "Title not found"
 msgstr "টাইটেল পাওয়া যায়নি"
 
@@ -3305,7 +3361,7 @@ msgstr "উপরে"
 msgid "Top colour"
 msgstr "উপরের পোশাকের রং"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:559
+#: src/xenia/ui/console_avatar_editor_wx.cc:565
 msgid "Tops"
 msgstr "উপরের পোশাক"
 
@@ -3354,20 +3410,20 @@ msgstr "তিউনিসিয়া"
 msgid "Turkey"
 msgstr "তুরস্ক"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2015
+#: src/xenia/ui/console_avatar_editor_wx.cc:2264
 msgid "Turn"
 msgstr "ঘোরান"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1958
+#: src/xenia/ui/game_dashboard_wx.cc:1982
 msgid "Turn back"
 msgstr "পিছনে ঘোরান"
 
-#: src/xenia/app/emulator_window.cc:2738
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:88
+#: src/xenia/app/emulator_window.cc:2739
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:89
 msgid "Type: %s"
 msgstr "টাইপ: %s"
 
-#: src/xenia/app/emulator_window.cc:505
+#: src/xenia/app/emulator_window.cc:506
 msgid "UI font: %s (SIL Open Font License 1.1)"
 msgstr "UI ফন্ট: %s (SIL Open Font License 1.1)"
 
@@ -3386,7 +3442,7 @@ msgstr "সীমাহীন"
 msgid "Underground"
 msgstr "Underground"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:2014
+#: src/xenia/ui/console_avatar_editor_wx.cc:2263
 msgid "Undo"
 msgstr "পূর্বাবস্থায় ফেরান"
 
@@ -3421,15 +3477,15 @@ msgstr "অজানা টাইটেল"
 msgid "Unlimited"
 msgstr "সীমাহীন"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1777
+#: src/xenia/ui/game_dashboard_wx.cc:1801
 msgid "Unlock it to learn more."
 msgstr "আরও জানতে এটি আনলক করুন।"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1872
+#: src/xenia/ui/game_dashboard_wx.cc:1896
 msgid "Unlocked"
 msgstr "আনলক করা"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1873
+#: src/xenia/ui/game_dashboard_wx.cc:1897
 msgid "Unlocked on %s"
 msgstr "%s তারিখে আনলক হয়েছে"
 
@@ -3445,7 +3501,7 @@ msgstr "আনলক: অফলাইন ({:%Y-%m-%d %H:%M})"
 msgid "Unlocked: Online {:%Y-%m-%d %H:%M}"
 msgstr "আনলক: অনলাইন {:%Y-%m-%d %H:%M}"
 
-#: src/xenia/app/emulator_window.cc:3062
+#: src/xenia/app/emulator_window.cc:3063
 msgid "Unmute"
 msgstr "নিঃশব্দ বন্ধ করুন"
 
@@ -3458,7 +3514,7 @@ msgstr "অক্ষম"
 msgid "Unsaved Changes"
 msgstr "অসংরক্ষিত পরিবর্তন"
 
-#: src/xenia/app/emulator_window.cc:3721
+#: src/xenia/app/emulator_window.cc:3754
 msgid ""
 "Unsupported format!\n"
 "Kixenia does not support running software in an archived format."
@@ -3513,24 +3569,24 @@ msgstr "ভেনেজুয়েলা"
 msgid "Version"
 msgstr "সংস্করণ"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1974
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:101
+#: src/xenia/ui/game_list_panel_wx.cc:2032
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:102
 msgid "Version: %s"
 msgstr "সংস্করণ: %s"
 
-#: src/xenia/app/emulator_window.cc:3095
+#: src/xenia/app/emulator_window.cc:3096
 msgid "Vibration is now Off"
 msgstr "ভাইব্রেশন এখন বন্ধ"
 
-#: src/xenia/app/emulator_window.cc:3094
+#: src/xenia/app/emulator_window.cc:3095
 msgid "Vibration is now On"
 msgstr "ভাইব্রেশন এখন চালু"
 
-#: src/xenia/app/emulator_window.cc:1691
+#: src/xenia/app/emulator_window.cc:1692
 msgid "Vibration: Off"
 msgstr "ভাইব্রেশন: বন্ধ"
 
-#: src/xenia/app/emulator_window.cc:1690
+#: src/xenia/app/emulator_window.cc:1691
 msgid "Vibration: On"
 msgstr "ভাইব্রেশন: চালু"
 
@@ -3539,7 +3595,7 @@ msgstr "ভাইব্রেশন: চালু"
 msgid "Viet Nam"
 msgstr "ভিয়েতনাম"
 
-#: src/xenia/app/emulator_window.cc:1229
+#: src/xenia/app/emulator_window.cc:1230
 #: src/xenia/ui/imgui_audio_dialog.cc:82
 msgid "Volume"
 msgstr "ভলিউম"
@@ -3552,16 +3608,20 @@ msgstr "পিক্সেল শেডার রপ্তানির অপে
 msgid "Wait for vertex shader exports (slower)"
 msgstr "ভার্টেক্স শেডার রপ্তানির অপেক্ষা করুন (ধীর)"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2309
+#: src/xenia/ui/console_avatar_editor_wx.cc:866
+msgid "Wear"
+msgstr ""
+
+#: src/xenia/ui/game_dashboard_wx.cc:2334
 msgid "Wear on the avatar"
 msgstr "অ্যাভাটারকে পরান"
 
-#: src/xenia/ui/game_dashboard_wx.cc:2310
+#: src/xenia/ui/game_dashboard_wx.cc:2335
 msgid "Wear on the avatar (earn it first)"
 msgstr "অ্যাভাটারকে পরান (আগে অর্জন করুন)"
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:261
-#: src/xenia/ui/console_avatar_editor_wx.cc:700
+#: src/xenia/ui/console_avatar_editor_wx.cc:710
 msgid "Weight"
 msgstr "ওজন"
 
@@ -3569,7 +3629,7 @@ msgstr "ওজন"
 msgid "Weight (kg)"
 msgstr "ওজন (কেজি)"
 
-#: src/xenia/app/emulator_window.cc:436
+#: src/xenia/app/emulator_window.cc:437
 msgid "Wheel"
 msgstr "চাকা"
 
@@ -3577,7 +3637,7 @@ msgstr "চাকা"
 msgid "White"
 msgstr "সাদা"
 
-#: src/xenia/app/emulator_window.cc:2973
+#: src/xenia/app/emulator_window.cc:2974
 msgid ""
 "Would you like to add games now?\n"
 "\n"
@@ -3587,7 +3647,7 @@ msgstr ""
 "\n"
 "আপনি ফাইল -> গেম যোগ করুন থেকে পরেও এটি করতে পারেন।"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:566
+#: src/xenia/ui/console_avatar_editor_wx.cc:572
 msgid "Wristwear"
 msgstr "কব্জির অলংকার"
 
@@ -3595,11 +3655,11 @@ msgstr "কব্জির অলংকার"
 msgid "Xbox 360 Launch Team"
 msgstr "Xbox 360 লঞ্চ টিম"
 
-#: src/xenia/app/emulator_window.cc:3150
+#: src/xenia/app/emulator_window.cc:3151
 msgid "Xbox 360 emulator based on Xenia Edge."
 msgstr "Xenia Edge-ভিত্তিক Xbox 360 ইমুলেটর।"
 
-#: src/xenia/app/emulator_window.cc:1889
+#: src/xenia/app/emulator_window.cc:1890
 msgid "Xbox Executable (*.xex)"
 msgstr "Xbox এক্সিকিউটেবল (*.xex)"
 
@@ -3615,11 +3675,11 @@ msgid ""
 msgstr ""
 "Xbox Marketplace ক্রেডিট কার্ড তথ্য পৃষ্ঠা 0x{:016X}-এ প্রবেশের অনুরোধ করেছে।"
 
-#: src/xenia/app/emulator_window.cc:2077
+#: src/xenia/app/emulator_window.cc:2078
 msgid "XeFu not found"
 msgstr "XeFu পাওয়া যায়নি"
 
-#: src/xenia/app/emulator_window.cc:501
+#: src/xenia/app/emulator_window.cc:502
 msgid "Xenia is distributed under the %s"
 msgstr "Xenia %s-এর অধীনে বিতরণ করা হয়"
 
@@ -3627,7 +3687,7 @@ msgstr "Xenia %s-এর অধীনে বিতরণ করা হয়"
 msgid "Y-axis Inversion"
 msgstr "Y-অক্ষ উল্টানো"
 
-#: src/xenia/ui/game_dashboard_wx.cc:1643
+#: src/xenia/ui/game_dashboard_wx.cc:1667
 msgid "Year"
 msgstr "বছর"
 
@@ -3635,7 +3695,7 @@ msgstr "বছর"
 msgid "Year of birth"
 msgstr "জন্মসাল"
 
-#: src/xenia/ui/game_list_panel_wx.cc:1232
+#: src/xenia/ui/game_list_panel_wx.cc:1258
 msgid "Years %s"
 msgstr "বছর %s"
 
@@ -3649,8 +3709,9 @@ msgid "Yemen"
 msgstr "ইয়েমেন"
 
 #: src/xenia/kernel/xam/xam_ui.cc:867
-#: src/xenia/ui/game_catalog.cc:458
+#: src/xenia/ui/game_catalog.cc:484
 #: src/xenia/ui/game_details.cc:74
+#: src/xenia/ui/game_details.cc:91
 #: src/xenia/ui/imgui_confirm_dialog.cc:124
 msgid "Yes"
 msgstr "হ্যাঁ"
@@ -3668,11 +3729,11 @@ msgid "You have unsaved changes. Save them before opening advanced settings?"
 msgstr ""
 "আপনার অসংরক্ষিত পরিবর্তন রয়েছে। অ্যাডভান্সড সেটিংস খোলার আগে সংরক্ষণ করবেন?"
 
-#: src/xenia/app/emulator_window.cc:2964
+#: src/xenia/app/emulator_window.cc:2965
 msgid "Your existing data was migrated to the new profile."
 msgstr "আপনার বিদ্যমান ডেটা নতুন প্রোফাইলে স্থানান্তর করা হয়েছে।"
 
-#: src/xenia/ui/console_avatar_editor_wx.cc:758
+#: src/xenia/ui/console_avatar_editor_wx.cc:920
 msgid "Your own colour"
 msgstr "আপনার নিজের রং"
 
@@ -3703,9 +3764,13 @@ msgstr "macOS"
 msgid "slot {}"
 msgstr "স্লট {}"
 
-#: src/xenia/ui/game_list_panel_wx.cc:830
+#: src/xenia/ui/game_list_panel_wx.cc:850
 msgid "title %08X"
 msgstr "টাইটেল %08X"
+
+#: src/xenia/ui/game_catalog.cc:470
+msgid "up to %d online"
+msgstr ""
 
 #: src/xenia/ui/redist_installer_wx.cc:743
 msgid ""
