@@ -135,8 +135,9 @@ class GameListPanel : public wxPanel {
   // Card art at icon_size_px_ with the compat badge composited into a corner.
   wxBitmap MakeCard(const Entry& entry) const;
 
-  SortKey sort_key_ = SortKey::kLastPlayed;
-  bool sort_descending_ = true;
+  // From library_sort / library_sort_descending in the constructor.
+  SortKey sort_key_ = SortKey::kTitle;
+  bool sort_descending_ = false;
   void OnItemContextMenu(int index);
   void Repopulate();
   void LoadTimestampsFromProfiles();

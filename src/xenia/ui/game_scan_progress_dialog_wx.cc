@@ -23,6 +23,7 @@
 #include <wx/stattext.h>
 
 #include "xenia/base/filesystem.h"
+#include "xenia/base/title_order.h"
 #include "xenia/ui/icon_decode.h"
 #include "xenia/ui/wx_locale.h"
 #include "xenia/xbox.h"
@@ -326,8 +327,8 @@ void GameScanProgressDialog::StartFinalization() {
   }
 
   std::sort(rows.begin(), rows.end(), [](const FinalRow& a, const FinalRow& b) {
-    if (a.sort_key != b.sort_key) {
-      return a.sort_key < b.sort_key;
+    if (const int c = xe::CompareTitles(a.sort_key, b.sort_key)) {
+      return c < 0;
     }
     return a.sources.front().title_id_hex < b.sources.front().title_id_hex;
   });

@@ -43,6 +43,8 @@
 #include "xenia/base/chrono_steady_cast.h"
 #include "xenia/base/filesystem.h"
 #include "xenia/base/logging.h"
+#include "xenia/base/title_order.h"
+#include "xenia/config.h"
 #include "xenia/emulator.h"
 #include "xenia/hid/input_system.h"
 #include "xenia/kernel/kernel_state.h"
@@ -72,6 +74,13 @@ DEFINE_bool(library_dashboard, true,
             "turn over to show details, with the player's avatar) instead of "
             "the card grid.",
             "UI");
+DEFINE_string(library_sort, "title",
+              "Order of the game library: \"title\" (alphabetical, ignoring "
+              "case, accents and a leading The/A/An), \"last_played\" or "
+              "\"status\". Saved when changed in the library.",
+              "UI");
+DEFINE_bool(library_sort_descending, false,
+            "Reverse the order of the game library.", "UI");
 DEFINE_bool(dashboard_download_covers, true,
             "Download box art for games that have no cover file of their own, "
             "from XboxUnity and the Xbox 360 marketplace like Aurora does. "
@@ -157,7 +166,17 @@ GameListPanel::GameListPanel(wxWindow* parent, EmulatorWindow* emulator_window)
   sort_choice_->Append(_("Last Played"));
   sort_choice_->Append(_("Title"));
   sort_choice_->Append(_("Status"));
-  sort_choice_->SetSelection(0);
+  if (cvars::library_sort == "last_played") {
+    sort_key_ = SortKey::kLastPlayed;
+  } else if (cvars::library_sort == "status") {
+    sort_key_ = SortKey::kStatus;
+  } else {
+    sort_key_ = SortKey::kTitle;
+  }
+  sort_descending_ = cvars::library_sort_descending;
+  sort_choice_->SetSelection(sort_key_ == SortKey::kLastPlayed ? 0
+                             : sort_key_ == SortKey::kTitle    ? 1
+                                                               : 2);
   sort_dir_button_ =
       new wxButton(list_side_, wxID_ANY, SortArrow(sort_descending_),
                    wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT);
@@ -1672,9 +1691,8 @@ void GameListPanel::SortEntries() {
     // the inversion makes each less than the other, which is not a strict
     // weak ordering.
     auto by_title = [&]() {
-      const std::string la = ToLower(a.title_name);
-      const std::string lb = ToLower(b.title_name);
-      return la == lb ? false : less_then(la < lb);
+      const int c = xe::CompareTitles(a.title_name, b.title_name);
+      return c == 0 ? false : less_then(c < 0);
     };
     switch (sort_key_) {
       case SortKey::kStatus: {
@@ -1697,6 +1715,13 @@ void GameListPanel::SortEntries() {
 
 void GameListPanel::OnSortChanged() {
   sort_dir_button_->SetLabel(SortArrow(sort_descending_));
+  const std::string sort_name = sort_key_ == SortKey::kLastPlayed
+                                    ? "last_played"
+                                : sort_key_ == SortKey::kStatus ? "status"
+                                                                : "title";
+  OVERRIDE_PERSIST_string(library_sort, sort_name);
+  OVERRIDE_PERSIST_bool(library_sort_descending, sort_descending_);
+  config::SaveConfig();
   Repopulate();
 }
 
