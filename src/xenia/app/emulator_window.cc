@@ -40,6 +40,7 @@
 #include "xenia/base/cvar.h"
 #include "xenia/base/debugging.h"
 #include "xenia/base/filesystem.h"
+#include "xenia/base/i18n.h"
 #include "xenia/base/logging.h"
 #include "xenia/base/platform.h"
 #include "xenia/base/profiling.h"
@@ -146,6 +147,7 @@
 #include "xenia/ui/presenter.h"
 #include "xenia/ui/ui_event.h"
 #include "xenia/ui/virtual_key.h"
+#include "xenia/ui/window_snapshot_wx.h"
 #include "xenia/ui/window_wx.h"
 
 #include <wx/aboutdlg.h>
@@ -551,7 +553,7 @@ using xe::ui::WxMenuItem;
 using namespace xe::hid;
 using namespace xe::gpu;
 
-constexpr std::string_view kBaseTitle = "Xenia-edge";
+constexpr std::string_view kBaseTitle = "Kixenia";
 
 EmulatorWindow::EmulatorWindow(Emulator* emulator,
                                ui::WindowedAppContext& app_context,
@@ -562,20 +564,17 @@ EmulatorWindow::EmulatorWindow(Emulator* emulator,
       window_(ui::Window::Create(app_context, kBaseTitle, width, height)),
       imgui_drawer_(
           std::make_unique<ui::ImGuiDrawer>(window_.get(), kZOrderImGui)) {
-  base_title_ = std::string(kBaseTitle) +
+  // The build (branch, commit, date) is in Help > About; the title bar keeps
+  // the name, and the game while one runs.
+  base_title_ = std::string(kBaseTitle)
 #ifdef DEBUG
 #if _NO_DEBUG_HEAP == 1
-                " DEBUG"
+                + " DEBUG"
 #else
-                " CHECKED"
+                + " CHECKED"
 #endif
 #endif
-                " ("
-#ifdef XE_BUILD_IS_PR
-                "PR#" XE_BUILD_PR_NUMBER " - "
-#endif
-                XE_BUILD_BRANCH "@" XE_BUILD_COMMIT_SHORT " on " XE_BUILD_DATE
-                ")";
+      ;
 }
 
 std::unique_ptr<EmulatorWindow> EmulatorWindow::Create(
@@ -832,7 +831,7 @@ void EmulatorWindow::OnEmulatorInitialized() {
           // The set's own numbering names each disc; nothing is stored.
           std::string label;
           if (p.disc_number) {
-            label = fmt::format("Disc {}", p.disc_number);
+            label = fmt::format(fmt::runtime(XE_TR("Disc {}")), p.disc_number);
           }
           discs.push_back({std::move(label), p.path});
         }
@@ -1382,6 +1381,31 @@ bool EmulatorWindow::Initialize() {
       game_list_panel_ = new GameListPanel(frame, this);
       game_list_panel_->SetLaunchCallback(
           [this](const std::filesystem::path& path) { RunTitle(path); });
+      // F12 with no game running photographs the interface itself (the
+      // dashboard, the avatar editor or whatever window has the focus); with
+      // a game it stays the screenshot of the game's picture.
+      ui::SetSnapshotKeyHandler([this, frame]() {
+        if (emulator_->is_title_open()) {
+          return false;
+        }
+        wxWindow* focus = wxWindow::FindFocus();
+        wxWindow* target = focus ? wxGetTopLevelParent(focus) : nullptr;
+        if (!target) {
+          target = frame;
+        }
+        const auto t = std::time(nullptr);
+        const auto file =
+            emulator_->storage_root() / "screenshots" / "Kixenia" /
+            fmt::format("Kixenia - {:%Y-%m-%dT%H-%M-%S}.png",
+                        *std::localtime(&t));
+        if (ui::SaveWindowSnapshot(target, file)) {
+          XELOGI("Interface snapshot saved: {}",
+                 xe::strip_pii(xe::path_to_utf8(file)));
+        } else {
+          XELOGE("Could not save a snapshot of the interface");
+        }
+        return true;
+      });
       aui->AddPane(game_list_panel_,
                    wxAuiPaneInfo().Name("game_list").CenterPane());
       aui->Update();
@@ -1655,7 +1679,7 @@ void EmulatorWindow::ToggleContextMenu(bool use_cursor_position) {
   context_menu->SetOnCloseCallback([this]() { context_menu_ = nullptr; });
 
   context_menu->AddAction(
-      window_->IsFullscreen() ? "Exit Fullscreen" : "Fullscreen",
+      window_->IsFullscreen() ? XE_TR("Exit Fullscreen") : XE_TR("Fullscreen"),
       [this]() { ToggleFullscreen(); }, "F11");
 
   // Get current vibration state
@@ -1664,47 +1688,49 @@ void EmulatorWindow::ToggleContextMenu(bool use_cursor_position) {
     vibration_enabled = input_sys->GetVibrationCvar();
   }
 
-  std::string vibration_text =
-      std::string("Vibration: ") + (vibration_enabled ? "On" : "Off");
+  std::string vibration_text = vibration_enabled ? XE_TR("Vibration: On")
+                                                : XE_TR("Vibration: Off");
   context_menu->AddAction(vibration_text,
                           [this]() { ToggleControllerVibration(); });
 
   context_menu->AddAction(
-      "Take Screenshot", [this]() { TakeScreenshot(); }, "F12");
+      XE_TR("Take Screenshot"), [this]() { TakeScreenshot(); }, "F12");
 
   context_menu->AddSeparator();
 
   context_menu->AddAction(
-      "Post-Processing", [this]() { ToggleDisplayConfigDialog(); }, "F6");
+      XE_TR("Post-Processing"), [this]() { ToggleDisplayConfigDialog(); },
+      "F6");
 
   context_menu->AddAction(
-      "Performance Settings", [this]() { TogglePerformanceTuningDialog(); },
-      "F7");
+      XE_TR("Performance Settings"),
+      [this]() { TogglePerformanceTuningDialog(); }, "F7");
 
   context_menu->AddAction(
-      "Debug Settings", [this]() { ToggleDebugSettingsDialog(); }, "F8");
+      XE_TR("Debug Settings"), [this]() { ToggleDebugSettingsDialog(); },
+      "F8");
 
   context_menu->AddSeparator();
 
-  context_menu->AddAction("Profiles Menu",
+  context_menu->AddAction(XE_TR("Profiles Menu"),
                           [this]() { ToggleProfilesConfigDialog(); });
 
-  context_menu->AddAction("Audio", [this]() { ToggleAudioDialog(); });
+  context_menu->AddAction(XE_TR("Audio"), [this]() { ToggleAudioDialog(); });
 
   // The Kinect Tuner a title opens with XamShowNuiTroubleshooterUI, for titles
   // that don't offer it themselves. It reads the title's NUI state.
   if (emulator_->is_title_open()) {
-    context_menu->AddAction("Kinect Tuner", [this, input_sys]() {
+    context_menu->AddAction(XE_TR("Kinect Tuner"), [this, input_sys]() {
       new kernel::xam::ui::KinectTunerUI(imgui_drawer(), input_sys);
     });
   }
 
   context_menu->AddSeparator();
 
-  context_menu->AddAction("Return to Game List", [this, input_sys]() {
+  context_menu->AddAction(XE_TR("Return to Game List"), [this, input_sys]() {
     new ui::ImGuiConfirmDialog(
-        imgui_drawer(), "Return to Game List",
-        "Really stop title? Unsaved progress will be lost.",
+        imgui_drawer(), XE_TR("Return to Game List"),
+        XE_TR("Really stop title? Unsaved progress will be lost."),
         [this](bool confirmed) {
           if (confirmed) {
             StopTitleAndReturnToList();
@@ -1713,10 +1739,10 @@ void EmulatorWindow::ToggleContextMenu(bool use_cursor_position) {
         input_sys);
   });
 
-  context_menu->AddAction("Quit Xenia", [this, input_sys]() {
+  context_menu->AddAction(XE_TR("Quit Kixenia"), [this, input_sys]() {
     new ui::ImGuiConfirmDialog(
-        imgui_drawer(), "Quit Xenia",
-        "Really quit Xenia? Unsaved progress will be lost.",
+        imgui_drawer(), XE_TR("Quit Kixenia"),
+        XE_TR("Really quit Kixenia? Unsaved progress will be lost."),
         [this](bool confirmed) {
           if (!confirmed) {
             return;
@@ -1780,11 +1806,12 @@ void EmulatorWindow::ExportScreenshot(const xe::ui::RawImage& image) {
   SaveImage(screenshot_path / filename, image);
 
   const std::string notification_text =
-      fmt::format("Screenshot saved: {}", filename);
+      fmt::format(fmt::runtime(XE_TR("Screenshot saved: {}")), filename);
 
   app_context_.CallInUIThread([this, notification_text]() {
     if (imgui_drawer()) {
-      new ui::HostNotificationWindow(imgui_drawer(), "Screenshot Created!",
+      new ui::HostNotificationWindow(imgui_drawer(),
+                                     XE_TR("Screenshot Created!"),
                                      notification_text, 0);
     }
   });
@@ -1845,7 +1872,7 @@ void EmulatorWindow::FileOpen() {
   file_picker->set_mode(ui::FilePicker::Mode::kOpen);
   file_picker->set_type(ui::FilePicker::Type::kFile);
   file_picker->set_multi_selection(false);
-  file_picker->set_title("Select Content Package");
+  file_picker->set_title(XE_TR("Select Content Package"));
 
   auto initial_dir = GetFilePickerInitialDirectory();
   if (!initial_dir.empty()) {
@@ -1857,12 +1884,12 @@ void EmulatorWindow::FileOpen() {
   // Otherwise the native dialog appends the first pattern's extension (e.g.
   // .iso) to extensionless filenames like GOD content packages.
   file_picker->set_extensions({
-      {"Supported Files", "*;*.iso;*.xex;*.zar"},
-      {"Disc Image (*.iso)", "*.iso"},
-      {"Disc Archive (*.zar)", "*.zar"},
-      {"Xbox Executable (*.xex)", "*.xex"},
+      {XE_TR("Supported Files"), "*;*.iso;*.xex;*.zar"},
+      {XE_TR("Disc Image (*.iso)"), "*.iso"},
+      {XE_TR("Disc Archive (*.zar)"), "*.zar"},
+      {XE_TR("Xbox Executable (*.xex)"), "*.xex"},
       //{"Content Package (*.xcp)", "*.xcp" },
-      {"All Files", "*"},
+      {XE_TR("All Files"), "*"},
   });
   if (file_picker->Show(window_.get())) {
     auto selected_files = file_picker->selected_files();
@@ -1879,7 +1906,7 @@ void EmulatorWindow::FileAddGames() {
   auto file_picker = xe::ui::FilePicker::Create();
   file_picker->set_mode(ui::FilePicker::Mode::kOpen);
   file_picker->set_type(ui::FilePicker::Type::kDirectory);
-  file_picker->set_title("Select directory to scan for games");
+  file_picker->set_title(XE_TR("Select directory to scan for games"));
 
   auto initial_dir = GetFilePickerInitialDirectory();
   if (!initial_dir.empty()) {
@@ -1911,7 +1938,7 @@ void EmulatorWindow::FileAddGames() {
     auto* library = game_library();
     if (!library) {
       XELOGE("FileAddGames: game library not initialized");
-      wxMessageBox(_("Xenia is not fully initialized yet. Try again "
+      wxMessageBox(_("Kixenia is not fully initialized yet. Try again "
                      "after the app finishes starting up."),
                    _("Import failed"), wxOK | wxICON_ERROR);
       return false;
@@ -1975,8 +2002,8 @@ void EmulatorWindow::FileClose() {
   // Render the confirmation through ImGui so it stacks correctly with any
   // open ImGui dialogs and doesn't deadlock the render panel's paint loop.
   new ui::ImGuiConfirmDialog(
-      imgui_drawer(), "Stop title",
-      "Really stop title? Unsaved progress will be lost.",
+      imgui_drawer(), XE_TR("Stop title"),
+      XE_TR("Really stop title? Unsaved progress will be lost."),
       [this](bool confirmed) {
         if (confirmed) {
           StopTitleAndReturnToList();
@@ -2222,7 +2249,7 @@ void EmulatorWindow::InstallContent() {
   file_picker->set_mode(ui::FilePicker::Mode::kOpen);
   file_picker->set_type(ui::FilePicker::Type::kFile);
   file_picker->set_multi_selection(true);
-  file_picker->set_title("Select Content Package(s)");
+  file_picker->set_title(XE_TR("Select Content Package(s)"));
 
   auto initial_dir = GetFilePickerInitialDirectory();
   if (!initial_dir.empty()) {
@@ -2230,7 +2257,7 @@ void EmulatorWindow::InstallContent() {
   }
 
   file_picker->set_extensions({
-      {"All Files", "*"},
+      {XE_TR("All Files"), "*"},
   });
   if (file_picker->Show(window_.get())) {
     paths = file_picker->selected_files();
@@ -2293,10 +2320,10 @@ void EmulatorWindow::CpuTimeScalarSetDouble() {
 
 void EmulatorWindow::CpuBreakIntoDebugger() {
   if (!cvars::debug) {
-    xe::ui::ImGuiDialog::ShowMessageBox(imgui_drawer_.get(), "Xenia Debugger",
-                                        "Xenia must be launched with the "
-                                        "--debug flag in order to enable "
-                                        "debugging.");
+    xe::ui::ImGuiDialog::ShowMessageBox(
+        imgui_drawer_.get(), XE_TR("Kixenia Debugger"),
+        XE_TR("Kixenia must be launched with the --debug flag in order to "
+              "enable debugging."));
     return;
   }
   auto processor = emulator()->processor();
@@ -3065,13 +3092,13 @@ void EmulatorWindow::ToggleControllerVibration() {
 
     // Show notification
     bool vibration_enabled = input_sys->GetVibrationCvar();
-    std::string status = vibration_enabled ? "On" : "Off";
+    std::string status = vibration_enabled ? XE_TR("Vibration is now On")
+                                           : XE_TR("Vibration is now Off");
 
     app_context_.CallInUIThread([this, status]() {
       if (imgui_drawer()) {
         new ui::HostNotificationWindow(
-            imgui_drawer(), "Controller Vibration",
-            fmt::format("Vibration is now {}", status), 0);
+            imgui_drawer(), XE_TR("Controller Vibration"), status, 0);
       }
     });
   }
@@ -3118,10 +3145,10 @@ void EmulatorWindow::ShowAbout() {
       info.SetIcon(icon);
     }
   }
-  info.SetName("Xenia Edge");
+  info.SetName("Kixenia");
   info.SetVersion(wxString::Format("%s@%s (%s)", XE_BUILD_BRANCH,
                                    XE_BUILD_COMMIT_SHORT, XE_BUILD_DATE));
-  info.SetDescription(_("Experimental fork of Xenia Canary."));
+  info.SetDescription(_("Xbox 360 emulator based on Xenia Edge."));
 
   auto* wx_window = static_cast<ui::WxWindow*>(window_.get());
   wxWindow* parent = wx_window ? wx_window->frame() : nullptr;
@@ -3282,6 +3309,8 @@ void EmulatorWindow::PollGamepads() {
   // Last-seen button mask per user, for rising-edge detection of the guide and
   // activate buttons (which must never repeat).
   std::array<uint16_t, XUserMaxUserCount> previous_buttons{};
+  // Which triggers were down (1 left, 2 right), for their edges.
+  std::array<uint8_t, XUserMaxUserCount> previous_triggers{};
   // The right stick's last turn sent to the dashboard's avatar, per user.
   std::array<float, XUserMaxUserCount> previous_turn{};
 
@@ -3361,11 +3390,20 @@ void EmulatorWindow::PollGamepads() {
             // editor with X; the grid ignores both.
             const bool flip = (pressed & X_INPUT_GAMEPAD_Y) != 0;
             const bool avatar = (pressed & X_INPUT_GAMEPAD_X) != 0;
-            // B turns a cover back; the bumpers go a page of games at once.
+            // B turns a cover back; the bumpers change the category, as
+            // they change the console dashboard's blades, and the triggers
+            // go a page of games at once.
             const bool back = (pressed & X_INPUT_GAMEPAD_B) != 0;
-            const int jump =
+            const int category =
                 ((pressed & X_INPUT_GAMEPAD_RIGHT_SHOULDER) ? 1 : 0) -
                 ((pressed & X_INPUT_GAMEPAD_LEFT_SHOULDER) ? 1 : 0);
+            const auto& pad = controller_states[user_index].second.gamepad;
+            const uint8_t triggers = (pad.left_trigger > 128 ? 1 : 0) |
+                                     (pad.right_trigger > 128 ? 2 : 0);
+            const uint8_t triggered =
+                triggers & ~previous_triggers[user_index];
+            previous_triggers[user_index] = triggers;
+            const int jump = ((triggered & 2) ? 1 : 0) - ((triggered & 1) ? 1 : 0);
             // The right stick sideways turns the dashboard's avatar, as in
             // the console's avatar editor: past the dead zone, in steps of
             // a twentieth so a still stick sends nothing.
@@ -3388,9 +3426,10 @@ void EmulatorWindow::PollGamepads() {
                 });
               }
             }
-            if (navigate || activate || flip || avatar || back || jump) {
+            if (navigate || activate || flip || avatar || back || jump ||
+                category) {
               app_context_.CallInUIThread([this, navigate, activate, flip,
-                                           avatar, back, jump]() {
+                                           avatar, back, jump, category]() {
                 // A launch hides the list before the title is open, and a
                 // press then would relaunch the selected title.
                 if (!game_list_panel_ || !game_list_panel_->IsShownOnScreen()) {
@@ -3426,6 +3465,9 @@ void EmulatorWindow::PollGamepads() {
                 if (jump) {
                   game_list_panel_->JumpSelection(jump);
                 }
+                if (category) {
+                  game_list_panel_->CycleCategory(category);
+                }
                 if (avatar) {
                   game_list_panel_->OpenAvatarEditor();
                 }
@@ -3435,6 +3477,7 @@ void EmulatorWindow::PollGamepads() {
           previous_buttons[user_index] = buttons;
         } else {
           previous_buttons[user_index] = 0;
+          previous_triggers[user_index] = 0;
           if (previous_turn[user_index] != 0.0f) {
             previous_turn[user_index] = 0.0f;
             app_context_.CallInUIThread([this]() {
@@ -3708,9 +3751,9 @@ xe::X_STATUS EmulatorWindow::RunTitle(
       extension == ".tar" || extension == ".gz") {
     xe::ShowSimpleMessageBox(
         xe::SimpleMessageBoxType::Error,
-        fmt::format(
-            "Unsupported format!\n"
-            "Xenia does not support running software in an archived format."));
+        XE_TR("Unsupported format!\n"
+              "Kixenia does not support running software in an archived "
+              "format."));
 
     return X_STATUS_UNSUCCESSFUL;
   }

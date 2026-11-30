@@ -233,6 +233,25 @@ inline void SetColor(uint8_t* manifest, uint32_t index, uint32_t rgb) {
   StoreBe32(manifest + kColors + index * 4, 0xFF000000u | (rgb & 0xFFFFFF));
 }
 
+// The hair itself isn't tinted with the manifest's hair color (that one goes
+// to the eyebrows and the facial hair, 0x8197ECE8): a hair part is built with
+// its record's three colors at +0x14 (0x81968920), and its mask texture is all
+// red, so the first of them is the hair's color. The editor's hair color
+// goes there too, on the hair worn and on the default it comes back to. A
+// part that covers more than the hair (a hat with hair) keeps its colors.
+inline void SetHairPartColor(uint8_t* manifest, uint32_t rgb) {
+  constexpr uint32_t kEnd =
+      avatar_manifest::kDefaultParts + 4 * avatar_manifest::kPartRecordSize;
+  for (uint32_t o = avatar_manifest::kParts; o < kEnd;
+       o += avatar_manifest::kPartRecordSize) {
+    uint8_t* record = manifest + o;
+    if (!avatar_manifest::IsNullId(record) &&
+        avatar_manifest::Mask(record) == 0x4) {
+      StoreBe32(record + 0x14, 0xFF000000u | (rgb & 0xFFFFFF));
+    }
+  }
+}
+
 inline bool SameId(const uint8_t* a, const uint8_t* b) {
   return !std::memcmp(a, b, 16);
 }

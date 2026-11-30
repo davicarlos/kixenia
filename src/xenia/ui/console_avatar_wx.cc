@@ -207,7 +207,10 @@ struct Binding {
 
 // The head's layers in the order the editor's shader blends them, by the
 // material subset ids xam gives them (0x81632F08), and the colour (manifest
-// colour subset id) each one tints its red channel with.
+// colour subset id, 0xD + the manifest's colour index) each one tints its
+// red channel with. Which face texture fills which subsets is
+// kFaceSlotSubsets in xam_avatar_assets.cc: the eyes (mask 0x2000) fill 9
+// and A, the eyebrows (0x4000) 7 and 8.
 enum class LayerKind { kBase, kRedOnly, kTinted };
 struct LayerSpec {
   uint32_t subset_ids[2];
@@ -218,9 +221,9 @@ constexpr LayerSpec kHeadLayers[] = {
     {{0x5, 0}, 0x14, LayerKind::kBase},     // tf0: colours 7 and 8, skin
     {{0xB, 0}, 0x12, LayerKind::kRedOnly},  // tf5
     {{0xC, 0}, 0x0F, LayerKind::kTinted},   // tf4: the mouth, lips
-    {{0x7, 0x8}, 0x10, LayerKind::kTinted},  // tf3: the eyes, eye colour
+    {{0x7, 0x8}, 0x11, LayerKind::kTinted},  // tf3: the eyebrows, their colour
     {{0x6, 0}, 0x13, LayerKind::kTinted},   // tf1: facial hair
-    {{0x9, 0xA}, 0x11, LayerKind::kTinted},  // tf2: the eyebrows
+    {{0x9, 0xA}, 0x10, LayerKind::kTinted},  // tf2: the eyes, eye colour
 };
 
 struct Material {
@@ -245,11 +248,18 @@ struct Vertex {
   float ao = 1;
 };
 
+// The body's depth bias (see PrepareConsoleAvatar): about 1/80 of the
+// figure's height, enough to keep it under a shirt it nearly touches and too
+// little to hide an arm in front of the chest.
+constexpr double kBodyDepthBias = 0.02;
+
 struct Mesh {
   std::vector<Vertex> verts;
   std::vector<uint32_t> indices;
   Material material;
   bool prop = false;  // skinned to the prop's skeleton
+  // How far behind its true depth the mesh is tested, in model units.
+  double depth_bias = 0;
 };
 
 struct Bone {
@@ -657,7 +667,8 @@ wxImage Render(const ConsoleAvatarModel& model, int out_w, int out_h,
       n = Normalize(turn * n);
       const double persp = kCameraDistance / (kCameraDistance - p.z);
       sv[i] = {w * 0.5 + p.x * k * persp,
-               h * 0.5 - (p.y - centre_y) * k * persp, p.z, n};
+               h * 0.5 - (p.y - centre_y) * k * persp,
+               p.z - mesh.depth_bias, n};
     }
     for (size_t i = 0; i + 2 < mesh.indices.size(); i += 3) {
       // Only triangles of the mesh's own vertices.
@@ -866,6 +877,13 @@ std::shared_ptr<const ConsoleAvatarModel> PrepareConsoleAvatar(
     Mesh mesh;
     mesh.material = BuildMaterial(m, model->textures[m.component]);
     mesh.prop = avatar.components[m.component].mask == 0x1000;
+    // The body (component 0x0002) runs whole under the clothes, a hair's
+    // breadth below them, and pokes through where the two nearly touch
+    // (the chest and shoulders under a shirt). Tested a little further
+    // back, it only shows where nothing is worn over it.
+    if (avatar.components[m.component].mask == 0x0002) {
+      mesh.depth_bias = kBodyDepthBias;
+    }
     mesh.verts.resize(m.positions.size());
     for (size_t i = 0; i < m.positions.size(); ++i) {
       Vertex& v = mesh.verts[i];
@@ -917,6 +935,10 @@ std::shared_ptr<const ConsoleAvatarModel> PrepareConsoleAvatar(
   model->bottom = bottom;
   model->half_width = std::max(0.3, (top - bottom) * 0.25);
   return model;
+}
+
+double ConsoleAvatarHeight(const ConsoleAvatarModel& model) {
+  return model.top - model.bottom;
 }
 
 wxImage RenderConsoleAvatar(const ConsoleAvatarModel& model, int width,

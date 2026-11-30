@@ -315,6 +315,56 @@ class UserProfile {
     return list;
   }
 
+  // One achievement of a title, as its GPD has it. The GPD lists every
+  // achievement once the title has run with this profile signed in.
+  struct AchievementView {
+    uint32_t id = 0;
+    uint32_t gamerscore = 0;
+    bool earned = false;
+    // Not earned, and the title asks to hide it until it is (no 0x8 flag).
+    bool secret = false;
+    // FILETIME, 0 when unknown or not earned.
+    uint64_t unlock_time = 0;
+    std::u16string name, desc, locked_desc;
+    std::vector<uint8_t> image;  // only earned ones have it in the GPD
+  };
+
+  // Every achievement the title's GPD has, in the order they are stored
+  // (the title's own order).
+  std::vector<AchievementView> GetTitleAchievementList(
+      uint32_t title_id) const {
+    std::vector<AchievementView> list;
+    auto it = games_gpd_.find(title_id);
+    if (it == games_gpd_.end() || !it->second.IsValid()) {
+      return list;
+    }
+    auto& title_gpd = const_cast<GpdInfoTitle&>(it->second);
+    for (const uint32_t id : title_gpd.GetAchievementsIds()) {
+      const auto* entry = title_gpd.GetAchievementEntry(id);
+      if (!entry) {
+        continue;
+      }
+      AchievementView view;
+      view.id = id;
+      view.gamerscore = entry->gamerscore;
+      view.earned = entry->is_achievement_unlocked();
+      const uint32_t flags = entry->flags;
+      view.secret =
+          !view.earned &&
+          !(flags & static_cast<uint32_t>(AchievementFlags::kShowUnachieved));
+      view.unlock_time = view.earned ? uint64_t(entry->unlock_time) : 0;
+      view.name = title_gpd.GetAchievementTitle(id);
+      view.desc = title_gpd.GetAchievementDescription(id);
+      view.locked_desc = title_gpd.GetAchievementUnachievedDescription(id);
+      if (view.earned) {
+        const auto image = title_gpd.GetImage(entry->image_id);
+        view.image.assign(image.begin(), image.end());
+      }
+      list.push_back(std::move(view));
+    }
+    return list;
+  }
+
   // For XamUserCreateAvatarAssetEnumerator: the title's section 6 entries,
   // raw, in the order xam 17559 walks them (util::avatar_asset_enum::
   // WalkOrder), an empty one where the list names an entry the section

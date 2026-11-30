@@ -17,6 +17,7 @@
 #include <filesystem>
 #include <functional>
 #include <map>
+#include <optional>
 #include <memory>
 #include <string>
 #include <thread>
@@ -32,6 +33,7 @@
 #include "xenia/ui/avatar_wx.h"
 #include "xenia/ui/game_dashboard_wx.h"
 #include "xenia/ui/game_grid_wx.h"
+#include "xenia/ui/game_catalog.h"
 #include "xenia/ui/game_info_panel_wx.h"
 
 class wxButton;
@@ -104,6 +106,8 @@ class GameListPanel : public wxPanel {
     uint32_t avatar_awards_earned = 0;
     // Every avatar award definition the profile lists for the title.
     std::vector<ui::GameDashboard::AvatarAward> avatar_award_list;
+    // Every achievement the profile lists for the title.
+    std::vector<ui::GameDashboard::Achievement> achievement_list;
 
     LibraryKey key() const { return {title_id, version}; }
   };
@@ -193,6 +197,24 @@ class GameListPanel : public wxPanel {
       const ui::GameDashboard::AvatarAward& award,
       const std::vector<uint8_t>& strb, bool* stand_in);
   std::filesystem::path AvatarPath() const;
+
+  // A group of the library: everything, a collection the library and the
+  // profile make on their own (recently played, never played...), or what
+  // the marketplace catalog says (genre, Kinect, publisher, decade).
+  struct Category {
+    std::string key;
+    wxString label;
+    size_t count = 0;
+  };
+  // The keys of the categories |entry| belongs to, "all" included.
+  std::vector<std::string> EntryCategories(const Entry& entry);
+  // What the catalog cache says about |title_id|, read once.
+  const ui::CatalogInfo* CatalogFor(uint32_t title_id);
+  std::filesystem::path CatalogDir() const;
+  // Counts the categories again and refreshes both selectors; the list
+  // too when a category is chosen and its members may have changed.
+  void RebuildCategories();
+  void SelectCategory(size_t index);
   // The editor of the profile's console avatar; saves the manifest to the
   // profile and shows the new avatar.
   void OpenConsoleAvatarEditor();
@@ -203,6 +225,15 @@ class GameListPanel : public wxPanel {
   GameInfoPanel* info_panel_ = nullptr;
   wxSearchCtrl* search_ = nullptr;
   wxChoice* sort_choice_ = nullptr;
+  wxChoice* category_choice_ = nullptr;
+  std::vector<Category> categories_;
+  // The chosen category; "all" shows everything.
+  std::string category_key_ = "all";
+  // Catalog answers by title (an empty entry when there is none yet).
+  std::map<uint32_t, std::optional<ui::CatalogInfo>> catalog_;
+  // Catalog answers keep arriving after the list loads; they are counted in
+  // a moment, not one by one.
+  wxTimer category_timer_;
   wxButton* sort_dir_button_ = nullptr;
   ui::GameGrid* grid_ = nullptr;
   ui::GameDashboard* dashboard_ = nullptr;

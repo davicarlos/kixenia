@@ -8,6 +8,7 @@
  */
 
 #include "xenia/ui/console_avatar_editor_wx.h"
+#include "xenia/ui/window_snapshot_wx.h"
 
 #include <algorithm>
 #include <array>
@@ -293,7 +294,7 @@ struct Screen {
 
 // The whole editor: the avatar on one side, the current screen on the
 // other, a legend of the controls at the bottom.
-class ConsoleAvatarEditorCanvas : public wxWindow {
+class ConsoleAvatarEditorCanvas : public wxWindow, public SnapshotSource {
  public:
   ConsoleAvatarEditorCanvas(wxDialog* dialog, const wxString& player_name,
                             const std::vector<uint8_t>& manifest,
@@ -1931,9 +1932,20 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
     return font;
   }
 
+  void PaintSnapshot(wxDC& dc) override { PaintTo(dc); }
+
   void Paint() {
     wxAutoBufferedPaintDC dc(this);
-    std::unique_ptr<wxGraphicsContext> gc(wxGraphicsContext::Create(dc));
+    PaintTo(dc);
+  }
+
+  void PaintTo(wxDC& dc) {
+    std::unique_ptr<wxGraphicsContext> gc;
+    if (auto* memory = wxDynamicCast(&dc, wxMemoryDC)) {
+      gc.reset(wxGraphicsContext::Create(*memory));
+    } else if (auto* window = wxDynamicCast(&dc, wxWindowDC)) {
+      gc.reset(wxGraphicsContext::Create(*window));
+    }
     if (!gc || stack_.empty()) {
       return;
     }

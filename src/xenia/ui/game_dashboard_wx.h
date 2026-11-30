@@ -34,6 +34,7 @@
 
 #include "xenia/ui/avatar_wx.h"
 #include "xenia/ui/game_details.h"
+#include "xenia/ui/window_snapshot_wx.h"
 
 class wxGraphicsContext;
 
@@ -49,7 +50,7 @@ class ConsoleAvatarModel;
 //
 // Owner-drawn with wxGraphicsContext and animated by a timer that only runs
 // while something moves (and slowly, for the avatar's idle sway, while shown).
-class GameDashboard : public wxWindow {
+class GameDashboard : public wxWindow, public SnapshotSource {
  public:
   // One avatar award definition of a title, as the profile has it.
   struct AvatarAward {
@@ -66,6 +67,20 @@ class GameDashboard : public wxWindow {
     std::vector<uint8_t> image;
   };
 
+  // One achievement of a title, as the profile has it.
+  struct Achievement {
+    wxString name;
+    // The earned description, or the one shown before it is earned.
+    wxString text;
+    // When it was earned, empty when the record has no time.
+    wxString date;
+    uint32_t gamerscore = 0;
+    bool earned = false;
+    bool secret = false;
+    // The image the profile keeps for an earned achievement, PNG.
+    std::vector<uint8_t> image;
+  };
+
   struct Item {
     wxString title;
     uint32_t title_id = 0;
@@ -75,6 +90,9 @@ class GameDashboard : public wxWindow {
     size_t disc_count = 0;
     wxString compat_label;
     wxColour compat_colour;
+    // False while nobody has reported how the game runs: its label then
+    // says "Unknown", which the dashboard leaves out.
+    bool compat_known = true;
     // Empty when never played.
     wxString last_played;
     // Empty when the title has no achievements recorded.
@@ -83,6 +101,8 @@ class GameDashboard : public wxWindow {
     // recorded, and every definition the profile lists.
     wxString avatar_awards;
     std::vector<AvatarAward> avatar_award_list;
+    // Every achievement the profile lists, empty before the title ran.
+    std::vector<Achievement> achievement_list;
     // The library's 64x64 title art, used when there is no cover.
     std::filesystem::path icon_path;
     // The library's record of the awards the game ships
@@ -96,6 +116,8 @@ class GameDashboard : public wxWindow {
   explicit GameDashboard(wxWindow* parent);
   ~GameDashboard() override;
 
+  void PaintSnapshot(wxDC& dc) override { Render(dc); }
+
   // Replaces the contents; keeps loaded covers for titles still present.
   void SetItems(std::vector<Item> items);
   size_t GetItemCount() const { return slots_.size(); }
@@ -106,6 +128,9 @@ class GameDashboard : public wxWindow {
   // Left or right: across the awards on a turned card that has them, as the
   // console's game details do, else to the next game.
   void Navigate(int delta);
+  // Up or down through the back of a turned card, |steps| lines at a time.
+  // False when no card is turned over.
+  bool ScrollDetails(int steps);
   // Turns the selected cover over, or back.
   void ToggleFlip();
   void SetFlipped(bool flipped);
@@ -116,8 +141,11 @@ class GameDashboard : public wxWindow {
 
   // Where box art downloaded for games without a cover file is kept, and
   // whether to download it on its own when a card comes into view.
+  // The same for what the marketplace catalog says about each game (genre,
+  // Kinect, publisher...), cached under |catalog_dir|.
   void SetCoverDownloads(const std::filesystem::path& cache_dir,
-                         bool automatic);
+                         bool automatic,
+                         const std::filesystem::path& catalog_dir = {});
   // Whether card |index| shows art that came, or could come, from the
   // network (it has no cover file of its own), and whether it has some yet.
   bool CanDownloadCover(int index, bool* has_download = nullptr) const;
@@ -139,6 +167,20 @@ class GameDashboard : public wxWindow {
                         const std::filesystem::path& art);
   // The library wrote the award record of a release: read it again.
   void AvatarAwardsRecorded(uint32_t title_id, uint32_t version);
+
+  // The library's categories, shown as a row of tabs in the top bar, and
+  // the one chosen. A click or Tab picks another (the list reports it back
+  // with SetCategories once it has changed what it shows).
+  void SetCategories(std::vector<wxString> labels, int selected);
+  void SetCategoryChangedCallback(std::function<void(int)> cb) {
+    category_changed_cb_ = std::move(cb);
+  }
+  // Asks the catalog about every title that has no answer yet, one at a
+  // time in the background; each answer is reported through the callback.
+  void PrefetchCatalog(const std::vector<uint32_t>& title_ids);
+  void SetCatalogFetchedCallback(std::function<void(uint32_t)> cb) {
+    catalog_fetched_cb_ = std::move(cb);
+  }
 
   void SetSelectionChangedCallback(std::function<void()> cb) {
     selection_changed_cb_ = std::move(cb);
@@ -205,6 +247,11 @@ class GameDashboard : public wxWindow {
     std::vector<std::vector<uint8_t>> award_assets;
     // The award list came from the library's record, not the profile.
     bool award_list_from_record = false;
+    // The achievement icons, by index in item.achievement_list: earned ones
+    // have the profile's image. Loaded with the details.
+    std::vector<wxBitmap> achievement_icons;
+    // The game's icon (the library's 64x64 title art).
+    wxBitmap title_icon;
   };
 
   // Card rectangle (unscaled) for the selected card, from the window size.
@@ -236,6 +283,9 @@ class GameDashboard : public wxWindow {
   // title.
   void FetchCover(uint32_t title_id, int choice);
   void OnCoverFetched(uint32_t title_id, bool saved);
+  // Asks the catalog about |title_id| once, in the background.
+  void FetchCatalog(uint32_t title_id);
+  void OnCatalogFetched(uint32_t title_id);
   wxBitmap MakeFallbackCover(const Slot& slot) const;
 
   void DrawBackground(wxGraphicsContext* gc, const wxSize& size) const;
@@ -253,6 +303,7 @@ class GameDashboard : public wxWindow {
   void StartAnimation();
   void OnTimer();
   void OnPaint(wxPaintEvent& event);
+  void Render(wxDC& dc);
   void OnMouse(wxMouseEvent& event);
   void OnKeyDown(wxKeyEvent& event);
 
@@ -297,6 +348,14 @@ class GameDashboard : public wxWindow {
   int hover_card_ = -1;
   // The award icons of the turned card and the award under the pointer.
   mutable std::vector<wxRect2DDouble> award_rects_;
+  // The scrolling part of the turned card: where it is on screen, how tall
+  // its contents are, and how far they are scrolled (eased towards the
+  // target).
+  wxRect2DDouble back_view_;
+  double back_content_h_ = 0;
+  double back_line_ = 1;
+  double back_scroll_ = 0;
+  double back_scroll_target_ = 0;
   int hover_award_ = -1;
   // The theme's wallpapers, and the same scaled to cover the window.
   std::vector<wxImage> wallpapers_;
@@ -344,14 +403,25 @@ class GameDashboard : public wxWindow {
   JobThread worker_;
   // Downloads covers, slow enough to keep apart from the decoding.
   JobThread fetcher_;
+  // Asks the catalog, apart from the covers: the whole library is asked
+  // once, and the covers in view mustn't wait behind it.
+  JobThread catalog_fetcher_;
   std::atomic<bool> fetch_cancel_ = false;
   std::filesystem::path cover_cache_;
   bool cover_auto_download_ = false;
   // Titles being downloaded, and which cover of the list each one shows.
   std::set<uint32_t> covers_fetching_;
+  std::filesystem::path catalog_cache_;
+  std::set<uint32_t> catalogs_fetching_;
   std::map<uint32_t, int> cover_choice_;
 
   std::function<void()> selection_changed_cb_;
+  std::function<void(int)> category_changed_cb_;
+  std::function<void(uint32_t)> catalog_fetched_cb_;
+  std::vector<wxString> categories_;
+  int category_ = 0;
+  // Where each tab was drawn, for clicks.
+  mutable std::vector<wxRect2DDouble> category_rects_;
   std::function<void(int)> activated_cb_;
   std::function<void(int)> context_menu_cb_;
   std::function<void()> avatar_clicked_cb_;

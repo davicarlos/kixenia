@@ -59,6 +59,9 @@ wxImage RenderConsoleAvatar(const ConsoleAvatarModel& model, int width,
                             const ConsoleAvatarCamera& camera,
                             double* ground_y, double* scale);
 
+// How tall the figure stands, soles to the top of the head, in metres.
+double ConsoleAvatarHeight(const ConsoleAvatarModel& model);
+
 // Draws the avatar fitted in |rect|, arms down in an idle loop driven by
 // |time| (seconds), turned by |yaw| radians, with |wave| in [0, 1] blending
 // in a wave of the right hand.

@@ -163,6 +163,9 @@ GameListPanel::GameListPanel(wxWindow* parent, EmulatorWindow* emulator_window)
     search_->SetFont(f);
   }
 
+  category_choice_ = new wxChoice(list_side_, wxID_ANY);
+  category_choice_->SetToolTip(
+      _("Show one category of the library (LB and RB on the controller)"));
   sort_choice_ = new wxChoice(list_side_, wxID_ANY);
   sort_choice_->Append(_("Last Played"));
   sort_choice_->Append(_("Title"));
@@ -225,6 +228,16 @@ GameListPanel::GameListPanel(wxWindow* parent, EmulatorWindow* emulator_window)
   dashboard_->SetContextMenuCallback(
       [this](int index) { OnItemContextMenu(index); });
   dashboard_->SetAvatarClickedCallback([this]() { OpenAvatarEditor(); });
+  dashboard_->SetCategoryChangedCallback(
+      [this](int index) { SelectCategory(size_t(index)); });
+  dashboard_->SetCatalogFetchedCallback([this](uint32_t title_id) {
+    catalog_.erase(title_id);
+    if (!category_timer_.IsRunning()) {
+      category_timer_.StartOnce(1000);
+    }
+  });
+  category_timer_.Bind(wxEVT_TIMER,
+                       [this](wxTimerEvent&) { RebuildCategories(); });
   dashboard_->SetAwardInstalledCallback(
       [this](const std::array<uint8_t, 16>& asset_id) {
         return IsAvatarItemInstalled(asset_id);
@@ -249,6 +262,9 @@ GameListPanel::GameListPanel(wxWindow* parent, EmulatorWindow* emulator_window)
   search_->Bind(wxEVT_TEXT, &GameListPanel::OnSearch, this);
   search_->Bind(wxEVT_SEARCH_CANCEL,
                 [this](wxCommandEvent&) { search_->Clear(); });
+  category_choice_->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) {
+    SelectCategory(size_t(std::max(0, category_choice_->GetSelection())));
+  });
   sort_choice_->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) {
     switch (sort_choice_->GetSelection()) {
       case 1:
@@ -292,6 +308,8 @@ GameListPanel::GameListPanel(wxWindow* parent, EmulatorWindow* emulator_window)
 
   auto* search_row = new wxBoxSizer(wxHORIZONTAL);
   search_row->Add(search_, wxSizerFlags(1).Expand());
+  search_row->Add(category_choice_,
+                  wxSizerFlags().CenterVertical().Border(wxLEFT, 4));
   search_row->Add(sort_choice_,
                   wxSizerFlags().CenterVertical().Border(wxLEFT, 4));
   search_row->Add(sort_dir_button_,
@@ -379,7 +397,18 @@ void GameListPanel::Reload() {
   // Per-profile timestamps are cheap; icons are PNG decodes and dominate the
   // load. Apply timestamps now, render the list, then trickle icons in.
   LoadTimestampsFromProfiles();
+  catalog_.clear();
+  RebuildCategories();
   Repopulate();
+  // Every title's genre, publisher and year, for the categories: asked once
+  // in the background, a title at a time.
+  {
+    std::vector<uint32_t> title_ids;
+    for (const auto& entry : entries_) {
+      title_ids.push_back(entry.title_id);
+    }
+    dashboard_->PrefetchCatalog(title_ids);
+  }
   UpdateSearchPlaceholder();
   RefreshConsoleAvatar();
   LoadDashboardTheme();
@@ -494,6 +523,31 @@ void GameListPanel::LoadTimestampsFromProfiles() {
         entry.achievements_unlocked = stats.achievements_unlocked;
         entry.gamerscore_total = stats.gamerscore_total;
         entry.gamerscore_earned = stats.gamerscore_earned;
+        entry.achievement_list.clear();
+        for (const auto& view :
+             profile->GetTitleAchievementList(entry.title_id)) {
+          ui::GameDashboard::Achievement achievement;
+          achievement.name =
+              wxString(xe::to_utf8(view.name).c_str(), wxConvUTF8);
+          achievement.text = wxString(
+              xe::to_utf8(view.earned ? view.desc : view.locked_desc).c_str(),
+              wxConvUTF8);
+          if (achievement.text.empty()) {
+            achievement.text =
+                wxString(xe::to_utf8(view.desc).c_str(), wxConvUTF8);
+          }
+          if (view.unlock_time) {
+            // FILETIME: 100 ns since 1601.
+            const time_t t = time_t(view.unlock_time / 10000000ull -
+                                    11644473600ull);
+            achievement.date = wxDateTime(t).Format("%d/%m/%Y");
+          }
+          achievement.gamerscore = view.gamerscore;
+          achievement.earned = view.earned;
+          achievement.secret = view.secret;
+          achievement.image = view.image;
+          entry.achievement_list.push_back(std::move(achievement));
+        }
       }
     }
   }
@@ -797,7 +851,7 @@ void GameListPanel::OnItemContextMenu(int index) {
                             : wxString::FromUTF8(display_name);
         wxString message = wxString::Format(
             _("Remove %s from the list?\n\nThis only removes it from the "
-              "list in Xenia; game files on disk are kept."),
+              "list in Kixenia; game files on disk are kept."),
             name);
         int reply =
             wxMessageBox(message, _("Remove from list"),
@@ -1028,10 +1082,15 @@ void GameListPanel::MoveSelection(Direction direction) {
         dashboard_->Navigate(1);
         break;
       case Direction::kUp:
-        dashboard_->SetFlipped(true);
+        if (!dashboard_->ScrollDetails(-2)) {
+          dashboard_->SetFlipped(true);
+        }
         break;
       case Direction::kDown:
-        dashboard_->SetFlipped(false);
+        // Reads down the back of a turned card; past that, turns it back.
+        if (!dashboard_->ScrollDetails(2)) {
+          dashboard_->SetFlipped(false);
+        }
         break;
     }
     return;
@@ -1085,6 +1144,175 @@ void GameListPanel::JumpSelection(int pages) {
   }
 }
 
+void GameListPanel::CycleCategory(int delta) {
+  if (categories_.size() < 2) {
+    return;
+  }
+  size_t current = 0;
+  for (size_t i = 0; i < categories_.size(); ++i) {
+    if (categories_[i].key == category_key_) {
+      current = i;
+      break;
+    }
+  }
+  const int count = int(categories_.size());
+  SelectCategory(size_t(((int(current) + delta) % count + count) % count));
+}
+
+std::filesystem::path GameListPanel::CatalogDir() const {
+  auto* emulator = emulator_window_ ? emulator_window_->emulator() : nullptr;
+  return emulator ? emulator->storage_root() / "kixenia" / "catalog"
+                  : std::filesystem::path();
+}
+
+const ui::CatalogInfo* GameListPanel::CatalogFor(uint32_t title_id) {
+  auto it = catalog_.find(title_id);
+  if (it == catalog_.end()) {
+    it = catalog_.emplace(title_id, ui::LoadCatalogInfo(CatalogDir(), title_id))
+             .first;
+  }
+  return it->second ? &*it->second : nullptr;
+}
+
+std::vector<std::string> GameListPanel::EntryCategories(const Entry& entry) {
+  std::vector<std::string> keys = {"all"};
+  // Collections the library and the profile make on their own.
+  constexpr time_t kRecent = 30 * 24 * 60 * 60;
+  if (entry.last_run_time > 0 &&
+      std::time(nullptr) - entry.last_run_time < kRecent) {
+    keys.push_back("recent");
+  }
+  if (entry.last_run_time == 0) {
+    keys.push_back("unplayed");
+  }
+  if (entry.achievements_total > 0 &&
+      entry.achievements_unlocked < entry.achievements_total) {
+    keys.push_back("pending");
+  }
+  const CompatState state = GetEntryCompatState(entry);
+  if (state == CompatState::kPlayable || state == CompatState::kGameplay) {
+    keys.push_back("playable");
+  }
+  // What the marketplace says: genres (Kinect and Homebrew among them),
+  // the decade and the publisher.
+  const ui::CatalogInfo* info = CatalogFor(entry.title_id);
+  if (info && !info->genres.empty()) {
+    for (const auto& genre : info->genres) {
+      keys.push_back("genre:" + genre);
+    }
+  } else {
+    keys.push_back("genre:");
+  }
+  if (info && info->year.size() == 4) {
+    keys.push_back("decade:" + info->year.substr(0, 3) + "0");
+  }
+  if (info && !info->publisher.empty()) {
+    keys.push_back("publisher:" + info->publisher);
+  }
+  return keys;
+}
+
+void GameListPanel::RebuildCategories() {
+  std::map<std::string, size_t> counts;
+  for (const auto& entry : entries_) {
+    for (const auto& key : EntryCategories(entry)) {
+      ++counts[key];
+    }
+  }
+  std::vector<Category> list;
+  auto add = [&](const std::string& key, const wxString& label) {
+    const auto it = counts.find(key);
+    const size_t count = it == counts.end() ? 0 : it->second;
+    if (count || key == "all") {
+      list.push_back({key, label, count});
+    }
+  };
+  // Prefixed keys with their count, most games first.
+  auto by_prefix = [&](const std::string& prefix, size_t at_least) {
+    std::vector<std::pair<size_t, std::string>> found;
+    for (const auto& [key, count] : counts) {
+      if (key.size() > prefix.size() && key.compare(0, prefix.size(), prefix) == 0 &&
+          count >= at_least) {
+        found.emplace_back(count, key.substr(prefix.size()));
+      }
+    }
+    std::stable_sort(found.begin(), found.end(),
+                     [](const auto& a, const auto& b) { return a.first > b.first; });
+    return found;
+  };
+  add("all", _("All"));
+  add("recent", _("Recent"));
+  add("unplayed", _("Never played"));
+  add("pending", _("Achievements to unlock"));
+  add("playable", _("Playable titles"));
+  for (const auto& [count, genre] : by_prefix("genre:", 1)) {
+    add("genre:" + genre, wxString::FromUTF8(ui::ShortGenre(genre)));
+  }
+  add("genre:", _("No category"));
+  {
+    auto decades = by_prefix("decade:", 1);
+    std::sort(decades.begin(), decades.end(),
+              [](const auto& a, const auto& b) { return a.second < b.second; });
+    for (const auto& [count, decade] : decades) {
+      add("decade:" + decade,
+          wxString::Format(_("Years %s"), wxString::FromUTF8(decade)));
+    }
+  }
+  // Only publishers with a few games: one tab per game says nothing.
+  for (const auto& [count, publisher] : by_prefix("publisher:", 3)) {
+    add("publisher:" + publisher,
+        wxString::Format(_("Publisher: %s"), wxString::FromUTF8(publisher)));
+  }
+
+  // A key that is gone (its last game left it) falls back to everything.
+  const bool members_may_change = category_key_ != "all";
+  size_t selected = 0;
+  bool found = false;
+  for (size_t i = 0; i < list.size(); ++i) {
+    if (list[i].key == category_key_) {
+      selected = i;
+      found = true;
+      break;
+    }
+  }
+  if (!found) {
+    category_key_ = "all";
+  }
+  categories_ = std::move(list);
+
+  std::vector<wxString> labels;
+  category_choice_->Freeze();
+  category_choice_->Clear();
+  for (const auto& category : categories_) {
+    labels.push_back(category.label);
+    category_choice_->Append(
+        wxString::Format("%s (%zu)", category.label, category.count));
+  }
+  category_choice_->SetSelection(int(selected));
+  category_choice_->Thaw();
+  dashboard_->SetCategories(labels, int(selected));
+  if (members_may_change && loaded_) {
+    Repopulate();
+  }
+}
+
+void GameListPanel::SelectCategory(size_t index) {
+  if (index >= categories_.size()) {
+    return;
+  }
+  if (categories_[index].key == category_key_) {
+    return;
+  }
+  category_key_ = categories_[index].key;
+  category_choice_->SetSelection(int(index));
+  std::vector<wxString> labels;
+  for (const auto& category : categories_) {
+    labels.push_back(category.label);
+  }
+  dashboard_->SetCategories(labels, int(index));
+  Repopulate();
+}
+
 void GameListPanel::SetDashboardMode(bool dashboard) {
   dashboard_mode_ = dashboard;
   view_button_->SetLabel(dashboard ? _("Grid") : _("Dashboard"));
@@ -1116,7 +1344,8 @@ void GameListPanel::PopulateDashboard() {
           emulator_window_ ? emulator_window_->emulator() : nullptr) {
     dashboard_->SetCoverDownloads(
         emulator->storage_root() / "kixenia" / "covers",
-        cvars::dashboard_download_covers);
+        cvars::dashboard_download_covers,
+        emulator->storage_root() / "kixenia" / "catalog");
   }
   std::vector<ui::GameDashboard::Item> items;
   items.reserve(visible_indices_.size());
@@ -1134,6 +1363,7 @@ void GameListPanel::PopulateDashboard() {
     const CompatState state = GetEntryCompatState(e);
     item.compat_label = CompatStateName(state);
     item.compat_colour = CompatColor(state);
+    item.compat_known = state != CompatState::kUnknown;
     if (e.last_run_time > 0) {
       item.last_played =
           wxDateTime(e.last_run_time).Format("%d/%m/%Y %H:%M");
@@ -1145,6 +1375,7 @@ void GameListPanel::PopulateDashboard() {
                            e.achievements_total, e.gamerscore_earned,
                            e.gamerscore_total);
     }
+    item.achievement_list = e.achievement_list;
     if (e.avatar_awards_possible > 0) {
       item.avatar_awards = wxString::Format(
           "%u / %u", e.avatar_awards_earned, e.avatar_awards_possible);
@@ -1770,6 +2001,12 @@ void GameListPanel::Repopulate() {
       std::string path_lower = ToLower(xe::path_to_utf8(e.path));
       if (title_lower.find(filter_lower_) == std::string::npos &&
           path_lower.find(filter_lower_) == std::string::npos) {
+        continue;
+      }
+    }
+    if (category_key_ != "all") {
+      const auto keys = EntryCategories(e);
+      if (std::find(keys.begin(), keys.end(), category_key_) == keys.end()) {
         continue;
       }
     }

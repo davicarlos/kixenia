@@ -25,6 +25,7 @@
 #include "xenia/base/logging.h"
 #include "xenia/ui/windowed_app.h"
 #include "xenia/ui/windowed_app_context_wx.h"
+#include "xenia/ui/window_snapshot_wx.h"
 
 #if XE_PLATFORM_WIN32
 DECLARE_bool(enable_console);
@@ -42,6 +43,15 @@ char** g_argv = nullptr;
 void SuppressMacAutoMenuItems();
 void ActivateMacApp();
 #endif
+
+int XeniaWxApp::FilterEvent(wxEvent& event) {
+  if (event.GetEventType() == wxEVT_KEY_DOWN &&
+      static_cast<wxKeyEvent&>(event).GetKeyCode() == WXK_F12 &&
+      HandleSnapshotKey()) {
+    return Event_Processed;
+  }
+  return Event_Skip;
+}
 
 bool XeniaWxApp::OnInit() {
   // Skip wxApp::OnInit() — its default implementation parses argv with a

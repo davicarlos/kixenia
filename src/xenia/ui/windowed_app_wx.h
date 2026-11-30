@@ -34,6 +34,8 @@ class XeniaWxApp : public wxApp {
  public:
   bool OnInit() override;
   int OnExit() override;
+  // F12 takes a snapshot of the interface while no game runs.
+  int FilterEvent(wxEvent& event) override;
   // Force LTR layout regardless of locale; RTL would propagate WS_EX_LAYOUTRTL
   // and reverse Latin text in wxDataView cells.
   wxLayoutDirection GetLayoutDirection() const override {

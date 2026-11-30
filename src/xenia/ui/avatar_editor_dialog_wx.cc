@@ -184,7 +184,7 @@ AvatarEditorDialog::AvatarEditorDialog(wxWindow* parent,
   eyes_ = MakeChoice(face_page, {_("Round"), _("Happy"), _("Sleepy")});
   brows_ =
       MakeChoice(face_page, {_("Soft"), _("Thick"), _("Arched"), _("Thin")});
-  nose_ = MakeChoice(face_page, {_("Button"), _("Round nose"), _("Long")});
+  nose_ = MakeChoice(face_page, {_("Button nose"), _("Round nose"), _("Long")});
   mouth_ = MakeChoice(face_page, {_("Smile"), _("Grin"), _("Neutral")});
   facial_hair_ = MakeChoice(
       face_page, {_("None"), _("Stubble"), _("Moustache"), _("Beard")});
