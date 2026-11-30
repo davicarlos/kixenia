@@ -21,6 +21,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -3281,6 +3282,8 @@ void EmulatorWindow::PollGamepads() {
   // Last-seen button mask per user, for rising-edge detection of the guide and
   // activate buttons (which must never repeat).
   std::array<uint16_t, XUserMaxUserCount> previous_buttons{};
+  // The right stick's last turn sent to the dashboard's avatar, per user.
+  std::array<float, XUserMaxUserCount> previous_turn{};
 
   // A held direction repeats like a key: one move, a pause, then a steady
   // stream, so crossing a long list doesn't mean tapping. Timed rather than
@@ -3363,6 +3366,28 @@ void EmulatorWindow::PollGamepads() {
             const int jump =
                 ((pressed & X_INPUT_GAMEPAD_RIGHT_SHOULDER) ? 1 : 0) -
                 ((pressed & X_INPUT_GAMEPAD_LEFT_SHOULDER) ? 1 : 0);
+            // The right stick sideways turns the dashboard's avatar, as in
+            // the console's avatar editor: past the dead zone, in steps of
+            // a twentieth so a still stick sends nothing.
+            {
+              constexpr int kDeadZone = 8689;  // XINPUT's right thumb's
+              const int x =
+                  controller_states[user_index].second.gamepad.thumb_rx;
+              float turn = 0.0f;
+              if (std::abs(x) > kDeadZone) {
+                turn = float(std::abs(x) - kDeadZone) / (32767 - kDeadZone);
+                turn = std::round(std::min(turn, 1.0f) * 20.0f) / 20.0f;
+                turn = x < 0 ? -turn : turn;
+              }
+              if (turn != previous_turn[user_index]) {
+                previous_turn[user_index] = turn;
+                app_context_.CallInUIThread([this, turn]() {
+                  if (game_list_panel_ && game_list_panel_->IsShownOnScreen()) {
+                    game_list_panel_->TurnAvatar(turn);
+                  }
+                });
+              }
+            }
             if (navigate || activate || flip || avatar || back || jump) {
               app_context_.CallInUIThread([this, navigate, activate, flip,
                                            avatar, back, jump]() {
@@ -3410,6 +3435,14 @@ void EmulatorWindow::PollGamepads() {
           previous_buttons[user_index] = buttons;
         } else {
           previous_buttons[user_index] = 0;
+          if (previous_turn[user_index] != 0.0f) {
+            previous_turn[user_index] = 0.0f;
+            app_context_.CallInUIThread([this]() {
+              if (game_list_panel_) {
+                game_list_panel_->TurnAvatar(0.0);
+              }
+            });
+          }
         }
       }
 

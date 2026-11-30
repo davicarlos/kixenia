@@ -953,6 +953,11 @@ wxRect GameDashboard::AvatarRect() const {
   return wxRect(int(size.x * 0.025), bottom - h, w, h);
 }
 
+void GameDashboard::SetAvatarTurn(double rate) {
+  turn_rate_ = std::clamp(rate, -1.0, 1.0);
+  StartAnimation();
+}
+
 void GameDashboard::StartAnimation() {
   last_tick_ = std::chrono::steady_clock::now();
   if (!timer_.IsRunning() || timer_.GetInterval() != 16) {
@@ -969,6 +974,25 @@ void GameDashboard::OnTimer() {
   // The avatar waves while the pointer is on it.
   const double wave_target = avatar_hover_ ? 1.0 : 0.0;
   wave_ += std::clamp(wave_target - wave_, -dt * 3.0, dt * 3.0);
+  // The stick turns the avatar about a turn and a half a second at full
+  // tilt. Let go for a few seconds, it turns back the short way to face the
+  // carousel, and its sway comes back.
+  constexpr double kPi = 3.14159265358979323846;
+  constexpr double kTurnBackAfter = 3.0;
+  if (turn_rate_ != 0.0) {
+    turn_yaw_ = std::remainder(turn_yaw_ + turn_rate_ * dt * 4.0, 2.0 * kPi);
+    turn_idle_ = 0.0;
+  } else {
+    turn_idle_ += dt;
+    if (turn_idle_ > kTurnBackAfter) {
+      turn_yaw_ *= std::exp(-dt * 2.0);
+      if (std::abs(turn_yaw_) < 0.001) {
+        turn_yaw_ = 0.0;
+      }
+    }
+  }
+  const double sway_target = turn_idle_ > kTurnBackAfter ? 1.0 : 0.0;
+  sway_ += std::clamp(sway_target - sway_, -dt * 1.5, dt * 1.5);
 
   if (!IsShownOnScreen()) {
     timer_.Start(250);
@@ -1715,9 +1739,13 @@ void GameDashboard::DrawPlayer(wxGraphicsContext* gc) const {
                   r.width * 0.5);
 
   // A gentle sway towards the carousel and back.
-  const double yaw = 0.45 + 0.35 * std::sin(clock_ * 0.6);
+  const double yaw =
+      0.45 + 0.35 * sway_ * std::sin(clock_ * 0.6) + turn_yaw_;
   const ConsoleAvatarModel* model =
       preview_avatar_ ? preview_avatar_.get() : console_avatar_.get();
+  // Where the name plate sits: over the head, which the console avatar's
+  // frame leaves well below the top of the corner.
+  double head_top = r.y;
   if (model) {
     // About 20 frames a second is enough for the idle motion, and keeps the
     // carousel smooth. An award being tried on plays its animation from the

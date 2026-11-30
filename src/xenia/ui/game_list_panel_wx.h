@@ -73,6 +73,10 @@ class GameListPanel : public wxPanel {
   void TurnBack();
   // Dashboard only: a page of games at a time (the pad's bumpers).
   void JumpSelection(int pages);
+  // The next (+1) or previous (-1) category of the library, wrapping.
+  void CycleCategory(int delta);
+  // Dashboard only: turns the avatar at |rate| (the right stick, -1 to 1).
+  void TurnAvatar(double rate);
   // Opens the avatar editor for the signed-in player (slot 0): the console
   // avatar's when the dashboard shows one, else the drawn figure's.
   void OpenAvatarEditor();

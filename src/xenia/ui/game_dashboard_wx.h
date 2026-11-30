@@ -155,6 +155,10 @@ class GameDashboard : public wxWindow {
     avatar_clicked_cb_ = std::move(cb);
   }
   bool HasConsoleAvatar() const { return bool(console_avatar_); }
+  // Turns the avatar at |rate| (-1 to 1, the right stick sideways), as the
+  // console's avatar editor does; 0 stops. Left alone a while, it comes back
+  // to face the carousel.
+  void SetAvatarTurn(double rate);
   // The console avatar wearing an award, for the preview shown while the
   // pointer is on the award: given the award and its STRB (from the game's
   // AvatarAwards, empty when not found). Sets |stand_in| when the profile's
@@ -284,6 +288,12 @@ class GameDashboard : public wxWindow {
   bool avatar_hover_ = false;
   // 0..1, eased towards 1 while the pointer is over the avatar.
   double wave_ = 0.0;
+  // The stick's turn: its rate, the angle it added, how long since it was
+  // last held, and how much of the idle sway shows (none while turned).
+  double turn_rate_ = 0.0;
+  double turn_yaw_ = 0.0;
+  double turn_idle_ = 10.0;
+  double sway_ = 1.0;
   int hover_card_ = -1;
   // The award icons of the turned card and the award under the pointer.
   mutable std::vector<wxRect2DDouble> award_rects_;

@@ -1071,6 +1071,12 @@ void GameListPanel::TurnBack() {
   }
 }
 
+void GameListPanel::TurnAvatar(double rate) {
+  if (dashboard_) {
+    dashboard_->SetAvatarTurn(rate);
+  }
+}
+
 void GameListPanel::JumpSelection(int pages) {
   if (dashboard_mode_ && !visible_indices_.empty()) {
     dashboard_->SetFocus();
