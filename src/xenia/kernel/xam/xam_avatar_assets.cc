@@ -599,6 +599,28 @@ struct Color {
   uint32_t id;
 };
 
+// The body shape a stock wearable names in its TOC entry (+0x9C, copied to
+// the catalog item's +0xC4 by 0x8197E3FC): a part with mask 0x01000000 whose
+// block 4 hides the body triangles the wearable covers (tops, bottoms,
+// gloves, wristwear). Tight clothes sit right on the body, which shows
+// through them where it isn't hidden.
+std::optional<std::array<uint8_t, 16>> LinkedBodyShape(const uint8_t* id) {
+  if ((id[6] & 0xF) != 0 || !LoadAssetPack()) {
+    return std::nullopt;
+  }
+  uint32_t index = xe::load_and_swap<uint16_t>(id + 4);
+  if (index >= asset_pack.entry_count) {
+    return std::nullopt;
+  }
+  const uint8_t* entry = PackEntry(index);
+  if (load_be32(entry) != load_be32(id) || IsNullId(entry + 0x9C)) {
+    return std::nullopt;
+  }
+  std::array<uint8_t, 16> link;
+  std::memcpy(link.data(), entry + 0x9C, 16);
+  return link;
+}
+
 // D3DCOLOR to the float4 vupkd3d and the 1/255 scale give.
 Color UnpackColor(uint32_t argb, uint32_t id) {
   return {{float((argb >> 16) & 0xFF) / 255.0f,
@@ -1383,6 +1405,12 @@ std::vector<QueuedPart> QueueParts(const uint8_t* manifest, uint16_t mask) {
     for (uint32_t c = 0; c < 3; ++c) {
       part.colors.push_back(
           UnpackColor(load_be32(manifest + offset + 0x14 + c * 4), 0x16 + c));
+    }
+    // The hair (mask exactly 0x4) takes its first color from the manifest's
+    // hair color, not its record (0x819689F4-0x81968A2C; 0x81968AD8 gets it
+    // from 0x8196C570 with index 1, manifest + 0xFC + 4 at 0x819690B4).
+    if (record_mask(offset) == 0x4) {
+      part.colors[0] = UnpackColor(ManifestColor(manifest, 1), 0x16);
     }
     part.colors.push_back(skin);
     parts.push_back(part);
@@ -2775,6 +2803,27 @@ X_HRESULT GetAssets(const uint8_t* manifest, uint16_t component_mask,
           XELOGI("Avatar: shape from {:016X} {}",
                  xe::load_and_swap<uint64_t>(&part.record[0]),
                  ok ? "applied" : "not applied");
+        }
+        // A wearable's body shape, once the body is built.
+        auto link = part.kind == 1 ? LinkedBodyShape(part.record.data())
+                                   : std::nullopt;
+        auto link_file = link ? FindAsset(link->data()) : std::nullopt;
+        std::vector<StrbBlockView> link_blocks;
+        if (link_file && ParseStrb(*link_file, &link_blocks)) {
+          bool link_any = false, link_ok = true;
+          for (const auto& block : link_blocks) {
+            if (block.type == kStrbBlockShape) {
+              link_any = true;
+              link_ok &= ApplyShape(block, component_tables, built,
+                                    TranslateVirtual(records));
+            }
+          }
+          if (link_any) {
+            XELOGI("Avatar: body shape {:016X} of {:016X} {}",
+                   xe::load_and_swap<uint64_t>(link->data()),
+                   xe::load_and_swap<uint64_t>(&part.record[0]),
+                   link_ok ? "applied" : "not applied");
+          }
         }
         continue;
       }
