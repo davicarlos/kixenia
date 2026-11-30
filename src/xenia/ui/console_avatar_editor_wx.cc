@@ -24,6 +24,7 @@
 #include <wx/sizer.h>
 #include <wx/stattext.h>
 #include <wx/stockitem.h>
+#include <wx/textdlg.h>
 #include <wx/timer.h>
 #include <wx/utils.h>
 
@@ -241,6 +242,7 @@ enum class ScreenType {
   kNewAvatar,
   kAwards,        // the avatar awards the profile can wear
   kCustomColour,  // hue, saturation and brightness of a colour of one's own
+  kOutfits,       // the outfits saved, and saving the one worn
 };
 enum class EntryType {
   kOpen,  // opens another screen
@@ -254,6 +256,8 @@ enum class EntryType {
   kVariant,  // a set of colours of the worn part
   kCandidate,
   kAward,  // an installed avatar award
+  kSaveOutfit,  // saves what the avatar wears as an outfit
+  kOutfit,      // a saved outfit (candidate: its manifest)
 };
 
 struct Entry {
@@ -296,7 +300,8 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
                             const std::filesystem::path& asset_pack,
                             uint32_t language,
                             std::vector<AvatarEditorAward> awards,
-                            std::function<bool(AvatarEditorPad*)> poll_pad)
+                            std::function<bool(AvatarEditorPad*)> poll_pad,
+                            AvatarEditorOutfits outfits)
       : wxWindow(dialog, wxID_ANY),
         dialog_(dialog),
         player_name_(player_name),
@@ -304,6 +309,7 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
         manifest_(manifest),
         asset_pack_(asset_pack),
         poll_pad_(std::move(poll_pad)),
+        outfits_(std::move(outfits)),
         timer_(this) {
     SetBackgroundStyle(wxBG_STYLE_PAINT);
     manifest_.resize(editing::kManifestSize);
@@ -569,6 +575,10 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
                    }),
          ItemsEntry(_("Props"), Kind::kProp),
          ItemsEntry(_("Outfits"), Kind::kCostume),
+         OpenEntry(_("My outfits"),
+                   outfits_.list ? std::function<void()>(
+                                       [this]() { PushOutfits(); })
+                                 : nullptr),
          OpenEntry(_("Avatar awards"),
                    WearableAwards() ? std::function<void()>([this]() {
                      PushAwards();
@@ -742,6 +752,158 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
     screen.camera = AwardCamera(screen.entries[screen.focus]);
     Push(std::move(screen));
   }
+  // What an outfit is: the worn parts and the defaults that come back under
+  // them (+0x160 to +0x380 of the manifest).
+  static constexpr uint32_t kOutfitStart = 0x160;
+  static constexpr uint32_t kOutfitEnd = 0x380;
+  static bool SameOutfit(const std::vector<uint8_t>& a,
+                         const std::vector<uint8_t>& b) {
+    return a.size() >= kOutfitEnd && b.size() >= kOutfitEnd &&
+           std::equal(a.begin() + kOutfitStart, a.begin() + kOutfitEnd,
+                      b.begin() + kOutfitStart);
+  }
+
+  // The profile's outfits made for this body, after "Save this outfit"
+  // (0x920BDCF0: up to 99, and not one already saved).
+  void PushOutfits(int focus = -1) {
+    saved_outfits_ = outfits_.list ? outfits_.list()
+                                   : std::vector<AvatarEditorOutfit>();
+    Screen screen;
+    screen.type = ScreenType::kOutfits;
+    screen.title = _("My outfits");
+    screen.camera = Camera{1.0, 0.5, 0.3};
+    screen.cols = 2;
+    screen.rows = 4;
+    Entry save;
+    save.type = EntryType::kSaveOutfit;
+    save.label = _("Save this outfit");
+    screen.entries.push_back(save);
+    for (size_t i = 0; i < saved_outfits_.size(); ++i) {
+      const auto& outfit = saved_outfits_[i];
+      if (outfit.manifest.size() != editing::kManifestSize ||
+          avatar::ManifestBodyType(outfit.manifest.data()) != BodyType()) {
+        continue;
+      }
+      Entry e;
+      e.type = EntryType::kOutfit;
+      e.label = outfit.name;
+      e.index = uint16_t(i);
+      e.candidate = outfit.manifest;
+      screen.entries.push_back(std::move(e));
+    }
+    screen.try_on = false;
+    if (focus >= 0) {
+      screen.focus = focus;
+    }
+    Push(std::move(screen));
+  }
+
+  // The default name of a new outfit: "Outfit" and one past the largest
+  // number the outfits' names end in (0x920BF270, 0x920BDDA0).
+  wxString NextOutfitName() const {
+    unsigned largest = 0;
+    for (const auto& outfit : saved_outfits_) {
+      const wxString& name = outfit.name;
+      size_t begin = name.length();
+      while (begin > 0 && wxIsdigit(name[begin - 1])) {
+        --begin;
+      }
+      unsigned long number = 0;
+      if (begin < name.length() && name.length() - begin <= 4 &&
+          name.Mid(begin).ToULong(&number)) {
+        largest = std::max(largest, unsigned(number));
+      }
+    }
+    return wxString::Format(_("Outfit %u"), largest + 1);
+  }
+
+  void SaveOutfit() {
+    for (const auto& outfit : saved_outfits_) {
+      if (SameOutfit(outfit.manifest, manifest_)) {
+        Ask(_("This outfit is already saved."), _("My outfits"), false);
+        return;
+      }
+    }
+    if (saved_outfits_.size() >= 99) {
+      Ask(_("Outfits storage is full. Delete an outfit to save this one."),
+          _("My outfits"), false);
+      return;
+    }
+    modal_ = true;
+    wxTextEntryDialog box(dialog_, _("Enter a name for your outfit."),
+                          _("Save this outfit"), NextOutfitName());
+    box.SetMaxLength(40);
+    const int answer = box.ShowModal();
+    modal_ = false;
+    pad_buttons_ = 0xFFFF;
+    nav_held_ = 0;
+    if (answer != wxID_OK) {
+      return;
+    }
+    wxString name = box.GetValue().Strip(wxString::both);
+    if (name.empty()) {
+      name = NextOutfitName();
+    }
+    if (!outfits_.save || !outfits_.save(name, manifest_)) {
+      Ask(_("Could not save the outfit."), _("My outfits"), false);
+      return;
+    }
+    stack_.pop_back();
+    PushOutfits(1);
+  }
+
+  // Wear the outfit, or delete it (DialogNatalDeleteApplyOutfit).
+  void ChooseOutfit(const Entry& e) {
+    wxDialog box(dialog_, wxID_ANY, e.label);
+    auto* sizer = new wxBoxSizer(wxVERTICAL);
+    auto* text = new wxStaticText(
+        &box, wxID_ANY, _("Do you want to wear this outfit, or delete it?"));
+    text->Wrap(box.FromDIP(420));
+    sizer->Add(text, 0, wxALL, box.FromDIP(16));
+    auto* row = new wxBoxSizer(wxHORIZONTAL);
+    row->AddStretchSpacer();
+    auto* wear = new wxButton(&box, wxID_YES, _("Wear") + " (A)");
+    auto* remove = new wxButton(&box, wxID_DELETE, _("Delete outfit"));
+    auto* cancel = new wxButton(
+        &box, wxID_CANCEL,
+        wxGetStockLabel(wxID_CANCEL, wxSTOCK_NOFLAGS) + " (B)");
+    row->Add(wear, 0, wxLEFT, box.FromDIP(8));
+    row->Add(remove, 0, wxLEFT, box.FromDIP(8));
+    row->Add(cancel, 0, wxLEFT, box.FromDIP(8));
+    sizer->Add(row, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM,
+               box.FromDIP(16));
+    box.SetSizerAndFit(sizer);
+    box.SetEscapeId(wxID_CANCEL);
+    box.Bind(wxEVT_BUTTON, [&box](wxCommandEvent& ev) {
+      if (box.IsModal()) {
+        box.EndModal(ev.GetId());
+      }
+    });
+    box.CentreOnParent();
+    wear->SetFocus();
+    const int answer = ShowWithPad(box, wxID_YES, wxID_CANCEL);
+    if (answer == wxID_YES) {
+      if (auto next = Applied(Top(), e)) {
+        Commit(std::move(*next));
+        UpdatePreview();
+        Refresh(false);
+      }
+      return;
+    }
+    if (answer != wxID_DELETE ||
+        !Ask(_("Are you sure you want to delete this outfit?"),
+             _("Delete outfit"), true)) {
+      return;
+    }
+    if (!outfits_.remove || !outfits_.remove(e.index)) {
+      Ask(_("Could not delete the outfit."), _("My outfits"), false);
+      return;
+    }
+    const int focus = Top().focus;
+    stack_.pop_back();
+    PushOutfits(focus);
+  }
+
   static Camera AwardCamera(const Entry& e) {
     const Camera camera = CameraFor(editing::KindOfId(e.id.data()));
     // Outfits and the like: the whole avatar.
@@ -845,6 +1007,8 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
         return !editing::HasEyeShadow(m);
       case EntryType::kAward:
         return editing::IsWearing(m, e.id.data());
+      case EntryType::kOutfit:
+        return SameOutfit(manifest_, e.candidate);
       case EntryType::kVariant: {
         const int part = editing::WornPart(m, screen.kind);
         return part >= 0 && editing::PartColors(m, part) == e.variant;
@@ -873,6 +1037,16 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
     if (e.type == EntryType::kNone) {
       return !worn || manifest_rules::IsNullId(worn);
     }
+    if (worn && kind == Kind::kHair) {
+      // Worn as its "(Hat)" cut under headwear.
+      for (const auto& entry : catalog_) {
+        if (entry.index == e.index &&
+            !manifest_rules::IsNullId(entry.link_id.data()) &&
+            editing::SameId(worn, entry.link_id.data())) {
+          return true;
+        }
+      }
+    }
     return worn && editing::SameId(worn, e.id.data());
   }
 
@@ -892,6 +1066,64 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
       }
     }
     return nullptr;
+  }
+
+  // Under headwear the hair is its "(Hat)" cut, which each hair names at +0x9C
+  // of its TOC entry (Peak -> Peak (Hat)): the full one would go through the
+  // hat. Without headwear the full cut comes back: the default hair when it
+  // is the one, else the first listed hair naming that cut. Headwear that
+  // brings its own hair (mask 0x44) leaves none to change.
+  void FitHairToHeadwear(uint8_t* m) const {
+    const int hair = editing::WornPart(m, Kind::kHair);
+    if (hair < 0) {
+      return;
+    }
+    bool hat = false;
+    const uint32_t count = manifest_rules::CountParts(m);
+    for (uint32_t i = 0; i < count; ++i) {
+      const uint32_t mask =
+          manifest_rules::Mask(editing::PartRecord(m, int(i)));
+      if ((mask & 0x40) && !(mask & 0x4)) {
+        hat = true;
+      }
+    }
+    uint8_t* worn = editing::PartRecord(m, hair);
+    std::array<uint8_t, 16> id;
+    if (hat) {
+      for (const auto& entry : catalog_) {
+        avatar::MakeStockId(id.data(), entry.mask, entry.index,
+                            entry.body_type);
+        if (editing::SameId(id.data(), worn)) {
+          if (!manifest_rules::IsNullId(entry.link_id.data())) {
+            std::memcpy(worn, entry.link_id.data(), 16);
+          }
+          return;
+        }
+      }
+      return;
+    }
+    const uint8_t* full = nullptr;
+    for (const auto& entry : catalog_) {
+      if (manifest_rules::IsNullId(entry.link_id.data()) ||
+          !editing::SameId(entry.link_id.data(), worn)) {
+        continue;
+      }
+      avatar::MakeStockId(id.data(), entry.mask, entry.index, entry.body_type);
+      // The default hair, when it is the full cut of this one.
+      for (uint32_t o = manifest_rules::kDefaultParts;
+           o < manifest_rules::kDefaultParts +
+                   4 * manifest_rules::kPartRecordSize;
+           o += manifest_rules::kPartRecordSize) {
+        if (editing::SameId(m + o, id.data())) {
+          std::memcpy(worn, id.data(), 16);
+          return;
+        }
+      }
+      if (!full && (entry.listing & 1)) {
+        std::memcpy(worn, id.data(), 16);
+        full = worn;
+      }
+    }
   }
 
   // The working avatar with |e| applied; none when it can't be (no room).
@@ -939,6 +1171,9 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
       }
       case EntryType::kColour: {
         editing::SetColor(m, uint32_t(screen.colour), e.colour);
+        if (screen.colour == int(editing::kHairColor)) {
+          editing::SetHairPartColor(m, e.colour);
+        }
         // Picking a shade of eye shadow puts it on.
         if (screen.colour == int(editing::kEyeShadowColor) &&
             !editing::HasEyeShadow(m)) {
@@ -961,6 +1196,14 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
       }
       case EntryType::kCandidate:
         return e.candidate;
+      case EntryType::kOutfit:
+        // What the outfit wears, on this avatar.
+        if (e.candidate.size() < kOutfitEnd) {
+          return std::nullopt;
+        }
+        std::copy(e.candidate.begin() + kOutfitStart,
+                  e.candidate.begin() + kOutfitEnd, next.begin() + kOutfitStart);
+        break;
       case EntryType::kAward:
         if (editing::WearItem(m, e.id.data(), BodyType()) !=
             editing::WearItemResult::kWorn) {
@@ -970,6 +1213,7 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
       default:
         return std::nullopt;
     }
+    FitHairToHeadwear(m);
     return next;
   }
 
@@ -1157,6 +1401,12 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
         return;
       case EntryType::kOtherColour:
         PushCustomColour();
+        return;
+      case EntryType::kSaveOutfit:
+        SaveOutfit();
+        return;
+      case EntryType::kOutfit:
+        ChooseOutfit(e);
         return;
       case EntryType::kCandidate:
         Commit(e.candidate);
@@ -1554,6 +1804,7 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
     const Screen& screen = Top();
     if (screen.type != ScreenType::kItems &&
         screen.type != ScreenType::kAwards &&
+        screen.type != ScreenType::kOutfits &&
         screen.type != ScreenType::kNewAvatar) {
       return;
     }
@@ -1840,6 +2091,7 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
     // its tile.
     if (screen.type == ScreenType::kItems ||
         screen.type == ScreenType::kAwards ||
+        screen.type == ScreenType::kOutfits ||
         screen.type == ScreenType::kNewAvatar) {
       const wxSize thumb = ThumbSize();
       auto found = thumbs_.find(index);
@@ -2050,6 +2302,8 @@ class ConsoleAvatarEditorCanvas : public wxWindow {
   std::vector<wxRect> legend_rects_;
   std::vector<AvatarEditorAward> awards_;
   std::function<bool(AvatarEditorPad*)> poll_pad_;
+  AvatarEditorOutfits outfits_;
+  std::vector<AvatarEditorOutfit> saved_outfits_;
   wxTimer timer_;
   ConsoleAvatarCamera camera_;
   double yaw_ = 0.3;
@@ -2071,7 +2325,8 @@ ConsoleAvatarEditorDialog::ConsoleAvatarEditorDialog(
     const std::vector<uint8_t>& manifest,
     const std::filesystem::path& asset_pack, uint32_t language,
     std::vector<AvatarEditorAward> awards,
-    std::function<bool(AvatarEditorPad*)> poll_pad)
+    std::function<bool(AvatarEditorPad*)> poll_pad,
+    AvatarEditorOutfits outfits)
     : wxDialog(parent, wxID_ANY,
                player_name.empty()
                    ? _("Avatar editor")
@@ -2081,7 +2336,8 @@ ConsoleAvatarEditorDialog::ConsoleAvatarEditorDialog(
   canvas_ = new ConsoleAvatarEditorCanvas(this, player_name, manifest,
                                           asset_pack, language,
                                           std::move(awards),
-                                          std::move(poll_pad));
+                                          std::move(poll_pad),
+                                          std::move(outfits));
   auto* box = new wxBoxSizer(wxVERTICAL);
   box->Add(canvas_, wxSizerFlags(1).Expand());
   SetSizer(box);

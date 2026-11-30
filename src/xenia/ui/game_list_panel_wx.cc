@@ -48,6 +48,7 @@
 #include "xenia/emulator.h"
 #include "xenia/hid/input_system.h"
 #include "xenia/kernel/kernel_state.h"
+#include "xenia/kernel/xam/avatar_outfits.h"
 #include "xenia/kernel/xam/profile_manager.h"
 #include "xenia/kernel/xam/user_tracker.h"
 #include "xenia/kernel/xam/user_profile.h"
@@ -1653,10 +1654,36 @@ void GameListPanel::OpenConsoleAvatarEditor() {
       }
     }
   }
+  // The profile's outfits, kept as the console's editor keeps them: saved
+  // games of AvatarEditor.xex, which sees the same ones.
+  ui::AvatarEditorOutfits outfits;
+  if (auto* content = kernel_state->content_manager()) {
+    namespace avatar_outfits = kernel::xam::avatar_outfits;
+    auto listed = std::make_shared<std::vector<avatar_outfits::Outfit>>();
+    outfits.list = [content, xuid, listed]() {
+      *listed = avatar_outfits::List(content, xuid);
+      std::vector<ui::AvatarEditorOutfit> result;
+      for (const auto& outfit : *listed) {
+        result.push_back(
+            {wxString::FromUTF8(xe::to_utf8(outfit.name).c_str()),
+             outfit.manifest});
+      }
+      return result;
+    };
+    outfits.save = [content, xuid](const wxString& name,
+                                   const std::vector<uint8_t>& manifest) {
+      return avatar_outfits::Save(content, xuid,
+                                  xe::to_utf16(name.utf8_string()), manifest);
+    };
+    outfits.remove = [content, xuid, listed](size_t index) {
+      return index < listed->size() &&
+             avatar_outfits::Delete(content, xuid, (*listed)[index].data);
+    };
+  }
   ui::ConsoleAvatarEditorDialog dialog(
       top, wxString::FromUTF8(profile->name()), manifest,
       FindAvatarAssetPack(), profile->GetLanguage(), std::move(awards),
-      poll_pad);
+      poll_pad, std::move(outfits));
   if (dialog.ShowModal() != wxID_OK) {
     return;
   }

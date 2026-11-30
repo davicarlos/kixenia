@@ -44,6 +44,23 @@ struct AvatarEditorAward {
   bool installed = false;  // its item is on the console: it can be drawn
 };
 
+// A saved outfit: a whole avatar manifest under a name, as the console's
+// editor keeps them (kernel/xam/avatar_outfits.h).
+struct AvatarEditorOutfit {
+  wxString name;
+  std::vector<uint8_t> manifest;
+};
+
+// Where the editor keeps the profile's outfits; without |list| it offers
+// none. |remove| takes an index into what |list| returned last.
+struct AvatarEditorOutfits {
+  std::function<std::vector<AvatarEditorOutfit>()> list;
+  std::function<bool(const wxString& name,
+                     const std::vector<uint8_t>& manifest)>
+      save;
+  std::function<bool(size_t index)> remove;
+};
+
 // Edits a profile's console avatar (its 1000-byte manifest) with the flow of
 // the console's avatar editor: a main menu (features, style, a new avatar,
 // save and exit), its submenus, pages of parts and colours that the avatar
@@ -62,7 +79,8 @@ class ConsoleAvatarEditorDialog : public wxDialog {
                             const std::filesystem::path& asset_pack,
                             uint32_t language,
                             std::vector<AvatarEditorAward> awards,
-                            std::function<bool(AvatarEditorPad*)> poll_pad);
+                            std::function<bool(AvatarEditorPad*)> poll_pad,
+                            AvatarEditorOutfits outfits = {});
   ~ConsoleAvatarEditorDialog() override;
 
   const std::vector<uint8_t>& manifest() const;
