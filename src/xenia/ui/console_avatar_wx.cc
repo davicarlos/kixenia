@@ -145,22 +145,43 @@ struct Texture {
   int w = 0, h = 0;
   std::vector<uint8_t> rgba;
 
-  // Bilinear, wrapping.
-  Rgba Sample(float u, float v) const {
-    if (rgba.empty()) {
+  // Bilinear. Wrapping, or with a transparent border: outside [0, 1] there
+  // is nothing, as for the face's features, whose texture covers only the
+  // part of the head around them and would otherwise repeat over the rest.
+  Rgba Sample(float u, float v, bool border = false) const {
+    if (rgba.empty() || !std::isfinite(u) || !std::isfinite(v)) {
       return {};
     }
-    const float fx = (u - std::floor(u)) * w - 0.5f;
-    const float fy = (v - std::floor(v)) * h - 0.5f;
+    if (!border) {
+      u -= std::floor(u);
+      v -= std::floor(v);
+    }
+    const float fx = u * w - 0.5f;
+    const float fy = v * h - 0.5f;
+    if (fx < -1 || fy < -1 || fx > w || fy > h) {
+      return {};
+    }
     const int x0 = int(std::floor(fx)), y0 = int(std::floor(fy));
     const float tx = fx - x0, ty = fy - y0;
-    auto at = [this](int x, int y) {
-      x = ((x % w) + w) % w;
-      y = ((y % h) + h) % h;
+    // Past the edge, the edge's colour with no alpha: the colour of a
+    // feature fades out there without darkening.
+    auto at = [this, border](int x, int y, float* alpha) -> const uint8_t* {
+      if (border) {
+        if (x < 0 || y < 0 || x >= w || y >= h) {
+          *alpha = 0;
+        }
+        x = std::clamp(x, 0, w - 1);
+        y = std::clamp(y, 0, h - 1);
+      } else {
+        x = ((x % w) + w) % w;
+        y = ((y % h) + h) % h;
+      }
       return &rgba[(size_t(y) * w + x) * 4];
     };
-    const uint8_t* p[4] = {at(x0, y0), at(x0 + 1, y0), at(x0, y0 + 1),
-                           at(x0 + 1, y0 + 1)};
+    float alpha[4] = {1, 1, 1, 1};
+    const uint8_t* p[4] = {at(x0, y0, &alpha[0]), at(x0 + 1, y0, &alpha[1]),
+                           at(x0, y0 + 1, &alpha[2]),
+                           at(x0 + 1, y0 + 1, &alpha[3])};
     const float wgt[4] = {(1 - tx) * (1 - ty), tx * (1 - ty), (1 - tx) * ty,
                           tx * ty};
     Rgba out;
@@ -168,7 +189,7 @@ struct Texture {
       out.r += p[i][0] * wgt[i];
       out.g += p[i][1] * wgt[i];
       out.b += p[i][2] * wgt[i];
-      out.a += p[i][3] * wgt[i];
+      out.a += p[i][3] * wgt[i] * alpha[i];
     }
     constexpr float k = 1.0f / 255.0f;
     return {out.r * k, out.g * k, out.b * k, out.a * k};
@@ -180,6 +201,7 @@ struct Texture {
 struct Binding {
   const Texture* texture = nullptr;
   int uv = 0;
+  bool border = false;  // see Texture::Sample
   bool valid() const { return texture && !texture->rgba.empty(); }
 };
 
@@ -207,7 +229,9 @@ struct Material {
   Binding diffuse, mask, decal;
   Rgb colours[3];
   // Head.
-  Binding layers[std::size(kHeadLayers)];
+  // A layer of two subsets (the eyes, the eyebrows) reads its texture
+  // twice, once through each subset's coordinates: one feature each side.
+  Binding layers[std::size(kHeadLayers)][2];
   Rgb layer_colours[std::size(kHeadLayers)];
   Rgb layer_colour_g;  // the base layer's green: colour 8
   Rgb skin;
@@ -305,11 +329,22 @@ Material BuildMaterial(const HostAvatarMesh& mesh,
   }
   if (mat.head) {
     for (size_t i = 0; i < std::size(kHeadLayers); ++i) {
+      size_t n = 0;
       for (uint32_t id : kHeadLayers[i].subset_ids) {
-        if (id && bindings.count(id)) {
-          mat.layers[i] = binding(id);
-          break;
+        if (!id || !bindings.count(id)) {
+          continue;
         }
+        Binding b = binding(id);
+        // The same texture through the same coordinates twice would only
+        // darken its edges.
+        if (n && b.texture == mat.layers[i][0].texture &&
+            b.uv == mat.layers[i][0].uv) {
+          continue;
+        }
+        // The features (the mouth, the eyes, the eyebrows, facial hair)
+        // cover only their part of the head; the skin's layers all of it.
+        b.border = kHeadLayers[i].kind == LayerKind::kTinted;
+        mat.layers[i][n++] = b;
       }
       mat.layer_colours[i] = colour(kHeadLayers[i].colour_id);
     }
@@ -327,7 +362,7 @@ Material BuildMaterial(const HostAvatarMesh& mesh,
 
 Rgb Albedo(const Material& mat, const float* uv) {
   auto sample = [uv](const Binding& b) {
-    return b.texture->Sample(uv[b.uv * 2], uv[b.uv * 2 + 1]);
+    return b.texture->Sample(uv[b.uv * 2], uv[b.uv * 2 + 1], b.border);
   };
   if (!mat.head) {
     Rgb colour{0.8f, 0.8f, 0.8f};
@@ -349,25 +384,27 @@ Rgb Albedo(const Material& mat, const float* uv) {
   }
   Rgb colour = mat.skin;
   for (size_t i = 0; i < std::size(kHeadLayers); ++i) {
-    if (!mat.layers[i].valid()) {
-      continue;
+    for (const Binding& layer : mat.layers[i]) {
+      if (!layer.valid()) {
+        continue;
+      }
+      const Rgba t = sample(layer);
+      Rgb target;
+      switch (kHeadLayers[i].kind) {
+        case LayerKind::kBase:
+          target = mat.layer_colours[i] * t.r + mat.layer_colour_g * t.g +
+                   mat.skin * t.b;
+          break;
+        case LayerKind::kRedOnly:
+          target = mat.layer_colours[i] * t.r;
+          break;
+        default:
+          target = mat.layer_colours[i] * t.r + Rgb{t.g, t.g, t.g} +
+                   mat.skin * t.b;
+          break;
+      }
+      colour = Lerp(colour, target, t.a);
     }
-    const Rgba t = sample(mat.layers[i]);
-    Rgb target;
-    switch (kHeadLayers[i].kind) {
-      case LayerKind::kBase:
-        target = mat.layer_colours[i] * t.r + mat.layer_colour_g * t.g +
-                 mat.skin * t.b;
-        break;
-      case LayerKind::kRedOnly:
-        target = mat.layer_colours[i] * t.r;
-        break;
-      default:
-        target = mat.layer_colours[i] * t.r + Rgb{t.g, t.g, t.g} +
-                 mat.skin * t.b;
-        break;
-    }
-    colour = Lerp(colour, target, t.a);
   }
   return colour;
 }
