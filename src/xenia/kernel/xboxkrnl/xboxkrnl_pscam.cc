@@ -594,11 +594,11 @@ class CameraService {
             camera->CopyDepthFrame(depth_sequence, packed_depth)) {
       depth_sequence = sequence;
     }
-    // The preview shows Bayer frames; in another color mode it has none.
-    if (camera->color_mode() == kernel::util::kKinectColorModeBayer) {
-      if (uint32_t sequence = camera->CopyColorFrame(color_sequence, bayer)) {
-        color_sequence = sequence;
-      }
+    // The color frame as the camera streams it: 8-bit Bayer, or 16-bit UYVY
+    // in color mode 3 (4D5308ED asks for that); the Tuner tells them apart
+    // by size. None while color is stopped.
+    if (uint32_t sequence = camera->CopyColorFrame(color_sequence, bayer)) {
+      color_sequence = sequence;
     }
     return true;
   }

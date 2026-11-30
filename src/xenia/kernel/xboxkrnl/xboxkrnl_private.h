@@ -35,7 +35,9 @@ xe::cpu::Export* RegisterExport_xboxkrnl(xe::cpu::Export* export_entry);
 void ShutdownCameraService();
 void OpenCameraService();
 // For the Kinect Tuner: the camera's newest frames, if newer than the
-// sequence numbers given, which are updated. False without a camera.
+// sequence numbers given, which are updated. The color frame is 640x480 Bayer
+// (a byte a pixel) or UYVY (two), whichever the title streams. False without
+// a camera.
 bool CopyKinectCameraPreview(uint32_t& depth_sequence,
                              std::vector<uint8_t>& packed_depth,
                              uint32_t& color_sequence,

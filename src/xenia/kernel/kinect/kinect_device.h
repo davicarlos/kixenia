@@ -11,6 +11,7 @@
 #define XENIA_KERNEL_KINECT_KINECT_DEVICE_H_
 
 #include <atomic>
+#include <chrono>
 #include <condition_variable>
 #include <cstdint>
 #include <functional>
@@ -71,6 +72,10 @@ class KinectDevice {
   // one, else model 1473's through the audio device.
   bool SetTiltAngle(int32_t degrees);
   bool StopTilt();
+  // The newest reading, at once: a control transfer to the motor takes tens
+  // of milliseconds, and titles ask every frame from a guest CPU that their
+  // audio mixer shares (4D53090F). A host thread keeps it current while it is
+  // being asked for; only the first call waits for the device.
   bool ReadMotorState(hid::kinect::UsbAudio::State& state);
   bool SetLed(hid::kinect::UsbAudio::Led led);
 
@@ -129,6 +134,19 @@ class KinectDevice {
   // first camera frame and after the microphones start.
   std::atomic<bool> led_resend_pending_ = false;
   std::atomic<bool> watching_ = false;
+
+  // Reads the motor from the device itself.
+  bool ReadMotorStateNow(hid::kinect::UsbAudio::State& state);
+  void PollMotor();
+  void StopMotorPoller();
+  std::mutex motor_mutex_;
+  std::condition_variable motor_wake_;
+  hid::kinect::UsbAudio::State motor_state_ = {};
+  bool motor_state_valid_ = false;
+  std::chrono::steady_clock::time_point motor_read_time_;
+  std::chrono::steady_clock::time_point motor_wanted_time_;
+  bool motor_poller_stop_ = false;
+  std::thread motor_poller_;
 };
 
 }  // namespace kinect

@@ -306,6 +306,7 @@ KinectDevice::~KinectDevice() {
   // Counted from before it leaves the list, so that a termination signal in
   // between waits for it to be put away.
   ++g_powering_down;
+  StopMotorPoller();
   UnregisterDevice(this);
   // Put away before the watcher is joined: a reconnect in progress then
   // stops at its next step rather than opening the sensor again first.
@@ -533,7 +534,87 @@ bool KinectDevice::StopTilt() {
   return audio_ && audio_->StopMovement();
 }
 
+namespace {
+// The firmware's recent-event bit, set until a read hands it out once.
+constexpr uint8_t kMotorEventBit = 0x4;
+// How old a reading may be before a caller waits for a new one, and how often
+// the poller reads while titles keep asking.
+constexpr auto kMotorStateMaxAge = std::chrono::milliseconds(500);
+constexpr auto kMotorPollInterval = std::chrono::milliseconds(33);
+// The poller rests once nobody asked for this long.
+constexpr auto kMotorPollIdle = std::chrono::seconds(2);
+}  // namespace
+
 bool KinectDevice::ReadMotorState(hid::kinect::UsbAudio::State& state) {
+  const auto now = std::chrono::steady_clock::now();
+  {
+    std::lock_guard<std::mutex> lock(motor_mutex_);
+    motor_wanted_time_ = now;
+    if (motor_state_valid_ && now - motor_read_time_ < kMotorStateMaxAge) {
+      state = motor_state_;
+      motor_state_.flags &= ~kMotorEventBit;
+      motor_wake_.notify_one();
+      return true;
+    }
+  }
+  hid::kinect::UsbAudio::State fresh;
+  if (!ReadMotorStateNow(fresh)) {
+    return false;
+  }
+  std::lock_guard<std::mutex> lock(motor_mutex_);
+  // An event the poller kept and this caller hasn't been given yet.
+  if (motor_state_valid_) {
+    fresh.flags |= motor_state_.flags & kMotorEventBit;
+  }
+  state = fresh;
+  fresh.flags &= ~kMotorEventBit;
+  motor_state_ = fresh;
+  motor_state_valid_ = true;
+  motor_read_time_ = std::chrono::steady_clock::now();
+  if (!motor_poller_.joinable() && !motor_poller_stop_) {
+    motor_poller_ = std::thread([this]() { PollMotor(); });
+  }
+  motor_wake_.notify_one();
+  return true;
+}
+
+void KinectDevice::PollMotor() {
+  std::unique_lock<std::mutex> lock(motor_mutex_);
+  while (!motor_poller_stop_) {
+    if (std::chrono::steady_clock::now() - motor_wanted_time_ >
+        kMotorPollIdle) {
+      // Resting: the next ReadMotorState wakes it.
+      motor_wake_.wait(lock);
+      continue;
+    }
+    lock.unlock();
+    hid::kinect::UsbAudio::State fresh;
+    const bool ok = ReadMotorStateNow(fresh);
+    lock.lock();
+    if (ok) {
+      // Keep an event nobody has been given yet.
+      fresh.flags |= motor_state_.flags & kMotorEventBit;
+      motor_state_ = fresh;
+      motor_state_valid_ = true;
+      motor_read_time_ = std::chrono::steady_clock::now();
+    }
+    motor_wake_.wait_for(lock, kMotorPollInterval,
+                         [this]() { return motor_poller_stop_; });
+  }
+}
+
+void KinectDevice::StopMotorPoller() {
+  {
+    std::lock_guard<std::mutex> lock(motor_mutex_);
+    motor_poller_stop_ = true;
+  }
+  motor_wake_.notify_all();
+  if (motor_poller_.joinable()) {
+    motor_poller_.join();
+  }
+}
+
+bool KinectDevice::ReadMotorStateNow(hid::kinect::UsbAudio::State& state) {
   std::lock_guard<std::mutex> lock(audio_mutex_);
   if (powered_down_.entered()) {
     return false;
