@@ -12,6 +12,7 @@
 
 #include <map>
 #include <string>
+#include <vector>
 
 #include <wx/dialog.h>
 
@@ -61,6 +62,8 @@ class QuickSettingsDialog : public wxDialog {
   wxRadioButton* refresh_uncapped_ = nullptr;
   wxRadioButton* refresh_50hz_ = nullptr;
   wxRadioButton* refresh_60hz_ = nullptr;
+  // ui_locale codes by the language dropdown's index; "" is the system's.
+  std::vector<std::string> ui_locale_codes_;
 };
 
 }  // namespace app

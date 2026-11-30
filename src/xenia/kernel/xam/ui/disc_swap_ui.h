@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 
+#include "xenia/base/i18n.h"
 #include "xenia/kernel/xam/xam_ui.h"
 
 namespace xe {
@@ -39,7 +40,8 @@ class DiscSwapUI final : public XamGamepadDialog {
   DiscSwapUI(xe::ui::ImGuiDrawer* imgui_drawer,
              xe::hid::InputSystem* input_system, const std::string& message,
              const std::vector<DiscInfo>& discs, bool show_error,
-             std::string title = "Select Disc", std::string list_prompt = {},
+             std::string title = XE_TR("Select Disc"),
+             std::string list_prompt = {},
              bool allow_browse = true);
 
   DiscSwapResult result() const { return result_; }

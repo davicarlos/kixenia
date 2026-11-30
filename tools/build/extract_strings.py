@@ -3,7 +3,8 @@
 
 Usage: extract_strings.py <output.pot> <source-file-or-glob> [...]
 
-Recognises calls of the form _("...") and wxTRANSLATE("..."), including
+Recognises calls of the form _("..."), wxTRANSLATE("..."), XE_TR("...") and
+XE_TR_NOOP("...") (src/xenia/base/i18n.h), including
 multi-segment string-literal concatenation (e.g. _("foo " "bar")). Skips
 content inside line/block comments and inside other string literals.
 
@@ -17,7 +18,7 @@ import re
 import sys
 
 
-_KEYWORDS = ("_", "wxTRANSLATE", "wxPLURAL")
+_KEYWORDS = ("_", "wxTRANSLATE", "wxPLURAL", "XE_TR", "XE_TR_NOOP")
 
 # A "string literal token" — handles common escapes and adjacent concatenation.
 _STR = re.compile(r'"((?:\\.|[^"\\])*)"', re.DOTALL)

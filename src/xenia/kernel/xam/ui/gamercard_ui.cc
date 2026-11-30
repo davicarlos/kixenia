@@ -8,6 +8,7 @@
  */
 
 #include "xenia/kernel/xam/ui/gamercard_ui.h"
+#include "xenia/base/i18n.h"
 #include "xenia/base/png_utils.h"
 #include "xenia/ui/file_picker.h"
 
@@ -20,169 +21,236 @@ constexpr float leftSideTextObjectAlignment = 100.f;
 constexpr float rightSideTextObjectAlignment = 140.f;
 // Because all these ENUM->NAME conversions will be used only here there is no
 // reason to store them somewhere globally available.
-static constexpr const char* XLanguageName[] = {nullptr,
-                                                "English",
-                                                "Japanese",
-                                                "German",
-                                                "French",
-                                                "Spanish",
-                                                "Italian",
-                                                "Korean",
-                                                "Traditional Chinese",
-                                                "Portuguese",
-                                                "Simplified Chinese",
-                                                "Polish",
-                                                "Russian"};
+// Names are marked for the catalog here and translated when drawn.
+static constexpr const char* XLanguageName[] = {
+    nullptr,
+    XE_TR_NOOP("English"),
+    XE_TR_NOOP("Japanese"),
+    XE_TR_NOOP("German"),
+    XE_TR_NOOP("French"),
+    XE_TR_NOOP("Spanish"),
+    XE_TR_NOOP("Italian"),
+    XE_TR_NOOP("Korean"),
+    XE_TR_NOOP("Traditional Chinese"),
+    XE_TR_NOOP("Portuguese"),
+    XE_TR_NOOP("Simplified Chinese"),
+    XE_TR_NOOP("Polish"),
+    XE_TR_NOOP("Russian")};
 
-static constexpr const char* XOnlineCountry[] = {nullptr,
-                                                 "United Arab Emirates",
-                                                 "Albania",
-                                                 "Armenia",
-                                                 "Argentina",
-                                                 "Austria",
-                                                 "Australia",
-                                                 "Azerbaijan",
-                                                 "Belgium",
-                                                 "Bulgaria",
-                                                 "Bahrain",
-                                                 "Brunei Darussalam",
-                                                 "Bolivia",
-                                                 "Brazil",
-                                                 "Belarus",
-                                                 "Belize",
-                                                 "Canada",
-                                                 nullptr,
-                                                 "Switzerland",
-                                                 "Chile",
-                                                 "China",
-                                                 "Colombia",
-                                                 "Costa Rica",
-                                                 "Czech Republic",
-                                                 "Germany",
-                                                 "Denmark",
-                                                 "Dominican Republic",
-                                                 "Algeria",
-                                                 "Ecuador",
-                                                 "Estonia",
-                                                 "Egypt",
-                                                 "Spain",
-                                                 "Finland",
-                                                 "Faroe Islands",
-                                                 "France",
-                                                 "Great Britain",
-                                                 "Georgia",
-                                                 "Greece",
-                                                 "Guatemala",
-                                                 "Hong Kong",
-                                                 "Honduras",
-                                                 "Croatia",
-                                                 "Hungary",
-                                                 "Indonesia",
-                                                 "Ireland",
-                                                 "Israel",
-                                                 "India",
-                                                 "Iraq",
-                                                 "Iran",
-                                                 "Iceland",
-                                                 "Italy",
-                                                 "Jamaica",
-                                                 "Jordan",
-                                                 "Japan",
-                                                 "Kenya",
-                                                 "Kyrgyzstan",
-                                                 "Korea",
-                                                 "Kuwait",
-                                                 "Kazakhstan",
-                                                 "Lebanon",
-                                                 "Liechtenstein",
-                                                 "Lithuania",
-                                                 "Luxembourg",
-                                                 "Latvia",
-                                                 "Libya",
-                                                 "Morocco",
-                                                 "Monaco",
-                                                 "Macedonia",
-                                                 "Mongolia",
-                                                 "Macau",
-                                                 "Maldives",
-                                                 "Mexico",
-                                                 "Malaysia",
-                                                 "Nicaragua",
-                                                 "Netherlands",
-                                                 "Norway",
-                                                 "New Zealand",
-                                                 "Oman",
-                                                 "Panama",
-                                                 "Peru",
-                                                 "Philippines",
-                                                 "Pakistan",
-                                                 "Poland",
-                                                 "Puerto Rico",
-                                                 "Portugal",
-                                                 "Paraguay",
-                                                 "Qatar",
-                                                 "Romania",
-                                                 "Russian Federation",
-                                                 "Saudi Arabia",
-                                                 "Sweden",
-                                                 "Singapore",
-                                                 "Slovenia",
-                                                 "Slovak Republic",
-                                                 nullptr,
-                                                 "El Salvador",
-                                                 "Syria",
-                                                 "Thailand",
-                                                 "Tunisia",
-                                                 "Turkey",
-                                                 "Trinidad And Tobago",
-                                                 "Taiwan",
-                                                 "Ukraine",
-                                                 "United States",
-                                                 "Uruguay",
-                                                 "Uzbekistan",
-                                                 "Venezuela",
-                                                 "Viet Nam",
-                                                 "Yemen",
-                                                 "South Africa",
-                                                 "Zimbabwe"};
+static constexpr const char* XOnlineCountry[] = {
+    nullptr,
+    XE_TR_NOOP("United Arab Emirates"),
+    XE_TR_NOOP("Albania"),
+    XE_TR_NOOP("Armenia"),
+    XE_TR_NOOP("Argentina"),
+    XE_TR_NOOP("Austria"),
+    XE_TR_NOOP("Australia"),
+    XE_TR_NOOP("Azerbaijan"),
+    XE_TR_NOOP("Belgium"),
+    XE_TR_NOOP("Bulgaria"),
+    XE_TR_NOOP("Bahrain"),
+    XE_TR_NOOP("Brunei Darussalam"),
+    XE_TR_NOOP("Bolivia"),
+    XE_TR_NOOP("Brazil"),
+    XE_TR_NOOP("Belarus"),
+    XE_TR_NOOP("Belize"),
+    XE_TR_NOOP("Canada"),
+    nullptr,
+    XE_TR_NOOP("Switzerland"),
+    XE_TR_NOOP("Chile"),
+    XE_TR_NOOP("China"),
+    XE_TR_NOOP("Colombia"),
+    XE_TR_NOOP("Costa Rica"),
+    XE_TR_NOOP("Czech Republic"),
+    XE_TR_NOOP("Germany"),
+    XE_TR_NOOP("Denmark"),
+    XE_TR_NOOP("Dominican Republic"),
+    XE_TR_NOOP("Algeria"),
+    XE_TR_NOOP("Ecuador"),
+    XE_TR_NOOP("Estonia"),
+    XE_TR_NOOP("Egypt"),
+    XE_TR_NOOP("Spain"),
+    XE_TR_NOOP("Finland"),
+    XE_TR_NOOP("Faroe Islands"),
+    XE_TR_NOOP("France"),
+    XE_TR_NOOP("Great Britain"),
+    XE_TR_NOOP("Georgia"),
+    XE_TR_NOOP("Greece"),
+    XE_TR_NOOP("Guatemala"),
+    XE_TR_NOOP("Hong Kong"),
+    XE_TR_NOOP("Honduras"),
+    XE_TR_NOOP("Croatia"),
+    XE_TR_NOOP("Hungary"),
+    XE_TR_NOOP("Indonesia"),
+    XE_TR_NOOP("Ireland"),
+    XE_TR_NOOP("Israel"),
+    XE_TR_NOOP("India"),
+    XE_TR_NOOP("Iraq"),
+    XE_TR_NOOP("Iran"),
+    XE_TR_NOOP("Iceland"),
+    XE_TR_NOOP("Italy"),
+    XE_TR_NOOP("Jamaica"),
+    XE_TR_NOOP("Jordan"),
+    XE_TR_NOOP("Japan"),
+    XE_TR_NOOP("Kenya"),
+    XE_TR_NOOP("Kyrgyzstan"),
+    XE_TR_NOOP("Korea"),
+    XE_TR_NOOP("Kuwait"),
+    XE_TR_NOOP("Kazakhstan"),
+    XE_TR_NOOP("Lebanon"),
+    XE_TR_NOOP("Liechtenstein"),
+    XE_TR_NOOP("Lithuania"),
+    XE_TR_NOOP("Luxembourg"),
+    XE_TR_NOOP("Latvia"),
+    XE_TR_NOOP("Libya"),
+    XE_TR_NOOP("Morocco"),
+    XE_TR_NOOP("Monaco"),
+    XE_TR_NOOP("Macedonia"),
+    XE_TR_NOOP("Mongolia"),
+    XE_TR_NOOP("Macau"),
+    XE_TR_NOOP("Maldives"),
+    XE_TR_NOOP("Mexico"),
+    XE_TR_NOOP("Malaysia"),
+    XE_TR_NOOP("Nicaragua"),
+    XE_TR_NOOP("Netherlands"),
+    XE_TR_NOOP("Norway"),
+    XE_TR_NOOP("New Zealand"),
+    XE_TR_NOOP("Oman"),
+    XE_TR_NOOP("Panama"),
+    XE_TR_NOOP("Peru"),
+    XE_TR_NOOP("Philippines"),
+    XE_TR_NOOP("Pakistan"),
+    XE_TR_NOOP("Poland"),
+    XE_TR_NOOP("Puerto Rico"),
+    XE_TR_NOOP("Portugal"),
+    XE_TR_NOOP("Paraguay"),
+    XE_TR_NOOP("Qatar"),
+    XE_TR_NOOP("Romania"),
+    XE_TR_NOOP("Russian Federation"),
+    XE_TR_NOOP("Saudi Arabia"),
+    XE_TR_NOOP("Sweden"),
+    XE_TR_NOOP("Singapore"),
+    XE_TR_NOOP("Slovenia"),
+    XE_TR_NOOP("Slovak Republic"),
+    nullptr,
+    XE_TR_NOOP("El Salvador"),
+    XE_TR_NOOP("Syria"),
+    XE_TR_NOOP("Thailand"),
+    XE_TR_NOOP("Tunisia"),
+    XE_TR_NOOP("Turkey"),
+    XE_TR_NOOP("Trinidad And Tobago"),
+    XE_TR_NOOP("Taiwan"),
+    XE_TR_NOOP("Ukraine"),
+    XE_TR_NOOP("United States"),
+    XE_TR_NOOP("Uruguay"),
+    XE_TR_NOOP("Uzbekistan"),
+    XE_TR_NOOP("Venezuela"),
+    XE_TR_NOOP("Viet Nam"),
+    XE_TR_NOOP("Yemen"),
+    XE_TR_NOOP("South Africa"),
+    XE_TR_NOOP("Zimbabwe")};
 
 static constexpr const char* AccountSubscription[] = {
-    "None",  nullptr, nullptr, "Silver", nullptr,
-    nullptr, "Gold",  nullptr, nullptr,  "Family"};
+    XE_TR_NOOP("None"),
+    nullptr,
+    nullptr,
+    XE_TR_NOOP("Silver"),
+    nullptr,
+    nullptr,
+    XE_TR_NOOP("Gold"),
+    nullptr,
+    nullptr,
+    XE_TR_NOOP("Family")};
 
-static constexpr const char* XGamerzoneName[] = {"None", "Recreation", "Pro",
-                                                 "Family", "Underground"};
+static constexpr const char* XGamerzoneName[] = {
+    XE_TR_NOOP("None"),
+    XE_TR_NOOP("Recreation"),
+    XE_TR_NOOP("Pro"),
+    XE_TR_NOOP("Family"),
+    XE_TR_NOOP("Underground")};
 
 static constexpr const char* PreferredColorOptions[] = {
-    "None", "Black",  "White", "Yellow", "Orange", "Pink",
-    "Red",  "Purple", "Blue",  "Green",  "Brown",  "Silver"};
+    XE_TR_NOOP("None"),
+    XE_TR_NOOP("Black"),
+    XE_TR_NOOP("White"),
+    XE_TR_NOOP("Yellow"),
+    XE_TR_NOOP("Orange"),
+    XE_TR_NOOP("Pink"),
+    XE_TR_NOOP("Red"),
+    XE_TR_NOOP("Purple"),
+    XE_TR_NOOP("Blue"),
+    XE_TR_NOOP("Green"),
+    XE_TR_NOOP("Brown"),
+    XE_TR_NOOP("Silver")};
 
-static constexpr const char* ControllerVibrationOptions[] = {"Off", nullptr,
-                                                             nullptr, "On"};
+static constexpr const char* ControllerVibrationOptions[] = {
+    XE_TR_NOOP("Off"),
+    nullptr,
+    nullptr,
+    XE_TR_NOOP("On")};
 
-static constexpr const char* ControlSensitivityOptions[] = {"Medium", "Low",
-                                                            "High"};
+static constexpr const char* ControlSensitivityOptions[] = {
+    XE_TR_NOOP("Medium"),
+    XE_TR_NOOP("Low"),
+    XE_TR_NOOP("High")};
 
-static constexpr const char* GamerDifficultyOptions[] = {"Normal", "Easy",
-                                                         "Hard"};
+static constexpr const char* GamerDifficultyOptions[] = {
+    XE_TR_NOOP("Normal"),
+    XE_TR_NOOP("Easy"),
+    XE_TR_NOOP("Hard")};
 
-static constexpr const char* AutoAimOptions[] = {"Off", "On"};
-static constexpr const char* AutoCenterOptions[] = {"Off", "On"};
-static constexpr const char* MovementControlOptions[] = {"Left Thumbstick",
-                                                         "Right Thumbstick"};
-static constexpr const char* YAxisInversionOptions[] = {"Off", "On"};
-static constexpr const char* TransmissionOptions[] = {"Automatic", "Manual"};
-static constexpr const char* CameraLocationOptions[] = {"Behind", "In Front",
-                                                        "Inside"};
-static constexpr const char* BrakeControlOptions[] = {"Trigger", "Button"};
-static constexpr const char* AcceleratorControlOptions[] = {"Trigger",
-                                                            "Button"};
-static constexpr const char* GamerTypeOptions[] = {"None",
-                                                   nullptr,
-                                                   nullptr,
-                                                   "Xbox 360 Launch Team",
-                                                   "NXE Launch Team",
-                                                   "360 + NXE Launch Team"};
+static constexpr const char* AutoAimOptions[] = {
+    XE_TR_NOOP("Off"),
+    XE_TR_NOOP("On")};
+
+static constexpr const char* AutoCenterOptions[] = {
+    XE_TR_NOOP("Off"),
+    XE_TR_NOOP("On")};
+
+static constexpr const char* MovementControlOptions[] = {
+    XE_TR_NOOP("Left Thumbstick"),
+    XE_TR_NOOP("Right Thumbstick")};
+
+static constexpr const char* YAxisInversionOptions[] = {
+    XE_TR_NOOP("Off"),
+    XE_TR_NOOP("On")};
+
+static constexpr const char* TransmissionOptions[] = {
+    XE_TR_NOOP("Automatic"),
+    XE_TR_NOOP("Manual")};
+
+static constexpr const char* CameraLocationOptions[] = {
+    XE_TR_NOOP("Behind"),
+    XE_TR_NOOP("In Front"),
+    XE_TR_NOOP("Inside")};
+
+static constexpr const char* BrakeControlOptions[] = {
+    XE_TR_NOOP("Trigger"),
+    XE_TR_NOOP("Button")};
+
+static constexpr const char* AcceleratorControlOptions[] = {
+    XE_TR_NOOP("Trigger"),
+    XE_TR_NOOP("Button")};
+
+static constexpr const char* GamerTypeOptions[] = {
+    XE_TR_NOOP("None"),
+    nullptr,
+    nullptr,
+    XE_TR_NOOP("Xbox 360 Launch Team"),
+    XE_TR_NOOP("NXE Launch Team"),
+    XE_TR_NOOP("360 + NXE Launch Team")};
+
+// The translations of |items|, for a combo box; empty entries stay empty.
+static std::vector<const char*> TranslateItems(const char* const items[],
+                                               size_t item_count) {
+  std::vector<const char*> translated(item_count, nullptr);
+  for (size_t i = 0; i < item_count; ++i) {
+    if (items[i]) {
+      translated[i] = XE_TR(items[i]);
+    }
+  }
+  return translated;
+}
 
 constexpr std::array<UserSettingId, 19> UserSettingsToLoad = {
     UserSettingId::XPROFILE_GAMER_TYPE,
@@ -295,7 +363,7 @@ void GamercardUI::LoadSetting(UserSettingId setting_id) {
 void GamercardUI::DrawInputTextBox(
     std::string label, char* buffer, size_t buffer_size, float alignment,
     std::function<bool(std::span<char>)> on_input_change) {
-  ImGui::Text("%s", label.c_str());
+  ImGui::TextUnformatted(XE_TR(label).c_str());
   ImGui::SameLine(alignment);
 
   const ImVec2 input_field_pos = ImGui::GetCursorScreenPos();
@@ -320,14 +388,16 @@ void GamercardUI::DrawSettingComboBox(UserSettingId setting_id,
                                       std::string label,
                                       const char* const items[], int item_count,
                                       float alignment) {
-  ImGui::Text("%s:", label.c_str());
+  ImGui::Text("%s:", XE_TR(label).c_str());
   ImGui::SameLine(alignment);
 
   if (gamercardValues_.gpd_settings.contains(setting_id)) {
     auto entry = &std::get<int32_t>(gamercardValues_.gpd_settings[setting_id]);
 
+    const auto translated_items = TranslateItems(items, item_count);
     ImGui::Combo(fmt::format("###{}", label).c_str(),
-                 reinterpret_cast<int*>(entry), items, item_count);
+                 reinterpret_cast<int*>(entry), translated_items.data(),
+                 item_count);
   } else {
     ImGui::BeginDisabled();
     int empty = 0;
@@ -343,8 +413,8 @@ void GamercardUI::SelectNewIcon() {
   file_picker->set_mode(xe::ui::FilePicker::Mode::kOpen);
   file_picker->set_type(xe::ui::FilePicker::Type::kFile);
   file_picker->set_multi_selection(false);
-  file_picker->set_title("Select PNG Image");
-  file_picker->set_extensions({{"PNG Image", "*.png"}});
+  file_picker->set_title(XE_TR("Select PNG Image"));
+  file_picker->set_extensions({{XE_TR("PNG Image"), "*.png"}});
 
   if (file_picker->Show(window_)) {
     auto selected_files = file_picker->selected_files();
@@ -368,10 +438,10 @@ void GamercardUI::SelectNewIcon() {
 }
 
 void GamercardUI::DrawBaseSettings(ImGuiIO& io) {
-  ImGui::SeparatorText("Profile Settings");
+  ImGui::SeparatorText(XE_TR("Profile Settings"));
 
   DrawInputTextBox(
-      "Gamertag:", gamercardValues_.gamertag,
+      XE_TR_NOOP("Gamertag:"), gamercardValues_.gamertag,
       std::size(gamercardValues_.gamertag), leftSideTextObjectAlignment,
       [](std::span<const char> data) {
         return ProfileManager::IsGamertagValid(std::string(data.data()));
@@ -389,27 +459,29 @@ void GamercardUI::DrawBaseSettings(ImGuiIO& io) {
 
   if (ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip)) {
     if (kernel_state_->title_id()) {
-      ImGui::SetTooltip("Icon change is disabled when title is running.");
+      ImGui::SetTooltip(
+          "%s", XE_TR("Icon change is disabled when title is running."));
     } else {
       ImGui::SetTooltip(
-          "Provide a PNG image with a resolution of 64x64. Icon will refresh "
-          "after relog.");
+          "%s",
+          XE_TR("Provide a PNG image with a resolution of 64x64. Icon will "
+                "refresh after relog."));
     }
   }
 
-  ImGui::Text("Gamer Name:");
+  ImGui::TextUnformatted(XE_TR("Gamer Name:"));
   ImGui::SameLine(leftSideTextObjectAlignment);
   ImGui::InputText("###GamerName", gamercardValues_.gamer_name,
                    static_cast<int>(std::size(gamercardValues_.gamer_name)),
                    ImGuiInputTextFlags_ReadOnly);
 
-  ImGui::Text("Gamer Motto:");
+  ImGui::TextUnformatted(XE_TR("Gamer Motto:"));
   ImGui::SameLine(leftSideTextObjectAlignment);
   ImGui::InputText("###GamerMotto", gamercardValues_.gamer_motto,
                    static_cast<int>(std::size(gamercardValues_.gamer_motto)),
                    ImGuiInputTextFlags_ReadOnly);
 
-  ImGui::Text("Gamer Bio:");
+  ImGui::TextUnformatted(XE_TR("Gamer Bio:"));
   ImGui::SameLine(leftSideTextObjectAlignment);
   ImGui::InputTextMultiline(
       "###GamerBio", gamercardValues_.gamer_bio,
@@ -418,32 +490,37 @@ void GamercardUI::DrawBaseSettings(ImGuiIO& io) {
 
   ImGui::EndDisabled();
 
-  ImGui::Text("Language:");
+  ImGui::TextUnformatted(XE_TR("Language:"));
   ImGui::SameLine(leftSideTextObjectAlignment);
+  const auto language_names =
+      TranslateItems(XLanguageName, std::size(XLanguageName));
   ImGui::Combo("###Language",
                reinterpret_cast<int*>(&gamercardValues_.language),
-               XLanguageName, static_cast<int>(std::size(XLanguageName)));
+               language_names.data(), static_cast<int>(language_names.size()));
 
-  ImGui::Text("Country:");
+  ImGui::TextUnformatted(XE_TR("Country:"));
   ImGui::SameLine(leftSideTextObjectAlignment);
+  const auto country_names =
+      TranslateItems(XOnlineCountry, std::size(XOnlineCountry));
   ImGui::Combo("###Country", reinterpret_cast<int*>(&gamercardValues_.country),
-               XOnlineCountry, static_cast<int>(std::size(XOnlineCountry)));
+               country_names.data(), static_cast<int>(country_names.size()));
 }
 
 void GamercardUI::DrawOnlineSettings(ImGuiIO& io) {
-  ImGui::SeparatorText("Online Profile Settings");
+  ImGui::SeparatorText(XE_TR("Online Profile Settings"));
 
-  if (ImGui::Checkbox("Live Enabled", &gamercardValues_.is_live_enabled)) {
+  if (ImGui::Checkbox(XE_TR("Live Enabled"),
+                      &gamercardValues_.is_live_enabled)) {
     // TODO: Add checks to decide if online XUID generation is required
   }
 
-  ImGui::Text("Online XUID:");
+  ImGui::TextUnformatted(XE_TR("Online XUID:"));
   ImGui::SameLine(leftSideTextObjectAlignment);
   ImGui::InputText("###OnlineXUID", gamercardValues_.online_xuid,
                    std::size(gamercardValues_.online_xuid),
                    ImGuiInputTextFlags_ReadOnly);
 
-  ImGui::Text("Online Domain:");
+  ImGui::TextUnformatted(XE_TR("Online Domain:"));
   ImGui::SameLine(leftSideTextObjectAlignment);
   ImGui::InputText("###OnlineDomain", gamercardValues_.online_domain,
                    std::size(gamercardValues_.online_domain),
@@ -451,110 +528,118 @@ void GamercardUI::DrawOnlineSettings(ImGuiIO& io) {
 
   ImGui::BeginDisabled(!gamercardValues_.is_live_enabled);
   DrawSettingComboBox(
-      UserSettingId::XPROFILE_GAMERCARD_ZONE, "Gamer Zone", XGamerzoneName,
+      UserSettingId::XPROFILE_GAMERCARD_ZONE, XE_TR_NOOP("Gamer Zone"),
+      XGamerzoneName,
       static_cast<int>(std::size(XGamerzoneName)), leftSideTextObjectAlignment);
 
-  ImGui::Text("Subscription Tier:");
+  const auto subscription_names =
+      TranslateItems(AccountSubscription, std::size(AccountSubscription));
+  ImGui::TextUnformatted(XE_TR("Subscription Tier:"));
   ImGui::SameLine(leftSideTextObjectAlignment);
   ImGui::Combo(
       "###Subscription",
       reinterpret_cast<int*>(&gamercardValues_.account_subscription_tier),
-      AccountSubscription, static_cast<int>(std::size(AccountSubscription)));
+      subscription_names.data(),
+      static_cast<int>(subscription_names.size()));
 
   ImGui::EndDisabled();
 }
 
 void GamercardUI::DrawGpdSettings(ImGuiIO& io) {
-  ImGui::SeparatorText("Game Settings");
+  ImGui::SeparatorText(XE_TR("Game Settings"));
 
-  DrawSettingComboBox(UserSettingId::XPROFILE_GAMER_DIFFICULTY, "Difficulty",
-                      GamerDifficultyOptions,
+  DrawSettingComboBox(UserSettingId::XPROFILE_GAMER_DIFFICULTY,
+                      XE_TR_NOOP("Difficulty"), GamerDifficultyOptions,
                       static_cast<int>(std::size(GamerDifficultyOptions)),
                       rightSideTextObjectAlignment);
 
   DrawSettingComboBox(UserSettingId::XPROFILE_OPTION_CONTROLLER_VIBRATION,
-                      "Controller Vibration", ControllerVibrationOptions,
+                      XE_TR_NOOP("Controller Vibration"),
+                      ControllerVibrationOptions,
                       static_cast<int>(std::size(ControllerVibrationOptions)),
                       rightSideTextObjectAlignment);
 
   DrawSettingComboBox(UserSettingId::XPROFILE_GAMER_CONTROL_SENSITIVITY,
-                      "Control Sensitivity", ControlSensitivityOptions,
+                      XE_TR_NOOP("Control Sensitivity"),
+                      ControlSensitivityOptions,
                       static_cast<int>(std::size(ControlSensitivityOptions)),
                       rightSideTextObjectAlignment);
 
   DrawSettingComboBox(UserSettingId::XPROFILE_GAMER_PREFERRED_COLOR_FIRST,
-                      "Favorite Color (First)", PreferredColorOptions,
+                      XE_TR_NOOP("Favorite Color (First)"),
+                      PreferredColorOptions,
                       static_cast<int>(std::size(PreferredColorOptions)),
                       rightSideTextObjectAlignment);
 
   DrawSettingComboBox(UserSettingId::XPROFILE_GAMER_PREFERRED_COLOR_SECOND,
-                      "Favorite Color (Second)", PreferredColorOptions,
+                      XE_TR_NOOP("Favorite Color (Second)"),
+                      PreferredColorOptions,
                       static_cast<int>(std::size(PreferredColorOptions)),
                       rightSideTextObjectAlignment);
 
-  ImGui::SeparatorText("Action Games Settings");
+  ImGui::SeparatorText(XE_TR("Action Games Settings"));
 
   DrawSettingComboBox(UserSettingId::XPROFILE_GAMER_YAXIS_INVERSION,
-                      "Y-axis Inversion", YAxisInversionOptions,
+                      XE_TR_NOOP("Y-axis Inversion"), YAxisInversionOptions,
                       static_cast<int>(std::size(YAxisInversionOptions)),
                       rightSideTextObjectAlignment);
 
-  DrawSettingComboBox(UserSettingId::XPROFILE_GAMER_ACTION_AUTO_AIM, "Auto Aim",
-                      AutoAimOptions,
+  DrawSettingComboBox(UserSettingId::XPROFILE_GAMER_ACTION_AUTO_AIM,
+                      XE_TR_NOOP("Auto Aim"), AutoAimOptions,
                       static_cast<int>(std::size(AutoAimOptions)),
                       rightSideTextObjectAlignment);
 
   DrawSettingComboBox(UserSettingId::XPROFILE_GAMER_ACTION_AUTO_CENTER,
-                      "Auto Center", AutoCenterOptions,
+                      XE_TR_NOOP("Auto Center"), AutoCenterOptions,
                       static_cast<int>(std::size(AutoCenterOptions)),
                       rightSideTextObjectAlignment);
 
   DrawSettingComboBox(UserSettingId::XPROFILE_GAMER_ACTION_MOVEMENT_CONTROL,
-                      "Movement Control", MovementControlOptions,
+                      XE_TR_NOOP("Movement Control"), MovementControlOptions,
                       static_cast<int>(std::size(MovementControlOptions)),
                       rightSideTextObjectAlignment);
 
-  ImGui::SeparatorText("Racing Games Settings");
+  ImGui::SeparatorText(XE_TR("Racing Games Settings"));
 
   DrawSettingComboBox(UserSettingId::XPROFILE_GAMER_RACE_TRANSMISSION,
-                      "Transmission", TransmissionOptions,
+                      XE_TR_NOOP("Transmission"), TransmissionOptions,
                       static_cast<int>(std::size(TransmissionOptions)),
                       rightSideTextObjectAlignment);
 
   DrawSettingComboBox(UserSettingId::XPROFILE_GAMER_RACE_CAMERA_LOCATION,
-                      "Camera Location", CameraLocationOptions,
+                      XE_TR_NOOP("Camera Location"), CameraLocationOptions,
                       static_cast<int>(std::size(CameraLocationOptions)),
                       rightSideTextObjectAlignment);
 
   DrawSettingComboBox(UserSettingId::XPROFILE_GAMER_RACE_BRAKE_CONTROL,
-                      "Brake Control", BrakeControlOptions,
+                      XE_TR_NOOP("Brake Control"), BrakeControlOptions,
                       static_cast<int>(std::size(BrakeControlOptions)),
                       rightSideTextObjectAlignment);
 
   DrawSettingComboBox(UserSettingId::XPROFILE_GAMER_RACE_ACCELERATOR_CONTROL,
-                      "Accelerator Control", AcceleratorControlOptions,
+                      XE_TR_NOOP("Accelerator Control"),
+                      AcceleratorControlOptions,
                       static_cast<int>(std::size(AcceleratorControlOptions)),
                       rightSideTextObjectAlignment);
-  DrawSettingComboBox(UserSettingId::XPROFILE_GAMER_TYPE, "Gamer Type",
-                      GamerTypeOptions,
+  DrawSettingComboBox(UserSettingId::XPROFILE_GAMER_TYPE,
+                      XE_TR_NOOP("Gamer Type"), GamerTypeOptions,
                       static_cast<int>(std::size(GamerTypeOptions)),
                       rightSideTextObjectAlignment);
 }
 
 void GamercardUI::OnDraw(ImGuiIO& io) {
+  const std::string dialog_title =
+      fmt::format(fmt::runtime(XE_TR("{}'s Gamercard")),
+                  std::string(gamercardOriginalValues_.gamertag)) +
+      "###Gamercard";
   if (!has_opened_) {
-    ImGui::OpenPopup(fmt::format("{}'s Gamercard",
-                                 std::string(gamercardOriginalValues_.gamertag))
-                         .c_str());
+    ImGui::OpenPopup(dialog_title.c_str());
     has_opened_ = true;
   }
 
   bool dialog_open = true;
   if (!ImGui::BeginPopupModal(
-          fmt::format("{}'s Gamercard",
-                      std::string(gamercardOriginalValues_.gamertag))
-              .c_str(),
-          &dialog_open,
+          dialog_title.c_str(), &dialog_open,
           ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_AlwaysAutoResize |
               ImGuiWindowFlags_HorizontalScrollbar)) {
     Close();
@@ -587,7 +672,7 @@ void GamercardUI::OnDraw(ImGuiIO& io) {
       ProfileManager::IsGamertagValid(std::string(gamercardValues_.gamertag));
 
   ImGui::BeginDisabled(!is_valid_gamertag);
-  if (ImGui::Button("Save")) {
+  if (ImGui::Button(XE_TR("Save"))) {
     SaveProfileIcon();
     SaveSettings();
     SaveAccountData();
@@ -595,7 +680,8 @@ void GamercardUI::OnDraw(ImGuiIO& io) {
   }
   if (!is_valid_gamertag) {
     if (ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip)) {
-      ImGui::SetTooltip("Saving disabled! Invalid gamertag provided.");
+      ImGui::SetTooltip("%s",
+                        XE_TR("Saving disabled! Invalid gamertag provided."));
     }
   }
 
@@ -603,7 +689,7 @@ void GamercardUI::OnDraw(ImGuiIO& io) {
 
   ImGui::SameLine();
 
-  if (ImGui::Button("Cancel")) {
+  if (ImGui::Button(XE_TR("Cancel"))) {
     dialog_open = false;
   }
 

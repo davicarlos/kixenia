@@ -15,7 +15,9 @@
 #include <cstdio>
 #include <utility>
 
+#include "third_party/fmt/include/fmt/format.h"
 #include "third_party/imgui/imgui.h"
+#include "xenia/base/i18n.h"
 #include "xenia/config.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/nui.h"
@@ -56,6 +58,8 @@ constexpr uint32_t kFrameWidth = 640;
 constexpr uint32_t kFrameHeight = 480;
 constexpr size_t kPackedDepthBytes = kFrameWidth * kFrameHeight * 11 / 8;
 constexpr size_t kBayerBytes = kFrameWidth * kFrameHeight;
+// Color mode 3: U Y0 V Y1 for each pair of pixels.
+constexpr size_t kUyvyBytes = kFrameWidth * kFrameHeight * 2;
 constexpr uint16_t kNoDepthRaw = 2047;
 constexpr auto kRefreshInterval = std::chrono::milliseconds(66);
 constexpr size_t kRetiredTextureCount = 8;
@@ -237,7 +241,34 @@ void KinectTunerUI::Refresh() {
         kPreviewWidth, kPreviewHeight, depth_rgba_.data());
   }
 
-  if (bayer_.size() == kBayerBytes) {
+  if (bayer_.size() == kUyvyBytes) {
+    // Every other pixel of every other row: the first of each UYVY pair,
+    // with the pair's U and V (BT.601).
+    color_rgba_.resize(kPreviewWidth * kPreviewHeight * 4);
+    for (uint32_t y = 0; y < kPreviewHeight; ++y) {
+      const uint8_t* row = &bayer_[size_t(y * 2) * kFrameWidth * 2];
+      for (uint32_t x = 0; x < kPreviewWidth; ++x) {
+        uint8_t* texel = &color_rgba_[(y * kPreviewWidth + x) * 4];
+        // Mirrored like the depth preview.
+        const uint8_t* pair = row + size_t(kFrameWidth - 2 - x * 2) * 2;
+        const float u = float(pair[0]) - 128.0f;
+        const float luma = float(pair[1]);
+        const float v = float(pair[2]) - 128.0f;
+        auto clamp = [](float c) {
+          return uint8_t(std::clamp(c, 0.0f, 255.0f));
+        };
+        texel[0] = clamp(luma + 1.402f * v);
+        texel[1] = clamp(luma - 0.344f * u - 0.714f * v);
+        texel[2] = clamp(luma + 1.772f * u);
+        texel[3] = 255;
+      }
+    }
+    if (color_texture_) {
+      retired_textures_.push_back(std::move(color_texture_));
+    }
+    color_texture_ = imgui_drawer()->CreateRgbaTexture(
+        kPreviewWidth, kPreviewHeight, color_rgba_.data());
+  } else if (bayer_.size() == kBayerBytes) {
     // Each 2x2 Bayer cell (G R / B G) becomes one texel.
     color_rgba_.resize(kPreviewWidth * kPreviewHeight * 4);
     for (uint32_t y = 0; y < kPreviewHeight; ++y) {
@@ -284,7 +315,9 @@ void KinectTunerUI::OnDraw(ImGuiIO& io) {
     has_opened_ = true;
   }
   bool open = true;
-  if (!ImGui::Begin("Kinect Tuner##kinect_tuner", &open,
+  const std::string window_title =
+      fmt::format("{}###kinect_tuner", XE_TR("Kinect Tuner"));
+  if (!ImGui::Begin(window_title.c_str(), &open,
                     ImGuiWindowFlags_AlwaysAutoResize |
                         ImGuiWindowFlags_NoCollapse)) {
     ImGui::End();
@@ -293,12 +326,13 @@ void KinectTunerUI::OnDraw(ImGuiIO& io) {
 
   if (!camera_present_) {
     ImGui::TextWrapped(
-        "No Kinect camera is in use. Enable allow_kinect_camera and connect "
-        "a Kinect for Xbox 360.");
+        "%s",
+        XE_TR("No Kinect camera is in use. Enable allow_kinect_camera and "
+              "connect a Kinect for Xbox 360."));
   } else {
-    ImGui::Text("Depth");
+    ImGui::TextUnformatted(XE_TR("Depth"));
     ImGui::SameLine(kPreviewWidth + 16.0f);
-    ImGui::Text("Color");
+    ImGui::TextUnformatted(XE_TR("Color"));
     if (depth_texture_) {
       ImGui::Image(reinterpret_cast<ImTextureID>(depth_texture_.get()),
                    ImVec2(float(kPreviewWidth), float(kPreviewHeight)));
@@ -315,23 +349,27 @@ void KinectTunerUI::OnDraw(ImGuiIO& io) {
     }
 
     ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.4f, 1.0f),
-                       "Closer than 1.2 m: %3.0f%%", near_share_ * 100.0f);
+                       XE_TR("Closer than 1.2 m: %3.0f%%"),
+                       near_share_ * 100.0f);
     ImGui::SameLine();
     ImGui::TextColored(ImVec4(0.4f, 1.0f, 0.5f, 1.0f),
                        "  1.2 - 3.5 m: %3.0f%%", good_share_ * 100.0f);
     ImGui::SameLine();
     ImGui::TextColored(ImVec4(0.5f, 0.6f, 1.0f, 1.0f),
-                       "  Farther: %3.0f%%", far_share_ * 100.0f);
+                       XE_TR("  Farther: %3.0f%%"), far_share_ * 100.0f);
     if (!skeleton_frame_number_) {
-      ImGui::TextDisabled("The game hasn't reported any skeleton yet.");
+      ImGui::TextDisabled("%s",
+                          XE_TR("The game hasn't reported any skeleton yet."));
     } else {
-      ImGui::Text("Players tracked by the game: %u (%u by position only)",
-                  skeletons_tracked_, skeletons_position_only_);
+      ImGui::Text(
+          XE_TR("Players tracked by the game: %u (%u by position only)"),
+          skeletons_tracked_, skeletons_position_only_);
     }
     ImGui::TextWrapped(
-        "Stand 1.8 to 3 m from the sensor, facing it, with your whole body "
-        "including your feet in the depth image. Green is the range the "
-        "skeleton tracker uses; red is too close.");
+        "%s",
+        XE_TR("Stand 1.8 to 3 m from the sensor, facing it, with your whole "
+              "body including your feet in the depth image. Green is the "
+              "range the skeleton tracker uses; red is too close."));
   }
 
   ImGui::Separator();
@@ -341,14 +379,17 @@ void KinectTunerUI::OnDraw(ImGuiIO& io) {
     const float angle = std::atan2(float(tilt.gravity[2]),
                                    float(tilt.gravity[1])) *
                         180.0f / 3.14159265f;
-    ImGui::Text("Sensor elevation: %+.0f degrees%s", angle,
-                tilt.flags & 3 ? " (moving)" : "");
-    ImGui::TextDisabled("Accelerometer: x %d  y %d  z %d",
+    ImGui::Text(tilt.flags & 3
+                    ? XE_TR("Sensor elevation: %+.0f degrees (moving)")
+                    : XE_TR("Sensor elevation: %+.0f degrees"),
+                angle);
+    ImGui::TextDisabled(XE_TR("Accelerometer: x %d  y %d  z %d"),
                         tilt.accelerometer[0], tilt.accelerometer[1],
                         tilt.accelerometer[2]);
-    if (ImGui::SliderInt("Tilt to", &elevation_,
+    if (ImGui::SliderInt(XE_TR("Tilt to"), &elevation_,
                          NUIController::kElevationMinimum,
-                         NUIController::kElevationMaximum, "%d degrees")) {
+                         NUIController::kElevationMaximum,
+                         XE_TR("%d degrees"))) {
       kernel_state()->nui()->SetElevationAngle(elevation_);
     }
     // Titles tilt straight to the elevation saved here from then on, as on a
@@ -358,46 +399,51 @@ void KinectTunerUI::OnDraw(ImGuiIO& io) {
     }
     if (cvars::kinect_elevation_calibrated) {
       ImGui::TextDisabled(
-          "Titles tilt the sensor to %+d degrees when they start.",
+          XE_TR("Titles tilt the sensor to %+d degrees when they start."),
           cvars::kinect_elevation);
     } else {
       ImGui::TextDisabled(
-          "Titles look for the floor themselves until a tilt is saved here.");
+          "%s", XE_TR("Titles look for the floor themselves until a tilt is "
+                      "saved here."));
     }
   } else {
-    ImGui::Text("Camera elevation reported to the game");
-    if (ImGui::SliderInt("degrees", &elevation_,
+    ImGui::TextUnformatted(XE_TR("Camera elevation reported to the game"));
+    if (ImGui::SliderInt(XE_TR("degrees"), &elevation_,
                          NUIController::kElevationMinimum,
                          NUIController::kElevationMaximum)) {
       kernel_state()->nui()->SetElevationAngle(elevation_);
     }
     ImGui::TextDisabled(
-        "The sensor doesn't tilt: model 1473 Kinects drive their motor "
-        "through Microsoft's audio firmware; set kinect_audio_firmware_path "
-        "to use it. Tilt the sensor by hand to match meanwhile.");
+        "%s",
+        XE_TR("The sensor doesn't tilt: model 1473 Kinects drive their motor "
+              "through Microsoft's audio firmware; set "
+              "kinect_audio_firmware_path to use it. Tilt the sensor by hand "
+              "to match meanwhile."));
   }
 
   ImGui::Separator();
   kinect::KinectAudio* audio = kernel_state()->nui()->audio();
   if (!audio->microphones_available()) {
-    ImGui::TextDisabled("No Kinect microphones (they need the audio firmware "
-                        "too).");
+    ImGui::TextDisabled(
+        "%s", XE_TR("No Kinect microphones (they need the audio firmware "
+                    "too)."));
   } else if (!audio->microphones_in_use()) {
-    ImGui::TextDisabled("The game isn't using the Kinect microphones yet.");
+    ImGui::TextDisabled(
+        "%s", XE_TR("The game isn't using the Kinect microphones yet."));
   } else {
     // Shown in dB so speech stands out from a quiet room.
     const float peak = std::max(audio->microphone_peak(), 1e-5f);
     const float decibels = 20.0f * std::log10(peak);
     char label[32];
     std::snprintf(label, sizeof(label), "%.0f dB", decibels);
-    ImGui::Text("Microphones");
+    ImGui::TextUnformatted(XE_TR("Microphones"));
     ImGui::SameLine();
     ImGui::ProgressBar(std::clamp((decibels + 60.0f) / 60.0f, 0.0f, 1.0f),
                        ImVec2(float(kPreviewWidth), 0.0f), label);
   }
 
   ImGui::Spacing();
-  if (ImGui::Button("Close") || !open ||
+  if (ImGui::Button(XE_TR("Close")) || !open ||
       ImGui::IsKeyPressed(ImGuiKey_Escape) || ShouldCloseFromGamepad()) {
     // This frame has drawn the previews already.
     close_requested_ = true;

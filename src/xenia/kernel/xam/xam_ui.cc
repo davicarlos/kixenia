@@ -14,6 +14,7 @@
 #include <algorithm>
 
 #include "xenia/app/emulator_window.h"
+#include "xenia/base/i18n.h"
 #include "xenia/base/png_utils.h"
 #include "xenia/base/system.h"
 #include "xenia/hid/input_system.h"
@@ -308,7 +309,7 @@ void KeyboardInputDialog::OnDraw(ImGuiIO& io) {
                          ImGuiInputTextFlags_EnterReturnsTrue);
     // Context menu for paste functionality
     if (ImGui::BeginPopupContextItem("input_context_menu")) {
-      if (ImGui::MenuItem("Paste")) {
+      if (ImGui::MenuItem(XE_TR("Paste"))) {
         if (ImGui::GetClipboardText() != nullptr) {
           std::string clipboard_text = ImGui::GetClipboardText();
           xe::string_util::copy_truncating(text_buffer_.data(), clipboard_text,
@@ -327,7 +328,7 @@ void KeyboardInputDialog::OnDraw(ImGuiIO& io) {
     }
 
     // OK button
-    if (ImGui::Button("OK")) {
+    if (ImGui::Button(XE_TR("OK"))) {
       text_ = std::string(text_buffer_.data(), text_buffer_.size());
       cancelled_ = false;
       ImGui::CloseCurrentPopup();
@@ -338,7 +339,7 @@ void KeyboardInputDialog::OnDraw(ImGuiIO& io) {
     ImGui::SameLine();
 
     // Cancel button
-    if (ImGui::Button("Cancel")) {
+    if (ImGui::Button(XE_TR("Cancel"))) {
       text_ = "";
       cancelled_ = true;
       ImGui::CloseCurrentPopup();
@@ -381,7 +382,7 @@ static dword_result_t XamShowMessageBoxUi(
   }
 
   if (buttons.empty()) {
-    buttons.push_back("OK");
+    buttons.push_back(XE_TR("OK"));
   }
 
   X_RESULT result;
@@ -622,14 +623,14 @@ dword_result_t XamShowDeviceSelectorUI_entry(
 
   kernel_state()->xam_state()->is_xam_dialog_present_.store(true);
 
-  std::string title = "Select storage device";
+  std::string title = XE_TR("Select storage device");
   std::string desc = "";
 
   cxxopts::OptionNames buttons;
   for (auto& device_info : devices) {
     buttons.push_back(to_utf8(device_info->name));
   }
-  buttons.push_back("Cancel");
+  buttons.push_back(XE_TR("Cancel"));
 
   const Emulator* emulator = kernel_state()->emulator();
   xe::ui::ImGuiDrawer* imgui_drawer = emulator->imgui_drawer();
@@ -664,10 +665,11 @@ dword_result_t XamShowNuiDeviceSelectorUI_entry(
 }
 DECLARE_XAM_EXPORT1(XamShowNuiDeviceSelectorUI, kUI, kSketchy);
 
-const char kDiscReadErrorTitle[] = "Disc Read Error";
-const char kDiscReadErrorDescription[] =
+// Marked for the catalog here, translated when shown.
+const char kDiscReadErrorTitle[] = XE_TR_NOOP("Disc Read Error");
+const char kDiscReadErrorDescription[] = XE_TR_NOOP(
     "There's been an issue reading content from the game disc.\nThis is "
-    "likely caused by bad or unimplemented file IO calls.";
+    "likely caused by bad or unimplemented file IO calls.");
 
 void XamShowDirtyDiscErrorUI_entry(dword_t user_index,
                                    const ppc_context_t& context) {
@@ -678,8 +680,10 @@ void XamShowDirtyDiscErrorUI_entry(dword_t user_index,
   xe::ui::ImGuiDrawer* imgui_drawer = emulator->imgui_drawer();
   xe::hid::InputSystem* input_system = emulator->input_system();
   xeXamDispatchDialog<MessageBoxDialog>(
-      new MessageBoxDialog(imgui_drawer, input_system, kDiscReadErrorTitle,
-                           kDiscReadErrorDescription, {"OK"}, 0),
+      new MessageBoxDialog(imgui_drawer, input_system,
+                           XE_TR(kDiscReadErrorTitle),
+                           XE_TR(kDiscReadErrorDescription), {XE_TR("OK")},
+                           0),
       [](MessageBoxDialog*) -> X_RESULT { return X_ERROR_SUCCESS; }, 0);
   // Does not return.
   kernel_state()->ExitToDashboard();
@@ -697,8 +701,10 @@ dword_result_t XamShowNuiDirtyDiscErrorUI_entry(dword_t tracking_id) {
   xe::ui::ImGuiDrawer* imgui_drawer = emulator->imgui_drawer();
   xe::hid::InputSystem* input_system = emulator->input_system();
   xeXamDispatchDialog<MessageBoxDialog>(
-      new MessageBoxDialog(imgui_drawer, input_system, kDiscReadErrorTitle,
-                           kDiscReadErrorDescription, {"OK"}, 0),
+      new MessageBoxDialog(imgui_drawer, input_system,
+                           XE_TR(kDiscReadErrorTitle),
+                           XE_TR(kDiscReadErrorDescription), {XE_TR("OK")},
+                           0),
       [](MessageBoxDialog*) -> X_RESULT { return X_ERROR_SUCCESS; }, 0);
   return X_ERROR_SUCCESS;
 }
@@ -778,84 +784,90 @@ dword_result_t XamShowMarketplaceUIEx_entry(dword_t user_index, dword_t ui_type,
 
   switch (ui_type) {
     case X_MARKETPLACE_ENTRYPOINT::ContentList:
-      desc =
+      desc = XE_TR(
           "Game requested to open marketplace page with all content for the "
-          "current title ID.";
+          "current title ID.");
       break;
     case X_MARKETPLACE_ENTRYPOINT::ContentItem:
       desc = fmt::format(
-          "Game requested to open marketplace page for offer ID 0x{:016X}.",
+          fmt::runtime(XE_TR("Game requested to open marketplace page for "
+                             "offer ID 0x{:016X}.")),
           static_cast<uint64_t>(offer_id));
       break;
     case X_MARKETPLACE_ENTRYPOINT::MembershipList:
-      desc =
+      desc = XE_TR(
           "Game requested to open marketplace page with all Xbox Live "
-          "memberships.";
+          "memberships.");
       break;
     case X_MARKETPLACE_ENTRYPOINT::MembershipItem:
       desc = fmt::format(
-          "Game requested to open marketplace page for an Xbox Live "
-          "membership offer 0x{:016X}.",
+          fmt::runtime(
+              XE_TR("Game requested to open marketplace page for an Xbox Live "
+                    "membership offer 0x{:016X}.")),
           static_cast<uint64_t>(offer_id));
       break;
     case X_MARKETPLACE_ENTRYPOINT::ContentList_Background:
       // Used when accessing microsoft points
       desc = fmt::format(
-          "Xbox Marketplace requested access to Microsoft Points offer page "
-          "0x{:016X}.",
+          fmt::runtime(XE_TR(
+              "Xbox Marketplace requested access to Microsoft Points offer "
+              "page 0x{:016X}.")),
           static_cast<uint64_t>(offer_id));
       break;
     case X_MARKETPLACE_ENTRYPOINT::ContentItem_Background:
       // Used when accessing credit card information and calls
       // XamShowCreditCardUI
       desc = fmt::format(
-          "Xbox Marketplace requested access to credit card information page "
-          "0x{:016X}.",
+          fmt::runtime(XE_TR(
+              "Xbox Marketplace requested access to credit card information "
+              "page 0x{:016X}.")),
           static_cast<uint64_t>(offer_id));
       break;
     case X_MARKETPLACE_ENTRYPOINT::ForcedNameChangeV1:
       // Used by XamShowForcedNameChangeUI v1888
-      desc = fmt::format("Changing gamertag currently not implemented.");
+      desc = XE_TR("Changing gamertag currently not implemented.");
       break;
     case X_MARKETPLACE_ENTRYPOINT::ForcedNameChangeV2:
       // Used by XamShowForcedNameChangeUI NXE and up
-      desc = fmt::format("Changing gamertag currently not implemented.");
+      desc = XE_TR("Changing gamertag currently not implemented.");
       break;
     case X_MARKETPLACE_ENTRYPOINT::GamerTagPurchase:
       // Used by dashboard when selecting change gamertag in profile menu
-      desc = fmt::format("Changing gamertag currently not implemented.");
+      desc = XE_TR("Changing gamertag currently not implemented.");
       break;
     case X_MARKETPLACE_ENTRYPOINT::ActiveDownloads:
       // Used in profile tabs when clicking active downloads
-      desc = fmt::format(
+      desc = XE_TR(
           "There are no current plans to download files from Xbox "
           "Marketplace.");
       break;
     default:
-      desc = fmt::format("Unknown marketplace op {:d}",
+      desc = fmt::format(fmt::runtime(XE_TR("Unknown marketplace op {:d}")),
                          static_cast<uint32_t>(ui_type));
       break;
   }
 
-  desc +=
-      "\nNote that since Xenia cannot access Xbox Marketplace, any DLC must be "
-      "installed manually using File -> Install Content.";
+  desc += "\n";
+  desc += XE_TR(
+      "Note that since Xenia cannot access Xbox Marketplace, any DLC must be "
+      "installed manually using File -> Install Content.");
 
   switch (ui_type) {
     case X_MARKETPLACE_ENTRYPOINT::ContentList:
     default:
-      buttons.push_back("OK");
+      buttons.push_back(XE_TR("OK"));
       break;
     case X_MARKETPLACE_ENTRYPOINT::ContentItem:
       if (is_xbla_unlock_offer) {
-        desc +=
-            "\n\nTo start trial games in full mode, set license_mask to 1 in "
+        desc += "\n\n";
+        desc += XE_TR(
+            "To start trial games in full mode, set license_mask to 1 in "
             "Xenia config file.\n\nDo you wish to change license_mask to 1 for "
-            "*this session*?";
-        buttons.push_back("Yes");
-        buttons.push_back("No");
+            "*this session*?");
+        buttons.push_back(XE_TR("Yes"));
+        buttons.push_back(XE_TR("No"));
       } else {
-        buttons.push_back("OK");
+        buttons.push_back(XE_TR("OK"));
       }
       break;
   }
@@ -915,17 +927,17 @@ dword_result_t XamShowMarketplaceDownloadItemsUI_entry(
 
   std::string title = "Xbox Marketplace";
   std::string desc = "";
-  cxxopts::OptionNames buttons = {"OK"};
+  cxxopts::OptionNames buttons = {XE_TR("OK")};
 
   switch (ui_type) {
     case X_MARKETPLACE_DOWNLOAD_ITEMS_ENTRYPOINTS::FREEITEMS:
-      desc =
+      desc = XE_TR(
           "Game requested to open download page for the following free offer "
-          "IDs:";
+          "IDs:");
       break;
     case X_MARKETPLACE_DOWNLOAD_ITEMS_ENTRYPOINTS::PAIDITEMS:
-      desc =
-          "Game requested to open download page for the following offer IDs:";
+      desc = XE_TR(
+          "Game requested to open download page for the following offer IDs:");
       break;
     default:
       return X_ERROR_INVALID_PARAMETER;
@@ -935,10 +947,10 @@ dword_result_t XamShowMarketplaceDownloadItemsUI_entry(
     desc += fmt::format("\n0x{:16X}", offers[i].get());
   }
 
-  desc +=
-      "\n\nNote that since Xenia cannot access Xbox Marketplace, any DLC "
-      "must "
-      "be installed manually using File -> Install Content.";
+  desc += "\n\n";
+  desc += XE_TR(
+      "Note that since Xenia cannot access Xbox Marketplace, any DLC must be "
+      "installed manually using File -> Install Content.");
 
   const Emulator* emulator = kernel_state()->emulator();
   xe::ui::ImGuiDrawer* imgui_drawer = emulator->imgui_drawer();
@@ -1022,13 +1034,19 @@ bool xeDrawProfileContent(xe::ui::ImGuiDrawer* imgui_drawer,
     ImGui::BeginGroup();
     {
       ImGui::TextUnformatted(
-          fmt::format("User: {}\n", account->GetGamertagString()).c_str());
+          (fmt::format(fmt::runtime(XE_TR("User: {}")),
+                       account->GetGamertagString()) +
+           "\n")
+              .c_str());
       ImGui::TextUnformatted(fmt::format("XUID: {:016X}  \n", xuid).c_str());
       if (user_index != XUserIndexAny) {
         ImGui::TextUnformatted(
-            fmt::format("Assigned to slot: {}\n", user_index + 1).c_str());
+            (fmt::format(fmt::runtime(XE_TR("Assigned to slot: {}")),
+                         user_index + 1) +
+             "\n")
+                .c_str());
       } else {
-        ImGui::TextUnformatted(fmt::format("Profile is not signed in").c_str());
+        ImGui::TextUnformatted(XE_TR("Profile is not signed in"));
       }
     }
     ImGui::EndGroup();
@@ -1373,10 +1391,13 @@ bool xeXamChooseIndieGame(std::string* file_name, uint32_t* device_id,
   }
 
   const bool none_installed = items.empty();
+  // DiscSwapUI shows what follows "ERROR: " as the error.
   const std::string message =
-      none_installed ? "ERROR: No indie games are installed. Install one with "
-                       "Tools > Install Content, then try again."
-                     : std::string();
+      none_installed
+          ? std::string("ERROR: ") +
+                XE_TR("No indie games are installed. Install one with "
+                      "Tools > Install Content, then try again.")
+          : std::string();
   std::filesystem::path chosen;
   auto close = [&chosen](ui::DiscSwapUI* dialog) -> X_RESULT {
     if (dialog->result() == ui::DiscSwapResult::kSelected) {
@@ -1387,8 +1408,9 @@ bool xeXamChooseIndieGame(std::string* file_name, uint32_t* device_id,
   kernel_state()->xam_state()->is_xam_dialog_present_.store(true);
   xeXamDispatchDialog<ui::DiscSwapUI>(
       new ui::DiscSwapUI(emulator->imgui_drawer(), emulator->input_system(),
-                         message, items, none_installed, "Indie Games",
-                         "Select a game to play:", /*allow_browse=*/false),
+                         message, items, none_installed, XE_TR("Indie Games"),
+                         XE_TR("Select a game to play:"),
+                         /*allow_browse=*/false),
       close, /*overlapped=*/0);
 
   for (size_t i = 0; i < games.size(); ++i) {
@@ -1453,9 +1475,9 @@ dword_result_t XamShowNuiTroubleshooterUI_entry(dword_t user_index,
   if (display_window->app_context().CallInUIThreadSynchronous([&]() {
         xe::ui::ImGuiDialog::ShowMessageBox(
             imgui_drawer, "Kinect",
-            "The Kinect sensor isn't connected. Connect it and set "
-            "allow_kinect_camera, or play a recording with "
-            "kinect_replay_path.")
+            XE_TR("The Kinect sensor isn't connected. Connect it and set "
+                  "allow_kinect_camera, or play a recording with "
+                  "kinect_replay_path."))
             ->Then(&fence);
       })) {
     kernel_state()->xam_state()->is_xam_dialog_present_.store(true);
@@ -1584,8 +1606,9 @@ dword_result_t XamShowNuiControllerRequiredUI_entry(dword_t tracking_id) {
   kernel_state()->xam_state()->is_xam_dialog_present_.store(true);
   return xeXamDispatchDialogAsync<MessageBoxDialog>(
       new MessageBoxDialog(emulator->imgui_drawer(), emulator->input_system(),
-                           "Controller required",
-                           "Connect a controller to continue.", {"OK"}, 0),
+                           XE_TR("Controller required"),
+                           XE_TR("Connect a controller to continue."),
+                           {XE_TR("OK")}, 0),
       [](MessageBoxDialog*) {});
 }
 DECLARE_XAM_EXPORT1(XamShowNuiControllerRequiredUI, kUI, kImplemented);

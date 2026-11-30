@@ -10,9 +10,11 @@
 #include "xenia/ui/imgui_audio_dialog.h"
 
 #include <cfloat>
+#include <string>
 
 #include "third_party/imgui/imgui.h"
 #include "xenia/apu/apu_flags.h"
+#include "xenia/base/i18n.h"
 #include "xenia/config.h"
 
 namespace xe {
@@ -55,7 +57,9 @@ void ImGuiAudioDialog::OnDraw(ImGuiIO& io) {
   ImGui::SetNextWindowPos(center, ImGuiCond_Always, ImVec2(0.5f, 0.5f));
 
   // Ensure window has reasonable minimum width
-  float title_width = ImGui::CalcTextSize("Audio").x;
+  const char* title = XE_TR("Audio");
+  const std::string window_name = std::string(title) + "###audio";
+  float title_width = ImGui::CalcTextSize(title).x;
   float min_width = (title_width + ImGui::GetStyle().WindowPadding.x * 2 +
                      ImGui::GetFrameHeight()) *
                     3.0f;
@@ -63,7 +67,7 @@ void ImGuiAudioDialog::OnDraw(ImGuiIO& io) {
                                       ImVec2(FLT_MAX, FLT_MAX));
 
   bool is_open = true;
-  if (ImGui::Begin("Audio", &is_open,
+  if (ImGui::Begin(window_name.c_str(), &is_open,
                    ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove |
                        ImGuiWindowFlags_NoCollapse |
                        ImGuiWindowFlags_NoScrollbar)) {
@@ -75,7 +79,7 @@ void ImGuiAudioDialog::OnDraw(ImGuiIO& io) {
     bool changed = false;
 
     // Master volume.
-    ImGui::Text("Volume");
+    ImGui::TextUnformatted(XE_TR("Volume"));
     ImGui::SetNextItemWidth(-1);  // Use full available width
     if (ImGui::SliderInt("##volume", &volume_percent_, 0, 100, "%d%%",
                          ImGuiSliderFlags_None)) {

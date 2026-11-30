@@ -8,6 +8,9 @@
  */
 
 #include "xenia/kernel/xam/ui/create_profile_ui.h"
+
+#include "third_party/fmt/include/fmt/format.h"
+#include "xenia/base/i18n.h"
 #include "xenia/emulator.h"
 
 namespace xe {
@@ -16,8 +19,10 @@ namespace xam {
 namespace ui {
 
 void CreateProfileUI::OnDraw(ImGuiIO& io) {
+  const std::string title =
+      fmt::format("{}###CreateProfile", XE_TR("Create Profile"));
   if (!has_opened_) {
-    ImGui::OpenPopup("Create Profile");
+    ImGui::OpenPopup(title.c_str());
     has_opened_ = true;
   }
 
@@ -42,7 +47,7 @@ void CreateProfileUI::OnDraw(ImGuiIO& io) {
   ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(16, 16));
 
-  if (ImGui::BeginPopupModal("Create Profile", nullptr,
+  if (ImGui::BeginPopupModal(title.c_str(), nullptr,
                              ImGuiWindowFlags_AlwaysAutoResize)) {
     // Handle B button or Back to cancel
     if (ImGui::IsKeyPressed(ImGuiKey_Escape) || ShouldCloseFromGamepad()) {
@@ -57,7 +62,7 @@ void CreateProfileUI::OnDraw(ImGuiIO& io) {
     auto profile_manager =
         emulator_->kernel_state()->xam_state()->profile_manager();
 
-    ImGui::Text("Gamertag:");
+    ImGui::TextUnformatted(XE_TR("Gamertag:"));
     // Set focus to InputText on first frame
     if (!focus_set_) {
       ImGui::SetKeyboardFocusHere();
@@ -70,7 +75,7 @@ void CreateProfileUI::OnDraw(ImGuiIO& io) {
     bool valid = profile_manager->IsGamertagValid(gt);
 
     ImGui::BeginDisabled(!valid);
-    if (ImGui::Button("Create") || (enter_pressed && valid)) {
+    if (ImGui::Button(XE_TR("Create")) || (enter_pressed && valid)) {
       bool autologin = (profile_manager->GetAccountCount() == 0);
       profile_manager->CreateProfile(gt, autologin);
       ImGui::CloseCurrentPopup();
@@ -79,7 +84,7 @@ void CreateProfileUI::OnDraw(ImGuiIO& io) {
     ImGui::EndDisabled();
 
     ImGui::SameLine();
-    if (ImGui::Button("Cancel")) {
+    if (ImGui::Button(XE_TR("Cancel"))) {
       ImGui::CloseCurrentPopup();
       Close();
     }

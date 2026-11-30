@@ -19,6 +19,7 @@
 #include "third_party/stb/stb_image.h"
 #include "xenia/app/game_title_db.h"
 #include "xenia/base/filesystem.h"
+#include "xenia/base/i18n.h"
 #include "xenia/base/logging.h"
 #include "xenia/vfs/iso_metadata.h"
 #include "xenia/vfs/stfs_metadata.h"
@@ -69,7 +70,7 @@ std::string ResolveContentTypeName(uint32_t raw) {
   if (it != XContentTypeMap.end()) {
     return it->second;
   }
-  return fmt::format("Unknown (0x{:08X})", raw);
+  return fmt::format(fmt::runtime(XE_TR("Unknown (0x{:08X})")), raw);
 }
 
 DiscoveredGame MakeFromXex(const std::filesystem::path& path,

@@ -9,6 +9,10 @@
 
 #include "xenia/ui/quick_settings_dialog_wx.h"
 
+#include <algorithm>
+
+#include <wx/translation.h>
+#include <wx/intl.h>
 #include <wx/button.h>
 #include <wx/checkbox.h>
 #include <wx/choice.h>
@@ -334,8 +338,50 @@ void QuickSettingsDialog::Build() {
     in_proc->SetToolTip(_("Not supported on macOS"));
 #endif
 
+    // The interface's own language (ui_locale): the system's, or one with a
+    // translation, by its name in that language. Takes effect on restart.
+    {
+      auto* ui_lang = new wxChoice(box, wxID_ANY);
+      ui_locale_codes_.clear();
+      ui_locale_codes_.push_back("");
+      ui_lang->Append(_("System default"));
+      std::vector<std::pair<wxString, std::string>> languages;
+      if (auto* trans = wxTranslations::Get()) {
+        for (const wxString& code :
+             trans->GetAvailableTranslations("xenia")) {
+          const wxLanguageInfo* info = wxLocale::FindLanguageInfo(code);
+          wxString name = info ? info->DescriptionNative : wxString();
+          if (name.empty() && info) {
+            name = info->Description;
+          }
+          if (name.empty()) {
+            name = code;
+          }
+          languages.emplace_back(name, code.utf8_string());
+        }
+      }
+      languages.emplace_back(wxString::FromUTF8("English"), "en");
+      std::sort(languages.begin(), languages.end(),
+                [](const auto& a, const auto& b) {
+                  return a.first.CmpNoCase(b.first) < 0;
+                });
+      for (const auto& [name, code] : languages) {
+        ui_locale_codes_.push_back(code);
+        ui_lang->Append(name);
+      }
+      ui_lang->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) { OnAnyChanged(); });
+      ui_lang->SetToolTip(_("Takes effect when the emulator is restarted."));
+      Option opt;
+      opt.cvar_name = "ui_locale";
+      opt.editor = ui_lang;
+      options_["ui_locale"] = opt;
+      auto* ui_lang_label = add_label(box, _("Interface language:"));
+      remember_label("ui_locale", ui_lang_label);
+      add_form_row(grid, ui_lang_label, ui_lang);
+    }
+
     auto* lang = add_combo(box, "user_language", find_options("user_language"));
-    auto* lang_label = add_label(box, _("Language:"));
+    auto* lang_label = add_label(box, _("Game language:"));
     remember_label("user_language", lang_label);
     add_form_row(grid, lang_label, lang);
 
@@ -436,7 +482,14 @@ void QuickSettingsDialog::LoadValuesFromCvars() {
     opt.current_value = v;
     opt.pending_value = v;
     if (auto* combo = dynamic_cast<wxChoice*>(opt.editor)) {
-      if (name == "license_mask") {
+      if (name == "ui_locale") {
+        combo->SetSelection(0);
+        for (size_t i = 0; i < ui_locale_codes_.size(); ++i) {
+          if (ui_locale_codes_[i] == v) {
+            combo->SetSelection(int(i));
+          }
+        }
+      } else if (name == "license_mask") {
         try {
           set_combo_int(combo, std::stoi(v));
         } catch (...) {
@@ -476,6 +529,12 @@ std::string QuickSettingsDialog::ReadEditor(const Option& opt) {
     return "0";
   }
   if (auto* combo = dynamic_cast<wxChoice*>(opt.editor)) {
+    if (opt.cvar_name == "ui_locale") {
+      const int sel = combo->GetSelection();
+      return sel > 0 && size_t(sel) < ui_locale_codes_.size()
+                 ? ui_locale_codes_[sel]
+                 : std::string();
+    }
     if (opt.cvar_name == "draw_resolution_scale" ||
         opt.cvar_name == "license_mask") {
       int sel = combo->GetSelection();

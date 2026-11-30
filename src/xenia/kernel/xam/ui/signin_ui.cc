@@ -9,6 +9,8 @@
 
 #include "xenia/kernel/xam/ui/signin_ui.h"
 
+#include "xenia/base/i18n.h"
+
 namespace xe {
 namespace kernel {
 namespace xam {
@@ -21,7 +23,7 @@ SigninUI::SigninUI(xe::ui::ImGuiDrawer* imgui_drawer,
       profile_manager_(profile_manager),
       last_user_(last_used_slot),
       users_needed_(users_needed),
-      title_("Sign In") {}
+      title_(fmt::format("{}###SignIn", XE_TR("Sign In"))) {}
 
 void SigninUI::OnDraw(ImGuiIO& io) {
   bool first_draw = false;
@@ -94,7 +96,7 @@ void SigninUI::OnDraw(ImGuiIO& io) {
         }
 
         slots.push_back(elem.first);
-        combo_items.push_back(elem.second.c_str());
+        combo_items.push_back(XE_TR(elem.second).c_str());
       }
       items_count = static_cast<int>(combo_items.size());
 
@@ -162,15 +164,17 @@ void SigninUI::OnDraw(ImGuiIO& io) {
 
     ImGui::Spacing();
 
-    if (ImGui::Button("Create Profile")) {
+    const std::string create_profile_title =
+        fmt::format("{}###CreateProfile", XE_TR("Create Profile"));
+    if (ImGui::Button(XE_TR("Create Profile"))) {
       creating_profile_ = true;
-      ImGui::OpenPopup("Create Profile");
+      ImGui::OpenPopup(create_profile_title.c_str());
       first_draw = true;
     }
     ImGui::Spacing();
 
     if (creating_profile_) {
-      if (ImGui::BeginPopupModal("Create Profile", nullptr,
+      if (ImGui::BeginPopupModal(create_profile_title.c_str(), nullptr,
                                  ImGuiWindowFlags_NoCollapse |
                                      ImGuiWindowFlags_AlwaysAutoResize |
                                      ImGuiWindowFlags_HorizontalScrollbar)) {
@@ -178,14 +182,14 @@ void SigninUI::OnDraw(ImGuiIO& io) {
           ImGui::SetKeyboardFocusHere();
         }
 
-        ImGui::TextUnformatted("Gamertag:");
+        ImGui::TextUnformatted(XE_TR("Gamertag:"));
         if (ImGui::InputText("##Gamertag", gamertag_, sizeof(gamertag_))) {
           valid_gamertag_ =
               profile_manager_->IsGamertagValid(std::string(gamertag_));
         }
 
         ImGui::BeginDisabled(!valid_gamertag_);
-        if (ImGui::Button("Create")) {
+        if (ImGui::Button(XE_TR("Create"))) {
           profile_manager_->CreateProfile(std::string(gamertag_), false);
           std::ranges::fill(gamertag_, '\0');
           ImGui::CloseCurrentPopup();
@@ -195,7 +199,7 @@ void SigninUI::OnDraw(ImGuiIO& io) {
         ImGui::EndDisabled();
         ImGui::SameLine();
 
-        if (ImGui::Button("Cancel")) {
+        if (ImGui::Button(XE_TR("Cancel"))) {
           std::ranges::fill(gamertag_, '\0');
           ImGui::CloseCurrentPopup();
           creating_profile_ = false;
@@ -207,7 +211,7 @@ void SigninUI::OnDraw(ImGuiIO& io) {
       }
     }
 
-    if (ImGui::Button("OK")) {
+    if (ImGui::Button(XE_TR("OK"))) {
       std::map<uint8_t, uint64_t> profile_map;
       for (uint32_t i = 0; i < users_needed_; i++) {
         uint8_t slot = chosen_slots_[i];
@@ -223,7 +227,7 @@ void SigninUI::OnDraw(ImGuiIO& io) {
     }
     ImGui::SameLine();
 
-    if (ImGui::Button("Cancel")) {
+    if (ImGui::Button(XE_TR("Cancel"))) {
       ImGui::CloseCurrentPopup();
       Close();
     }

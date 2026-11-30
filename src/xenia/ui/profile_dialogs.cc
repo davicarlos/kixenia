@@ -8,6 +8,7 @@
  */
 #include "xenia/ui/profile_dialogs.h"
 #include "xenia/app/emulator_window.h"
+#include "xenia/base/i18n.h"
 #include "xenia/base/png_utils.h"
 #include "xenia/base/system.h"
 #include "xenia/kernel/util/shim_utils.h"
@@ -115,7 +116,9 @@ void ProfileConfigDialog::OnDraw(ImGuiIO& io) {
   ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 
   bool dialog_open = true;
-  if (!ImGui::Begin("Profiles Menu", &dialog_open,
+  const std::string window_name =
+      fmt::format("{}###profiles_menu", XE_TR("Profiles Menu"));
+  if (!ImGui::Begin(window_name.c_str(), &dialog_open,
                     ImGuiWindowFlags_NoCollapse |
                         ImGuiWindowFlags_AlwaysAutoResize |
                         ImGuiWindowFlags_HorizontalScrollbar)) {
@@ -144,7 +147,7 @@ void ProfileConfigDialog::OnDraw(ImGuiIO& io) {
   context_menu_open_ = false;
 
   if (profiles->empty()) {
-    ImGui::TextUnformatted("No profiles found!");
+    ImGui::TextUnformatted(XE_TR("No profiles found!"));
     ImGui::Spacing();
     ImGui::Separator();
   }
@@ -185,7 +188,7 @@ void ProfileConfigDialog::OnDraw(ImGuiIO& io) {
         }
 
         if (user_index == XUserIndexAny) {
-          if (ImGui::MenuItem("Login")) {
+          if (ImGui::MenuItem(XE_TR("Login"))) {
             profile_manager->Login(xuid);
             if (!profile_manager->GetProfile(xuid)
                      ->GetProfileIcon(kernel::xam::XTileType::kGamerTile)
@@ -193,9 +196,10 @@ void ProfileConfigDialog::OnDraw(ImGuiIO& io) {
               LoadProfileIcon(xuid);
             }
           }
-          if (ImGui::BeginMenu("Login to slot:")) {
+          if (ImGui::BeginMenu(XE_TR("Login to slot:"))) {
             for (uint8_t i = 1; i <= XUserMaxUserCount; i++) {
-              if (ImGui::MenuItem(fmt::format("slot {}", i).c_str())) {
+              if (ImGui::MenuItem(
+                      fmt::format(fmt::runtime(XE_TR("slot {}")), i).c_str())) {
                 uint64_t current_slot_xuid = 0;
 
                 if (const auto current_profile = profile_manager->GetProfile(
@@ -216,7 +220,7 @@ void ProfileConfigDialog::OnDraw(ImGuiIO& io) {
             ImGui::EndMenu();
           }
         } else {
-          if (ImGui::MenuItem("Logout")) {
+          if (ImGui::MenuItem(XE_TR("Logout"))) {
             profile_manager->Logout(user_index);
             LoadProfileIcon(xuid);
           }
@@ -225,12 +229,13 @@ void ProfileConfigDialog::OnDraw(ImGuiIO& io) {
 
           auto account_live = account;
           bool is_live = account_live.IsLiveEnabled();
-          if (ImGui::MenuItem("Live Enabled", nullptr, &is_live)) {
+          if (ImGui::MenuItem(XE_TR("Live Enabled"), nullptr, &is_live)) {
             account_live.ToggleLiveFlag(is_live);
             if (profile_manager->UpdateAccount(xuid, &account_live)) {
               new ui::HostNotificationWindow(
                   imgui_drawer(), "Xbox Live",
-                  is_live ? "Signed In" : "Signed Out", user_index);
+                  is_live ? XE_TR("Signed In") : XE_TR("Signed Out"),
+                  user_index);
             }
           }
         }
@@ -257,7 +262,7 @@ void ProfileConfigDialog::OnDraw(ImGuiIO& io) {
 
   ImGui::Spacing();
 
-  if (ImGui::Button("Create Profile")) {
+  if (ImGui::Button(XE_TR("Create Profile"))) {
     new kernel::xam::ui::CreateProfileUI(emulator_window_->imgui_drawer(),
                                          emulator_window_->emulator());
   }

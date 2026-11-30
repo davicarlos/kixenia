@@ -10,6 +10,7 @@
 #ifndef XENIA_KERNEL_XAM_UI_PASSCODE_UI_H_
 #define XENIA_KERNEL_XAM_UI_PASSCODE_UI_H_
 
+#include "xenia/base/i18n.h"
 #include "xenia/kernel/xam/xam_ui.h"
 
 namespace xe {
@@ -27,8 +28,11 @@ class ProfilePasscodeUI final : public XamDialog {
   bool SelectedSignedIn() const { return selected_signed_in_; }
 
  private:
-  const char* labelled_keys_[11] = {"None", "X",  "Y",    "RB",   "LB",   "LT",
-                                    "RT",   "Up", "Down", "Left", "Right"};
+  // Button names stay as printed on the controller; only the words translate,
+  // at display time.
+  const char* labelled_keys_[11] = {
+      XE_TR_NOOP("None"), "X",  "Y", "RB", "LB", "LT", "RT", XE_TR_NOOP("Up"),
+      XE_TR_NOOP("Down"), XE_TR_NOOP("Left"), XE_TR_NOOP("Right")};
 
   const std::map<std::string, uint16_t> keys_map_ = {
       {"None", 0},

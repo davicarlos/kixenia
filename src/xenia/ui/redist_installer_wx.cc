@@ -206,12 +206,12 @@ bool VulkanLoaderPresent(const std::filesystem::path& vulkan_dir) {
 // Native MessageBox (not wxMessageBox) since the provider may initialize off
 // the GUI thread; only the translated string comes from wx.
 bool AskYesNo(const wxString& message) {
-  return MessageBoxW(nullptr, message.wc_str(), L"Xenia",
+  return MessageBoxW(nullptr, message.wc_str(), L"Kixenia",
                      MB_YESNO | MB_ICONWARNING | MB_TASKMODAL) == IDYES;
 }
 
 void ShowError(const wxString& message) {
-  MessageBoxW(nullptr, message.wc_str(), L"Xenia",
+  MessageBoxW(nullptr, message.wc_str(), L"Kixenia",
               MB_OK | MB_ICONERROR | MB_TASKMODAL);
 }
 
@@ -667,7 +667,7 @@ bool EnsureAgilityRuntime(const std::filesystem::path& d3d12_dir) {
   // Only reached if the relaunch couldn't be started.
   ShowError(
       _("Installed the DirectX 12 Agility SDK runtime, but couldn't "
-        "restart automatically. Please restart Xenia."));
+        "restart automatically. Please restart Kixenia."));
   return false;
 }
 
@@ -714,7 +714,7 @@ bool EnsureDebugLayer(const std::filesystem::path& d3d12_dir) {
   // Only reached if the relaunch couldn't be started.
   ShowError(
       _("Installed the Direct3D 12 debug layer, but couldn't restart "
-        "automatically. Please restart Xenia."));
+        "automatically. Please restart Kixenia."));
   return false;
 }
 
@@ -782,7 +782,7 @@ bool EnsureVCRuntime() {
           ? wxString::Format(
                 _("The installed Microsoft Visual C++ runtime %u.%u.%u is "
                   "older "
-                  "than the %u.%u this build of Xenia requires. Download the "
+                  "than the %u.%u this build of Kixenia requires. Download the "
                   "latest from Microsoft now (~25 MB) and install?"),
                 unsigned(status.major), unsigned(status.minor),
                 unsigned(status.bld), unsigned(kVCRuntimeMinMajor),
@@ -867,7 +867,7 @@ bool EnsureVCRuntime() {
   // Only reached if the relaunch couldn't be started.
   ShowError(
       _("Installed the Microsoft Visual C++ runtime, but couldn't restart "
-        "automatically. Please restart Xenia."));
+        "automatically. Please restart Kixenia."));
   return false;
 }
 

@@ -123,6 +123,9 @@ class ImGuiDrawer : public WindowInputListener, public UIDrawer {
   bool LoadCustomFont(ImGuiIO& io, ImFontConfig& font_config, float font_size);
   bool LoadWindowsFont(ImGuiIO& io, ImFontConfig& font_config, float font_size);
   bool LoadJapaneseFont(ImGuiIO& io, float font_size);
+  // The characters the interface language's translations use that the fonts
+  // above lack (Chinese, Korean, Thai), from a TrueType font of the system.
+  bool LoadLanguageFont(ImGuiIO& io, float font_size);
 
   void SetupNotificationTextures();
   void SetupFontTexture();

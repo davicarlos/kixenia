@@ -15,1479 +15,445 @@ msgstr ""
 msgid "   %zu already installed"
 msgstr "   %zu ήδη εγκατεστημένα"
 
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:359
+msgid "  Farther: %3.0f%%"
+msgstr "  Πιο μακριά: %3.0f%%"
+
 #: src/xenia/ui/install_progress_dialog_wx.cc:185
 msgid " - %s (%08X)"
 msgstr " — %s (%08X)"
 
-#: src/xenia/app/emulator_window.cc:1995
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:392
+msgid "%d degrees"
+msgstr "%d μοίρες"
+
+#: src/xenia/app/emulator_window.cc:2442
 msgid "%s (Slot %d)"
 msgstr "%s (Θέση %d)"
+
+#: src/xenia/ui/game_info_panel_wx.cc:750
+msgid "%s belongs to title %08X."
+msgstr "Το %s ανήκει στον τίτλο %08X."
+
+#: src/xenia/ui/game_info_panel_wx.cc:789
+msgid "%s could not be copied: %s"
+msgstr "Δεν ήταν δυνατή η αντιγραφή του %s: %s"
+
+#: src/xenia/ui/game_info_panel_wx.cc:763
+msgid "%s is a different kind of content."
+msgstr "Το %s είναι διαφορετικό είδος περιεχομένου."
+
+#: src/xenia/ui/game_info_panel_wx.cc:776
+msgid "%s is for a different release of this game."
+msgstr "Το %s ανήκει σε άλλη έκδοση αυτού του παιχνιδιού."
+
+#: src/xenia/ui/game_info_panel_wx.cc:744
+msgid "%s is not a content package."
+msgstr "Το %s δεν είναι πακέτο περιεχομένου."
 
 #: src/xenia/ui/game_scan_progress_dialog_wx.cc:52
 msgid "%zu directories scanned   %zu files probed   %zu games found"
 msgstr ""
 "%zu κατάλογοι σαρώθηκαν   %zu αρχεία ελέγχθηκαν   %zu παιχνίδια βρέθηκαν"
 
-#: src/xenia/app/emulator_window.cc:895
+#: src/xenia/ui/game_dashboard_wx.cc:1694
+msgid "%zu of %zu earned"
+msgstr "%zu από %zu κερδισμένα"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1803
+msgid "%zu of %zu unlocked"
+msgstr "%zu από %zu ξεκλείδωτα"
+
+#: src/xenia/app/emulator_window.cc:1126
 msgid "&About..."
 msgstr "Σχετικά(&A)…"
 
-#: src/xenia/app/emulator_window.cc:794
+#: src/xenia/app/emulator_window.cc:1019
 msgid "&Add Games..."
 msgstr "Προσθήκη παιχνιδιών(&A)…"
 
-#: src/xenia/app/emulator_window.cc:864
+#: src/xenia/app/emulator_window.cc:1089
 msgid "&Audio"
 msgstr "Ήχος(&A)"
 
-#: src/xenia/app/emulator_window.cc:824
+#: src/xenia/app/emulator_window.cc:1049
 msgid "&Configuration"
 msgstr "Διαμόρφωση(&C)"
 
-#: src/xenia/app/emulator_window.cc:898
-msgid "C&ontrollers"
-msgstr "Χειριστήρια(&O)"
-
-#: src/xenia/app/emulator_window.cc:786
+#: src/xenia/app/emulator_window.cc:1011
 msgid "&File"
 msgstr "Αρχείο(&F)"
 
-#: src/xenia/app/emulator_window.cc:884
+#: src/xenia/app/emulator_window.cc:1115
 msgid "&Help"
 msgstr "Βοήθεια(&H)"
 
-#: src/xenia/app/emulator_window.cc:877
+#: src/xenia/app/emulator_window.cc:1108
 msgid "&Install Content..."
 msgstr "Εγκατάσταση περιεχομένου(&I)…"
 
-#: src/xenia/app/emulator_window.cc:826
+#: src/xenia/app/emulator_window.cc:1051
 msgid "&Main"
 msgstr "Γενικά(&M)"
 
-#: src/xenia/app/emulator_window.cc:789
+#: src/xenia/app/emulator_window.cc:1014
 msgid "&Open..."
 msgstr "Άνοιγμα(&O)…"
 
-#: src/xenia/app/emulator_window.cc:816
+#: src/xenia/app/emulator_window.cc:1041
 msgid "&Profile"
 msgstr "Προφίλ(&P)"
 
-#: src/xenia/app/emulator_window.cc:799
+#: src/xenia/app/emulator_window.cc:1024
 msgid "&Stop Game"
 msgstr "Διακοπή παιχνιδιού(&S)"
 
-#: src/xenia/app/emulator_window.cc:874
+#: src/xenia/app/emulator_window.cc:1105
 msgid "&Tools"
 msgstr "Εργαλεία(&T)"
 
-#: src/xenia/app/emulator_window.cc:853
+#: src/xenia/app/emulator_window.cc:1078
 msgid "&View"
 msgstr "Προβολή(&V)"
 
-#: src/xenia/app/emulator_window.cc:867
+#: src/xenia/app/emulator_window.cc:1092
 msgid "&Volume"
 msgstr "Ένταση(&V)"
+
+#: src/xenia/ui/game_list_panel_wx.cc:1969
+msgid "(%zu discs)"
+msgstr "(%zu δίσκοι)"
 
 #: src/xenia/ui/game_scan_progress_dialog_wx.cc:62
 msgid "(unknown title)"
 msgstr "(άγνωστος τίτλος)"
 
-#: src/xenia/ui/quick_settings_dialog_wx.cc:209
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:241
+msgid "360 + NXE Launch Team"
+msgstr "360 + NXE Launch Team"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:214
 msgid "50Hz"
 msgstr "50 Hz"
 
-#: src/xenia/ui/quick_settings_dialog_wx.cc:210
+#: src/xenia/ui/quick_settings_dialog_wx.cc:215
 msgid "60Hz"
 msgstr "60 Hz"
 
-#: src/xenia/ui/game_list_panel_wx.cc:304
+#: src/xenia/ui/console_avatar_editor_wx.cc:1223
+msgid ""
+"A new avatar replaces this one, with its body type, clothes and colours. Nothing is saved until you choose \"Save and exit\". Go on?"
+msgstr ""
+"Ένα νέο avatar αντικαθιστά αυτό, με τον σωματότυπο, τα ρούχα και τα χρώματά του. Τίποτα δεν αποθηκεύεται μέχρι να επιλέξετε \"Αποθήκευση και έξοδος\". Συνέχεια;"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:1780
+msgid "A to keep it, B to go back"
+msgstr "A για διατήρηση, B για επιστροφή"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1905
+msgid "About"
+msgstr "Σχετικά"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:620
+msgid "Accelerator Control"
+msgstr "Έλεγχος γκαζιού"
+
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:386
+msgid "Accelerometer: x %d  y %d  z %d"
+msgstr "Επιταχυνσιόμετρο: x %d  y %d  z %d"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:562
+#: src/xenia/ui/console_avatar_editor_wx.cc:564
+msgid "Accessories"
+msgstr "Αξεσουάρ"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:286
+msgid "Accessory"
+msgstr "Αξεσουάρ"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:287
+msgid "Accessory colour"
+msgstr "Χρώμα αξεσουάρ"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1652
+#: src/xenia/ui/game_dashboard_wx.cc:1802
+#: src/xenia/ui/game_dashboard_wx.cc:1885
+#: src/xenia/ui/game_info_panel_wx.cc:437
 msgid "Achievements"
 msgstr "Επιτεύγματα"
 
-#: src/xenia/app/emulator_window.cc:2257
+#: src/xenia/ui/game_list_panel_wx.cc:1220
+msgid "Achievements to unlock"
+msgstr "Επιτεύγματα προς ξεκλείδωμα"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:580
+msgid "Action Games Settings"
+msgstr "Ρυθμίσεις παιχνιδιών δράσης"
+
+#: src/xenia/app/emulator_window.cc:2975
 msgid "Add Games"
 msgstr "Προσθήκη παιχνιδιών"
 
-#: src/xenia/ui/game_config_dialog_wx.cc:187
-#: src/xenia/ui/game_config_dialog_wx.cc:468
+#: src/xenia/ui/game_config_panel_wx.cc:212
+#: src/xenia/ui/game_config_panel_wx.cc:596
 msgid "Add Override"
 msgstr "Προσθήκη παράκαμψης"
 
-#: src/xenia/app/emulator_window.cc:2258
+#: src/xenia/app/emulator_window.cc:2976
 msgid "Add games"
 msgstr "Προσθήκη παιχνιδιών"
 
-#: src/xenia/ui/game_config_dialog_wx.cc:307
+#: src/xenia/ui/game_config_panel_wx.cc:356
+#: src/xenia/ui/game_info_panel_wx.cc:817
 msgid "Add..."
 msgstr "Προσθήκη…"
 
-#: src/xenia/ui/quick_settings_dialog_wx.cc:327
+#: src/xenia/ui/quick_settings_dialog_wx.cc:400
 msgid "Advanced..."
 msgstr "Σύνθετες…"
 
-#: src/xenia/ui/profile_editor_dialog_wx.cc:67
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:43
+#: src/xenia/ui/profile_editor_dialog_wx.cc:66
 msgid "Albania"
 msgstr "Αλβανία"
 
-#: src/xenia/ui/profile_editor_dialog_wx.cc:92
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:68
+#: src/xenia/ui/profile_editor_dialog_wx.cc:91
 msgid "Algeria"
 msgstr "Αλγερία"
 
-#: src/xenia/ui/quick_settings_dialog_wx.cc:283
+#: src/xenia/ui/game_list_panel_wx.cc:1217
+#: src/xenia/ui/quick_settings_dialog_wx.cc:313
 msgid "All"
 msgstr "Όλα"
 
+#: src/xenia/app/emulator_window.cc:1891
+#: src/xenia/app/emulator_window.cc:2259
 #: src/xenia/ui/file_picker_wx.cc:59
 msgid "All Files"
 msgstr "Όλα τα αρχεία"
 
-#: src/xenia/ui/game_config_dialog_wx.cc:468
-msgid "All cvars are already overridden."
-msgstr "Όλα τα cvars έχουν ήδη παρακαμφθεί."
-
-#: src/xenia/app/emulator_window.cc:343
-msgid "Arcade Pad"
-msgstr "Arcade Pad"
-
-#: src/xenia/app/emulator_window.cc:331
-msgid "Arcade Stick"
-msgstr "Arcade Stick"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:69
-msgid "Argentina"
-msgstr "Αργεντινή"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:68
-msgid "Armenia"
-msgstr "Αρμενία"
-
-#: src/xenia/app/emulator_window.cc:2402
-msgid "Auto (%s)"
-msgstr "Αυτόματο (%s)"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:71
-msgid "Australia"
-msgstr "Αυστραλία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:70
-msgid "Austria"
-msgstr "Αυστρία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:72
-msgid "Azerbaijan"
-msgstr "Αζερμπαϊτζάν"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:75
-msgid "Bahrain"
-msgstr "Μπαχρέιν"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:79
-msgid "Belarus"
-msgstr "Λευκορωσία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:73
-msgid "Belgium"
-msgstr "Βέλγιο"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:80
-msgid "Belize"
-msgstr "Μπελίζ"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:77
-msgid "Bolivia"
-msgstr "Βολιβία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:78
-msgid "Brazil"
-msgstr "Βραζιλία"
-
-#: src/xenia/ui/advanced_settings_dialog_wx.cc:306
-#: src/xenia/ui/game_config_dialog_wx.cc:98
-msgid "Browse..."
-msgstr "Αναζήτηση…"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:76
-msgid "Brunei Darussalam"
-msgstr "Μπρουνέι"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:74
-msgid "Bulgaria"
-msgstr "Βουλγαρία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:81
-msgid "Canada"
-msgstr "Καναδάς"
-
-#: src/xenia/ui/game_list_panel_wx.cc:1043
-msgid "Canary"
-msgstr "Canary"
-
-#: src/xenia/ui/game_config_dialog_wx.cc:313
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:193
-#: src/xenia/ui/install_progress_dialog_wx.cc:123
-#: src/xenia/ui/profile_editor_dialog_wx.cc:536
-#: src/xenia/ui/quick_settings_dialog_wx.cc:336
-msgid "Cancel"
-msgstr "Ακύρωση"
-
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:421
-msgid "Cancelled."
-msgstr "Ακυρώθηκε."
-
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:454
-#: src/xenia/ui/install_progress_dialog_wx.cc:244
-msgid "Cancelling..."
-msgstr "Ακύρωση…"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:391
-msgid "Change Icon..."
-msgstr "Αλλαγή εικονιδίου…"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:84
-msgid "Chile"
-msgstr "Χιλή"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:85
-msgid "China"
-msgstr "Κίνα"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:409
-msgid "Clear Icon"
-msgstr "Εκκαθάριση εικονιδίου"
-
-#: src/xenia/ui/advanced_settings_dialog_wx.cc:228
-#: src/xenia/ui/game_list_panel_wx.cc:730
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:206
-#: src/xenia/ui/install_progress_dialog_wx.cc:127
-msgid "Close"
-msgstr "Κλείσιμο"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:86
-msgid "Colombia"
-msgstr "Κολομβία"
-
-#: src/xenia/ui/game_list_panel_wx.cc:1063
-msgid "Compatibility"
-msgstr "Συμβατότητα"
-
-#: src/xenia/ui/install_progress_dialog_wx.cc:221
-msgid "Complete"
-msgstr "Ολοκληρώθηκε"
-
-#: src/xenia/ui/advanced_settings_dialog_wx.cc:104
-#: src/xenia/ui/advanced_settings_dialog_wx.cc:419
-msgid "Configuration Manager"
-msgstr "Διαχείριση διαμόρφωσης"
-
-#: src/xenia/ui/advanced_settings_dialog_wx.cc:418
-msgid "Configuration Manager *"
-msgstr "Διαχείριση διαμόρφωσης *"
-
-#: src/xenia/ui/install_progress_dialog_wx.cc:165
-msgid "Content Type: %s"
-msgstr "Τύπος περιεχομένου: %s"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:87
-msgid "Costa Rica"
-msgstr "Κόστα Ρίκα"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:602
-msgid "Could not decode the selected image."
-msgstr "Δεν ήταν δυνατή η αποκωδικοποίηση της επιλεγμένης εικόνας."
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:470
-#: src/xenia/ui/quick_settings_dialog_wx.cc:317
-msgid "Country:"
-msgstr "Χώρα:"
-
-#: src/xenia/app/emulator_window.cc:2073
-msgid "Create new..."
-msgstr "Δημιουργία νέου…"
-
-#: src/xenia/app/emulator_window.cc:2077 src/xenia/app/emulator_window.cc:2089
-#: src/xenia/app/emulator_window.cc:2214 src/xenia/app/emulator_window.cc:2221
-#: src/xenia/app/emulator_window.cc:2233
-msgid "Create profile"
-msgstr "Δημιουργία προφίλ"
-
-#: src/xenia/app/emulator_window.cc:2213
-msgid "Create profile && migrate data"
-msgstr "Δημιουργία προφίλ και μεταφορά δεδομένων"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:106
-msgid "Croatia"
-msgstr "Κροατία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:88
-msgid "Czech Republic"
-msgstr "Τσεχική Δημοκρατία"
-
-#: src/xenia/app/emulator_window.cc:335
-msgid "Dance Pad"
-msgstr "Πατάκι Χορού"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:90
-msgid "Denmark"
-msgstr "Δανία"
-
-#: src/xenia/ui/game_list_panel_wx.cc:674
-#: src/xenia/ui/game_list_panel_wx.cc:710
-#: src/xenia/ui/game_list_panel_wx.cc:927
-msgid "Disc %zu"
-msgstr "Δίσκος %zu"
-
-#: src/xenia/ui/advanced_settings_dialog_wx.cc:221
-#: src/xenia/ui/advanced_settings_dialog_wx.cc:534
-msgid "Discard Changes"
-msgstr "Απόρριψη αλλαγών"
-
-#: src/xenia/ui/advanced_settings_dialog_wx.cc:534
-msgid "Discard all unsaved changes?"
-msgstr "Απόρριψη όλων των μη αποθηκευμένων αλλαγών?"
-
-#: src/xenia/app/emulator_window.cc:2317
-msgid "Disconnect"
-msgstr "Αποσύνδεση"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:297
-msgid "Discord Rich Presence:"
-msgstr "Discord Rich Presence:"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:91
-msgid "Dominican Republic"
-msgstr "Δομινικανή Δημοκρατία"
-
-#: src/xenia/app/emulator_window.cc:809
-msgid "E&xit"
-msgstr "Έξοδος(&X)"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:93
-msgid "Ecuador"
-msgstr "Εκουαδόρ"
-
-#: src/xenia/app/emulator_window.cc:2053
-msgid "Edit..."
-msgstr "Επεξεργασία…"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:95
-msgid "Egypt"
-msgstr "Αίγυπτος"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:160
-msgid "El Salvador"
-msgstr "Ελ Σαλβαδόρ"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:227
-msgid "Emulated Display Refresh Rate:"
-msgstr "Συχνότητα ανανέωσης εξομοιωμένης οθόνης:"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:79
-msgid "Emulator Settings"
-msgstr "Ρυθμίσεις εξομοιωτή"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:52
-msgid "English"
-msgstr "Αγγλικά"
-
-#: src/xenia/app/emulator_window.cc:2076 src/xenia/app/emulator_window.cc:2220
-msgid "Enter gamertag for new profile:"
-msgstr "Εισαγάγετε gamertag για το νέο προφίλ:"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:94
-msgid "Estonia"
-msgstr "Εσθονία"
-
-#: src/xenia/app/emulator_window.cc:887
-msgid "FA&Q..."
-msgstr "FAQ(&Q)…"
-
-#: src/xenia/ui/patches_dialog_wx.cc:225
-msgid "Failed to save changes."
-msgstr "Αποτυχία αποθήκευσης αλλαγών."
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:181
-#: src/xenia/ui/profile_editor_dialog_wx.cc:185
-msgid "Family"
-msgstr "Family"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:98
-msgid "Faroe Islands"
-msgstr "Νήσοι Φερόες"
-
-#: src/xenia/app/emulator_window.cc:341
-msgid "Drum Kit"
-msgstr "Σετ Τυμπάνων"
-
-#: src/xenia/ui/game_list_panel_wx.cc:1236
-msgid "File Corrupted"
-msgstr "Αρχείο κατεστραμμένο"
-
-#: src/xenia/ui/game_list_panel_wx.cc:594
-msgid ""
-"File not found:\n"
-"%s"
-msgstr ""
-"Το αρχείο δεν βρέθηκε:\n"
-"%s"
-
-#: src/xenia/ui/game_config_dialog_wx.cc:193
-msgid "Filter cvars"
-msgstr "Φιλτράρισμα cvars"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:97
-msgid "Finland"
-msgstr "Φινλανδία"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:199
-msgid "Framerate Limit (0 = unlimited):"
-msgstr "Όριο framerate (0 = απεριόριστο):"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:99
-msgid "France"
-msgstr "Γαλλία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:55
-msgid "French"
-msgstr "Γαλλικά"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:281
-msgid "Full"
-msgstr "Πλήρης"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:237
-msgid "Full Screen:"
-msgstr "Πλήρης οθόνη:"
-
-#: src/xenia/app/emulator_window.cc:333
-msgid "Flight Stick"
-msgstr "Flight Stick"
-
-#: src/xenia/app/emulator_window.cc:891
-msgid "Game &compatibility..."
-msgstr "Συμβατότητα παιχνιδιών(&C)…"
-
-#: src/xenia/ui/advanced_settings_dialog_wx.cc:277
-msgid "GameMode not in PATH; install to enable."
-msgstr "Το GameMode δεν είναι στο PATH; εγκαταστήστε το για ενεργοποίηση."
-
-#: src/xenia/app/emulator_window.cc:345
-msgid "Gamepad"
-msgstr "Gamepad"
-
-#: src/xenia/ui/game_list_panel_wx.cc:96
-msgid "Gets in game"
-msgstr "Μπαίνει στο παιχνίδι"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:458
-msgid "Gamer Bio:"
-msgstr "Βιογραφικό παίκτη:"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:451
-msgid "Gamer Motto:"
-msgstr "Σύνθημα παίκτη:"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:445
-msgid "Gamer Name:"
-msgstr "Όνομα παίκτη:"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:512
-msgid "Gamer Zone:"
-msgstr "Ζώνη παίκτη:"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:276
-msgid "Gamercard Editor"
-msgstr "Επεξεργασία Gamercard"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:281
-msgid "Gamercard Editor - %s"
-msgstr "Επεξεργασία Gamercard — %s"
-
-#: src/xenia/ui/game_list_panel_wx.cc:305
-msgid "Gamerscore"
-msgstr "Gamerscore"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:434
-msgid "Gamertag:"
-msgstr "Gamertag:"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:101
-msgid "Georgia"
-msgstr "Γεωργία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:54
-msgid "German"
-msgstr "Γερμανικά"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:89
-msgid "Germany"
-msgstr "Γερμανία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:180
-msgid "Gold"
-msgstr "Gold"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:157
-msgid "Graphics"
-msgstr "Γραφικά"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:163
-msgid "Graphics Backend:"
-msgstr "Σύστημα γραφικών:"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:100
-msgid "Great Britain"
-msgstr "Μεγάλη Βρετανία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:102
-msgid "Greece"
-msgstr "Ελλάδα"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:103
-msgid "Guatemala"
-msgstr "Γουατεμάλα"
-
-#: src/xenia/app/emulator_window.cc:1722
-msgid "Guide"
-msgstr "Οδηγός"
-
-#: src/xenia/app/emulator_window.cc:339
-msgid "Guitar"
-msgstr "Κιθάρα"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:105
-msgid "Honduras"
-msgstr "Ονδούρα"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:104
-msgid "Hong Kong"
-msgstr "Χονγκ Κονγκ"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:107
-msgid "Hungary"
-msgstr "Ουγγαρία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:114
-msgid "Iceland"
-msgstr "Ισλανδία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:396
-msgid "Icon change is disabled while a title is running."
-msgstr "Η αλλαγή εικονιδίου είναι απενεργοποιημένη ενώ εκτελείται ένας τίτλος."
-
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:198
-msgid "Import"
-msgstr "Εισαγωγή"
-
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:431
-msgid "Import %zu New Items"
-msgstr "Εισαγωγή %zu νέων στοιχείων"
-
-#: src/xenia/app/emulator_window.cc:1553
-msgid "Import failed"
-msgstr "Η εισαγωγή απέτυχε"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:305
-msgid "In-Process Title Relaunch:"
-msgstr "Επανεκκίνηση τίτλου εντός διεργασίας:"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:111
-msgid "India"
-msgstr "Ινδία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:108
-msgid "Indonesia"
-msgstr "Ινδονησία"
-
-#: src/xenia/ui/install_progress_dialog_wx.cc:173
-msgid "Installation Path: "
-msgstr "Διαδρομή εγκατάστασης: "
-
-#: src/xenia/ui/install_progress_dialog_wx.cc:45
-msgid "Installation Progress"
-msgstr "Πρόοδος εγκατάστασης"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:594
-#: src/xenia/ui/profile_editor_dialog_wx.cc:602
-msgid "Invalid file"
-msgstr "Μη έγκυρο αρχείο"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:580
-msgid "Invalid gamertag"
-msgstr "Μη έγκυρο gamertag"
-
-#: src/xenia/app/emulator_window.cc:2089 src/xenia/app/emulator_window.cc:2233
-msgid "Invalid gamertag."
-msgstr "Μη έγκυρο gamertag."
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:611
-msgid "Invalid resolution"
-msgstr "Μη έγκυρη ανάλυση"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:113
-msgid "Iran"
-msgstr "Ιράν"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:112
-msgid "Iraq"
-msgstr "Ιράκ"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:109
-msgid "Ireland"
-msgstr "Ιρλανδία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:110
-msgid "Israel"
-msgstr "Ισραήλ"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:57
-msgid "Italian"
-msgstr "Ιταλικά"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:115
-msgid "Italy"
-msgstr "Ιταλία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:116
-msgid "Jamaica"
-msgstr "Τζαμάικα"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:118
-msgid "Japan"
-msgstr "Ιαπωνία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:53
-msgid "Japanese"
-msgstr "Ιαπωνικά"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:117
-msgid "Jordan"
-msgstr "Ιορδανία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:123
-msgid "Kazakhstan"
-msgstr "Καζακστάν"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:119
-msgid "Kenya"
-msgstr "Κένυα"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:121
-msgid "Korea"
-msgstr "Κορέα"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:58
-msgid "Korean"
-msgstr "Κορεατικά"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:122
-msgid "Kuwait"
-msgstr "Κουβέιτ"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:120
-msgid "Kyrgyzstan"
-msgstr "Κιργιστάν"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:464
-#: src/xenia/ui/quick_settings_dialog_wx.cc:311
-msgid "Language:"
-msgstr "Γλώσσα:"
-
-#: src/xenia/ui/game_list_panel_wx.cc:306
-msgid "Last Played"
-msgstr "Τελευταία εκτέλεση"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:128
-msgid "Latvia"
-msgstr "Λετονία"
-
-#: src/xenia/ui/game_list_panel_wx.cc:936
-#: src/xenia/ui/game_list_panel_wx.cc:943
-msgid "Launch"
-msgstr "Εκκίνηση"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:124
-msgid "Lebanon"
-msgstr "Λίβανος"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:242
-msgid "Letterbox:"
-msgstr "Letterbox:"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:129
-msgid "Libya"
-msgstr "Λιβύη"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:292
-msgid "License:"
-msgstr "Άδεια:"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:125
-msgid "Liechtenstein"
-msgstr "Λιχτενστάιν"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:253
-msgid "Linux"
-msgstr "Linux"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:126
-msgid "Lithuania"
-msgstr "Λιθουανία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:479
-msgid "Live Enabled"
-msgstr "Live ενεργοποιημένο"
-
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:182
-msgid "Loading titles..."
-msgstr "Φόρτωση τίτλων…"
-
-#: src/xenia/ui/game_list_panel_wx.cc:98
-msgid "Loads"
-msgstr "Εκκινεί"
-
-#: src/xenia/app/emulator_window.cc:2003
-msgid "Login"
-msgstr "Σύνδεση"
-
-#: src/xenia/app/emulator_window.cc:2031
-msgid "Logout"
-msgstr "Αποσύνδεση"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:127
-msgid "Luxembourg"
-msgstr "Λουξεμβούργο"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:134
-msgid "Macau"
-msgstr "Μακάο"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:132
-msgid "Macedonia"
-msgstr "Βόρεια Μακεδονία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:137
-msgid "Malaysia"
-msgstr "Μαλαισία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:135
-msgid "Maldives"
-msgstr "Μαλδίβες"
-
-#: src/xenia/ui/advanced_settings_dialog_wx.cc:181
-msgid ""
-"Manage emulator configuration. Changes are saved to config.toml; some "
-"settings need a relaunch to take effect."
-msgstr ""
-"Διαχειριστείτε τη διαμόρφωση του εξομοιωτή. Οι αλλαγές αποθηκεύονται στο "
-"config.toml; κάποιες ρυθμίσεις απαιτούν επανεκκίνηση για να εφαρμοστούν."
-
-#: src/xenia/ui/advanced_settings_dialog_wx.cc:273
-msgid "MangoHUD not in PATH; install to enable."
-msgstr "Το MangoHUD δεν είναι στο PATH; εγκαταστήστε το για ενεργοποίηση."
-
-#: src/xenia/ui/game_list_panel_wx.cc:1044
-msgid "Master"
-msgstr "Master"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:136
-msgid "Mexico"
-msgstr "Μεξικό"
-
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:98
-msgid "Module: %s"
-msgstr "Άρθρωμα: %s"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:131
-msgid "Monaco"
-msgstr "Μονακό"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:133
-msgid "Mongolia"
-msgstr "Μογγολία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:130
-msgid "Morocco"
-msgstr "Μαρόκο"
-
-#: src/xenia/app/emulator_window.cc:1146
-#: src/xenia/app/emulator_window.cc:2823
-msgid "Mute"
-msgstr "Σίγαση"
-
-#: src/xenia/ui/install_progress_dialog_wx.cc:172
-msgid "Name: %s"
-msgstr "Όνομα: %s"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:175
-msgid "Native"
-msgstr "Εγγενής"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:139
-msgid "Netherlands"
-msgstr "Ολλανδία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:141
-msgid "New Zealand"
-msgstr "Νέα Ζηλανδία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:138
-msgid "Nicaragua"
-msgstr "Νικαράγουα"
-
-#: src/xenia/app/emulator_window.cc:2211
-msgid "No Profiles Found"
-msgstr "Δεν βρέθηκαν προφίλ"
-
-#: src/xenia/ui/game_list_panel_wx.cc:593
-msgid "No file path is set for this title."
-msgstr "Δεν έχει οριστεί διαδρομή αρχείου για αυτόν τον τίτλο."
-
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:376
-msgid "No games found."
-msgstr "Δεν βρέθηκαν παιχνίδια."
-
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:376
-msgid "No new games found."
-msgstr "Δεν βρέθηκαν νέα παιχνίδια."
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:178
-#: src/xenia/ui/profile_editor_dialog_wx.cc:184
-#: src/xenia/ui/quick_settings_dialog_wx.cc:279
-msgid "None"
-msgstr "Κανένα"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:140
-msgid "Norway"
-msgstr "Νορβηγία"
-
-#: src/xenia/ui/game_list_panel_wx.cc:278
-msgid ""
-"Not\n"
-"played"
-msgstr ""
-"Δεν\n"
-"παίχτηκε"
-
-#: src/xenia/app/emulator_window.cc:977 src/xenia/app/emulator_window.cc:2182
-msgid "Not logged in"
-msgstr "Μη συνδεδεμένος"
-
-#: src/xenia/app/emulator_window.cc:2215 src/xenia/app/emulator_window.cc:2258
-msgid "Not now"
-msgstr "Όχι τώρα"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:142
-msgid "Oman"
-msgstr "Ομάν"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:500
-msgid "Online Domain:"
-msgstr "Διαδικτυακός τομέας:"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:476
-msgid "Online Profile Settings"
-msgstr "Διαδικτυακές ρυθμίσεις προφίλ"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:495
-msgid "Online XUID:"
-msgstr "Διαδικτυακό XUID:"
-
-#: src/xenia/app/emulator_window.cc:950
-msgid "Open"
-msgstr "Άνοιγμα"
-
-#: src/xenia/app/emulator_window.cc:951 src/xenia/app/emulator_window.cc:1716
-msgid "Open a title"
-msgstr "Άνοιγμα τίτλου"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:285
-msgid "Open using Rosetta"
-msgstr "Άνοιγμα με Rosetta"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:273
-msgid "Other"
-msgstr "Άλλα"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:586
-msgid "PNG Images (*.png)|*.png|All Files (*.*)|*.*"
-msgstr "Εικόνες PNG (*.png)|*.png|Όλα τα αρχεία (*.*)|*.*"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:402
-msgid "PNG, 64x64 or 32x32. Refresh after re-login."
-msgstr "PNG, 64x64 ή 32x32. Ανανέωση μετά από νέα σύνδεση."
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:146
-msgid "Pakistan"
-msgstr "Πακιστάν"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:143
-msgid "Panama"
-msgstr "Παναμάς"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:150
-msgid "Paraguay"
-msgstr "Παραγουάη"
-
-#: src/xenia/ui/patches_dialog_wx.cc:112
-msgid "Patch #%zu"
-msgstr "Patch #%zu"
-
-#: src/xenia/ui/game_list_panel_wx.cc:1000
-#: src/xenia/ui/game_list_panel_wx.cc:1025
-msgid "Patches"
-msgstr "Patches"
-
-#: src/xenia/ui/game_list_panel_wx.cc:692
-#: src/xenia/ui/game_list_panel_wx.cc:697
-msgid "Path"
-msgstr "Διαδρομή"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:144
-msgid "Peru"
-msgstr "Περού"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:145
-msgid "Philippines"
-msgstr "Φιλιππίνες"
-
-#: src/xenia/ui/game_list_panel_wx.cc:94
-msgid "Playable"
-msgstr "Παίζεται"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:147
-msgid "Poland"
-msgstr "Πολωνία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:62
-msgid "Polish"
-msgstr "Πολωνικά"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:149
-msgid "Portugal"
-msgstr "Πορτογαλία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:60
-msgid "Portuguese"
-msgstr "Πορτογαλικά"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:184
-msgid "Pro"
-msgstr "Pro"
-
-#: src/xenia/app/emulator_window.cc:980 src/xenia/app/emulator_window.cc:981
-msgid "Profile"
-msgstr "Προφίλ"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:380
-msgid "Profile Settings"
-msgstr "Ρυθμίσεις προφίλ"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:608
-msgid "Profile icon must be 64x64 or 32x32. Selected image is %dx%d."
-msgstr ""
-"Το εικονίδιο προφίλ πρέπει να είναι 64x64 ή 32x32. Η επιλεγμένη εικόνα είναι "
-"%dx%d."
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:399
-msgid "Profile must be signed in to change the icon."
-msgstr "Το προφίλ πρέπει να είναι συνδεδεμένο για αλλαγή εικονιδίου."
-
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:94
-msgid "Publisher: %s"
-msgstr "Εκδότης: %s"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:148
-msgid "Puerto Rico"
-msgstr "Πουέρτο Ρίκο"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:151
-msgid "Qatar"
-msgstr "Κατάρ"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:184
-msgid "Recreation"
-msgstr "Recreation"
-
-#: src/xenia/ui/game_list_panel_wx.cc:729
-msgid "Remove"
-msgstr "Αφαίρεση"
-
-#: src/xenia/ui/game_list_panel_wx.cc:1075
-msgid ""
-"Remove %s from the list?\n"
-"\n"
-"This only removes it from the list in Xenia; game files on disk are kept."
-msgstr ""
-"Αφαίρεση του %s από τη λίστα?\n"
-"\n"
-"Αυτό το αφαιρεί μόνο από τη λίστα στο Xenia· τα ίδια τα αρχεία του παιχνιδιού διατηρούνται."
-
-#: src/xenia/ui/game_list_panel_wx.cc:790
-msgid "Remove '%s' from the disc list?"
-msgstr "Αφαίρεση του '%s' από τη λίστα δίσκων?"
-
-#: src/xenia/ui/game_list_panel_wx.cc:791
-msgid "Remove Disc"
-msgstr "Αφαίρεση δίσκου"
-
-#: src/xenia/ui/game_list_panel_wx.cc:1066
-#: src/xenia/ui/game_list_panel_wx.cc:1078
-msgid "Remove from list"
-msgstr "Αφαίρεση από τη λίστα"
-
-#: src/xenia/ui/game_config_dialog_wx.cc:346
-msgid "Remove this override"
-msgstr "Αφαίρεση αυτής της παράκαμψης"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:169
-msgid "Rendering:"
-msgstr "Απόδοση:"
-
-#: src/xenia/ui/advanced_settings_dialog_wx.cc:481
-#: src/xenia/ui/quick_settings_dialog_wx.cc:584
-msgid "Reset all settings to their default values?"
-msgstr "Επαναφορά όλων των ρυθμίσεων στις προεπιλεγμένες τιμές?"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:329
-msgid "Reset to Default"
-msgstr "Επαναφορά στις προεπιλογές"
-
-#: src/xenia/ui/advanced_settings_dialog_wx.cc:224
-#: src/xenia/ui/advanced_settings_dialog_wx.cc:482
-#: src/xenia/ui/quick_settings_dialog_wx.cc:585
-msgid "Reset to Defaults"
-msgstr "Επαναφορά στις προεπιλογές"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:185
-msgid "Resolution Scale:"
-msgstr "Κλίμακα ανάλυσης:"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:152
-msgid "Romania"
-msgstr "Ρουμανία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:63
-msgid "Russian"
-msgstr "Ρωσικά"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:153
-msgid "Russian Federation"
-msgstr "Ρωσική Ομοσπονδία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:154
-msgid "Saudi Arabia"
-msgstr "Σαουδική Αραβία"
-
-#: src/xenia/ui/game_config_dialog_wx.cc:312
-#: src/xenia/ui/profile_editor_dialog_wx.cc:534
-#: src/xenia/ui/quick_settings_dialog_wx.cc:331
-msgid "Save"
-msgstr "Αποθήκευση"
-
-#: src/xenia/ui/advanced_settings_dialog_wx.cc:213
-msgid "Save Changes"
-msgstr "Αποθήκευση αλλαγών"
-
-#: src/xenia/ui/patches_dialog_wx.cc:236
-msgid "Saved. Takes effect on next launch."
-msgstr "Αποθηκεύτηκε. Εφαρμόζεται στην επόμενη εκκίνηση."
-
-#: src/xenia/ui/game_list_panel_wx.cc:981
-msgid "Saves"
-msgstr "Αποθηκεύσεις"
-
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:120
-msgid "Scan for Games"
-msgstr "Σάρωση για παιχνίδια"
-
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:45
-msgid "Scanning: %s"
-msgstr "Σάρωση: %s"
-
-#: src/xenia/ui/game_list_panel_wx.cc:457
-msgid "Search %zu games..."
-msgstr "Αναζήτηση σε %zu παιχνίδια…"
-
-#: src/xenia/ui/game_list_panel_wx.cc:248
-#: src/xenia/ui/game_list_panel_wx.cc:453
-msgid "Search games..."
-msgstr "Αναζήτηση παιχνιδιών…"
-
-#: src/xenia/ui/advanced_settings_dialog_wx.cc:313
-#: src/xenia/ui/advanced_settings_dialog_wx.cc:323
-#: src/xenia/ui/game_config_dialog_wx.cc:110
-msgid "Select %s"
-msgstr "Επιλογή %s"
-
-#: src/xenia/ui/game_list_panel_wx.cc:603
-msgid "Select Content Package"
-msgstr "Επιλογή πακέτου περιεχομένου"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:585
-msgid "Select PNG image"
-msgstr "Επιλογή εικόνας PNG"
-
-#: src/xenia/ui/advanced_settings_dialog_wx.cc:332
-#: src/xenia/ui/game_config_dialog_wx.cc:117
-msgid "Select directory for %s"
-msgstr "Επιλογή καταλόγου για %s"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:593
-msgid "Selected file is not a valid PNG image."
-msgstr "Το επιλεγμένο αρχείο δεν είναι έγκυρη εικόνα PNG."
-
-#: src/xenia/app/emulator_window.cc:955 src/xenia/app/emulator_window.cc:956
-#: src/xenia/app/emulator_window.cc:1722
-msgid "Settings"
-msgstr "Ρυθμίσεις"
-
-#: src/xenia/app/emulator_window.cc:856
-msgid "Show &Toolbar"
-msgstr "Εμφάνιση γραμμής εργαλείων(&T)"
-
-#: src/xenia/app/emulator_window.cc:805
-msgid "Show content directory..."
-msgstr "Εμφάνιση καταλόγου περιεχομένου…"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:179
-msgid "Silver"
-msgstr "Silver"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:61
-msgid "Simplified Chinese"
-msgstr "Απλοποιημένα Κινεζικά"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:156
-msgid "Singapore"
-msgstr "Σιγκαπούρη"
-
-#: src/xenia/app/emulator_window.cc:2007
-msgid "Slot %d"
-msgstr "Θέση %d"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:158
-msgid "Slovak Republic"
-msgstr "Σλοβακία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:157
-msgid "Slovenia"
-msgstr "Σλοβενία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:174
-msgid "South Africa"
-msgstr "Νότια Αφρική"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:96
-msgid "Spain"
-msgstr "Ισπανία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:56
-msgid "Spanish"
-msgstr "Ισπανικά"
-
-#: src/xenia/ui/game_list_panel_wx.cc:301
-msgid "Status"
-msgstr "Κατάσταση"
-
-#: src/xenia/ui/install_progress_dialog_wx.cc:181
-msgid "Status: %s"
-msgstr "Κατάσταση: %s"
-
-#: src/xenia/app/emulator_window.cc:1713
-msgid "Stop the running title and return to the list"
-msgstr "Διακοπή του τίτλου που εκτελείται και επιστροφή στη λίστα"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:520
-msgid "Subscription Tier:"
-msgstr "Επίπεδο συνδρομής:"
-
-#: src/xenia/ui/install_progress_dialog_wx.cc:219
-msgid "Successfully installed %d package(s)."
-msgstr "Εγκαταστάθηκαν επιτυχώς %d πακέτα."
-
-#: src/xenia/ui/game_list_panel_wx.cc:608
-msgid ""
-"Supported Files|*;*.iso;*.xex;*.zar|Disc Image (*.iso)|*.iso|Disc Archive (*."
-"zar)|*.zar|Xbox Executable (*.xex)|*.xex|All Files (*.*)|*.*"
-msgstr ""
-"Υποστηριζόμενα αρχεία|*;*.iso;*.xex;*.zar|Εικόνα δίσκου (*.iso)|*.iso|"
-"Αρχειοθήκη δίσκου (*.zar)|*.zar|Εκτελέσιμο Xbox (*.xex)|*.xex|Όλα τα αρχεία "
-"(*.*)|*.*"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:155
-msgid "Sweden"
-msgstr "Σουηδία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:83
-msgid "Switzerland"
-msgstr "Ελβετία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:161
-msgid "Syria"
-msgstr "Συρία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:166
-msgid "Taiwan"
-msgstr "Ταϊβάν"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:162
-msgid "Thailand"
-msgstr "Ταϊλάνδη"
-
-#: src/xenia/app/emulator_window.cc:2209
-msgid ""
-"There is no profile available. You will not be able to save without one.\n"
-"\n"
-"Would you like to create one now?"
-msgstr ""
-"Δεν υπάρχει διαθέσιμο προφίλ. Δεν θα μπορείτε να αποθηκεύσετε χωρίς ένα.\n"
-"\n"
-"Θέλετε να δημιουργήσετε ένα τώρα;"
-
-#: src/xenia/ui/game_list_panel_wx.cc:303
-msgid "Title"
-msgstr "Τίτλος"
-
-#: src/xenia/ui/game_list_panel_wx.cc:597
-msgid "Title not found"
-msgstr "Ο τίτλος δεν βρέθηκε"
-
-#: src/xenia/ui/patches_dialog_wx.cc:155
-msgid "Toggles take effect on next launch."
-msgstr "Οι εναλλαγές εφαρμόζονται στην επόμενη εκκίνηση."
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:59
-msgid "Traditional Chinese"
-msgstr "Παραδοσιακά Κινεζικά"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:165
-msgid "Trinidad And Tobago"
-msgstr "Τρινιντάντ και Τομπάγκο"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:163
-msgid "Tunisia"
-msgstr "Τυνησία"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:164
-msgid "Turkey"
-msgstr "Τουρκία"
-
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:89
-msgid "Type: %s"
-msgstr "Τύπος: %s"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:167
-msgid "Ukraine"
-msgstr "Ουκρανία"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:207
-msgid "Uncapped"
-msgstr "Χωρίς όριο"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:185
-msgid "Underground"
-msgstr "Underground"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:66
-msgid "United Arab Emirates"
-msgstr "Ηνωμένα Αραβικά Εμιράτα"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:168
-msgid "United States"
-msgstr "Ηνωμένες Πολιτείες"
-
-#: src/xenia/ui/game_list_panel_wx.cc:103
-msgid "Unknown"
-msgstr "Άγνωστο"
-
-#: src/xenia/app/emulator_window.cc:2822
-msgid "Unmute"
-msgstr "Κατάργηση σίγασης"
-
-#: src/xenia/ui/game_list_panel_wx.cc:100
-msgid "Unplayable"
-msgstr "Δεν παίζεται"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:341
-#: src/xenia/ui/quick_settings_dialog_wx.cc:619
-msgid "Unsaved Changes"
-msgstr "Μη αποθηκευμένες αλλαγές"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:169
-msgid "Uruguay"
-msgstr "Ουρουγουάη"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:264
-msgid "Use GameMode"
-msgstr "Χρήση GameMode"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:280
-msgid "Use MTL HUD"
-msgstr "Χρήση MTL HUD"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:259
-msgid "Use MangoHud"
-msgstr "Χρήση MangoHud"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:170
-msgid "Uzbekistan"
-msgstr "Ουζμπεκιστάν"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:232
-msgid "VSync:"
-msgstr "VSync:"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:171
-msgid "Venezuela"
-msgstr "Βενεζουέλα"
-
-#: src/xenia/ui/game_scan_progress_dialog_wx.cc:102
-msgid "Version: %s"
-msgstr "Έκδοση: %s"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:172
-msgid "Viet Nam"
-msgstr "Βιετνάμ"
-
-#: src/xenia/app/emulator_window.cc:969 src/xenia/app/emulator_window.cc:970
-msgid "Volume"
-msgstr "Ένταση"
-
-#: src/xenia/app/emulator_window.cc:2255
-msgid ""
-"Would you like to add games now?\n"
-"\n"
-"You can also do this later from File -> Add games."
-msgstr ""
-"Θέλετε να προσθέσετε παιχνίδια τώρα;\n"
-"\n"
-"Μπορείτε επίσης να το κάνετε αργότερα από Αρχείο -> Προσθήκη παιχνιδιών."
-
-#: src/xenia/app/emulator_window.cc:1551
-msgid ""
-"Xenia is not fully initialized yet. Try again after the app finishes "
-"starting up."
-msgstr ""
-"Το Xenia δεν έχει αρχικοποιηθεί πλήρως ακόμη. Δοκιμάστε ξανά αφού "
-"ολοκληρωθεί η εκκίνηση της εφαρμογής."
-
-#: src/xenia/app/emulator_window.cc:329
-msgid "Wheel"
-msgstr "Τιμόνι"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:173
-msgid "Yemen"
-msgstr "Υεμένη"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:340
-msgid "You have unsaved changes. Discard them?"
-msgstr "Έχετε μη αποθηκευμένες αλλαγές. Απόρριψη?"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:617
-msgid "You have unsaved changes. Save them before opening advanced settings?"
-msgstr ""
-"Έχετε μη αποθηκευμένες αλλαγές. Αποθήκευση πριν το άνοιγμα των σύνθετων "
-"ρυθμίσεων?"
-
-#: src/xenia/ui/profile_editor_dialog_wx.cc:175
-msgid "Zimbabwe"
-msgstr "Ζιμπάμπουε"
-
-#: src/xenia/ui/patches_dialog_wx.cc:137
-msgid "by %s"
-msgstr "από %s"
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:274
-msgid "macOS"
-msgstr "macOS"
-
-#: src/xenia/ui/game_list_panel_wx.cc:1072
-msgid "title %08X"
-msgstr "τίτλος %08X"
-
-
-#: src/xenia/ui/redist_installer_wx.cc:396
-msgid "dxil.dll not found, required for Direct3D 12 shaders. Download now (~26 MB)?"
-msgstr "Δεν βρέθηκε το dxil.dll, απαιτείται για τους shaders του Direct3D 12. Λήψη τώρα (~26 MB);"
-
-#: src/xenia/ui/redist_installer_wx.cc:438
-msgid "D3D12Core.dll not found, required for Shader Model 6.6. Download now (~35 MB) and restart?"
-msgstr "Δεν βρέθηκε το D3D12Core.dll, απαιτείται για το Shader Model 6.6. Λήψη τώρα (~35 MB) και επανεκκίνηση;"
-
-#: src/xenia/ui/redist_installer_wx.cc:485
-msgid "D3D12SDKLayers.dll not found, required for the Direct3D 12 debug layer. Download now (~35 MB) and restart?"
-msgstr "Δεν βρέθηκε το D3D12SDKLayers.dll, απαιτείται για το επίπεδο εντοπισμού σφαλμάτων Direct3D 12. Λήψη τώρα (~35 MB) και επανεκκίνηση;"
-
-#: src/xenia/ui/redist_installer_wx.cc:358
-msgid "Download failed. Check your internet connection and try again."
-msgstr "Η λήψη απέτυχε. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά."
-
-#: src/xenia/ui/redist_installer_wx.cc:703
-msgid "The Microsoft Visual C++ runtime (%u.%u or newer) isn't installed. Download it from Microsoft now (~25 MB) and install?"
-msgstr "Ο χρόνος εκτέλεσης Microsoft Visual C++ (%u.%u ή νεότερος) δεν είναι εγκατεστημένος. Λήψη από τη Microsoft τώρα (~25 MB) και εγκατάσταση;"
-
-#: src/xenia/ui/redist_installer_wx.cc:364
-msgid "The downloaded file failed integrity verification and was discarded."
-msgstr "Το αρχείο που λήφθηκε απέτυχε στον έλεγχο ακεραιότητας και απορρίφθηκε."
-
-#: src/xenia/ui/redist_installer_wx.cc:695
-msgid "The installed Microsoft Visual C++ runtime %u.%u.%u is older than the %u.%u this build of Xenia requires. Download the latest from Microsoft now (~25 MB) and install?"
-msgstr "Ο εγκατεστημένος χρόνος εκτέλεσης Microsoft Visual C++ %u.%u.%u είναι παλαιότερος από τον %u.%u που απαιτεί αυτή η έκδοση του Xenia. Λήψη του νεότερου από τη Microsoft τώρα (~25 MB) και εγκατάσταση;"
-
-#: src/xenia/ui/redist_installer_wx.cc:369
-msgid "Failed to install the downloaded files."
-msgstr "Δεν ήταν δυνατή η εγκατάσταση των ληφθέντων αρχείων."
-
-#: src/xenia/ui/redist_installer_wx.cc:456
-msgid "Installed the DirectX 12 Agility SDK runtime, but couldn't restart automatically. Please restart Xenia."
-msgstr "Εγκαταστάθηκε ο χρόνος εκτέλεσης DirectX 12 Agility SDK, αλλά η αυτόματη επανεκκίνηση απέτυχε. Επανεκκινήστε το Xenia."
-
-#: src/xenia/ui/redist_installer_wx.cc:781
-msgid "Installed the Microsoft Visual C++ runtime, but couldn't restart automatically. Please restart Xenia."
-msgstr "Εγκαταστάθηκε ο χρόνος εκτέλεσης Microsoft Visual C++, αλλά η αυτόματη επανεκκίνηση απέτυχε. Επανεκκινήστε το Xenia."
-
-#: src/xenia/ui/redist_installer_wx.cc:503
-msgid "Installed the Direct3D 12 debug layer, but couldn't restart automatically. Please restart Xenia."
-msgstr "Εγκαταστάθηκε το επίπεδο εντοπισμού σφαλμάτων Direct3D 12, αλλά η αυτόματη επανεκκίνηση απέτυχε. Επανεκκινήστε το Xenia."
-
-#: src/xenia/ui/redist_installer_wx.cc:746
-msgid "vulkan-1.dll not found, required for the Vulkan graphics backend. Download now (~20 MB)?"
-msgstr "Δεν βρέθηκε το vulkan-1.dll, απαιτείται για το backend γραφικών Vulkan. Λήψη τώρα (~20 MB);"
-
-
-#: src/xenia/ui/game_info_panel_wx.cc:681
-msgid "%s belongs to title %08X."
-msgstr "Το %s ανήκει στον τίτλο %08X."
-
-#: src/xenia/ui/game_info_panel_wx.cc:720
-msgid "%s could not be copied: %s"
-msgstr "Δεν ήταν δυνατή η αντιγραφή του %s: %s"
-
-#: src/xenia/ui/game_info_panel_wx.cc:694
-msgid "%s is a different kind of content."
-msgstr "Το %s είναι διαφορετικό είδος περιεχομένου."
-
-#: src/xenia/ui/game_info_panel_wx.cc:707
-msgid "%s is for a different release of this game."
-msgstr "Το %s ανήκει σε άλλη έκδοση αυτού του παιχνιδιού."
-
-#: src/xenia/ui/game_info_panel_wx.cc:675
-msgid "%s is not a content package."
-msgstr "Το %s δεν είναι πακέτο περιεχομένου."
-
-#: src/xenia/ui/game_list_panel_wx.cc:773
-msgid "(%zu discs)"
-msgstr "(%zu δίσκοι)"
-
-#: src/xenia/ui/game_info_panel_wx.cc:656
+#: src/xenia/ui/game_info_panel_wx.cc:725
 msgid "All Files (*.*)|*.*"
 msgstr "Όλα τα αρχεία (*.*)|*.*"
 
-#: src/xenia/app/emulator_window.cc:439
+#: src/xenia/ui/game_config_panel_wx.cc:596
+msgid "All cvars are already overridden."
+msgstr "Όλα τα cvars έχουν ήδη παρακαμφθεί."
+
+#: src/xenia/app/emulator_window.cc:446
+msgid "Alternate Guitar"
+msgstr "Εναλλακτική Κιθάρα"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:650
+msgid "Another colour..."
+msgstr "Άλλο χρώμα..."
+
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:119
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:214
+msgid "Anti-Aliasing"
+msgstr "Εξομάλυνση ακμών"
+
+#: src/xenia/app/emulator_window.cc:452
+msgid "Arcade Pad"
+msgstr "Arcade Pad"
+
+#: src/xenia/app/emulator_window.cc:438
+msgid "Arcade Stick"
+msgstr "Arcade Stick"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:186
+msgid "Arched"
+msgstr "Τοξωτά"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:45
+#: src/xenia/ui/profile_editor_dialog_wx.cc:68
+msgid "Argentina"
+msgstr "Αργεντινή"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:44
+#: src/xenia/ui/profile_editor_dialog_wx.cc:67
+msgid "Armenia"
+msgstr "Αρμενία"
+
+#: src/xenia/kernel/xam/xam_ui.cc:1044
+msgid "Assigned to slot: {}"
+msgstr "Ανατέθηκε στη θέση: {}"
+
+#: src/xenia/app/emulator_window.cc:1717
+#: src/xenia/ui/imgui_audio_dialog.cc:60
+msgid "Audio"
+msgstr "Ήχος"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:47
+#: src/xenia/ui/profile_editor_dialog_wx.cc:70
+msgid "Australia"
+msgstr "Αυστραλία"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:46
+#: src/xenia/ui/profile_editor_dialog_wx.cc:69
+msgid "Austria"
+msgstr "Αυστρία"
+
+#: src/xenia/app/emulator_window.cc:2746
+msgid "Auto (%s)"
+msgstr "Αυτόματο (%s)"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:588
+msgid "Auto Aim"
+msgstr "Αυτόματη στόχευση"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:593
+msgid "Auto Center"
+msgstr "Αυτόματο κεντράρισμα"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:219
+msgid "Automatic"
+msgstr "Αυτόματο"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:496
+#: src/xenia/ui/console_avatar_editor_wx.cc:1179
+#: src/xenia/ui/console_avatar_editor_wx.cc:1216
+#: src/xenia/ui/console_avatar_editor_wx.cc:1277
+#: src/xenia/ui/console_avatar_editor_wx.cc:1283
+#: src/xenia/ui/game_dashboard_wx.cc:2093
+#: src/xenia/ui/game_list_panel_wx.cc:1762
+#: src/xenia/ui/game_list_panel_wx.cc:1780
+#: src/xenia/ui/game_list_panel_wx.cc:1879
+msgid "Avatar"
+msgstr "Avatar"
+
+#: src/xenia/ui/game_list_panel_wx.cc:1636
+#: src/xenia/ui/game_list_panel_wx.cc:1647
+#: src/xenia/ui/game_list_panel_wx.cc:1653
+#: src/xenia/ui/game_list_panel_wx.cc:1659
+msgid "Avatar award"
+msgstr "Βραβείο avatar"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:573
+#: src/xenia/ui/console_avatar_editor_wx.cc:718
+#: src/xenia/ui/game_dashboard_wx.cc:1655
+#: src/xenia/ui/game_dashboard_wx.cc:1693
+msgid "Avatar awards"
+msgstr "Βραβεία avatar"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:2092
+msgid "Avatar editor"
+msgstr "Επεξεργασία avatar"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:2093
+msgid "Avatar editor - %s"
+msgstr "Επεξεργασία avatar - %s"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1965
+msgid "Awards"
+msgstr "Βραβεία"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:48
+#: src/xenia/ui/profile_editor_dialog_wx.cc:71
+msgid "Azerbaijan"
+msgstr "Αζερμπαϊτζάν"
+
+#: src/xenia/app/emulator_window.cc:502
 msgid "BSD 3-Clause License"
 msgstr "άδεια BSD 3-Clause"
 
-#: src/xenia/app/emulator_window.cc:434
+#: src/xenia/ui/console_avatar_editor_wx.cc:2013
+msgid "Back"
+msgstr "Πίσω"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:51
+#: src/xenia/ui/profile_editor_dialog_wx.cc:74
+msgid "Bahrain"
+msgstr "Μπαχρέιν"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:183
+msgid "Bald"
+msgstr "Φαλακρό"
+
+#: src/xenia/app/emulator_window.cc:448
+msgid "Bass Guitar"
+msgstr "Μπάσο"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:190
+msgid "Beard"
+msgstr "Γένια"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:223
+msgid "Behind"
+msgstr "Πίσω"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:55
+#: src/xenia/ui/profile_editor_dialog_wx.cc:78
+msgid "Belarus"
+msgstr "Λευκορωσία"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:49
+#: src/xenia/ui/profile_editor_dialog_wx.cc:72
+msgid "Belgium"
+msgstr "Βέλγιο"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:56
+#: src/xenia/ui/profile_editor_dialog_wx.cc:79
+msgid "Belize"
+msgstr "Μπελίζ"
+
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:137
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:256
+msgid "Bilinear"
+msgstr "Διγραμμική"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:174
+msgid "Black"
+msgstr "Μαύρο"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:181
+msgid "Blue"
+msgstr "Μπλε"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:289
+msgid "Body"
+msgstr "Σώμα"
+
+#: src/xenia/kernel/xam/ui/fitness_body_profile_ui.cc:29
+msgid "Body Profile - {}"
+msgstr "Προφίλ σώματος - {}"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:531
+#: src/xenia/ui/console_avatar_editor_wx.cc:694
+msgid "Body size"
+msgstr "Μέγεθος σώματος"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:53
+#: src/xenia/ui/profile_editor_dialog_wx.cc:76
+msgid "Bolivia"
+msgstr "Βολιβία"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:195
+msgid "Boots"
+msgstr "Μπότες"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1755
+msgid "Both"
+msgstr "Και τα δύο"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:282
+msgid "Bottom"
+msgstr "Κάτω"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:283
+msgid "Bottom colour"
+msgstr "Χρώμα κάτω μέρους"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:560
+msgid "Bottoms"
+msgstr "Κάτω ενδύματα"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:615
+msgid "Brake Control"
+msgstr "Έλεγχος φρένου"
+
+#: src/xenia/app/emulator_window.cc:497
 msgid ""
 "Branch: %s\n"
 "Commit: %s\n"
@@ -1497,173 +463,1838 @@ msgstr ""
 "Commit: %s\n"
 "Ημερομηνία δημιουργίας: %s"
 
-#: src/xenia/ui/game_info_panel_wx.cc:232
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:54
+#: src/xenia/ui/profile_editor_dialog_wx.cc:77
+msgid "Brazil"
+msgstr "Βραζιλία"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:765
+msgid "Brightness"
+msgstr "Φωτεινότητα"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:180
+msgid "Broad"
+msgstr "Φαρδύ"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:183
+msgid "Brown"
+msgstr "Καφέ"
+
+#: src/xenia/ui/game_dashboard_wx.cc:2095
+msgid "Browse"
+msgstr "Αναζήτηση"
+
+#: src/xenia/kernel/xam/ui/disc_swap_ui.cc:174
+#: src/xenia/ui/advanced_settings_dialog_wx.cc:307
+#: src/xenia/ui/game_config_panel_wx.cc:112
+msgid "Browse..."
+msgstr "Αναζήτηση…"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:52
+#: src/xenia/ui/profile_editor_dialog_wx.cc:75
+msgid "Brunei Darussalam"
+msgstr "Μπρουνέι"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:259
+msgid "Build"
+msgstr "Σωματότυπος"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:50
+#: src/xenia/ui/profile_editor_dialog_wx.cc:73
+msgid "Bulgaria"
+msgstr "Βουλγαρία"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:182
+msgid "Bun"
+msgstr "Κότσος"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:229
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:233
+msgid "Button"
+msgstr "Κουμπί"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:187
+msgid "Button nose"
+msgstr "Μικρή μύτη"
+
+#: src/xenia/app/emulator_window.cc:1100
+msgid "C&ontrollers"
+msgstr "Χειριστήρια(&O)"
+
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:324
+msgid "CAS Additional Sharpness"
+msgstr "Επιπλέον οξύτητα CAS"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:610
+msgid "Camera Location"
+msgstr "Θέση κάμερας"
+
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:410
+msgid "Camera elevation reported to the game"
+msgstr "Ύψος κάμερας που αναφέρεται στο παιχνίδι"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:57
+#: src/xenia/ui/profile_editor_dialog_wx.cc:80
+msgid "Canada"
+msgstr "Καναδάς"
+
+#: src/xenia/ui/game_info_panel_wx.cc:493
+msgid "Canary"
+msgstr "Canary"
+
+#: src/xenia/kernel/xam/ui/create_profile_ui.cc:87
+#: src/xenia/kernel/xam/ui/disc_swap_ui.cc:184
+#: src/xenia/kernel/xam/ui/fitness_body_profile_ui.cc:85
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:692
+#: src/xenia/kernel/xam/ui/passcode_ui.cc:93
+#: src/xenia/kernel/xam/ui/signin_ui.cc:202
+#: src/xenia/kernel/xam/ui/signin_ui.cc:230
+#: src/xenia/kernel/xam/xam_ui.cc:342
+#: src/xenia/kernel/xam/xam_ui.cc:633
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:192
+#: src/xenia/ui/install_progress_dialog_wx.cc:123
+#: src/xenia/ui/profile_editor_dialog_wx.cc:515
+#: src/xenia/ui/quick_settings_dialog_wx.cc:409
+msgid "Cancel"
+msgstr "Ακύρωση"
+
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:430
+msgid "Cancelled."
+msgstr "Ακυρώθηκε."
+
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:463
+#: src/xenia/ui/install_progress_dialog_wx.cc:244
+msgid "Cancelling..."
+msgstr "Ακύρωση…"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:197
+msgid "Cap"
+msgstr "Καπέλο"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:108
+msgid "Capped"
+msgstr "Με όριο"
+
+#: src/xenia/ui/game_dashboard_wx.cc:2097
+msgid "Categories"
+msgstr "Κατηγορίες"
+
+#: src/xenia/ui/profile_editor_dialog_wx.cc:370
+msgid "Change Icon..."
+msgstr "Αλλαγή εικονιδίου…"
+
+#: src/xenia/kernel/xam/xam_ui.cc:828
+#: src/xenia/kernel/xam/xam_ui.cc:832
+#: src/xenia/kernel/xam/xam_ui.cc:836
+msgid "Changing gamertag currently not implemented."
+msgstr "Η αλλαγή gamertag δεν έχει υλοποιηθεί ακόμα."
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:60
+#: src/xenia/ui/profile_editor_dialog_wx.cc:83
+msgid "Chile"
+msgstr "Χιλή"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:528
+msgid "Chin"
+msgstr "Πηγούνι"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:61
+#: src/xenia/ui/profile_editor_dialog_wx.cc:84
+msgid "China"
+msgstr "Κίνα"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:2012
+msgid "Choose"
+msgstr "Επιλογή"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:488
+#: src/xenia/ui/console_avatar_editor_wx.cc:1226
+#: src/xenia/ui/console_avatar_editor_wx.cc:1231
+msgid "Choose a new avatar"
+msgstr "Επιλογή νέου avatar"
+
+#: src/xenia/ui/profile_editor_dialog_wx.cc:388
+msgid "Clear Icon"
+msgstr "Εκκαθάριση εικονιδίου"
+
+#: src/xenia/ui/game_dashboard_wx.cc:2217
+msgid "Click to customize"
+msgstr "Κάντε κλικ για προσαρμογή"
+
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:446
+#: src/xenia/ui/advanced_settings_dialog_wx.cc:228
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:205
+#: src/xenia/ui/install_progress_dialog_wx.cc:127
+msgid "Close"
+msgstr "Κλείσιμο"
+
+#: src/xenia/ui/game_info_panel_wx.cc:237
 msgid "Close the info pane"
 msgstr "Κλείσιμο του πλαισίου πληροφοριών"
 
-#: src/xenia/ui/game_info_panel_wx.cc:215
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:352
+msgid "Closer than 1.2 m: %3.0f%%"
+msgstr "Πιο κοντά από 1,2 m: %3.0f%%"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:291
+msgid "Clothes"
+msgstr "Ρούχα"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:62
+#: src/xenia/ui/profile_editor_dialog_wx.cc:85
+msgid "Colombia"
+msgstr "Κολομβία"
+
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:335
+msgid "Color"
+msgstr "Χρώμα"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:532
+#: src/xenia/ui/console_avatar_editor_wx.cc:536
+msgid "Colours"
+msgstr "Χρώματα"
+
+#: src/xenia/ui/game_info_panel_wx.cc:469
+msgid "Compatibility"
+msgstr "Συμβατότητα"
+
+#: src/xenia/ui/install_progress_dialog_wx.cc:221
+msgid "Complete"
+msgstr "Ολοκληρώθηκε"
+
+#: src/xenia/ui/game_info_panel_wx.cc:220
 msgid "Configuration"
 msgstr "Διαμόρφωση"
 
-#: src/xenia/ui/game_info_panel_wx.cc:437
-msgid "Details"
-msgstr "Λεπτομέρειες"
+#: src/xenia/ui/advanced_settings_dialog_wx.cc:104
+#: src/xenia/ui/advanced_settings_dialog_wx.cc:420
+msgid "Configuration Manager"
+msgstr "Διαχείριση διαμόρφωσης"
 
-#: src/xenia/ui/game_info_panel_wx.cc:560
-msgid "Discs (%zu)"
-msgstr "Δίσκοι (%zu)"
+#: src/xenia/ui/advanced_settings_dialog_wx.cc:419
+msgid "Configuration Manager *"
+msgstr "Διαχείριση διαμόρφωσης *"
 
-#: src/xenia/ui/game_info_panel_wx.cc:830
-msgid "Enter a name for this version:"
-msgstr "Εισαγάγετε ένα όνομα για αυτήν την έκδοση:"
+#: src/xenia/kernel/xam/xam_ui.cc:1610
+msgid "Connect a controller to continue."
+msgstr "Συνδέστε ένα χειριστήριο για να συνεχίσετε."
 
-#: src/xenia/app/emulator_window.cc:3011
-msgid "Experimental fork of Xenia Canary."
-msgstr "Πειραματικό fork του Xenia Canary."
-
-#: src/xenia/ui/game_config_panel_wx.cc:334
-msgid "Failed to save."
-msgstr "Η αποθήκευση απέτυχε."
-
-#: src/xenia/ui/game_info_panel_wx.cc:410
-msgid "Give this version its own name"
-msgstr "Δώστε σε αυτήν την έκδοση δικό της όνομα"
-
-#: src/xenia/app/emulator_window.cc:444
-msgid "Icons by %s"
-msgstr "Εικονίδια από %s"
-
-#: src/xenia/app/emulator_window.cc:444
-msgid "Icons8"
-msgstr "Icons8"
-
-#: src/xenia/ui/game_info_panel_wx.cc:211
-msgid "Info"
-msgstr "Πληροφορίες"
-
-#: src/xenia/ui/game_info_panel_wx.cc:349
-msgid "Installed Content (%zu)"
-msgstr "Εγκατεστημένο περιεχόμενο (%zu)"
-
-#: src/xenia/app/emulator_window.cc:443
-msgid "Inter by Rasmus Andersson"
-msgstr "Inter από τον Rasmus Andersson"
-
-#: src/xenia/app/emulator_window.cc:607
-msgid "Library updated"
-msgstr "Η βιβλιοθήκη ενημερώθηκε"
-
-#: src/xenia/ui/game_info_panel_wx.cc:153
-msgid "Never"
-msgstr "Ποτέ"
-
-#: src/xenia/ui/game_info_panel_wx.cc:391
-msgid "No art"
-msgstr "Χωρίς εικόνα"
-
-#: src/xenia/ui/game_info_panel_wx.cc:472
-msgid "No compatibility report is linked."
-msgstr "Δεν έχει συνδεθεί αναφορά συμβατότητας."
-
-#: src/xenia/ui/game_info_panel_wx.cc:625
-msgid "No patches are bundled for this title."
-msgstr "Δεν περιλαμβάνονται patches για αυτόν τον τίτλο."
-
-#: src/xenia/ui/game_info_panel_wx.cc:361
-msgid "No profile is signed in."
-msgstr "Δεν έχει συνδεθεί κανένα προφίλ."
-
-#: src/xenia/ui/quick_settings_dialog_wx.cc:331
-msgid "Not supported on macOS"
-msgstr "Δεν υποστηρίζεται σε macOS"
-
-#: src/xenia/ui/game_info_panel_wx.cc:607
-msgid "Nothing installed."
-msgstr "Τίποτα εγκατεστημένο."
-
-#: src/xenia/ui/game_info_panel_wx.cc:757
-msgid "Open folder"
-msgstr "Άνοιγμα φακέλου"
-
-#: src/xenia/ui/game_info_panel_wx.cc:830
-msgid "Rename Game"
-msgstr "Μετονομασία παιχνιδιού"
-
-#: src/xenia/ui/game_info_panel_wx.cc:408
-msgid "Rename..."
-msgstr "Μετονομασία..."
-
-#: src/xenia/ui/game_list_panel_wx.cc:130
-msgid "Reverse the sort order"
-msgstr "Αντιστροφή της σειράς ταξινόμησης"
-
-#: src/xenia/ui/game_config_panel_wx.cc:334
-msgid "Saved."
-msgstr "Αποθηκεύτηκε."
-
-#: src/xenia/ui/game_info_panel_wx.cc:359
-msgid "Saves (%zu)"
-msgstr "Αποθηκεύσεις (%zu)"
-
-#: src/xenia/ui/game_info_panel_wx.cc:308
-msgid "Select a game for details."
-msgstr "Επιλέξτε ένα παιχνίδι για λεπτομέρειες."
-
-#: src/xenia/ui/game_info_panel_wx.cc:655
-msgid "Select content packages"
-msgstr "Επιλογή πακέτων περιεχομένου"
-
-#: src/xenia/ui/game_info_panel_wx.cc:728
-msgid "Some packages were not added"
-msgstr "Ορισμένα πακέτα δεν προστέθηκαν"
-
-#: src/xenia/app/emulator_window.cc:599
-msgid ""
-"These games were found in more than one version, and each version now has its own entry in the list. Saves and updates belong to a single version, so they are kept apart.\n"
-"\n"
-"%s"
-msgstr ""
-"Αυτά τα παιχνίδια βρέθηκαν σε περισσότερες από μία εκδόσεις και κάθε έκδοση έχει πλέον τη δική της καταχώριση στη λίστα. Οι αποθηκεύσεις και οι ενημερώσεις ανήκουν σε μία μόνο έκδοση, γι' αυτό διατηρούνται χωριστά.\n"
-"\n"
-"%s"
-
-#: src/xenia/ui/game_info_panel_wx.cc:464
-msgid "This title is not in the compatibility database."
-msgstr "Αυτός ο τίτλος δεν υπάρχει στη βάση δεδομένων συμβατότητας."
-
-#: src/xenia/ui/game_info_panel_wx.cc:344
-msgid "Title Updates (%zu)"
-msgstr "Ενημερώσεις τίτλου (%zu)"
-
-#: src/xenia/app/emulator_window.cc:442
-msgid "UI font: %s (SIL Open Font License 1.1)"
-msgstr "Γραμματοσειρά περιβάλλοντος: %s (SIL Open Font License 1.1)"
-
-#: src/xenia/ui/game_info_panel_wx.cc:399
-msgid "Unknown title"
-msgstr "Άγνωστος τίτλος"
-
-#: src/xenia/ui/game_info_panel_wx.cc:452
-msgid "Version"
-msgstr "Έκδοση"
-
-#: src/xenia/app/emulator_window.cc:438
-msgid "Xenia is distributed under the %s"
-msgstr "Το Xenia διανέμεται υπό την %s"
-
-#: src/xenia/ui/game_info_panel_wx.cc:212
+#: src/xenia/ui/game_info_panel_wx.cc:217
 msgid "Content"
 msgstr "Περιεχόμενο"
 
-#: src/xenia/app/emulator_window.cc:405
-msgid "Alternate Guitar"
-msgstr "Εναλλακτική Κιθάρα"
+#: src/xenia/ui/install_progress_dialog_wx.cc:165
+msgid "Content Type: %s"
+msgstr "Τύπος περιεχομένου: %s"
 
-#: src/xenia/app/emulator_window.cc:407
-msgid "Bass Guitar"
-msgstr "Μπάσο"
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:563
+msgid "Control Sensitivity"
+msgstr "Ευαισθησία χειρισμού"
 
-#: src/xenia/app/emulator_window.cc:2027
+#: src/xenia/app/emulator_window.cc:3100
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:557
+msgid "Controller Vibration"
+msgstr "Δόνηση χειριστηρίου"
+
+#: src/xenia/kernel/xam/xam_ui.cc:1609
+msgid "Controller required"
+msgstr "Απαιτείται χειριστήριο"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:63
+#: src/xenia/ui/profile_editor_dialog_wx.cc:86
+msgid "Costa Rica"
+msgstr "Κόστα Ρίκα"
+
+#: src/xenia/ui/profile_editor_dialog_wx.cc:581
+msgid "Could not decode the selected image."
+msgstr "Δεν ήταν δυνατή η αποκωδικοποίηση της επιλεγμένης εικόνας."
+
+#: src/xenia/ui/game_list_panel_wx.cc:1762
+#: src/xenia/ui/game_list_panel_wx.cc:1879
+msgid "Could not save the avatar."
+msgstr "Δεν ήταν δυνατή η αποθήκευση του avatar."
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:501
+#: src/xenia/ui/profile_editor_dialog_wx.cc:449
+#: src/xenia/ui/quick_settings_dialog_wx.cc:390
+msgid "Country:"
+msgstr "Χώρα:"
+
+#: src/xenia/kernel/xam/ui/create_profile_ui.cc:78
+#: src/xenia/kernel/xam/ui/signin_ui.cc:192
+msgid "Create"
+msgstr "Δημιουργία"
+
+#: src/xenia/kernel/xam/ui/create_profile_ui.cc:23
+#: src/xenia/kernel/xam/ui/signin_ui.cc:168
+#: src/xenia/kernel/xam/ui/signin_ui.cc:169
+#: src/xenia/ui/profile_dialogs.cc:265
+msgid "Create Profile"
+msgstr "Δημιουργία προφίλ"
+
+#: src/xenia/app/emulator_window.cc:2520
+msgid "Create new..."
+msgstr "Δημιουργία νέου…"
+
+#: src/xenia/app/emulator_window.cc:2524
+#: src/xenia/app/emulator_window.cc:2536
+#: src/xenia/app/emulator_window.cc:2923
+#: src/xenia/app/emulator_window.cc:2930
+#: src/xenia/app/emulator_window.cc:2942
+msgid "Create profile"
+msgstr "Δημιουργία προφίλ"
+
+#: src/xenia/app/emulator_window.cc:2922
+msgid "Create profile && migrate data"
+msgstr "Δημιουργία προφίλ και μεταφορά δεδομένων"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:82
+#: src/xenia/ui/profile_editor_dialog_wx.cc:105
+msgid "Croatia"
+msgstr "Κροατία"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:183
+msgid "Curly"
+msgstr "Σγουρά"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:165
+msgid "Customize avatar"
+msgstr "Προσαρμογή avatar"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:166
+msgid "Customize avatar - %s"
+msgstr "Προσαρμογή avatar - %s"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:64
+#: src/xenia/ui/profile_editor_dialog_wx.cc:87
+msgid "Czech Republic"
+msgstr "Τσεχική Δημοκρατία"
+
+#: src/xenia/ui/redist_installer_wx.cc:651
+msgid ""
+"D3D12Core.dll not found, required for Shader Model 6.6. Download now (~35 MB) and restart?"
+msgstr ""
+"Δεν βρέθηκε το D3D12Core.dll, απαιτείται για το Shader Model 6.6. Λήψη τώρα (~35 MB) και επανεκκίνηση;"
+
+#: src/xenia/ui/redist_installer_wx.cc:698
+msgid ""
+"D3D12SDKLayers.dll not found, required for the Direct3D 12 debug layer. Download now (~35 MB) and restart?"
+msgstr ""
+"Δεν βρέθηκε το D3D12SDKLayers.dll, απαιτείται για το επίπεδο εντοπισμού σφαλμάτων Direct3D 12. Λήψη τώρα (~35 MB) και επανεκκίνηση;"
+
+#: src/xenia/app/emulator_window.cc:442
+msgid "Dance Pad"
+msgstr "Πατάκι Χορού"
+
+#: src/xenia/ui/game_list_panel_wx.cc:1292
+msgid "Dashboard"
+msgstr "Πίνακας ελέγχου"
+
+#: src/xenia/ui/game_list_panel_wx.cc:982
+msgid "Dashboard background"
+msgstr "Φόντο πίνακα ελέγχου"
+
+#: src/xenia/app/emulator_window.cc:2958
+msgid "Data migration"
+msgstr "Μεταφορά δεδομένων"
+
+#: src/xenia/app/emulator_window.cc:1709
+msgid "Debug Settings"
+msgstr "Ρυθμίσεις αποσφαλμάτωσης"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:294
+#: src/xenia/ui/game_list_panel_wx.cc:897
+msgid "Default"
+msgstr "Προεπιλογή"
+
+#: src/xenia/kernel/xam/ui/title_info_ui.cc:170
+msgid "Delete title"
+msgstr "Διαγραφή τίτλου"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:66
+#: src/xenia/ui/profile_editor_dialog_wx.cc:89
+msgid "Denmark"
+msgstr "Δανία"
+
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:333
+msgid "Depth"
+msgstr "Βάθος"
+
+#: src/xenia/ui/game_dashboard_wx.cc:2092
+#: src/xenia/ui/game_info_panel_wx.cc:445
+msgid "Details"
+msgstr "Λεπτομέρειες"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1641
+msgid "Developer"
+msgstr "Προγραμματιστής"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:552
+msgid "Difficulty"
+msgstr "Δυσκολία"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:83
+#: src/xenia/ui/imgui_performance_dialog.cc:91
+#: src/xenia/ui/imgui_performance_dialog.cc:100
+#: src/xenia/ui/imgui_performance_dialog.cc:156
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:166
+msgid "Disabled"
+msgstr "Απενεργοποιημένο"
+
+#: src/xenia/ui/game_list_panel_wx.cc:789
+msgid "Disc %zu"
+msgstr "Δίσκος %zu"
+
+#: src/xenia/app/emulator_window.cc:1888
+msgid "Disc Archive (*.zar)"
+msgstr "Αρχείο δίσκου (*.zar)"
+
+#: src/xenia/app/emulator_window.cc:1887
+msgid "Disc Image (*.iso)"
+msgstr "Είδωλο δίσκου (*.iso)"
+
+#: src/xenia/kernel/xam/xam_ui.cc:669
+msgid "Disc Read Error"
+msgstr "Σφάλμα ανάγνωσης δίσκου"
+
+#: src/xenia/app/emulator_window.cc:833
+#: src/xenia/kernel/xam/ui/disc_swap_ui.cc:131
+msgid "Disc {}"
+msgstr "Δίσκος {}"
+
+#: src/xenia/ui/advanced_settings_dialog_wx.cc:221
+#: src/xenia/ui/advanced_settings_dialog_wx.cc:537
+msgid "Discard Changes"
+msgstr "Απόρριψη αλλαγών"
+
+#: src/xenia/ui/advanced_settings_dialog_wx.cc:537
+msgid "Discard all unsaved changes?"
+msgstr "Απόρριψη όλων των μη αποθηκευμένων αλλαγών?"
+
+#: src/xenia/app/emulator_window.cc:2716
+msgid "Disconnect"
+msgstr "Αποσύνδεση"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:327
+msgid "Discord Rich Presence:"
+msgstr "Discord Rich Presence:"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1645
+msgid "Discs"
+msgstr "Δίσκοι"
+
+#: src/xenia/ui/game_info_panel_wx.cc:607
+msgid "Discs (%zu)"
+msgstr "Δίσκοι (%zu)"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:291
+msgid "Display"
+msgstr "Οθόνη"
+
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:165
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:350
+msgid "Dithering"
+msgstr "Αμφιταλάντευση (dithering)"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:67
+#: src/xenia/ui/profile_editor_dialog_wx.cc:90
+msgid "Dominican Republic"
+msgstr "Δομινικανή Δημοκρατία"
+
+#: src/xenia/ui/game_dashboard_wx.cc:2216
+msgid "Double-click to edit"
+msgstr "Διπλό κλικ για επεξεργασία"
+
+#: src/xenia/kernel/xam/ui/passcode_ui.h:35
+msgid "Down"
+msgstr "Κάτω"
+
+#: src/xenia/ui/game_list_panel_wx.cc:814
+msgid "Download another cover"
+msgstr "Λήψη άλλου εξωφύλλου"
+
+#: src/xenia/ui/game_list_panel_wx.cc:815
+msgid "Download cover"
+msgstr "Λήψη εξωφύλλου"
+
+#: src/xenia/ui/redist_installer_wx.cc:572
+#: src/xenia/ui/redist_installer_wx.cc:804
+msgid "Download failed. Check your internet connection and try again."
+msgstr ""
+"Η λήψη απέτυχε. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά."
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:46
+msgid "Drag to turn"
+msgstr "Σύρετε για περιστροφή"
+
+#: src/xenia/app/emulator_window.cc:450
+msgid "Drum Kit"
+msgstr "Σετ Τυμπάνων"
+
+#: src/xenia/app/emulator_window.cc:1034
+msgid "E&xit"
+msgstr "Έξοδος(&X)"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1762
+msgid "Earned"
+msgstr "Κερδισμένο"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1763
+msgid "Earned on %s"
+msgstr "Κερδήθηκε στις %s"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:569
+msgid "Earrings"
+msgstr "Σκουλαρίκια"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:530
+msgid "Ears"
+msgstr "Αυτιά"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:199
+msgid "Easy"
+msgstr "Εύκολο"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:69
+#: src/xenia/ui/profile_editor_dialog_wx.cc:92
+msgid "Ecuador"
+msgstr "Εκουαδόρ"
+
+#: src/xenia/app/emulator_window.cc:2500
+msgid "Edit..."
+msgstr "Επεξεργασία…"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:71
+#: src/xenia/ui/profile_editor_dialog_wx.cc:94
+msgid "Egypt"
+msgstr "Αίγυπτος"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:136
+#: src/xenia/ui/profile_editor_dialog_wx.cc:159
+msgid "El Salvador"
+msgstr "Ελ Σαλβαδόρ"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:107
+msgid "Emulated Display"
+msgstr "Εξομοιωμένη οθόνη"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:232
+msgid "Emulated Display Refresh Rate:"
+msgstr "Συχνότητα ανανέωσης εξομοιωμένης οθόνης:"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:296
+msgid "Emulated Display Uncapped"
+msgstr "Εξομοιωμένη οθόνη χωρίς όριο"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:84
+msgid "Emulator Settings"
+msgstr "Ρυθμίσεις εξομοιωτή"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:83
+#: src/xenia/ui/imgui_performance_dialog.cc:91
+#: src/xenia/ui/imgui_performance_dialog.cc:100
+#: src/xenia/ui/imgui_performance_dialog.cc:156
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:166
+msgid "Enabled"
+msgstr "Ενεργοποιημένο"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:27
+#: src/xenia/ui/profile_editor_dialog_wx.cc:51
+msgid "English"
+msgstr "Αγγλικά"
+
+#: src/xenia/kernel/xam/ui/passcode_ui.cc:30
+msgid "Enter Pass Code"
+msgstr "Εισαγωγή κωδικού"
+
+#: src/xenia/ui/game_info_panel_wx.cc:899
+msgid "Enter a name for this version:"
+msgstr "Εισαγάγετε ένα όνομα για αυτήν την έκδοση:"
+
+#: src/xenia/app/emulator_window.cc:2523
+#: src/xenia/app/emulator_window.cc:2929
+msgid "Enter gamertag for new profile:"
+msgstr "Εισαγάγετε gamertag για το νέο προφίλ:"
+
+#: src/xenia/kernel/xam/ui/passcode_ui.cc:34
+msgid "Enter your Xbox LIVE pass code."
+msgstr "Εισαγάγετε τον κωδικό σας Xbox LIVE."
+
+#: src/xenia/kernel/xam/ui/disc_swap_ui.cc:102
+msgid "Error: %s"
+msgstr "Σφάλμα: %s"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:70
+#: src/xenia/ui/profile_editor_dialog_wx.cc:93
+msgid "Estonia"
+msgstr "Εσθονία"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:2013
+msgid "Exit"
+msgstr "Έξοδος"
+
+#: src/xenia/app/emulator_window.cc:1681
+msgid "Exit Fullscreen"
+msgstr "Έξοδος από πλήρη οθόνη"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:270
+msgid "Eye colour"
+msgstr "Χρώμα ματιών"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:543
+msgid "Eye shadow"
+msgstr "Σκιά ματιών"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:272
+#: src/xenia/ui/console_avatar_editor_wx.cc:522
+#: src/xenia/ui/console_avatar_editor_wx.cc:540
+msgid "Eyebrows"
+msgstr "Φρύδια"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:269
+#: src/xenia/ui/console_avatar_editor_wx.cc:521
+#: src/xenia/ui/console_avatar_editor_wx.cc:539
+msgid "Eyes"
+msgstr "Μάτια"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:518
+#: src/xenia/ui/console_avatar_editor_wx.cc:520
+msgid "Eyes and eyebrows"
+msgstr "Μάτια και φρύδια"
+
+#: src/xenia/app/emulator_window.cc:1118
+msgid "FA&Q..."
+msgstr "FAQ(&Q)…"
+
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:302
+msgid "FSR Max Upsampling Passes"
+msgstr "Μέγιστα περάσματα κλιμάκωσης FSR"
+
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:288
+msgid "FSR Sharpness Reduction"
+msgstr "Μείωση οξύτητας FSR"
+
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:109
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:219
+msgid "FXAA Extreme"
+msgstr "FXAA Extreme"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:290
+#: src/xenia/ui/console_avatar_editor_wx.cc:511
+#: src/xenia/ui/console_avatar_editor_wx.cc:513
+msgid "Face"
+msgstr "Πρόσωπο"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:265
+msgid "Face shape"
+msgstr "Σχήμα προσώπου"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:515
+#: src/xenia/ui/console_avatar_editor_wx.cc:547
+msgid "Facial features"
+msgstr "Χαρακτηριστικά προσώπου"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:277
+#: src/xenia/ui/console_avatar_editor_wx.cc:514
+#: src/xenia/ui/console_avatar_editor_wx.cc:545
+msgid "Facial hair"
+msgstr "Τρίχωμα προσώπου"
+
+#: src/xenia/ui/redist_installer_wx.cc:583
+#: src/xenia/ui/redist_installer_wx.cc:811
+#: src/xenia/ui/redist_installer_wx.cc:817
+#: src/xenia/ui/redist_installer_wx.cc:847
+#: src/xenia/ui/redist_installer_wx.cc:861
+msgid "Failed to install the downloaded files."
+msgstr "Δεν ήταν δυνατή η εγκατάσταση των ληφθέντων αρχείων."
+
+#: src/xenia/app/emulator_window.cc:2063
+msgid ""
+"Failed to launch title.\n"
+"\n"
+"Check xenia.log for technical details."
+msgstr ""
+"Η εκκίνηση του τίτλου απέτυχε.\n"
+"\n"
+"Δείτε το xenia.log για τεχνικές λεπτομέρειες."
+
+#: src/xenia/ui/patches_panel_wx.cc:113
+msgid "Failed to save changes."
+msgstr "Αποτυχία αποθήκευσης αλλαγών."
+
+#: src/xenia/ui/game_config_panel_wx.cc:527
+msgid "Failed to save."
+msgstr "Η αποθήκευση απέτυχε."
+
+#: src/xenia/ui/imgui_performance_dialog.cc:145
+#: src/xenia/ui/imgui_performance_dialog.cc:245
+msgid "Fake"
+msgstr "Ψεύτικο"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:163
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:169
+#: src/xenia/ui/profile_editor_dialog_wx.cc:180
+#: src/xenia/ui/profile_editor_dialog_wx.cc:184
+msgid "Family"
+msgstr "Family"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:74
+#: src/xenia/ui/profile_editor_dialog_wx.cc:97
+msgid "Faroe Islands"
+msgstr "Νήσοι Φερόες"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:145
+#: src/xenia/ui/imgui_performance_dialog.cc:245
+msgid "Fast"
+msgstr "Γρήγορο"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:146
+#: src/xenia/ui/imgui_performance_dialog.cc:246
+msgid "Fast-Alt"
+msgstr "Γρήγορο (εναλλ.)"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:569
+msgid "Favorite Color (First)"
+msgstr "Αγαπημένο χρώμα (πρώτο)"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:575
+msgid "Favorite Color (Second)"
+msgstr "Αγαπημένο χρώμα (δεύτερο)"
+
+#: src/xenia/kernel/xam/ui/fitness_body_profile_ui.cc:62
+msgid "Female"
+msgstr "Γυναίκα"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:179
+#: src/xenia/ui/game_dashboard_wx.cc:1752
+msgid "Feminine"
+msgstr "Θηλυκό"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:258
+msgid "Figure"
+msgstr "Σιλουέτα"
+
+#: src/xenia/ui/game_list_panel_wx.cc:1330
+#: src/xenia/ui/game_list_panel_wx.cc:1966
+msgid "File Corrupted"
+msgstr "Αρχείο κατεστραμμένο"
+
+#: src/xenia/app/emulator_window.cc:3657
+msgid ""
+"File not found:\n"
+"%s"
+msgstr ""
+"Το αρχείο δεν βρέθηκε:\n"
+"%s"
+
+#: src/xenia/ui/game_list_panel_wx.cc:616
+msgid ""
+"File not found:\n"
+"%s\n"
+"\n"
+"Browse for the file?"
+msgstr ""
+"Το αρχείο δεν βρέθηκε:\n"
+"%s\n"
+"\n"
+"Αναζήτηση του αρχείου?"
+
+#: src/xenia/ui/game_config_panel_wx.cc:218
+msgid "Filter cvars"
+msgstr "Φιλτράρισμα cvars"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:73
+#: src/xenia/ui/profile_editor_dialog_wx.cc:96
+msgid "Finland"
+msgstr "Φινλανδία"
+
+#: src/xenia/app/emulator_window.cc:440
+msgid "Flight Stick"
+msgstr "Flight Stick"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:170
+msgid "Frame Rate Limit"
+msgstr "Όριο ρυθμού καρέ"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:301
+msgid "Frame Rate Limit (0 = unlimited):"
+msgstr "Όριο ρυθμού καρέ (0 = χωρίς όριο):"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:204
+msgid "Framerate Limit (0 = unlimited):"
+msgstr "Όριο framerate (0 = απεριόριστο):"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:75
+#: src/xenia/ui/profile_editor_dialog_wx.cc:98
+msgid "France"
+msgstr "Γαλλία"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:30
+#: src/xenia/ui/profile_editor_dialog_wx.cc:54
+msgid "French"
+msgstr "Γαλλικά"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:311
+msgid "Full"
+msgstr "Πλήρης"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:242
+msgid "Full Screen:"
+msgstr "Πλήρης οθόνη:"
+
+#: src/xenia/app/emulator_window.cc:1681
+msgid "Fullscreen"
+msgstr "Πλήρης οθόνη"
+
+#: src/xenia/app/emulator_window.cc:1122
+msgid "Game &compatibility..."
+msgstr "Συμβατότητα παιχνιδιών(&C)…"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:549
+msgid "Game Settings"
+msgstr "Ρυθμίσεις παιχνιδιού"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:384
+msgid "Game language:"
+msgstr "Γλώσσα παιχνιδιού:"
+
+#: src/xenia/kernel/xam/xam_ui.cc:934
+msgid "Game requested to open download page for the following free offer IDs:"
+msgstr ""
+"Το παιχνίδι ζήτησε να ανοίξει η σελίδα λήψης για τα εξής αναγνωριστικά δωρεάν προσφορών:"
+
+#: src/xenia/kernel/xam/xam_ui.cc:939
+msgid "Game requested to open download page for the following offer IDs:"
+msgstr ""
+"Το παιχνίδι ζήτησε να ανοίξει η σελίδα λήψης για τα εξής αναγνωριστικά προσφορών:"
+
+#: src/xenia/kernel/xam/xam_ui.cc:805
+msgid ""
+"Game requested to open marketplace page for an Xbox Live membership offer 0x{:016X}."
+msgstr ""
+"Το παιχνίδι ζήτησε να ανοίξει η σελίδα αγοράς για μια προσφορά συνδρομής Xbox Live 0x{:016X}."
+
+#: src/xenia/kernel/xam/xam_ui.cc:793
+msgid "Game requested to open marketplace page for offer ID 0x{:016X}."
+msgstr ""
+"Το παιχνίδι ζήτησε να ανοίξει η σελίδα αγοράς για το αναγνωριστικό προσφοράς 0x{:016X}."
+
+#: src/xenia/kernel/xam/xam_ui.cc:798
+msgid ""
+"Game requested to open marketplace page with all Xbox Live memberships."
+msgstr ""
+"Το παιχνίδι ζήτησε να ανοίξει η σελίδα αγοράς με όλες τις συνδρομές Xbox Live."
+
+#: src/xenia/kernel/xam/xam_ui.cc:787
+msgid ""
+"Game requested to open marketplace page with all content for the current title ID."
+msgstr ""
+"Το παιχνίδι ζήτησε να ανοίξει η σελίδα αγοράς με όλο το περιεχόμενο για το τρέχον Title ID."
+
+#: src/xenia/ui/advanced_settings_dialog_wx.cc:277
+msgid "GameMode not in PATH; install to enable."
+msgstr "Το GameMode δεν είναι στο PATH; εγκαταστήστε το για ενεργοποίηση."
+
+#: src/xenia/app/emulator_window.cc:434
+#: src/xenia/app/emulator_window.cc:454
+msgid "Gamepad"
+msgstr "Gamepad"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:484
+#: src/xenia/ui/profile_editor_dialog_wx.cc:437
+msgid "Gamer Bio:"
+msgstr "Βιογραφικό παίκτη:"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:478
+#: src/xenia/ui/profile_editor_dialog_wx.cc:430
+msgid "Gamer Motto:"
+msgstr "Σύνθημα παίκτη:"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:472
+#: src/xenia/ui/profile_editor_dialog_wx.cc:424
+msgid "Gamer Name:"
+msgstr "Όνομα παίκτη:"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:625
+msgid "Gamer Type"
+msgstr "Τύπος παίκτη"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:531
+msgid "Gamer Zone"
+msgstr "Ζώνη παίκτη"
+
+#: src/xenia/ui/profile_editor_dialog_wx.cc:491
+msgid "Gamer Zone:"
+msgstr "Ζώνη παίκτη:"
+
+#: src/xenia/ui/profile_editor_dialog_wx.cc:255
+msgid "Gamercard Editor"
+msgstr "Επεξεργασία Gamercard"
+
+#: src/xenia/ui/profile_editor_dialog_wx.cc:260
+msgid "Gamercard Editor - %s"
+msgstr "Επεξεργασία Gamercard — %s"
+
+#: src/xenia/ui/game_info_panel_wx.cc:438
+msgid "Gamerscore"
+msgstr "Gamerscore"
+
+#: src/xenia/kernel/xam/ui/create_profile_ui.cc:65
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:444
+#: src/xenia/kernel/xam/ui/signin_ui.cc:185
+#: src/xenia/ui/profile_editor_dialog_wx.cc:413
+msgid "Gamertag:"
+msgstr "Gamertag:"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1638
+msgid "Genre"
+msgstr "Είδος"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:77
+#: src/xenia/ui/profile_editor_dialog_wx.cc:100
+msgid "Georgia"
+msgstr "Γεωργία"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:29
+#: src/xenia/ui/profile_editor_dialog_wx.cc:53
+msgid "German"
+msgstr "Γερμανικά"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:65
+#: src/xenia/ui/profile_editor_dialog_wx.cc:88
+msgid "Germany"
+msgstr "Γερμανία"
+
+#: src/xenia/ui/compat_display_wx.cc:22
+msgid "Gets in game"
+msgstr "Μπαίνει στο παιχνίδι"
+
+#: src/xenia/ui/game_info_panel_wx.cc:418
+msgid "Give this version its own name"
+msgstr "Δώστε σε αυτήν την έκδοση δικό της όνομα"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:197
+#: src/xenia/ui/console_avatar_editor_wx.cc:565
+msgid "Glasses"
+msgstr "Γυαλιά"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:567
+msgid "Gloves"
+msgstr "Γάντια"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:160
+#: src/xenia/ui/profile_editor_dialog_wx.cc:179
+msgid "Gold"
+msgstr "Gold"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:162
+msgid "Graphics"
+msgstr "Γραφικά"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:168
+msgid "Graphics Backend:"
+msgstr "Σύστημα γραφικών:"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:76
+#: src/xenia/ui/profile_editor_dialog_wx.cc:99
+msgid "Great Britain"
+msgstr "Μεγάλη Βρετανία"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:78
+#: src/xenia/ui/profile_editor_dialog_wx.cc:101
+msgid "Greece"
+msgstr "Ελλάδα"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:182
+msgid "Green"
+msgstr "Πράσινο"
+
+#: src/xenia/ui/game_list_panel_wx.cc:1292
+msgid "Grid"
+msgstr "Πλέγμα"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:188
+msgid "Grin"
+msgstr "Πλατύ χαμόγελο"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:79
+#: src/xenia/ui/profile_editor_dialog_wx.cc:102
+msgid "Guatemala"
+msgstr "Γουατεμάλα"
+
+#: src/xenia/app/emulator_window.cc:2169
+msgid "Guide"
+msgstr "Οδηγός"
+
+#: src/xenia/app/emulator_window.cc:444
+msgid "Guitar"
+msgstr "Κιθάρα"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:266
+#: src/xenia/ui/console_avatar_editor_wx.cc:538
+msgid "Hair"
+msgstr "Μαλλιά"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:267
+msgid "Hair colour"
+msgstr "Χρώμα μαλλιών"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:510
+msgid "Hairstyle"
+msgstr "Χτένισμα"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:184
+msgid "Happy"
+msgstr "Χαρούμενο"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:200
+msgid "Hard"
+msgstr "Δύσκολο"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:197
+msgid "Headphones"
+msgstr "Ακουστικά"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:558
+msgid "Headwear"
+msgstr "Καλύμματα κεφαλής"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:260
+#: src/xenia/ui/console_avatar_editor_wx.cc:698
+msgid "Height"
+msgstr "Ύψος"
+
+#: src/xenia/kernel/xam/ui/fitness_body_profile_ui.cc:64
+msgid "Height (cm)"
+msgstr "Ύψος (cm)"
+
+#: src/xenia/kernel/xam/ui/game_achievements_ui.cc:76
+msgid "Hidden description"
+msgstr "Κρυφή περιγραφή"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:195
+msgid "High"
+msgstr "Υψηλό"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:81
+#: src/xenia/ui/profile_editor_dialog_wx.cc:104
+msgid "Honduras"
+msgstr "Ονδούρα"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:80
+#: src/xenia/ui/profile_editor_dialog_wx.cc:103
+msgid "Hong Kong"
+msgstr "Χονγκ Κονγκ"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:192
+msgid "Hoodie"
+msgstr "Φούτερ με κουκούλα"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:764
+msgid "Hue"
+msgstr "Απόχρωση"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:83
+#: src/xenia/ui/profile_editor_dialog_wx.cc:106
+msgid "Hungary"
+msgstr "Ουγγαρία"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:90
+#: src/xenia/ui/profile_editor_dialog_wx.cc:113
+msgid "Iceland"
+msgstr "Ισλανδία"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:463
+msgid "Icon change is disabled when title is running."
+msgstr "Η αλλαγή εικονιδίου είναι απενεργοποιημένη όσο εκτελείται ο τίτλος."
+
+#: src/xenia/ui/profile_editor_dialog_wx.cc:375
+msgid "Icon change is disabled while a title is running."
+msgstr "Η αλλαγή εικονιδίου είναι απενεργοποιημένη ενώ εκτελείται ένας τίτλος."
+
+#: src/xenia/app/emulator_window.cc:507
+msgid "Icons by %s"
+msgstr "Εικονίδια από %s"
+
+#: src/xenia/app/emulator_window.cc:507
+msgid "Icons8"
+msgstr "Icons8"
+
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:197
+msgid "Import"
+msgstr "Εισαγωγή"
+
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:440
+msgid "Import %zu New Items"
+msgstr "Εισαγωγή %zu νέων στοιχείων"
+
+#: src/xenia/app/emulator_window.cc:1942
+msgid "Import failed"
+msgstr "Η εισαγωγή απέτυχε"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:224
+msgid "In Front"
+msgstr "Μπροστά"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:332
+msgid "In-Process Title Relaunch:"
+msgstr "Επανεκκίνηση τίτλου εντός διεργασίας:"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:87
+#: src/xenia/ui/profile_editor_dialog_wx.cc:110
+msgid "India"
+msgstr "Ινδία"
+
+#: src/xenia/kernel/xam/xam_ui.cc:1411
+msgid "Indie Games"
+msgstr "Ανεξάρτητα παιχνίδια"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:84
+#: src/xenia/ui/profile_editor_dialog_wx.cc:107
+msgid "Indonesia"
+msgstr "Ινδονησία"
+
+#: src/xenia/ui/game_info_panel_wx.cc:216
+msgid "Info"
+msgstr "Πληροφορίες"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:225
+msgid "Inside"
+msgstr "Μέσα"
+
+#: src/xenia/ui/install_progress_dialog_wx.cc:173
+msgid "Installation Path: "
+msgstr "Διαδρομή εγκατάστασης: "
+
+#: src/xenia/ui/install_progress_dialog_wx.cc:45
+msgid "Installation Progress"
+msgstr "Πρόοδος εγκατάστασης"
+
+#: src/xenia/ui/game_info_panel_wx.cc:352
+msgid "Installed Content (%zu)"
+msgstr "Εγκατεστημένο περιεχόμενο (%zu)"
+
+#: src/xenia/ui/redist_installer_wx.cc:716
+msgid ""
+"Installed the Direct3D 12 debug layer, but couldn't restart automatically. Please restart Kixenia."
+msgstr ""
+"Εγκαταστάθηκε το επίπεδο αποσφαλμάτωσης του Direct3D 12, αλλά η αυτόματη επανεκκίνηση απέτυχε. Επανεκκινήστε το Kixenia."
+
+#: src/xenia/ui/redist_installer_wx.cc:669
+msgid ""
+"Installed the DirectX 12 Agility SDK runtime, but couldn't restart automatically. Please restart Kixenia."
+msgstr ""
+"Εγκαταστάθηκε το runtime του DirectX 12 Agility SDK, αλλά η αυτόματη επανεκκίνηση απέτυχε. Επανεκκινήστε το Kixenia."
+
+#: src/xenia/ui/redist_installer_wx.cc:869
+msgid ""
+"Installed the Microsoft Visual C++ runtime, but couldn't restart automatically. Please restart Kixenia."
+msgstr ""
+"Εγκαταστάθηκε το runtime του Microsoft Visual C++, αλλά η αυτόματη επανεκκίνηση απέτυχε. Επανεκκινήστε το Kixenia."
+
+#: src/xenia/app/emulator_window.cc:506
+msgid "Inter by Rasmus Andersson"
+msgstr "Inter από τον Rasmus Andersson"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:378
+msgid "Interface language:"
+msgstr "Γλώσσα περιβάλλοντος:"
+
+#: src/xenia/ui/profile_editor_dialog_wx.cc:574
+#: src/xenia/ui/profile_editor_dialog_wx.cc:581
+msgid "Invalid file"
+msgstr "Μη έγκυρο αρχείο"
+
+#: src/xenia/ui/profile_editor_dialog_wx.cc:559
+msgid "Invalid gamertag"
+msgstr "Μη έγκυρο gamertag"
+
+#: src/xenia/app/emulator_window.cc:2536
+#: src/xenia/app/emulator_window.cc:2942
+msgid "Invalid gamertag."
+msgstr "Μη έγκυρο gamertag."
+
+#: src/xenia/ui/profile_editor_dialog_wx.cc:590
+msgid "Invalid resolution"
+msgstr "Μη έγκυρη ανάλυση"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:89
+#: src/xenia/ui/profile_editor_dialog_wx.cc:112
+msgid "Iran"
+msgstr "Ιράν"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:88
+#: src/xenia/ui/profile_editor_dialog_wx.cc:111
+msgid "Iraq"
+msgstr "Ιράκ"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:85
+#: src/xenia/ui/profile_editor_dialog_wx.cc:108
+msgid "Ireland"
+msgstr "Ιρλανδία"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:86
+#: src/xenia/ui/profile_editor_dialog_wx.cc:109
+msgid "Israel"
+msgstr "Ισραήλ"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:32
+#: src/xenia/ui/profile_editor_dialog_wx.cc:56
+msgid "Italian"
+msgstr "Ιταλικά"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:91
+#: src/xenia/ui/profile_editor_dialog_wx.cc:114
+msgid "Italy"
+msgstr "Ιταλία"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:609
+msgid "Item %u"
+msgstr "Στοιχείο %u"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:192
+msgid "Jacket"
+msgstr "Μπουφάν"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:92
+#: src/xenia/ui/profile_editor_dialog_wx.cc:115
+msgid "Jamaica"
+msgstr "Τζαμάικα"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:94
+#: src/xenia/ui/profile_editor_dialog_wx.cc:117
+msgid "Japan"
+msgstr "Ιαπωνία"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:28
+#: src/xenia/ui/profile_editor_dialog_wx.cc:52
+msgid "Japanese"
+msgstr "Ιαπωνικά"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:93
+#: src/xenia/ui/profile_editor_dialog_wx.cc:116
+msgid "Jordan"
+msgstr "Ιορδανία"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:99
+#: src/xenia/ui/profile_editor_dialog_wx.cc:122
+msgid "Kazakhstan"
+msgstr "Καζακστάν"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1866
+msgid "Keep playing to unlock it."
+msgstr "Συνεχίστε να παίζετε για να το ξεκλειδώσετε."
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:95
+#: src/xenia/ui/profile_editor_dialog_wx.cc:118
+msgid "Kenya"
+msgstr "Κένυα"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1640
+msgid "Kinect"
+msgstr "Kinect"
+
+#: src/xenia/app/emulator_window.cc:1722
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:319
+msgid "Kinect Tuner"
+msgstr "Kinect Tuner"
+
+#: src/xenia/kernel/xam/ui/fitness_body_profile_ui.cc:58
+msgid "Kinect titles estimate the calories you burn from these."
+msgstr "Οι τίτλοι Kinect υπολογίζουν από αυτά τις θερμίδες που καίτε."
+
+#: src/xenia/app/emulator_window.cc:2323
+msgid "Kixenia Debugger"
+msgstr "Αποσφαλματωτής Kixenia"
+
+#: src/xenia/app/emulator_window.cc:1940
+msgid ""
+"Kixenia is not fully initialized yet. Try again after the app finishes starting up."
+msgstr ""
+"Το Kixenia δεν έχει αρχικοποιηθεί πλήρως ακόμα. Δοκιμάστε ξανά όταν ολοκληρωθεί η εκκίνηση της εφαρμογής."
+
+#: src/xenia/app/emulator_window.cc:2324
+msgid ""
+"Kixenia must be launched with the --debug flag in order to enable debugging."
+msgstr ""
+"Το Kixenia πρέπει να εκκινηθεί με την επιλογή --debug για να ενεργοποιηθεί η αποσφαλμάτωση."
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:97
+#: src/xenia/ui/profile_editor_dialog_wx.cc:120
+msgid "Korea"
+msgstr "Κορέα"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:33
+#: src/xenia/ui/profile_editor_dialog_wx.cc:57
+msgid "Korean"
+msgstr "Κορεατικά"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:98
+#: src/xenia/ui/profile_editor_dialog_wx.cc:121
+msgid "Kuwait"
+msgstr "Κουβέιτ"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:96
+#: src/xenia/ui/profile_editor_dialog_wx.cc:119
+msgid "Kyrgyzstan"
+msgstr "Κιργιστάν"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:493
+#: src/xenia/ui/profile_editor_dialog_wx.cc:443
+msgid "Language:"
+msgstr "Γλώσσα:"
+
+#: src/xenia/ui/game_info_panel_wx.cc:435
+#: src/xenia/ui/game_list_panel_wx.cc:160
+msgid "Last Played"
+msgstr "Τελευταία εκτέλεση"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1648
+msgid "Last played"
+msgstr "Τελευταίο παιχνίδι"
+
+#: src/xenia/kernel/xam/ui/title_info_ui.cc:102
+msgid "Last played: Unknown"
+msgstr "Τελευταίο παιχνίδι: Άγνωστο"
+
+#: src/xenia/kernel/xam/ui/title_info_ui.cc:98
+msgid "Last played: {:%Y-%m-%d %H:%M}"
+msgstr "Τελευταίο παιχνίδι: {:%Y-%m-%d %H:%M}"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:104
+#: src/xenia/ui/profile_editor_dialog_wx.cc:127
+msgid "Latvia"
+msgstr "Λετονία"
+
+#: src/xenia/ui/game_list_panel_wx.cc:798
+#: src/xenia/ui/game_list_panel_wx.cc:800
+msgid "Launch"
+msgstr "Εκκίνηση"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:1215
+msgid "Leave without saving the changes to the avatar?"
+msgstr "Έξοδος χωρίς αποθήκευση των αλλαγών στο avatar;"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:100
+#: src/xenia/ui/profile_editor_dialog_wx.cc:123
+msgid "Lebanon"
+msgstr "Λίβανος"
+
+#: src/xenia/kernel/xam/ui/passcode_ui.h:35
+msgid "Left"
+msgstr "Αριστερά"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:211
+msgid "Left Thumbstick"
+msgstr "Αριστερός μοχλός"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:247
+msgid "Letterbox:"
+msgstr "Letterbox:"
+
+#: src/xenia/ui/game_dashboard_wx.cc:2004
+#: src/xenia/ui/game_dashboard_wx.cc:2005
+msgid "Library"
+msgstr "Βιβλιοθήκη"
+
+#: src/xenia/app/emulator_window.cc:675
+msgid "Library updated"
+msgstr "Η βιβλιοθήκη ενημερώθηκε"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:105
+#: src/xenia/ui/profile_editor_dialog_wx.cc:128
+msgid "Libya"
+msgstr "Λιβύη"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:322
+msgid "License:"
+msgstr "Άδεια:"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:101
+#: src/xenia/ui/profile_editor_dialog_wx.cc:124
+msgid "Liechtenstein"
+msgstr "Λιχτενστάιν"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:258
+msgid "Linux"
+msgstr "Linux"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:275
+msgid "Lip colour"
+msgstr "Χρώμα χειλιών"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:542
+msgid "Lips"
+msgstr "Χείλη"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:102
+#: src/xenia/ui/profile_editor_dialog_wx.cc:125
+msgid "Lithuania"
+msgstr "Λιθουανία"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:512
+#: src/xenia/ui/profile_dialogs.cc:232
+#: src/xenia/ui/profile_editor_dialog_wx.cc:458
+msgid "Live Enabled"
+msgstr "Live ενεργοποιημένο"
+
+#: src/xenia/ui/game_list_panel_wx.cc:279
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:181
+msgid "Loading titles..."
+msgstr "Φόρτωση τίτλων…"
+
+#: src/xenia/ui/compat_display_wx.cc:24
+msgid "Loads"
+msgstr "Εκκινεί"
+
+#: src/xenia/app/emulator_window.cc:2450
+#: src/xenia/ui/profile_dialogs.cc:191
+msgid "Login"
+msgstr "Σύνδεση"
+
+#: src/xenia/ui/profile_dialogs.cc:199
+msgid "Login to slot:"
+msgstr "Σύνδεση στη θέση:"
+
+#: src/xenia/app/emulator_window.cc:2478
+#: src/xenia/ui/profile_dialogs.cc:223
+msgid "Logout"
+msgstr "Αποσύνδεση"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:182
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:187
+msgid "Long"
+msgstr "Μακρύ"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:194
+msgid "Low"
+msgstr "Χαμηλό"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:103
+#: src/xenia/ui/profile_editor_dialog_wx.cc:126
+msgid "Luxembourg"
+msgstr "Λουξεμβούργο"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:110
+#: src/xenia/ui/profile_editor_dialog_wx.cc:133
+msgid "Macau"
+msgstr "Μακάο"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:108
+#: src/xenia/ui/profile_editor_dialog_wx.cc:131
+msgid "Macedonia"
+msgstr "Βόρεια Μακεδονία"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:216
+msgid "Make exported data visible to the CPU"
+msgstr "Ορατότητα εξαγόμενων δεδομένων στη CPU"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:113
+#: src/xenia/ui/profile_editor_dialog_wx.cc:136
+msgid "Malaysia"
+msgstr "Μαλαισία"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:111
+#: src/xenia/ui/profile_editor_dialog_wx.cc:134
+msgid "Maldives"
+msgstr "Μαλδίβες"
+
+#: src/xenia/kernel/xam/ui/fitness_body_profile_ui.cc:60
+msgid "Male"
+msgstr "Άνδρας"
+
+#: src/xenia/ui/advanced_settings_dialog_wx.cc:181
+msgid ""
+"Manage emulator configuration. Changes are saved to config.toml; some settings need a relaunch to take effect."
+msgstr ""
+"Διαχειριστείτε τη διαμόρφωση του εξομοιωτή. Οι αλλαγές αποθηκεύονται στο config.toml; κάποιες ρυθμίσεις απαιτούν επανεκκίνηση για να εφαρμοστούν."
+
+#: src/xenia/ui/advanced_settings_dialog_wx.cc:273
+msgid "MangoHUD not in PATH; install to enable."
+msgstr "Το MangoHUD δεν είναι στο PATH; εγκαταστήστε το για ενεργοποίηση."
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:220
+msgid "Manual"
+msgstr "Χειροκίνητο"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:179
+#: src/xenia/ui/game_dashboard_wx.cc:1749
+msgid "Masculine"
+msgstr "Αρρενωπό"
+
+#: src/xenia/ui/game_info_panel_wx.cc:494
+msgid "Master"
+msgstr "Master"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:193
+msgid "Medium"
+msgstr "Μεσαίο"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:90
+msgid "Memexport Pixel Export Wait"
+msgstr "Memexport αναμονή εξαγωγής pixel"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:99
+msgid "Memexport Vertex Export Wait"
+msgstr "Memexport αναμονή εξαγωγής κορυφών"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:82
+#: src/xenia/ui/imgui_performance_dialog.cc:211
+msgid "Memory Export"
+msgstr "Εξαγωγή μνήμης"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:112
+#: src/xenia/ui/profile_editor_dialog_wx.cc:135
+msgid "Mexico"
+msgstr "Μεξικό"
+
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:439
+msgid "Microphones"
+msgstr "Μικρόφωνα"
+
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:97
+msgid "Module: %s"
+msgstr "Άρθρωμα: %s"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:107
+#: src/xenia/ui/profile_editor_dialog_wx.cc:130
+msgid "Monaco"
+msgstr "Μονακό"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:109
+#: src/xenia/ui/profile_editor_dialog_wx.cc:132
+msgid "Mongolia"
+msgstr "Μογγολία"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:106
+#: src/xenia/ui/profile_editor_dialog_wx.cc:129
+msgid "Morocco"
+msgstr "Μαρόκο"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:2044
+msgid ""
+"Mouse: click to choose, right click to go back, drag the avatar to turn it, scroll to zoom"
+msgstr ""
+"Ποντίκι: κλικ για επιλογή, δεξί κλικ για επιστροφή, σύρετε το avatar για περιστροφή, κύλιση για ζουμ"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:190
+msgid "Moustache"
+msgstr "Μουστάκι"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:274
+#: src/xenia/ui/console_avatar_editor_wx.cc:527
+msgid "Mouth"
+msgstr "Στόμα"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:524
+#: src/xenia/ui/console_avatar_editor_wx.cc:526
+msgid "Mouth and chin"
+msgstr "Στόμα και πηγούνι"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:598
+msgid "Movement Control"
+msgstr "Έλεγχος κίνησης"
+
+#: src/xenia/app/emulator_window.cc:1219
+#: src/xenia/app/emulator_window.cc:3063
+msgid "Mute"
+msgstr "Σίγαση"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:484
+#: src/xenia/ui/console_avatar_editor_wx.cc:509
+msgid "My features"
+msgstr "Τα χαρακτηριστικά μου"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:485
+#: src/xenia/ui/console_avatar_editor_wx.cc:557
+msgid "My style"
+msgstr "Το στιλ μου"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:240
+msgid "NXE Launch Team"
+msgstr "NXE Launch Team"
+
+#: src/xenia/ui/install_progress_dialog_wx.cc:172
+msgid "Name: %s"
+msgstr "Όνομα: %s"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:180
+msgid "Native"
+msgstr "Εγγενής"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:115
+#: src/xenia/ui/profile_editor_dialog_wx.cc:138
+msgid "Netherlands"
+msgstr "Ολλανδία"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:188
+msgid "Neutral"
+msgstr "Ουδέτερο"
+
+#: src/xenia/ui/game_info_panel_wx.cc:158
+msgid "Never"
+msgstr "Ποτέ"
+
+#: src/xenia/ui/game_list_panel_wx.cc:1219
+msgid "Never played"
+msgstr "Δεν έχει παιχτεί ποτέ"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:117
+#: src/xenia/ui/profile_editor_dialog_wx.cc:140
+msgid "New Zealand"
+msgstr "Νέα Ζηλανδία"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:114
+#: src/xenia/ui/profile_editor_dialog_wx.cc:137
+msgid "Nicaragua"
+msgstr "Νικαράγουα"
+
+#: src/xenia/kernel/xam/xam_ui.cc:868
+#: src/xenia/ui/game_details.cc:74
+#: src/xenia/ui/imgui_confirm_dialog.cc:117
+msgid "No"
+msgstr "Όχι"
+
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:330
+msgid ""
+"No Kinect camera is in use. Enable allow_kinect_camera and connect a Kinect for Xbox 360."
+msgstr ""
+"Δεν χρησιμοποιείται κάμερα Kinect. Ενεργοποιήστε το allow_kinect_camera και συνδέστε ένα Kinect για Xbox 360."
+
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:428
+msgid "No Kinect microphones (they need the audio firmware too)."
+msgstr "Δεν υπάρχουν μικρόφωνα Kinect (χρειάζονται και το firmware ήχου)."
+
+#: src/xenia/app/emulator_window.cc:2920
+msgid "No Profiles Found"
+msgstr "Δεν βρέθηκαν προφίλ"
+
+#: src/xenia/kernel/xam/ui/game_achievements_ui.cc:272
+msgid "No achievements data!"
+msgstr "Δεν υπάρχουν δεδομένα επιτευγμάτων!"
+
+#: src/xenia/ui/game_info_panel_wx.cc:399
+msgid "No art"
+msgstr "Χωρίς εικόνα"
+
+#: src/xenia/ui/game_list_panel_wx.cc:1225
+msgid "No category"
+msgstr "Χωρίς κατηγορία"
+
+#: src/xenia/ui/game_info_panel_wx.cc:481
+msgid "No compatibility report is linked."
+msgstr "Δεν έχει συνδεθεί αναφορά συμβατότητας."
+
+#: src/xenia/ui/game_dashboard_wx.cc:1902
+msgid ""
+"No description yet. Put an info.toml next to the game (descricao, genero, jogadores...) to fill this side."
+msgstr ""
+"Δεν υπάρχει ακόμα περιγραφή. Τοποθετήστε ένα info.toml δίπλα στο παιχνίδι (descricao, genero, jogadores...) για να συμπληρωθεί αυτή η πλευρά."
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:639
+msgid "No eye shadow"
+msgstr "Χωρίς σκιά ματιών"
+
+#: src/xenia/app/emulator_window.cc:3655
+msgid "No file path is set for this title."
+msgstr "Δεν έχει οριστεί διαδρομή αρχείου για αυτόν τον τίτλο."
+
+#: src/xenia/ui/game_list_panel_wx.cc:615
+msgid ""
+"No file path is set for this title.\n"
+"\n"
+"Browse for the file?"
+msgstr ""
+"Δεν έχει οριστεί διαδρομή αρχείου για αυτόν τον τίτλο.\n"
+"\n"
+"Αναζήτηση του αρχείου?"
+
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:375
+msgid "No games found."
+msgstr "Δεν βρέθηκαν παιχνίδια."
+
+#: src/xenia/ui/game_list_panel_wx.cc:1368
+msgid "No games match \"%s\"."
+msgstr "Κανένα παιχνίδι δεν ταιριάζει με \"%s\"."
+
+#: src/xenia/ui/game_dashboard_wx.cc:378
+#: src/xenia/ui/game_list_panel_wx.cc:1367
+msgid "No games yet. Use File > Open or scan a folder to add some."
+msgstr ""
+"Δεν υπάρχουν παιχνίδια ακόμα. Χρησιμοποιήστε Αρχείο > Άνοιγμα ή σαρώστε έναν φάκελο για να προσθέσετε."
+
+#: src/xenia/kernel/xam/xam_ui.cc:1398
+msgid ""
+"No indie games are installed. Install one with Tools > Install Content, then try again."
+msgstr ""
+"Δεν υπάρχουν εγκατεστημένα ανεξάρτητα παιχνίδια. Εγκαταστήστε ένα από Εργαλεία > Εγκατάσταση περιεχομένου και δοκιμάστε ξανά."
+
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:375
+msgid "No new games found."
+msgstr "Δεν βρέθηκαν νέα παιχνίδια."
+
+#: src/xenia/ui/game_info_panel_wx.cc:695
+msgid "No patches are bundled for this title."
+msgstr "Δεν περιλαμβάνονται patches για αυτόν τον τίτλο."
+
+#: src/xenia/ui/game_info_panel_wx.cc:369
+msgid "No profile is signed in."
+msgstr "Δεν έχει συνδεθεί κανένα προφίλ."
+
+#: src/xenia/ui/profile_dialogs.cc:150
+msgid "No profiles found!"
+msgstr "Δεν βρέθηκαν προφίλ!"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:154
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:166
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:173
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:236
+#: src/xenia/kernel/xam/ui/passcode_ui.h:34
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:190
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:197
+#: src/xenia/ui/console_avatar_editor_wx.cc:595
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:113
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:218
+#: src/xenia/ui/profile_editor_dialog_wx.cc:177
+#: src/xenia/ui/profile_editor_dialog_wx.cc:183
+#: src/xenia/ui/quick_settings_dialog_wx.cc:309
+msgid "None"
+msgstr "Κανένα"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:198
+msgid "Normal"
+msgstr "Κανονικό"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:116
+#: src/xenia/ui/profile_editor_dialog_wx.cc:139
+msgid "Norway"
+msgstr "Νορβηγία"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:273
+#: src/xenia/ui/console_avatar_editor_wx.cc:530
+msgid "Nose"
+msgstr "Μύτη"
+
+#: src/xenia/ui/game_list_panel_wx.cc:177
+msgid ""
+"Not\n"
+"played"
+msgstr ""
+"Δεν\n"
+"παίχτηκε"
+
+#: src/xenia/app/emulator_window.cc:1288
+#: src/xenia/app/emulator_window.cc:2893
+msgid "Not logged in"
+msgstr "Μη συνδεδεμένος"
+
+#: src/xenia/app/emulator_window.cc:2924
+#: src/xenia/app/emulator_window.cc:2976
+msgid "Not now"
+msgstr "Όχι τώρα"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:338
+msgid "Not supported on macOS"
+msgstr "Δεν υποστηρίζεται σε macOS"
+
+#: src/xenia/kernel/xam/xam_ui.cc:851
+#: src/xenia/kernel/xam/xam_ui.cc:951
+msgid ""
+"Note that since Xenia cannot access Xbox Marketplace, any DLC must be installed manually using File -> Install Content."
+msgstr ""
+"Επειδή το Xenia δεν έχει πρόσβαση στο Xbox Marketplace, κάθε DLC πρέπει να εγκατασταθεί χειροκίνητα από Αρχείο -> Εγκατάσταση περιεχομένου."
+
+#: src/xenia/ui/game_info_panel_wx.cc:659
+msgid "Nothing installed."
+msgstr "Τίποτα εγκατεστημένο."
+
+#: src/xenia/kernel/xam/ui/disc_swap_ui.cc:184
+#: src/xenia/kernel/xam/ui/signin_ui.cc:214
+#: src/xenia/kernel/xam/xam_ui.cc:331
+#: src/xenia/kernel/xam/xam_ui.cc:385
+#: src/xenia/kernel/xam/xam_ui.cc:685
+#: src/xenia/kernel/xam/xam_ui.cc:706
+#: src/xenia/kernel/xam/xam_ui.cc:858
+#: src/xenia/kernel/xam/xam_ui.cc:870
+#: src/xenia/kernel/xam/xam_ui.cc:930
+#: src/xenia/kernel/xam/xam_ui.cc:1611
+#: src/xenia/ui/imgui_dialog.cc:84
+msgid "OK"
+msgstr "OK"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:147
+#: src/xenia/ui/imgui_performance_dialog.cc:240
+msgid "Occlusion Query Mode"
+msgstr "Λειτουργία ερωτημάτων απόκρυψης"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:187
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:203
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:207
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:215
+msgid "Off"
+msgstr "Ανενεργό"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:118
+#: src/xenia/ui/profile_editor_dialog_wx.cc:141
+msgid "Oman"
+msgstr "Ομάν"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:190
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:204
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:208
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:216
+msgid "On"
+msgstr "Ενεργό"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:523
+#: src/xenia/ui/profile_editor_dialog_wx.cc:479
+msgid "Online Domain:"
+msgstr "Διαδικτυακός τομέας:"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:510
+#: src/xenia/ui/profile_editor_dialog_wx.cc:455
+msgid "Online Profile Settings"
+msgstr "Διαδικτυακές ρυθμίσεις προφίλ"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:517
+#: src/xenia/ui/profile_editor_dialog_wx.cc:474
+msgid "Online XUID:"
+msgstr "Διαδικτυακό XUID:"
+
+#: src/xenia/app/emulator_window.cc:1181
+msgid "Open"
+msgstr "Άνοιγμα"
+
+#: src/xenia/kernel/xam/ui/title_info_ui.cc:140
+msgid "Open DLC directory"
+msgstr "Άνοιγμα φακέλου DLC"
+
+#: src/xenia/kernel/xam/ui/title_info_ui.cc:145
+msgid "Open Title Update directory"
+msgstr "Άνοιγμα φακέλου ενημερώσεων τίτλου"
+
+#: src/xenia/app/emulator_window.cc:1182
+#: src/xenia/app/emulator_window.cc:2163
+msgid "Open a title"
+msgstr "Άνοιγμα τίτλου"
+
+#: src/xenia/ui/game_info_panel_wx.cc:826
+msgid "Open folder"
+msgstr "Άνοιγμα φακέλου"
+
+#: src/xenia/kernel/xam/ui/title_info_ui.cc:135
+msgid "Open savefile directory"
+msgstr "Άνοιγμα φακέλου αποθηκεύσεων"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:291
+msgid "Open using Rosetta"
+msgstr "Άνοιγμα με Rosetta"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:177
+msgid "Orange"
+msgstr "Πορτοκαλί"
+
+#: src/xenia/app/emulator_window.cc:2071
 msgid ""
 "Original Xbox games run through XeFu, the Xbox 360's backward compatibility emulator, and %s is missing from its folder:\n"
 "\n"
@@ -1677,29 +2308,687 @@ msgstr ""
 "\n"
 "Αντιγράψτε εκεί το xbox.xex και τα αρχεία xefu*.xex από τον φάκελο Compatibility ενός σκληρού δίσκου Xbox 360."
 
-#: src/xenia/app/emulator_window.cc:2034
-msgid "XeFu not found"
-msgstr "Το XeFu δεν βρέθηκε"
+#: src/xenia/ui/quick_settings_dialog_wx.cc:303
+msgid "Other"
+msgstr "Άλλα"
 
-#: src/xenia/app/emulator_window.cc:3665
-msgid ""
-"Failed to launch title.\n"
-"\n"
-"Check xenia.log for technical details."
+#: src/xenia/ui/console_avatar_editor_wx.cc:572
+msgid "Outfits"
+msgstr "Σύνολα"
+
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:346
+msgid "Output"
+msgstr "Έξοδος"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:181
+msgid "Oval"
+msgstr "Οβάλ"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:417
+msgid "PNG Image"
+msgstr "Εικόνα PNG"
+
+#: src/xenia/ui/profile_editor_dialog_wx.cc:565
+msgid "PNG Images (*.png)|*.png|All Files (*.*)|*.*"
+msgstr "Εικόνες PNG (*.png)|*.png|Όλα τα αρχεία (*.*)|*.*"
+
+#: src/xenia/ui/profile_editor_dialog_wx.cc:381
+msgid "PNG, 64x64 or 32x32. Refresh after re-login."
+msgstr "PNG, 64x64 ή 32x32. Ανανέωση μετά από νέα σύνδεση."
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:2016
+msgid "Page"
+msgstr "Σελίδα"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:1788
+msgid "Page %d of %d"
+msgstr "Σελίδα %d από %d"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:122
+#: src/xenia/ui/profile_editor_dialog_wx.cc:145
+msgid "Pakistan"
+msgstr "Πακιστάν"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:119
+#: src/xenia/ui/profile_editor_dialog_wx.cc:142
+msgid "Panama"
+msgstr "Παναμάς"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:126
+#: src/xenia/ui/profile_editor_dialog_wx.cc:149
+msgid "Paraguay"
+msgstr "Παραγουάη"
+
+#: src/xenia/kernel/xam/xam_ui.cc:312
+msgid "Paste"
+msgstr "Επικόλληση"
+
+#: src/xenia/ui/patches_panel_wx.cc:65
+msgid "Patch #%zu"
+msgstr "Patch #%zu"
+
+#: src/xenia/ui/game_info_panel_wx.cc:219
+#: src/xenia/ui/game_info_panel_wx.cc:693
+msgid "Patches"
+msgstr "Patches"
+
+#: src/xenia/ui/game_info_panel_wx.cc:535
+msgid "Path"
+msgstr "Διαδρομή"
+
+#: src/xenia/app/emulator_window.cc:1705
+#: src/xenia/ui/imgui_performance_dialog.cc:197
+msgid "Performance Settings"
+msgstr "Ρυθμίσεις επιδόσεων"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:120
+#: src/xenia/ui/profile_editor_dialog_wx.cc:143
+msgid "Peru"
+msgstr "Περού"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:121
+#: src/xenia/ui/profile_editor_dialog_wx.cc:144
+msgid "Philippines"
+msgstr "Φιλιππίνες"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:178
+msgid "Pink"
+msgstr "Ροζ"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1956
+#: src/xenia/ui/game_dashboard_wx.cc:2091
+msgid "Play"
+msgstr "Παιχνίδι"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1889
+msgid "Play it once with a profile signed in to list its achievements here."
 msgstr ""
-"Η εκκίνηση του τίτλου απέτυχε.\n"
+"Παίξτε το μία φορά με συνδεδεμένο προφίλ για να εμφανιστούν εδώ τα επιτεύγματά του."
+
+#: src/xenia/ui/compat_display_wx.cc:20
+msgid "Playable"
+msgstr "Παίζεται"
+
+#: src/xenia/ui/game_list_panel_wx.cc:1221
+msgid "Playable titles"
+msgstr "Τίτλοι που παίζονται"
+
+#: src/xenia/ui/game_dashboard_wx.cc:2182
+msgid "Player"
+msgstr "Παίκτης"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1639
+msgid "Players"
+msgstr "Παίκτες"
+
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:365
+msgid "Players tracked by the game: %u (%u by position only)"
+msgstr "Παίκτες που παρακολουθεί το παιχνίδι: %u (%u μόνο κατά θέση)"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1784
+msgid "Point at an award to see it and try it on."
+msgstr "Δείξτε ένα βραβείο για να το δείτε και να το δοκιμάσετε."
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:123
+#: src/xenia/ui/profile_editor_dialog_wx.cc:146
+msgid "Poland"
+msgstr "Πολωνία"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:37
+#: src/xenia/ui/profile_editor_dialog_wx.cc:61
+msgid "Polish"
+msgstr "Πολωνικά"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:125
+#: src/xenia/ui/profile_editor_dialog_wx.cc:148
+msgid "Portugal"
+msgstr "Πορτογαλία"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:35
+#: src/xenia/ui/profile_editor_dialog_wx.cc:59
+msgid "Portuguese"
+msgstr "Πορτογαλικά"
+
+#: src/xenia/app/emulator_window.cc:1701
+msgid "Post-Processing"
+msgstr "Μετεπεξεργασία"
+
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:199
+msgid "Post-Processing Settings"
+msgstr "Ρυθμίσεις μετεπεξεργασίας"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:168
+#: src/xenia/ui/profile_editor_dialog_wx.cc:183
+msgid "Pro"
+msgstr "Pro"
+
+#: src/xenia/app/emulator_window.cc:1291
+#: src/xenia/app/emulator_window.cc:1292
+msgid "Profile"
+msgstr "Προφίλ"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:441
+#: src/xenia/ui/profile_editor_dialog_wx.cc:359
+msgid "Profile Settings"
+msgstr "Ρυθμίσεις προφίλ"
+
+#: src/xenia/ui/profile_editor_dialog_wx.cc:587
+msgid "Profile icon must be 64x64 or 32x32. Selected image is %dx%d."
+msgstr ""
+"Το εικονίδιο προφίλ πρέπει να είναι 64x64 ή 32x32. Η επιλεγμένη εικόνα είναι %dx%d."
+
+#: src/xenia/kernel/xam/xam_ui.cc:1049
+msgid "Profile is not signed in"
+msgstr "Το προφίλ δεν είναι συνδεδεμένο"
+
+#: src/xenia/ui/profile_editor_dialog_wx.cc:378
+msgid "Profile must be signed in to change the icon."
+msgstr "Το προφίλ πρέπει να είναι συνδεδεμένο για αλλαγή εικονιδίου."
+
+#: src/xenia/app/emulator_window.cc:1714
+#: src/xenia/ui/profile_dialogs.cc:120
+msgid "Profiles Menu"
+msgstr "Μενού προφίλ"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:571
+msgid "Props"
+msgstr "Αντικείμενα"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:467
+msgid ""
+"Provide a PNG image with a resolution of 64x64. Icon will refresh after relog."
+msgstr ""
+"Δώστε μια εικόνα PNG με ανάλυση 64x64. Το εικονίδιο θα ανανεωθεί μετά από επανασύνδεση."
+
+#: src/xenia/ui/game_dashboard_wx.cc:1642
+msgid "Publisher"
+msgstr "Εκδότης"
+
+#: src/xenia/ui/game_list_panel_wx.cc:1238
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:93
+msgid "Publisher: %s"
+msgstr "Εκδότης: %s"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:124
+#: src/xenia/ui/profile_editor_dialog_wx.cc:147
+msgid "Puerto Rico"
+msgstr "Πουέρτο Ρίκο"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:180
+msgid "Purple"
+msgstr "Μωβ"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:127
+#: src/xenia/ui/profile_editor_dialog_wx.cc:150
+msgid "Qatar"
+msgstr "Κατάρ"
+
+#: src/xenia/app/emulator_window.cc:1741
+#: src/xenia/app/emulator_window.cc:1743
+msgid "Quit Kixenia"
+msgstr "Έξοδος από το Kixenia"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:602
+msgid "Racing Games Settings"
+msgstr "Ρυθμίσεις παιχνιδιών αγώνων"
+
+#: src/xenia/app/emulator_window.cc:1744
+msgid "Really quit Kixenia? Unsaved progress will be lost."
+msgstr "Σίγουρα έξοδος από το Kixenia; Η μη αποθηκευμένη πρόοδος θα χαθεί."
+
+#: src/xenia/app/emulator_window.cc:1732
+#: src/xenia/app/emulator_window.cc:2005
+msgid "Really stop title? Unsaved progress will be lost."
+msgstr "Σίγουρα διακοπή του τίτλου; Η μη αποθηκευμένη πρόοδος θα χαθεί."
+
+#: src/xenia/ui/game_list_panel_wx.cc:1218
+msgid "Recent"
+msgstr "Πρόσφατα"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:167
+#: src/xenia/ui/profile_editor_dialog_wx.cc:183
+msgid "Recreation"
+msgstr "Recreation"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:179
+msgid "Red"
+msgstr "Κόκκινο"
+
+#: src/xenia/kernel/xam/ui/title_info_ui.cc:159
+msgid "Refresh title stats"
+msgstr "Ανανέωση στατιστικών τίτλου"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:180
+msgid "Regular"
+msgstr "Κανονικό"
+
+#: src/xenia/ui/game_info_panel_wx.cc:559
+msgid "Remove"
+msgstr "Αφαίρεση"
+
+#: src/xenia/ui/game_list_panel_wx.cc:833
+msgid ""
+"Remove %s from the list?\n"
 "\n"
-"Δείτε το xenia.log για τεχνικές λεπτομέρειες."
+"This only removes it from the list in Kixenia; game files on disk are kept."
+msgstr ""
+"Αφαίρεση του %s από τη λίστα;\n"
+"\n"
+"Αυτό το αφαιρεί μόνο από τη λίστα του Kixenia· τα αρχεία του παιχνιδιού στον δίσκο διατηρούνται."
 
-#: src/xenia/app/emulator_window.cc:3664
-msgid "Title Launch Failed!"
-msgstr "Αποτυχία εκκίνησης τίτλου!"
+#: src/xenia/ui/game_info_panel_wx.cc:942
+msgid "Remove '%s' from the disc list?"
+msgstr "Αφαίρεση του '%s' από τη λίστα δίσκων?"
 
-#: src/xenia/app/emulator_window.cc:2891
-msgid "Data migration"
-msgstr "Μεταφορά δεδομένων"
+#: src/xenia/ui/game_info_panel_wx.cc:944
+msgid "Remove Disc"
+msgstr "Αφαίρεση δίσκου"
 
-#: src/xenia/app/emulator_window.cc:2891
+#: src/xenia/ui/game_list_panel_wx.cc:824
+#: src/xenia/ui/game_list_panel_wx.cc:837
+msgid "Remove from list"
+msgstr "Αφαίρεση από τη λίστα"
+
+#: src/xenia/ui/game_config_panel_wx.cc:417
+msgid "Remove this override"
+msgstr "Αφαίρεση αυτής της παράκαμψης"
+
+#: src/xenia/ui/game_info_panel_wx.cc:899
+msgid "Rename Game"
+msgstr "Μετονομασία παιχνιδιού"
+
+#: src/xenia/ui/game_info_panel_wx.cc:416
+msgid "Rename..."
+msgstr "Μετονομασία..."
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:174
+msgid "Rendering:"
+msgstr "Απόδοση:"
+
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:143
+msgid "Resampling"
+msgstr "Επαναδειγματοληψία"
+
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:252
+msgid "Resampling / Scaling"
+msgstr "Επαναδειγματοληψία / Κλιμάκωση"
+
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:296
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:311
+#: src/xenia/ui/imgui_postprocessing_dialog.cc:332
+msgid "Reset"
+msgstr "Επαναφορά"
+
+#: src/xenia/ui/advanced_settings_dialog_wx.cc:484
+#: src/xenia/ui/quick_settings_dialog_wx.cc:666
+msgid "Reset all settings to their default values?"
+msgstr "Επαναφορά όλων των ρυθμίσεων στις προεπιλεγμένες τιμές?"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:402
+msgid "Reset to Default"
+msgstr "Επαναφορά στις προεπιλογές"
+
+#: src/xenia/ui/advanced_settings_dialog_wx.cc:224
+#: src/xenia/ui/advanced_settings_dialog_wx.cc:485
+#: src/xenia/ui/quick_settings_dialog_wx.cc:667
+msgid "Reset to Defaults"
+msgstr "Επαναφορά στις προεπιλογές"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:190
+msgid "Resolution Scale:"
+msgstr "Κλίμακα ανάλυσης:"
+
+#: src/xenia/app/emulator_window.cc:1729
+#: src/xenia/app/emulator_window.cc:1731
+msgid "Return to Game List"
+msgstr "Επιστροφή στη λίστα παιχνιδιών"
+
+#: src/xenia/ui/game_list_panel_wx.cc:167
+msgid "Reverse the sort order"
+msgstr "Αντιστροφή της σειράς ταξινόμησης"
+
+#: src/xenia/kernel/xam/ui/passcode_ui.h:35
+msgid "Right"
+msgstr "Δεξιά"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:212
+msgid "Right Thumbstick"
+msgstr "Δεξιός μοχλός"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:568
+msgid "Rings"
+msgstr "Δαχτυλίδια"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:128
+#: src/xenia/ui/profile_editor_dialog_wx.cc:151
+msgid "Romania"
+msgstr "Ρουμανία"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:184
+msgid "Round"
+msgstr "Στρογγυλό"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:181
+msgid "Round face"
+msgstr "Στρογγυλό πρόσωπο"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:187
+msgid "Round nose"
+msgstr "Στρογγυλή μύτη"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:38
+#: src/xenia/ui/profile_editor_dialog_wx.cc:62
+msgid "Russian"
+msgstr "Ρωσικά"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:129
+#: src/xenia/ui/profile_editor_dialog_wx.cc:152
+msgid "Russian Federation"
+msgstr "Ρωσική Ομοσπονδία"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:764
+msgid "Saturation"
+msgstr "Κορεσμός"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:130
+#: src/xenia/ui/profile_editor_dialog_wx.cc:153
+msgid "Saudi Arabia"
+msgstr "Σαουδική Αραβία"
+
+#: src/xenia/kernel/xam/ui/fitness_body_profile_ui.cc:74
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:675
+#: src/xenia/ui/profile_editor_dialog_wx.cc:513
+#: src/xenia/ui/quick_settings_dialog_wx.cc:404
+msgid "Save"
+msgstr "Αποθήκευση"
+
+#: src/xenia/ui/advanced_settings_dialog_wx.cc:213
+msgid "Save Changes"
+msgstr "Αποθήκευση αλλαγών"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:492
+msgid "Save and exit"
+msgstr "Αποθήκευση και έξοδος"
+
+#: src/xenia/ui/game_config_panel_wx.cc:531
+msgid "Saved."
+msgstr "Αποθηκεύτηκε."
+
+#: src/xenia/ui/patches_panel_wx.cc:116
+msgid "Saved. Takes effect on next launch."
+msgstr "Αποθηκεύτηκε. Εφαρμόζεται στην επόμενη εκκίνηση."
+
+#: src/xenia/ui/game_info_panel_wx.cc:218
+msgid "Saves"
+msgstr "Αποθηκεύσεις"
+
+#: src/xenia/ui/game_info_panel_wx.cc:368
+msgid "Saves (%zu)"
+msgstr "Αποθηκεύσεις (%zu)"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:684
+msgid "Saving disabled! Invalid gamertag provided."
+msgstr "Η αποθήκευση απενεργοποιήθηκε! Δόθηκε μη έγκυρο gamertag."
+
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:119
+msgid "Scan for Games"
+msgstr "Σάρωση για παιχνίδια"
+
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:45
+msgid "Scanning: %s"
+msgstr "Σάρωση: %s"
+
+#: src/xenia/app/emulator_window.cc:1813
+msgid "Screenshot Created!"
+msgstr "Δημιουργήθηκε στιγμιότυπο οθόνης!"
+
+#: src/xenia/app/emulator_window.cc:1808
+msgid "Screenshot saved: {}"
+msgstr "Το στιγμιότυπο οθόνης αποθηκεύτηκε: {}"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1961
+msgid "Scroll"
+msgstr "Κύλιση"
+
+#: src/xenia/ui/game_list_panel_wx.cc:405
+msgid "Search %zu games..."
+msgstr "Αναζήτηση σε %zu παιχνίδια…"
+
+#: src/xenia/ui/game_list_panel_wx.cc:149
+#: src/xenia/ui/game_list_panel_wx.cc:401
+msgid "Search games..."
+msgstr "Αναζήτηση παιχνιδιών…"
+
+#: src/xenia/kernel/xam/ui/title_info_ui.cc:221
+msgid "Search: "
+msgstr "Αναζήτηση: "
+
+#: src/xenia/ui/game_dashboard_wx.cc:1859
+msgid "Secret achievement"
+msgstr "Μυστικό επίτευγμα"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1745
+msgid "Secret award"
+msgstr "Μυστικό βραβείο"
+
+#: src/xenia/kernel/xam/ui/game_achievements_ui.cc:63
+msgid "Secret trophy"
+msgstr "Μυστικό τρόπαιο"
+
+#: src/xenia/ui/advanced_settings_dialog_wx.cc:314
+#: src/xenia/ui/advanced_settings_dialog_wx.cc:324
+#: src/xenia/ui/game_config_panel_wx.cc:124
+msgid "Select %s"
+msgstr "Επιλογή %s"
+
+#: src/xenia/app/emulator_window.cc:1874
+#: src/xenia/ui/game_list_panel_wx.cc:625
+msgid "Select Content Package"
+msgstr "Επιλογή πακέτου περιεχομένου"
+
+#: src/xenia/app/emulator_window.cc:2251
+msgid "Select Content Package(s)"
+msgstr "Επιλογή πακέτων περιεχομένου"
+
+#: src/xenia/kernel/xam/ui/disc_swap_ui.h:43
+msgid "Select Disc"
+msgstr "Επιλογή δίσκου"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:416
+msgid "Select PNG Image"
+msgstr "Επιλογή εικόνας PNG"
+
+#: src/xenia/ui/profile_editor_dialog_wx.cc:564
+msgid "Select PNG image"
+msgstr "Επιλογή εικόνας PNG"
+
+#: src/xenia/ui/game_info_panel_wx.cc:313
+msgid "Select a game for details."
+msgstr "Επιλέξτε ένα παιχνίδι για λεπτομέρειες."
+
+#: src/xenia/kernel/xam/xam_ui.cc:1412
+msgid "Select a game to play:"
+msgstr "Επιλέξτε παιχνίδι:"
+
+#: src/xenia/ui/game_info_panel_wx.cc:724
+msgid "Select content packages"
+msgstr "Επιλογή πακέτων περιεχομένου"
+
+#: src/xenia/ui/advanced_settings_dialog_wx.cc:333
+#: src/xenia/ui/game_config_panel_wx.cc:131
+msgid "Select directory for %s"
+msgstr "Επιλογή καταλόγου για %s"
+
+#: src/xenia/app/emulator_window.cc:1908
+msgid "Select directory to scan for games"
+msgstr "Επιλέξτε φάκελο για σάρωση παιχνιδιών"
+
+#: src/xenia/kernel/xam/xam_ui.cc:626
+msgid "Select storage device"
+msgstr "Επιλογή συσκευής αποθήκευσης"
+
+#: src/xenia/ui/profile_editor_dialog_wx.cc:573
+msgid "Selected file is not a valid PNG image."
+msgstr "Το επιλεγμένο αρχείο δεν είναι έγκυρη εικόνα PNG."
+
+#: src/xenia/ui/game_list_panel_wx.cc:900
+msgid "Selected game's art"
+msgstr "Εικόνα επιλεγμένου παιχνιδιού"
+
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:384
+msgid "Sensor elevation: %+.0f degrees"
+msgstr "Κλίση αισθητήρα: %+.0f μοίρες"
+
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:383
+msgid "Sensor elevation: %+.0f degrees (moving)"
+msgstr "Κλίση αισθητήρα: %+.0f μοίρες (σε κίνηση)"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:308
+msgid "Set"
+msgstr "Ορισμός"
+
+#: src/xenia/app/emulator_window.cc:1186
+#: src/xenia/app/emulator_window.cc:1187
+#: src/xenia/app/emulator_window.cc:2169
+msgid "Settings"
+msgstr "Ρυθμίσεις"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:285
+msgid "Shoe colour"
+msgstr "Χρώμα παπουτσιών"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:284
+#: src/xenia/ui/console_avatar_editor_wx.cc:561
+msgid "Shoes"
+msgstr "Παπούτσια"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:182
+msgid "Short"
+msgstr "Κοντό"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:194
+msgid "Shorts"
+msgstr "Σορτς"
+
+#: src/xenia/app/emulator_window.cc:1081
+msgid "Show &Toolbar"
+msgstr "Εμφάνιση γραμμής εργαλείων(&T)"
+
+#: src/xenia/app/emulator_window.cc:1030
+msgid "Show content directory..."
+msgstr "Εμφάνιση καταλόγου περιεχομένου…"
+
+#: src/xenia/kernel/xam/ui/game_achievements_ui.cc:267
+msgid "Show locked achievements information"
+msgstr "Εμφάνιση πληροφοριών κλειδωμένων επιτευγμάτων"
+
+#: src/xenia/ui/game_list_panel_wx.cc:158
+msgid "Show one category of the library (LB and RB on the controller)"
+msgstr "Εμφάνιση μίας κατηγορίας της βιβλιοθήκης (LB και RB στο χειριστήριο)"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:293
+msgid "Shuffle"
+msgstr "Τυχαία σειρά"
+
+#: src/xenia/kernel/xam/ui/passcode_ui.cc:80
+#: src/xenia/kernel/xam/ui/signin_ui.cc:26
+msgid "Sign In"
+msgstr "Σύνδεση"
+
+#: src/xenia/ui/game_list_panel_wx.cc:1780
+msgid "Sign in to a profile to edit its avatar."
+msgstr "Συνδεθείτε σε ένα προφίλ για να επεξεργαστείτε το avatar του."
+
+#: src/xenia/ui/game_list_panel_wx.cc:1635
+msgid "Sign in to a profile to wear avatar awards."
+msgstr "Συνδεθείτε σε ένα προφίλ για να φορέσετε βραβεία avatar."
+
+#: src/xenia/ui/profile_dialogs.cc:237
+msgid "Signed In"
+msgstr "Συνδεδεμένο"
+
+#: src/xenia/ui/profile_dialogs.cc:237
+msgid "Signed Out"
+msgstr "Αποσυνδεδεμένο"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:157
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:184
+#: src/xenia/ui/profile_editor_dialog_wx.cc:178
+msgid "Silver"
+msgstr "Silver"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:36
+#: src/xenia/ui/profile_editor_dialog_wx.cc:60
+msgid "Simplified Chinese"
+msgstr "Απλοποιημένα Κινεζικά"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:132
+#: src/xenia/ui/profile_editor_dialog_wx.cc:155
+msgid "Singapore"
+msgstr "Σιγκαπούρη"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:262
+#: src/xenia/ui/console_avatar_editor_wx.cc:537
+msgid "Skin"
+msgstr "Δέρμα"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:278
+msgid "Skip draws hidden by VIZ queries"
+msgstr "Παράλειψη σχεδιάσεων κρυμμένων από ερωτήματα VIZ"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:194
+msgid "Skirt"
+msgstr "Φούστα"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:184
+msgid "Sleepy"
+msgstr "Νυσταγμένο"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:180
+msgid "Slim"
+msgstr "Λεπτό"
+
+#: src/xenia/app/emulator_window.cc:2454
+#: src/xenia/app/emulator_window.cc:2669
+#: src/xenia/app/emulator_window.cc:2782
+msgid "Slot %d"
+msgstr "Θέση %d"
+
+#: src/xenia/kernel/xam/ui/signin_ui.h:34
+msgid "Slot 0"
+msgstr "Θέση 0"
+
+#: src/xenia/kernel/xam/ui/signin_ui.h:35
+msgid "Slot 1"
+msgstr "Θέση 1"
+
+#: src/xenia/kernel/xam/ui/signin_ui.h:36
+msgid "Slot 2"
+msgstr "Θέση 2"
+
+#: src/xenia/kernel/xam/ui/signin_ui.h:37
+msgid "Slot 3"
+msgstr "Θέση 3"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:134
+#: src/xenia/ui/profile_editor_dialog_wx.cc:157
+msgid "Slovak Republic"
+msgstr "Σλοβακία"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:133
+#: src/xenia/ui/profile_editor_dialog_wx.cc:156
+msgid "Slovenia"
+msgstr "Σλοβενία"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:188
+msgid "Smile"
+msgstr "Χαμόγελο"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:186
+msgid "Soft"
+msgstr "Απαλό"
+
+#: src/xenia/app/emulator_window.cc:2960
 msgid ""
 "Some of your existing data couldn't be migrated to the new profile. Items that failed: %u\n"
 "\n"
@@ -1709,28 +2998,740 @@ msgstr ""
 "\n"
 "Δείτε το xenia.log για τεχνικές λεπτομέρειες."
 
-#: src/xenia/app/emulator_window.cc:2897
+#: src/xenia/ui/game_info_panel_wx.cc:797
+msgid "Some packages were not added"
+msgstr "Ορισμένα πακέτα δεν προστέθηκαν"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:150
+#: src/xenia/ui/profile_editor_dialog_wx.cc:173
+msgid "South Africa"
+msgstr "Νότια Αφρική"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:72
+#: src/xenia/ui/profile_editor_dialog_wx.cc:95
+msgid "Spain"
+msgstr "Ισπανία"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:31
+#: src/xenia/ui/profile_editor_dialog_wx.cc:55
+msgid "Spanish"
+msgstr "Ισπανικά"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:182
+msgid "Spiky"
+msgstr "Καρφάκια"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:181
+msgid "Square"
+msgstr "Τετράγωνο"
+
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:370
+msgid ""
+"Stand 1.8 to 3 m from the sensor, facing it, with your whole body including your feet in the depth image. Green is the range the skeleton tracker uses; red is too close."
+msgstr ""
+"Σταθείτε 1,8 έως 3 m από τον αισθητήρα, κοιτώντας τον, με όλο το σώμα σας μαζί με τα πόδια μέσα στην εικόνα βάθους. Το πράσινο είναι το εύρος που χρησιμοποιεί η παρακολούθηση σκελετού· το κόκκινο είναι πολύ κοντά."
+
+#: src/xenia/ui/game_info_panel_wx.cc:464
+#: src/xenia/ui/game_list_panel_wx.cc:162
+msgid "Status"
+msgstr "Κατάσταση"
+
+#: src/xenia/ui/install_progress_dialog_wx.cc:181
+msgid "Status: %s"
+msgstr "Κατάσταση: %s"
+
+#: src/xenia/app/emulator_window.cc:2160
+msgid "Stop the running title and return to the list"
+msgstr "Διακοπή του τίτλου που εκτελείται και επιστροφή στη λίστα"
+
+#: src/xenia/app/emulator_window.cc:2004
+msgid "Stop title"
+msgstr "Διακοπή τίτλου"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:146
+#: src/xenia/ui/imgui_performance_dialog.cc:246
+msgid "Strict"
+msgstr "Αυστηρό"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:192
+msgid "Striped"
+msgstr "Ριγέ"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:190
+msgid "Stubble"
+msgstr "Αξύριστο"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:537
+#: src/xenia/ui/profile_editor_dialog_wx.cc:499
+msgid "Subscription Tier:"
+msgstr "Επίπεδο συνδρομής:"
+
+#: src/xenia/ui/install_progress_dialog_wx.cc:219
+msgid "Successfully installed %d package(s)."
+msgstr "Εγκαταστάθηκαν επιτυχώς %d πακέτα."
+
+#: src/xenia/app/emulator_window.cc:1886
+msgid "Supported Files"
+msgstr "Υποστηριζόμενα αρχεία"
+
+#: src/xenia/ui/game_list_panel_wx.cc:630
+msgid ""
+"Supported Files|*;*.iso;*.xex;*.zar|Disc Image (*.iso)|*.iso|Disc Archive (*.zar)|*.zar|Xbox Executable (*.xex)|*.xex|All Files (*.*)|*.*"
+msgstr ""
+"Υποστηριζόμενα αρχεία|*;*.iso;*.xex;*.zar|Εικόνα δίσκου (*.iso)|*.iso|Αρχειοθήκη δίσκου (*.zar)|*.zar|Εκτελέσιμο Xbox (*.xex)|*.xex|Όλα τα αρχεία (*.*)|*.*"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:131
+#: src/xenia/ui/profile_editor_dialog_wx.cc:154
+msgid "Sweden"
+msgstr "Σουηδία"
+
+#: src/xenia/ui/game_list_panel_wx.cc:171
+msgid "Switch between the dashboard and the card grid"
+msgstr "Εναλλαγή μεταξύ πίνακα ελέγχου και πλέγματος καρτών"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:59
+#: src/xenia/ui/profile_editor_dialog_wx.cc:82
+msgid "Switzerland"
+msgstr "Ελβετία"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:137
+#: src/xenia/ui/profile_editor_dialog_wx.cc:160
+msgid "Syria"
+msgstr "Συρία"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:347
+msgid "System default"
+msgstr "Προεπιλογή συστήματος"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:192
+msgid "T-shirt"
+msgstr "Μπλουζάκι"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:142
+#: src/xenia/ui/profile_editor_dialog_wx.cc:165
+msgid "Taiwan"
+msgstr "Ταϊβάν"
+
+#: src/xenia/app/emulator_window.cc:1696
+msgid "Take Screenshot"
+msgstr "Λήψη στιγμιότυπου οθόνης"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:373
+msgid "Takes effect when the emulator is restarted."
+msgstr "Ισχύει μετά την επανεκκίνηση του εξομοιωτή."
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:138
+#: src/xenia/ui/profile_editor_dialog_wx.cc:161
+msgid "Thailand"
+msgstr "Ταϊλάνδη"
+
+#: src/xenia/kernel/xam/xam_ui.cc:1478
+msgid ""
+"The Kinect sensor isn't connected. Connect it and set allow_kinect_camera, or play a recording with kinect_replay_path."
+msgstr ""
+"Ο αισθητήρας Kinect δεν είναι συνδεδεμένος. Συνδέστε τον και ορίστε το allow_kinect_camera, ή αναπαράγετε μια εγγραφή με το kinect_replay_path."
+
+#: src/xenia/ui/redist_installer_wx.cc:791
+msgid ""
+"The Microsoft Visual C++ runtime (%u.%u or newer) isn't installed. Download it from Microsoft now (~25 MB) and install?"
+msgstr ""
+"Ο χρόνος εκτέλεσης Microsoft Visual C++ (%u.%u ή νεότερος) δεν είναι εγκατεστημένος. Λήψη από τη Microsoft τώρα (~25 MB) και εγκατάσταση;"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:1724
+msgid "The avatar can't be shown."
+msgstr "Το avatar δεν μπορεί να εμφανιστεί."
+
+#: src/xenia/ui/game_list_panel_wx.cc:1659
+msgid "The avatar can't wear this award."
+msgstr "Το avatar δεν μπορεί να φορέσει αυτό το βραβείο."
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:1177
+msgid ""
+"The avatar is wearing too many things to add this. Take something off first."
+msgstr "Το avatar φοράει πάρα πολλά για να προστεθεί αυτό. Βγάλτε πρώτα κάτι."
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:1275
+msgid ""
+"The avatar was wearing avatar awards this profile hasn't earned. They were taken off."
+msgstr ""
+"Το avatar φορούσε βραβεία avatar που αυτό το προφίλ δεν έχει κερδίσει. Αφαιρέθηκαν."
+
+#: src/xenia/ui/redist_installer_wx.cc:578
+#: src/xenia/ui/redist_installer_wx.cc:825
+msgid "The downloaded file failed integrity verification and was discarded."
+msgstr ""
+"Το αρχείο που λήφθηκε απέτυχε στον έλεγχο ακεραιότητας και απορρίφθηκε."
+
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:362
+msgid "The game hasn't reported any skeleton yet."
+msgstr "Το παιχνίδι δεν έχει αναφέρει ακόμα κανέναν σκελετό."
+
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:432
+msgid "The game isn't using the Kinect microphones yet."
+msgstr "Το παιχνίδι δεν χρησιμοποιεί ακόμα τα μικρόφωνα του Kinect."
+
+#: src/xenia/ui/redist_installer_wx.cc:783
+msgid ""
+"The installed Microsoft Visual C++ runtime %u.%u.%u is older than the %u.%u this build of Kixenia requires. Download the latest from Microsoft now (~25 MB) and install?"
+msgstr ""
+"Το εγκατεστημένο runtime του Microsoft Visual C++ %u.%u.%u είναι παλαιότερο από το %u.%u που απαιτεί αυτή η έκδοση του Kixenia. Λήψη της τελευταίας έκδοσης από τη Microsoft τώρα (~25 MB) και εγκατάσταση;"
+
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:418
+msgid ""
+"The sensor doesn't tilt: model 1473 Kinects drive their motor through Microsoft's audio firmware; set kinect_audio_firmware_path to use it. Tilt the sensor by hand to match meanwhile."
+msgstr ""
+"Ο αισθητήρας δεν κλίνει: τα Kinect μοντέλου 1473 κινούν το μοτέρ τους μέσω του firmware ήχου της Microsoft· ορίστε το kinect_audio_firmware_path για να το χρησιμοποιήσετε. Μέχρι τότε, γείρετε τον αισθητήρα με το χέρι."
+
+#: src/xenia/kernel/xam/xam_ui.cc:840
+msgid "There are no current plans to download files from Xbox Marketplace."
+msgstr ""
+"Δεν υπάρχουν προς το παρόν σχέδια για λήψη αρχείων από το Xbox Marketplace."
+
+#: src/xenia/kernel/xam/ui/title_info_ui.cc:246
+msgid "There are no titles, so far."
+msgstr "Δεν υπάρχουν τίτλοι προς το παρόν."
+
+#: src/xenia/app/emulator_window.cc:2918
+msgid ""
+"There is no profile available. You will not be able to save without one.\n"
+"\n"
+"Would you like to create one now?"
+msgstr ""
+"Δεν υπάρχει διαθέσιμο προφίλ. Δεν θα μπορείτε να αποθηκεύσετε χωρίς ένα.\n"
+"\n"
+"Θέλετε να δημιουργήσετε ένα τώρα;"
+
+#: src/xenia/kernel/xam/xam_ui.cc:670
+msgid ""
+"There's been an issue reading content from the game disc.\n"
+"This is likely caused by bad or unimplemented file IO calls."
+msgstr ""
+"Παρουσιάστηκε πρόβλημα κατά την ανάγνωση περιεχομένου από τον δίσκο του παιχνιδιού.\n"
+"Πιθανότατα οφείλεται σε λανθασμένες ή μη υλοποιημένες κλήσεις εισόδου/εξόδου αρχείων."
+
+#: src/xenia/app/emulator_window.cc:668
+msgid ""
+"These games were found in more than one version, and each version now has its own entry in the list. Saves and updates belong to a single version, so they are kept apart.\n"
+"\n"
+"%s"
+msgstr ""
+"Αυτά τα παιχνίδια βρέθηκαν σε περισσότερες από μία εκδόσεις και κάθε έκδοση έχει πλέον τη δική της καταχώριση στη λίστα. Οι αποθηκεύσεις και οι ενημερώσεις ανήκουν σε μία μόνο έκδοση, γι' αυτό διατηρούνται χωριστά.\n"
+"\n"
+"%s"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:186
+msgid "Thick"
+msgstr "Παχύ"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:186
+msgid "Thin"
+msgstr "Λεπτό"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:1281
+msgid ""
+"This avatar's body isn't one of the stock ones. Choose a new avatar to edit it."
+msgstr ""
+"Το σώμα αυτού του avatar δεν είναι από τα βασικά. Επιλέξτε νέο avatar για να το επεξεργαστείτε."
+
+#: src/xenia/ui/game_list_panel_wx.cc:1652
+msgid "This award is made for the other body type."
+msgstr "Αυτό το βραβείο είναι φτιαγμένο για τον άλλο σωματότυπο."
+
+#: src/xenia/kernel/xam/ui/disc_swap_ui.cc:119
+msgid "This game has %zu discs. Select which disc to load:"
+msgstr "Αυτό το παιχνίδι έχει %zu δίσκους. Επιλέξτε ποιον δίσκο να φορτώσετε:"
+
+#: src/xenia/ui/game_list_panel_wx.cc:1645
+msgid "This profile has no avatar yet. Make one in the Avatar Editor first."
+msgstr ""
+"Αυτό το προφίλ δεν έχει ακόμα avatar. Δημιουργήστε πρώτα ένα στην επεξεργασία avatar."
+
+#: src/xenia/ui/game_info_panel_wx.cc:473
+msgid "This title is not in the compatibility database."
+msgstr "Αυτός ο τίτλος δεν υπάρχει στη βάση δεδομένων συμβατότητας."
+
+#: src/xenia/kernel/xam/ui/title_info_ui.cc:174
+msgid ""
+"This will erase all unlocked achievements and potentially erase progress for this title. Are you sure?"
+msgstr ""
+"Αυτό θα διαγράψει όλα τα ξεκλείδωτα επιτεύγματα και ενδέχεται να διαγράψει την πρόοδο αυτού του τίτλου. Είστε σίγουροι;"
+
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:389
+msgid "Tilt to"
+msgstr "Κλίση σε"
+
+#: src/xenia/ui/game_list_panel_wx.cc:161
+msgid "Title"
+msgstr "Τίτλος"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1597
+msgid "Title ID %08X"
+msgstr "Title ID %08X"
+
+#: src/xenia/app/emulator_window.cc:2062
+msgid "Title Launch Failed!"
+msgstr "Αποτυχία εκκίνησης τίτλου!"
+
+#: src/xenia/ui/game_info_panel_wx.cc:349
+msgid "Title Updates (%zu)"
+msgstr "Ενημερώσεις τίτλου (%zu)"
+
+#: src/xenia/app/emulator_window.cc:3653
+#: src/xenia/ui/game_list_panel_wx.cc:618
+msgid "Title not found"
+msgstr "Ο τίτλος δεν βρέθηκε"
+
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:406
+msgid "Titles look for the floor themselves until a tilt is saved here."
+msgstr ""
+"Οι τίτλοι αναζητούν μόνοι τους το δάπεδο μέχρι να αποθηκευτεί εδώ μια κλίση."
+
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:402
+msgid "Titles tilt the sensor to %+d degrees when they start."
+msgstr "Οι τίτλοι γέρνουν τον αισθητήρα στις %+d μοίρες κατά την εκκίνηση."
+
+#: src/xenia/kernel/xam/xam_ui.cc:863
+msgid ""
+"To start trial games in full mode, set license_mask to 1 in Xenia config file.\n"
+"\n"
+"Do you wish to change license_mask to 1 for *this session*?"
+msgstr ""
+"Για να ξεκινήσετε δοκιμαστικά παιχνίδια σε πλήρη λειτουργία, ορίστε το license_mask σε 1 στο αρχείο ρυθμίσεων του Xenia.\n"
+"\n"
+"Θέλετε να αλλάξετε το license_mask σε 1 *για αυτήν τη συνεδρία*;"
+
+#: src/xenia/ui/patches_panel_wx.cc:100
+msgid "Toggles take effect on next launch."
+msgstr "Οι εναλλαγές εφαρμόζονται στην επόμενη εκκίνηση."
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:280
+msgid "Top"
+msgstr "Πάνω"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:281
+msgid "Top colour"
+msgstr "Χρώμα πάνω μέρους"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:559
+msgid "Tops"
+msgstr "Πάνω ενδύματα"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:34
+#: src/xenia/ui/profile_editor_dialog_wx.cc:58
+msgid "Traditional Chinese"
+msgstr "Παραδοσιακά Κινεζικά"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:195
+msgid "Trainers"
+msgstr "Αθλητικά παπούτσια"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:605
+msgid "Transmission"
+msgstr "Κιβώτιο ταχυτήτων"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:228
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:232
+msgid "Trigger"
+msgstr "Σκανδάλη"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:141
+#: src/xenia/ui/profile_editor_dialog_wx.cc:164
+msgid "Trinidad And Tobago"
+msgstr "Τρινιντάντ και Τομπάγκο"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:194
+msgid "Trousers"
+msgstr "Παντελόνι"
+
+#: src/xenia/ui/game_dashboard_wx.cc:769
+msgid "Trying on: %s"
+msgstr "Δοκιμή: %s"
+
+#: src/xenia/ui/game_dashboard_wx.cc:767
+msgid "Trying on: %s (other body)"
+msgstr "Δοκιμή: %s (άλλο σώμα)"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:139
+#: src/xenia/ui/profile_editor_dialog_wx.cc:162
+msgid "Tunisia"
+msgstr "Τυνησία"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:140
+#: src/xenia/ui/profile_editor_dialog_wx.cc:163
+msgid "Turkey"
+msgstr "Τουρκία"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:2015
+msgid "Turn"
+msgstr "Περιστροφή"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1958
+msgid "Turn back"
+msgstr "Γύρισμα πίσω"
+
+#: src/xenia/app/emulator_window.cc:2738
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:88
+msgid "Type: %s"
+msgstr "Τύπος: %s"
+
+#: src/xenia/app/emulator_window.cc:505
+msgid "UI font: %s (SIL Open Font License 1.1)"
+msgstr "Γραμματοσειρά περιβάλλοντος: %s (SIL Open Font License 1.1)"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:143
+#: src/xenia/ui/profile_editor_dialog_wx.cc:166
+msgid "Ukraine"
+msgstr "Ουκρανία"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:108
+#: src/xenia/ui/quick_settings_dialog_wx.cc:212
+msgid "Uncapped"
+msgstr "Χωρίς όριο"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:170
+#: src/xenia/ui/profile_editor_dialog_wx.cc:184
+msgid "Underground"
+msgstr "Underground"
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:2014
+msgid "Undo"
+msgstr "Αναίρεση"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:42
+#: src/xenia/ui/profile_editor_dialog_wx.cc:65
+msgid "United Arab Emirates"
+msgstr "Ηνωμένα Αραβικά Εμιράτα"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:144
+#: src/xenia/ui/profile_editor_dialog_wx.cc:167
+msgid "United States"
+msgstr "Ηνωμένες Πολιτείες"
+
+#: src/xenia/ui/compat_display_wx.cc:29
+#: src/xenia/ui/game_info_panel_wx.cc:456
+msgid "Unknown"
+msgstr "Άγνωστο"
+
+#: src/xenia/app/directory_scanner.cc:73
+msgid "Unknown (0x{:08X})"
+msgstr "Άγνωστο (0x{:08X})"
+
+#: src/xenia/kernel/xam/xam_ui.cc:845
+msgid "Unknown marketplace op {:d}"
+msgstr "Άγνωστη λειτουργία αγοράς {:d}"
+
+#: src/xenia/ui/game_info_panel_wx.cc:407
+msgid "Unknown title"
+msgstr "Άγνωστος τίτλος"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:171
+msgid "Unlimited"
+msgstr "Χωρίς όριο"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1777
+msgid "Unlock it to learn more."
+msgstr "Ξεκλειδώστε το για να μάθετε περισσότερα."
+
+#: src/xenia/ui/game_dashboard_wx.cc:1872
+msgid "Unlocked"
+msgstr "Ξεκλείδωτο"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1873
+msgid "Unlocked on %s"
+msgstr "Ξεκλειδώθηκε στις %s"
+
+#: src/xenia/kernel/xam/ui/game_achievements_ui.cc:127
+msgid "Unlocked: Offline"
+msgstr "Ξεκλειδώθηκε: Εκτός σύνδεσης"
+
+#: src/xenia/kernel/xam/ui/game_achievements_ui.cc:124
+msgid "Unlocked: Offline ({:%Y-%m-%d %H:%M})"
+msgstr "Ξεκλειδώθηκε: Εκτός σύνδεσης ({:%Y-%m-%d %H:%M})"
+
+#: src/xenia/kernel/xam/ui/game_achievements_ui.cc:114
+msgid "Unlocked: Online {:%Y-%m-%d %H:%M}"
+msgstr "Ξεκλειδώθηκε: Online {:%Y-%m-%d %H:%M}"
+
+#: src/xenia/app/emulator_window.cc:3062
+msgid "Unmute"
+msgstr "Κατάργηση σίγασης"
+
+#: src/xenia/ui/compat_display_wx.cc:26
+msgid "Unplayable"
+msgstr "Δεν παίζεται"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:414
+#: src/xenia/ui/quick_settings_dialog_wx.cc:701
+msgid "Unsaved Changes"
+msgstr "Μη αποθηκευμένες αλλαγές"
+
+#: src/xenia/app/emulator_window.cc:3721
+msgid ""
+"Unsupported format!\n"
+"Kixenia does not support running software in an archived format."
+msgstr ""
+"Μη υποστηριζόμενη μορφή!\n"
+"Το Kixenia δεν υποστηρίζει την εκτέλεση λογισμικού σε συμπιεσμένη μορφή."
+
+#: src/xenia/kernel/xam/ui/passcode_ui.h:34
+msgid "Up"
+msgstr "Πάνω"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:145
+#: src/xenia/ui/profile_editor_dialog_wx.cc:168
+msgid "Uruguay"
+msgstr "Ουρουγουάη"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:269
+msgid "Use GameMode"
+msgstr "Χρήση GameMode"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:285
+msgid "Use MTL HUD"
+msgstr "Χρήση MTL HUD"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:264
+msgid "Use MangoHud"
+msgstr "Χρήση MangoHud"
+
+#: src/xenia/kernel/xam/xam_ui.cc:1037
+msgid "User: {}"
+msgstr "Χρήστης: {}"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:146
+#: src/xenia/ui/profile_editor_dialog_wx.cc:169
+msgid "Uzbekistan"
+msgstr "Ουζμπεκιστάν"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:155
+msgid "VIZ Queries"
+msgstr "Ερωτήματα VIZ"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:237
+msgid "VSync:"
+msgstr "VSync:"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:147
+#: src/xenia/ui/profile_editor_dialog_wx.cc:170
+msgid "Venezuela"
+msgstr "Βενεζουέλα"
+
+#: src/xenia/ui/game_info_panel_wx.cc:461
+msgid "Version"
+msgstr "Έκδοση"
+
+#: src/xenia/ui/game_list_panel_wx.cc:1974
+#: src/xenia/ui/game_scan_progress_dialog_wx.cc:101
+msgid "Version: %s"
+msgstr "Έκδοση: %s"
+
+#: src/xenia/app/emulator_window.cc:3095
+msgid "Vibration is now Off"
+msgstr "Η δόνηση είναι τώρα ανενεργή"
+
+#: src/xenia/app/emulator_window.cc:3094
+msgid "Vibration is now On"
+msgstr "Η δόνηση είναι τώρα ενεργή"
+
+#: src/xenia/app/emulator_window.cc:1691
+msgid "Vibration: Off"
+msgstr "Δόνηση: Ανενεργή"
+
+#: src/xenia/app/emulator_window.cc:1690
+msgid "Vibration: On"
+msgstr "Δόνηση: Ενεργή"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:148
+#: src/xenia/ui/profile_editor_dialog_wx.cc:171
+msgid "Viet Nam"
+msgstr "Βιετνάμ"
+
+#: src/xenia/app/emulator_window.cc:1229
+#: src/xenia/ui/imgui_audio_dialog.cc:82
+msgid "Volume"
+msgstr "Ένταση"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:223
+msgid "Wait for pixel shader exports (stall GPU)"
+msgstr "Αναμονή για εξαγωγές pixel shader (σταματά τη GPU)"
+
+#: src/xenia/ui/imgui_performance_dialog.cc:227
+msgid "Wait for vertex shader exports (slower)"
+msgstr "Αναμονή για εξαγωγές vertex shader (πιο αργό)"
+
+#: src/xenia/ui/game_dashboard_wx.cc:2309
+msgid "Wear on the avatar"
+msgstr "Να το φορέσει το avatar"
+
+#: src/xenia/ui/game_dashboard_wx.cc:2310
+msgid "Wear on the avatar (earn it first)"
+msgstr "Να το φορέσει το avatar (κερδίστε το πρώτα)"
+
+#: src/xenia/ui/avatar_editor_dialog_wx.cc:261
+#: src/xenia/ui/console_avatar_editor_wx.cc:700
+msgid "Weight"
+msgstr "Βάρος"
+
+#: src/xenia/kernel/xam/ui/fitness_body_profile_ui.cc:66
+msgid "Weight (kg)"
+msgstr "Βάρος (kg)"
+
+#: src/xenia/app/emulator_window.cc:436
+msgid "Wheel"
+msgstr "Τιμόνι"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:175
+msgid "White"
+msgstr "Λευκό"
+
+#: src/xenia/app/emulator_window.cc:2973
+msgid ""
+"Would you like to add games now?\n"
+"\n"
+"You can also do this later from File -> Add games."
+msgstr ""
+"Θέλετε να προσθέσετε παιχνίδια τώρα;\n"
+"\n"
+"Μπορείτε επίσης να το κάνετε αργότερα από Αρχείο -> Προσθήκη παιχνιδιών."
+
+#: src/xenia/ui/console_avatar_editor_wx.cc:566
+msgid "Wristwear"
+msgstr "Βραχιόλια και ρολόγια"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:239
+msgid "Xbox 360 Launch Team"
+msgstr "Xbox 360 Launch Team"
+
+#: src/xenia/app/emulator_window.cc:3150
+msgid "Xbox 360 emulator based on Xenia Edge."
+msgstr "Εξομοιωτής Xbox 360 βασισμένος στο Xenia Edge."
+
+#: src/xenia/app/emulator_window.cc:1889
+msgid "Xbox Executable (*.xex)"
+msgstr "Εκτελέσιμο Xbox (*.xex)"
+
+#: src/xenia/kernel/xam/xam_ui.cc:812
+msgid ""
+"Xbox Marketplace requested access to Microsoft Points offer page 0x{:016X}."
+msgstr ""
+"Το Xbox Marketplace ζήτησε πρόσβαση στη σελίδα προσφοράς Microsoft Points 0x{:016X}."
+
+#: src/xenia/kernel/xam/xam_ui.cc:821
+msgid ""
+"Xbox Marketplace requested access to credit card information page 0x{:016X}."
+msgstr ""
+"Το Xbox Marketplace ζήτησε πρόσβαση στη σελίδα στοιχείων πιστωτικής κάρτας 0x{:016X}."
+
+#: src/xenia/app/emulator_window.cc:2077
+msgid "XeFu not found"
+msgstr "Το XeFu δεν βρέθηκε"
+
+#: src/xenia/app/emulator_window.cc:501
+msgid "Xenia is distributed under the %s"
+msgstr "Το Xenia διανέμεται υπό την %s"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:583
+msgid "Y-axis Inversion"
+msgstr "Αντιστροφή άξονα Y"
+
+#: src/xenia/ui/game_dashboard_wx.cc:1643
+msgid "Year"
+msgstr "Έτος"
+
+#: src/xenia/kernel/xam/ui/fitness_body_profile_ui.cc:69
+msgid "Year of birth"
+msgstr "Έτος γέννησης"
+
+#: src/xenia/ui/game_list_panel_wx.cc:1232
+msgid "Years %s"
+msgstr "Έτη %s"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:176
+msgid "Yellow"
+msgstr "Κίτρινο"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:149
+#: src/xenia/ui/profile_editor_dialog_wx.cc:172
+msgid "Yemen"
+msgstr "Υεμένη"
+
+#: src/xenia/kernel/xam/xam_ui.cc:867
+#: src/xenia/ui/game_catalog.cc:458
+#: src/xenia/ui/game_details.cc:74
+#: src/xenia/ui/imgui_confirm_dialog.cc:124
+msgid "Yes"
+msgstr "Ναι"
+
+#: src/xenia/kernel/xam/ui/title_info_ui.cc:179
+msgid "Yes, delete it!"
+msgstr "Ναι, διαγραφή!"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:413
+msgid "You have unsaved changes. Discard them?"
+msgstr "Έχετε μη αποθηκευμένες αλλαγές. Απόρριψη?"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:699
+msgid "You have unsaved changes. Save them before opening advanced settings?"
+msgstr ""
+"Έχετε μη αποθηκευμένες αλλαγές. Αποθήκευση πριν το άνοιγμα των σύνθετων ρυθμίσεων?"
+
+#: src/xenia/app/emulator_window.cc:2964
 msgid "Your existing data was migrated to the new profile."
 msgstr "Τα υπάρχοντα δεδομένα σας μεταφέρθηκαν στο νέο προφίλ."
 
-#: src/xenia/ui/game_list_panel_wx.cc:441
-msgid ""
-"No file path is set for this title.\n"
-"\n"
-"Browse for the file?"
-msgstr ""
-"Δεν έχει οριστεί διαδρομή αρχείου για αυτόν τον τίτλο.\n"
-"\n"
-"Αναζήτηση του αρχείου?"
+#: src/xenia/ui/console_avatar_editor_wx.cc:758
+msgid "Your own colour"
+msgstr "Δικό σας χρώμα"
 
-#: src/xenia/ui/game_list_panel_wx.cc:442
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:151
+#: src/xenia/ui/profile_editor_dialog_wx.cc:174
+msgid "Zimbabwe"
+msgstr "Ζιμπάμπουε"
+
+#: src/xenia/ui/patches_panel_wx.cc:87
+msgid "by %s"
+msgstr "από %s"
+
+#: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:411
+msgid "degrees"
+msgstr "μοίρες"
+
+#: src/xenia/ui/redist_installer_wx.cc:609
 msgid ""
-"File not found:\n"
-"%s\n"
-"\n"
-"Browse for the file?"
+"dxil.dll not found, required for Direct3D 12 shaders. Download now (~26 MB)?"
 msgstr ""
-"Το αρχείο δεν βρέθηκε:\n"
-"%s\n"
-"\n"
-"Αναζήτηση του αρχείου?"
+"Δεν βρέθηκε το dxil.dll, απαιτείται για τους shaders του Direct3D 12. Λήψη τώρα (~26 MB);"
+
+#: src/xenia/ui/quick_settings_dialog_wx.cc:279
+msgid "macOS"
+msgstr "macOS"
+
+#: src/xenia/ui/profile_dialogs.cc:202
+msgid "slot {}"
+msgstr "θέση {}"
+
+#: src/xenia/ui/game_list_panel_wx.cc:830
+msgid "title %08X"
+msgstr "τίτλος %08X"
+
+#: src/xenia/ui/redist_installer_wx.cc:743
+msgid ""
+"vulkan-1.dll not found, required for the Vulkan graphics backend. Download now (~20 MB)?"
+msgstr ""
+"Δεν βρέθηκε το vulkan-1.dll, απαιτείται για το backend γραφικών Vulkan. Λήψη τώρα (~20 MB);"
+
+#: src/xenia/kernel/xam/ui/game_achievements_ui.cc:249
+msgid "{} - Achievements"
+msgstr "{} - Επιτεύγματα"
+
+#: src/xenia/kernel/xam/ui/gamercard_ui.cc:632
+msgid "{}'s Gamercard"
+msgstr "Gamercard του {}"
+
+#: src/xenia/kernel/xam/ui/title_info_ui.cc:31
+msgid "{}'s Games List"
+msgstr "Λίστα παιχνιδιών του {}"
+
+#: src/xenia/kernel/xam/ui/title_info_ui.cc:84
+msgid "{}/{} Achievements unlocked ({} Gamerscore)"
+msgstr "{}/{} επιτεύγματα ξεκλειδώθηκαν ({} Gamerscore)"

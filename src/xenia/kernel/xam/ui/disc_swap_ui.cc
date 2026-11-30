@@ -11,6 +11,7 @@
 
 #include "third_party/imgui/imgui.h"
 #include "xenia/base/filesystem.h"
+#include "xenia/base/i18n.h"
 #include "xenia/base/logging.h"
 
 namespace xe {
@@ -98,7 +99,7 @@ void DiscSwapUI::OnDraw(ImGuiIO& io) {
     // Show error message if present
     if (show_error_ && !error_message_.empty()) {
       ImGui::PushStyleColor(ImGuiCol_Text, error_red);
-      ImGui::TextWrapped("Error: %s", error_message_.c_str());
+      ImGui::TextWrapped(XE_TR("Error: %s"), error_message_.c_str());
       ImGui::PopStyleColor();
       ImGui::Spacing();
       ImGui::Separator();
@@ -114,8 +115,9 @@ void DiscSwapUI::OnDraw(ImGuiIO& io) {
     // Show disc count info and list
     if (!discs_.empty()) {
       if (list_prompt_.empty()) {
-        ImGui::Text("This game has %zu discs. Select which disc to load:",
-                    discs_.size());
+        ImGui::Text(
+            XE_TR("This game has %zu discs. Select which disc to load:"),
+            discs_.size());
       } else {
         ImGui::TextWrapped("%s", list_prompt_.c_str());
       }
@@ -125,7 +127,9 @@ void DiscSwapUI::OnDraw(ImGuiIO& io) {
       for (size_t i = 0; i < discs_.size(); i++) {
         const auto& disc = discs_[i];
         std::string label =
-            disc.label.empty() ? fmt::format("Disc {}", i + 1) : disc.label;
+            disc.label.empty()
+                ? fmt::format(fmt::runtime(XE_TR("Disc {}")), i + 1)
+                : disc.label;
 
         bool is_selected = (selected_index_ == static_cast<int>(i));
         if (ImGui::Selectable(label.c_str(), is_selected,
@@ -167,7 +171,7 @@ void DiscSwapUI::OnDraw(ImGuiIO& io) {
     // Buttons
     float browse_end_x = 0.0f;
     if (allow_browse_) {
-      if (ImGui::Button("Browse...")) {
+      if (ImGui::Button(XE_TR("Browse..."))) {
         result_ = DiscSwapResult::kBrowse;
         ImGui::CloseCurrentPopup();
         Close();
@@ -177,7 +181,7 @@ void DiscSwapUI::OnDraw(ImGuiIO& io) {
 
     // With nothing to choose, the dialog is only a message to acknowledge.
     const char* cancel_label =
-        discs_.empty() && !allow_browse_ ? "OK" : "Cancel";
+        discs_.empty() && !allow_browse_ ? XE_TR("OK") : XE_TR("Cancel");
 
     // Push Cancel to the right edge, unless Browse already reaches it
     const ImGuiStyle& style = ImGui::GetStyle();

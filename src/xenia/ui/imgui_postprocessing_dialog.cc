@@ -9,9 +9,12 @@
 
 #include "xenia/ui/imgui_postprocessing_dialog.h"
 
+#include <string>
+
 #include "third_party/imgui/imgui.h"
 #include "xenia/app/emulator_window.h"
 #include "xenia/base/cvar.h"
+#include "xenia/base/i18n.h"
 #include "xenia/emulator.h"
 #include "xenia/gpu/command_processor.h"
 #include "xenia/gpu/graphics_system.h"
@@ -103,17 +106,17 @@ void ImGuiPostProcessingDialog::OnAntiAliasingChanged(int value) {
       break;
     case 2:
       effect = gpu::CommandProcessor::SwapPostEffect::kFxaaExtreme;
-      mode_name = "FXAA Extreme";
+      mode_name = XE_TR("FXAA Extreme");
       break;
     default:
       effect = gpu::CommandProcessor::SwapPostEffect::kNone;
-      mode_name = "None";
+      mode_name = XE_TR("None");
       break;
   }
 
   emulator_window_->UpdateAntiAliasingCvar(effect);
   emulator_window_->ApplyDisplayConfigForCvars();
-  ShowNotification("Anti-Aliasing", mode_name);
+  ShowNotification(XE_TR("Anti-Aliasing"), mode_name);
 }
 
 void ImGuiPostProcessingDialog::OnResamplingChanged(int value) {
@@ -131,13 +134,13 @@ void ImGuiPostProcessingDialog::OnResamplingChanged(int value) {
       break;
     default:
       effect = Presenter::GuestOutputPaintConfig::Effect::kBilinear;
-      mode_name = "Bilinear";
+      mode_name = XE_TR("Bilinear");
       break;
   }
 
   emulator_window_->UpdateScalingAndSharpeningCvar(effect);
   emulator_window_->ApplyDisplayConfigForCvars();
-  ShowNotification("Resampling", mode_name);
+  ShowNotification(XE_TR("Resampling"), mode_name);
 }
 
 void ImGuiPostProcessingDialog::OnFsrSharpnessChanged(float value) {
@@ -159,7 +162,8 @@ void ImGuiPostProcessingDialog::OnCasSharpnessChanged(float value) {
 void ImGuiPostProcessingDialog::OnDitherChanged(bool value) {
   emulator_window_->UpdateDitherCvar(value);
   emulator_window_->ApplyDisplayConfigForCvars();
-  ShowNotification("Dithering", value ? "Enabled" : "Disabled");
+  ShowNotification(XE_TR("Dithering"),
+                   value ? XE_TR("Enabled") : XE_TR("Disabled"));
 }
 
 void ImGuiPostProcessingDialog::OnDraw(ImGuiIO& io) {
@@ -191,7 +195,10 @@ void ImGuiPostProcessingDialog::OnDraw(ImGuiIO& io) {
   ImGui::SetNextWindowPos(center, ImGuiCond_Always, ImVec2(0.5f, 0.5f));
 
   bool is_open = true;
-  if (ImGui::Begin("Post-Processing Settings", &is_open,
+  const std::string window_name =
+      std::string(XE_TR("Post-Processing Settings")) +
+      "###postprocessing_settings";
+  if (ImGui::Begin(window_name.c_str(), &is_open,
                    ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove |
                        ImGuiWindowFlags_NoCollapse)) {
     // Handle keyboard escape or gamepad B/Back
@@ -204,11 +211,12 @@ void ImGuiPostProcessingDialog::OnDraw(ImGuiIO& io) {
 
     // Anti-aliasing section
     ImGui::PushStyleColor(ImGuiCol_Text, xbox_green);
-    ImGui::Text("Anti-Aliasing");
+    ImGui::TextUnformatted(XE_TR("Anti-Aliasing"));
     ImGui::PopStyleColor();
 
     ImGui::Indent(10);
-    const char* aa_labels[] = {"None", "FXAA", "FXAA Extreme"};
+    const char* aa_labels[] = {XE_TR_NOOP("None"), "FXAA",
+                               XE_TR_NOOP("FXAA Extreme")};
     for (int i = 0; i < 3; i++) {
       bool is_selected = (anti_aliasing_mode_ == i);
       bool is_highlighted = (aa_highlight_ == i);
@@ -217,7 +225,7 @@ void ImGuiPostProcessingDialog::OnDraw(ImGuiIO& io) {
         ImGui::PushStyleColor(ImGuiCol_Text, highlight_color);
       }
 
-      if (ImGui::RadioButton(aa_labels[i], is_selected)) {
+      if (ImGui::RadioButton(XE_TR(aa_labels[i]), is_selected)) {
         if (!is_selected) {
           anti_aliasing_mode_ = i;
           aa_highlight_ = i;
@@ -241,11 +249,11 @@ void ImGuiPostProcessingDialog::OnDraw(ImGuiIO& io) {
 
     // Resampling / Scaling section
     ImGui::PushStyleColor(ImGuiCol_Text, xbox_green);
-    ImGui::Text("Resampling / Scaling");
+    ImGui::TextUnformatted(XE_TR("Resampling / Scaling"));
     ImGui::PopStyleColor();
 
     ImGui::Indent(10);
-    const char* resampling_labels[] = {"Bilinear", "CAS", "FSR"};
+    const char* resampling_labels[] = {XE_TR_NOOP("Bilinear"), "CAS", "FSR"};
     for (int i = 0; i < 3; i++) {
       bool is_selected = (resampling_mode_ == i);
       bool is_highlighted = (resampling_highlight_ == i);
@@ -254,7 +262,7 @@ void ImGuiPostProcessingDialog::OnDraw(ImGuiIO& io) {
         ImGui::PushStyleColor(ImGuiCol_Text, highlight_color);
       }
 
-      if (ImGui::RadioButton(resampling_labels[i], is_selected)) {
+      if (ImGui::RadioButton(XE_TR(resampling_labels[i]), is_selected)) {
         if (!is_selected) {
           resampling_mode_ = i;
           resampling_highlight_ = i;
@@ -277,20 +285,21 @@ void ImGuiPostProcessingDialog::OnDraw(ImGuiIO& io) {
       ImGui::Spacing();
 
       ImGui::Indent(10);
-      ImGui::Text("FSR Sharpness Reduction");
+      ImGui::TextUnformatted(XE_TR("FSR Sharpness Reduction"));
       ImGui::SetNextItemWidth(200);
       if (ImGui::SliderFloat("##fsr_sharpness", &fsr_sharpness_, 0.0f, 2.0f,
                              "%.2f")) {
         OnFsrSharpnessChanged(fsr_sharpness_);
       }
       ImGui::SameLine();
-      if (ImGui::Button("Reset##fsr_sharp")) {
+      if (ImGui::Button(
+              (std::string(XE_TR("Reset")) + "##fsr_sharp").c_str())) {
         fsr_sharpness_ =
             Presenter::GuestOutputPaintConfig::kFsrSharpnessReductionDefault;
         OnFsrSharpnessChanged(fsr_sharpness_);
       }
 
-      ImGui::Text("FSR Max Upsampling Passes");
+      ImGui::TextUnformatted(XE_TR("FSR Max Upsampling Passes"));
       ImGui::SetNextItemWidth(200);
       if (ImGui::SliderInt(
               "##fsr_passes", &fsr_max_upsampling_passes_, 1,
@@ -298,7 +307,8 @@ void ImGuiPostProcessingDialog::OnDraw(ImGuiIO& io) {
         OnFsrMaxUpsamplingPassesChanged(fsr_max_upsampling_passes_);
       }
       ImGui::SameLine();
-      if (ImGui::Button("Reset##fsr_passes")) {
+      if (ImGui::Button(
+              (std::string(XE_TR("Reset")) + "##fsr_passes").c_str())) {
         fsr_max_upsampling_passes_ =
             Presenter::GuestOutputPaintConfig::kFsrMaxUpscalingPassesMax;
         OnFsrMaxUpsamplingPassesChanged(fsr_max_upsampling_passes_);
@@ -311,14 +321,15 @@ void ImGuiPostProcessingDialog::OnDraw(ImGuiIO& io) {
       ImGui::Spacing();
 
       ImGui::Indent(10);
-      ImGui::Text("CAS Additional Sharpness");
+      ImGui::TextUnformatted(XE_TR("CAS Additional Sharpness"));
       ImGui::SetNextItemWidth(200);
       if (ImGui::SliderFloat("##cas_sharpness", &cas_additional_sharpness_,
                              0.0f, 1.0f, "%.2f")) {
         OnCasSharpnessChanged(cas_additional_sharpness_);
       }
       ImGui::SameLine();
-      if (ImGui::Button("Reset##cas_sharp")) {
+      if (ImGui::Button(
+              (std::string(XE_TR("Reset")) + "##cas_sharp").c_str())) {
         cas_additional_sharpness_ =
             Presenter::GuestOutputPaintConfig::kCasAdditionalSharpnessDefault;
         OnCasSharpnessChanged(cas_additional_sharpness_);
@@ -332,11 +343,11 @@ void ImGuiPostProcessingDialog::OnDraw(ImGuiIO& io) {
 
     // Dithering section
     ImGui::PushStyleColor(ImGuiCol_Text, xbox_green);
-    ImGui::Text("Output");
+    ImGui::TextUnformatted(XE_TR("Output"));
     ImGui::PopStyleColor();
 
     ImGui::Indent(10);
-    if (ImGui::Checkbox("Dithering", &dither_)) {
+    if (ImGui::Checkbox(XE_TR("Dithering"), &dither_)) {
       OnDitherChanged(dither_);
     }
     ImGui::Unindent(10);

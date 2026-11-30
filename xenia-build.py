@@ -1854,15 +1854,16 @@ class TidyCommand(Command):
             return 0
 
 class I18nCommand(Command):
-    """'i18n' command — regenerates assets/locale/xenia.pot from the wx UI
-    sources. Translators copy new msgids into each <lang>/xenia.po manually;
-    .mo compilation happens at build time and is not touched here.
+    """'i18n' command — regenerates assets/locale/xenia.pot from the sources
+    and merges it into every <lang>/xenia.po (new msgids come in empty, gone
+    ones are dropped). .mo compilation happens at build time.
     """
 
-    # Sources scanned for _()/wxTRANSLATE/wxPLURAL.
+    # Sources scanned for _()/wxTRANSLATE/wxPLURAL and XE_TR/XE_TR_NOOP (the
+    # in-game screens, src/xenia/base/i18n.h).
     SOURCE_GLOBS = (
-        "src/xenia/ui/*_wx.cc",
-        "src/xenia/app/emulator_window.cc",
+        "src/xenia/**/*.cc",
+        "src/xenia/**/*.h",
     )
 
     def __init__(self, subparsers, *args, **kwargs):
@@ -1886,6 +1887,15 @@ class I18nCommand(Command):
         ret = shell_call(cmd, throw_on_error=False)
         if ret != 0:
             print_error("extract_strings.py failed")
+            return ret
+
+        po_paths = sorted(glob(os.path.join(locale_dir, "*", "xenia.po")))
+        print(f"- merging into {len(po_paths)} translations")
+        ret = shell_call([sys.executable,
+                          os.path.join(tools_dir, "merge_po.py"),
+                          pot_path] + po_paths, throw_on_error=False)
+        if ret != 0:
+            print_error("merge_po.py failed")
             return ret
 
         print_status(ResultStatus.SUCCESS)

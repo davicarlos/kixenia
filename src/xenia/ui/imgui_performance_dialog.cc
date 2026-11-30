@@ -12,6 +12,7 @@
 #include "third_party/imgui/imgui.h"
 #include "xenia/app/emulator_window.h"
 #include "xenia/base/cvar.h"
+#include "xenia/base/i18n.h"
 #include "xenia/config.h"
 #include "xenia/emulator.h"
 #include "xenia/gpu/command_processor.h"
@@ -78,15 +79,16 @@ void ImGuiPerformanceDialog::OnMemexportEnableChanged(bool enabled) {
   gpu::SaveGPUSetting(gpu::GPUSetting::MemexportEnable, enabled);
   config::SaveGameConfigSetting(emulator_window_->emulator(), "GPU",
                                 "memexport_enable", enabled);
-  ShowNotification("Memory Export", enabled ? "Enabled" : "Disabled");
+  ShowNotification(XE_TR("Memory Export"),
+                   enabled ? XE_TR("Enabled") : XE_TR("Disabled"));
 }
 
 void ImGuiPerformanceDialog::OnMemexportAwaitPixelExportsChanged(bool enabled) {
   gpu::SaveGPUSetting(gpu::GPUSetting::MemexportAwaitPixelExports, enabled);
   config::SaveGameConfigSetting(emulator_window_->emulator(), "GPU",
                                 "memexport_await_pixel_exports", enabled);
-  ShowNotification("Memexport Pixel Export Wait",
-                   enabled ? "Enabled" : "Disabled");
+  ShowNotification(XE_TR("Memexport Pixel Export Wait"),
+                   enabled ? XE_TR("Enabled") : XE_TR("Disabled"));
 }
 
 void ImGuiPerformanceDialog::OnMemexportAwaitVertexExportsChanged(
@@ -94,15 +96,16 @@ void ImGuiPerformanceDialog::OnMemexportAwaitVertexExportsChanged(
   gpu::SaveGPUSetting(gpu::GPUSetting::MemexportAwaitVertexExports, enabled);
   config::SaveGameConfigSetting(emulator_window_->emulator(), "GPU",
                                 "memexport_await_vertex_exports", enabled);
-  ShowNotification("Memexport Vertex Export Wait",
-                   enabled ? "Enabled" : "Disabled");
+  ShowNotification(XE_TR("Memexport Vertex Export Wait"),
+                   enabled ? XE_TR("Enabled") : XE_TR("Disabled"));
 }
 
 void ImGuiPerformanceDialog::OnEmulatedDisplayUncappedChanged(bool uncapped) {
   SetGuestDisplayRefreshCap(!uncapped);
   config::SaveGameConfigSetting(emulator_window_->emulator(), "GPU",
                                 "guest_display_refresh_cap", !uncapped);
-  ShowNotification("Emulated Display", uncapped ? "Uncapped" : "Capped");
+  ShowNotification(XE_TR("Emulated Display"),
+                   uncapped ? XE_TR("Uncapped") : XE_TR("Capped"));
 }
 
 void ImGuiPerformanceDialog::OnOcclusionQueryChanged(int value) {
@@ -139,15 +142,18 @@ void ImGuiPerformanceDialog::OnOcclusionQueryChanged(int value) {
 
   command_processor->SetZPDMode(mode);
 
-  const char* mode_names[] = {"Fake", "Fast", "Fast-Alt", "Strict"};
-  ShowNotification("Occlusion Query Mode", mode_names[static_cast<int>(mode)]);
+  const char* mode_names[] = {XE_TR_NOOP("Fake"), XE_TR_NOOP("Fast"),
+                              XE_TR_NOOP("Fast-Alt"), XE_TR_NOOP("Strict")};
+  ShowNotification(XE_TR("Occlusion Query Mode"),
+                   XE_TR(mode_names[static_cast<int>(mode)]));
 }
 
 void ImGuiPerformanceDialog::OnOcclusionQueryVIZChanged(bool enabled) {
   gpu::SaveGPUSetting(gpu::GPUSetting::OcclusionQueryVIZ, enabled);
   config::SaveGameConfigSetting(emulator_window_->emulator(), "GPU",
                                 "occlusion_query_viz", enabled);
-  ShowNotification("VIZ Queries", enabled ? "Enabled" : "Disabled");
+  ShowNotification(XE_TR("VIZ Queries"),
+                   enabled ? XE_TR("Enabled") : XE_TR("Disabled"));
 }
 
 void ImGuiPerformanceDialog::OnFramerateLimitChanged(int value) {
@@ -161,8 +167,9 @@ void ImGuiPerformanceDialog::OnFramerateLimitChanged(int value) {
   config::SaveGameConfigSetting(emulator_window_->emulator(), "GPU",
                                 "framerate_limit",
                                 static_cast<uint32_t>(value));
-  ShowNotification("Frame Rate Limit",
-                   value == 0 ? "Unlimited" : std::to_string(value) + " FPS");
+  ShowNotification(XE_TR("Frame Rate Limit"),
+                   value == 0 ? std::string(XE_TR("Unlimited"))
+                              : std::to_string(value) + " FPS");
 }
 
 void ImGuiPerformanceDialog::OnDraw(ImGuiIO& io) {
@@ -186,7 +193,9 @@ void ImGuiPerformanceDialog::OnDraw(ImGuiIO& io) {
   ImGui::SetNextWindowPos(center, ImGuiCond_Always, ImVec2(0.5f, 0.5f));
 
   bool is_open = true;
-  if (ImGui::Begin("Performance Settings", &is_open,
+  const std::string window_name =
+      std::string(XE_TR("Performance Settings")) + "###performance_settings";
+  if (ImGui::Begin(window_name.c_str(), &is_open,
                    ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove |
                        ImGuiWindowFlags_NoCollapse)) {
     // Handle keyboard escape, F7, or gamepad B/Back
@@ -199,23 +208,23 @@ void ImGuiPerformanceDialog::OnDraw(ImGuiIO& io) {
     ImVec4 highlight_color = ImVec4(0.1f, 0.6f, 0.1f, 1.0f);
 
     ImGui::PushStyleColor(ImGuiCol_Text, xbox_green);
-    ImGui::Text("Memory Export");
+    ImGui::TextUnformatted(XE_TR("Memory Export"));
     ImGui::PopStyleColor();
 
     ImGui::Indent(10);
     ImGui::PushID("memexport");
-    if (ImGui::Checkbox("Make exported data visible to the CPU",
+    if (ImGui::Checkbox(XE_TR("Make exported data visible to the CPU"),
                         &memexport_enable_)) {
       OnMemexportEnableChanged(memexport_enable_);
     }
     // Nothing reaches guest RAM to be awaited when export output stays
     // device-local.
     ImGui::BeginDisabled(!memexport_enable_);
-    if (ImGui::Checkbox("Wait for pixel shader exports (stall GPU)",
+    if (ImGui::Checkbox(XE_TR("Wait for pixel shader exports (stall GPU)"),
                         &memexport_await_pixel_exports_)) {
       OnMemexportAwaitPixelExportsChanged(memexport_await_pixel_exports_);
     }
-    if (ImGui::Checkbox("Wait for vertex shader exports (slower)",
+    if (ImGui::Checkbox(XE_TR("Wait for vertex shader exports (slower)"),
                         &memexport_await_vertex_exports_)) {
       OnMemexportAwaitVertexExportsChanged(memexport_await_vertex_exports_);
     }
@@ -228,12 +237,13 @@ void ImGuiPerformanceDialog::OnDraw(ImGuiIO& io) {
     ImGui::Spacing();
 
     ImGui::PushStyleColor(ImGuiCol_Text, xbox_green);
-    ImGui::Text("Occlusion Query Mode");
+    ImGui::TextUnformatted(XE_TR("Occlusion Query Mode"));
     ImGui::PopStyleColor();
 
     ImGui::Indent(10);
     ImGui::PushID("occlusion_query");
-    const char* oq_labels[] = {"Fake", "Fast", "Fast-Alt", "Strict"};
+    const char* oq_labels[] = {XE_TR_NOOP("Fake"), XE_TR_NOOP("Fast"),
+                               XE_TR_NOOP("Fast-Alt"), XE_TR_NOOP("Strict")};
     for (int i = 0; i < 4; i++) {
       bool is_selected = (occlusion_query_mode_ == i);
       bool is_highlighted = (occlusion_query_highlight_ == i);
@@ -242,7 +252,7 @@ void ImGuiPerformanceDialog::OnDraw(ImGuiIO& io) {
         ImGui::PushStyleColor(ImGuiCol_Text, highlight_color);
       }
 
-      if (ImGui::RadioButton(oq_labels[i], is_selected)) {
+      if (ImGui::RadioButton(XE_TR(oq_labels[i]), is_selected)) {
         if (!is_selected) {
           occlusion_query_mode_ = i;
           occlusion_query_highlight_ = i;
@@ -265,7 +275,7 @@ void ImGuiPerformanceDialog::OnDraw(ImGuiIO& io) {
         ImGui::SameLine();
       }
     }
-    if (ImGui::Checkbox("Skip draws hidden by VIZ queries",
+    if (ImGui::Checkbox(XE_TR("Skip draws hidden by VIZ queries"),
                         &occlusion_query_viz_)) {
       OnOcclusionQueryVIZChanged(occlusion_query_viz_);
     }
@@ -278,22 +288,24 @@ void ImGuiPerformanceDialog::OnDraw(ImGuiIO& io) {
 
     // Display section
     ImGui::PushStyleColor(ImGuiCol_Text, xbox_green);
-    ImGui::Text("Display");
+    ImGui::TextUnformatted(XE_TR("Display"));
     ImGui::PopStyleColor();
 
     ImGui::Indent(10);
 
-    if (ImGui::Checkbox("Emulated Display Uncapped", &display_uncapped_)) {
+    if (ImGui::Checkbox(XE_TR("Emulated Display Uncapped"),
+                        &display_uncapped_)) {
       OnEmulatedDisplayUncappedChanged(display_uncapped_);
     }
 
-    ImGui::Text("Frame Rate Limit (0 = unlimited):");
+    ImGui::TextUnformatted(XE_TR("Frame Rate Limit (0 = unlimited):"));
     ImGui::SameLine();
     ImGui::SetNextItemWidth(80);
     // step 0 hides the +/- buttons; the value only commits on "Set".
     ImGui::InputInt("##framerate_limit", &framerate_limit_, 0, 0);
     ImGui::SameLine();
-    if (ImGui::Button("Set##framerate_limit")) {
+    if (ImGui::Button(
+            (std::string(XE_TR("Set")) + "##framerate_limit").c_str())) {
       OnFramerateLimitChanged(framerate_limit_);
     }
 

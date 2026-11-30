@@ -13,6 +13,7 @@
 #include <cmath>
 
 #include "third_party/fmt/include/fmt/format.h"
+#include "xenia/base/i18n.h"
 
 namespace xe {
 namespace kernel {
@@ -25,7 +26,8 @@ FitnessBodyProfileUI::FitnessBodyProfileUI(xe::ui::ImGuiDrawer* imgui_drawer,
                                            const std::string& gamertag)
     : XamGamepadDialog(imgui_drawer, input_system),
       xuid_(xuid),
-      title_(fmt::format("Body Profile - {}###FitnessBodyProfile", gamertag)) {
+      title_(fmt::format(fmt::runtime(XE_TR("Body Profile - {}")), gamertag) +
+             "###FitnessBodyProfile") {
   if (const auto profile = LoadFitnessBodyProfile(xuid)) {
     female_ = profile->female ? 1 : 0;
     height_centimeters_ = int(std::lround(profile->height_meters * 100.0f));
@@ -53,22 +55,23 @@ void FitnessBodyProfileUI::OnDraw(ImGuiIO& io) {
     return;
   }
   ImGui::TextUnformatted(
-      "Kinect titles estimate the calories you burn from these.");
+      XE_TR("Kinect titles estimate the calories you burn from these."));
   ImGui::Spacing();
-  ImGui::RadioButton("Male", &female_, 0);
+  ImGui::RadioButton(XE_TR("Male"), &female_, 0);
   ImGui::SameLine();
-  ImGui::RadioButton("Female", &female_, 1);
+  ImGui::RadioButton(XE_TR("Female"), &female_, 1);
   ImGui::SetNextItemWidth(160.0f);
-  ImGui::InputInt("Height (cm)", &height_centimeters_);
+  ImGui::InputInt(XE_TR("Height (cm)"), &height_centimeters_);
   ImGui::SetNextItemWidth(160.0f);
-  ImGui::InputFloat("Weight (kg)", &weight_kilograms_, 0.5f, 5.0f, "%.1f");
+  ImGui::InputFloat(XE_TR("Weight (kg)"), &weight_kilograms_, 0.5f, 5.0f,
+                    "%.1f");
   ImGui::SetNextItemWidth(160.0f);
-  ImGui::InputInt("Year of birth", &birth_year_);
+  ImGui::InputInt(XE_TR("Year of birth"), &birth_year_);
   height_centimeters_ = std::clamp(height_centimeters_, 50, 250);
   weight_kilograms_ = std::clamp(weight_kilograms_, 20.0f, 300.0f);
   birth_year_ = std::clamp(birth_year_, 1900, 2030);
   ImGui::Spacing();
-  if (ImGui::Button("Save")) {
+  if (ImGui::Button(XE_TR("Save"))) {
     FitnessBodyProfile profile;
     profile.female = female_ != 0;
     profile.height_meters = height_centimeters_ / 100.0f;
@@ -79,7 +82,7 @@ void FitnessBodyProfileUI::OnDraw(ImGuiIO& io) {
     Close();
   }
   ImGui::SameLine();
-  if (ImGui::Button("Cancel")) {
+  if (ImGui::Button(XE_TR("Cancel"))) {
     ImGui::CloseCurrentPopup();
     Close();
   }

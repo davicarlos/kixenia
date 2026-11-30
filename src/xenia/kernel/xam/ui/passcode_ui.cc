@@ -9,6 +9,8 @@
 
 #include "xenia/kernel/xam/ui/passcode_ui.h"
 
+#include "xenia/base/i18n.h"
+
 namespace xe {
 namespace kernel {
 namespace xam {
@@ -25,22 +27,23 @@ ProfilePasscodeUI::ProfilePasscodeUI(xe::ui::ImGuiDrawer* imgui_drawer,
   std::memset(result_ptr, 0, sizeof(MESSAGEBOX_RESULT));
 
   if (title_.empty()) {
-    title_ = "Enter Pass Code";
+    title_ = XE_TR("Enter Pass Code");
   }
 
   if (description_.empty()) {
-    description_ = "Enter your Xbox LIVE pass code.";
+    description_ = XE_TR("Enter your Xbox LIVE pass code.");
   }
 }
 
 void ProfilePasscodeUI::DrawPasscodeField(uint8_t key_id) {
   const std::string label = fmt::format("##Key {}", key_id);
 
-  if (ImGui::BeginCombo(label.c_str(), labelled_keys_[key_indexes_[key_id]])) {
+  if (ImGui::BeginCombo(label.c_str(),
+                        XE_TR(labelled_keys_[key_indexes_[key_id]]))) {
     for (uint8_t key_index = 0; key_index < keys_map_.size(); key_index++) {
       bool is_selected = key_id == key_index;
 
-      if (ImGui::Selectable(labelled_keys_[key_index], is_selected)) {
+      if (ImGui::Selectable(XE_TR(labelled_keys_[key_index]), is_selected)) {
         key_indexes_[key_id] = key_index;
       }
 
@@ -74,7 +77,7 @@ void ProfilePasscodeUI::OnDraw(ImGuiIO& io) {
     ImGui::NewLine();
 
     // We write each key on close to prevent simultaneous dialogs.
-    if (ImGui::Button("Sign In")) {
+    if (ImGui::Button(XE_TR("Sign In"))) {
       for (uint8_t i = 0; i < passcode_length; i++) {
         result_ptr_->Passcode[i] =
             keys_map_.at(labelled_keys_[key_indexes_[i]]);
@@ -87,7 +90,7 @@ void ProfilePasscodeUI::OnDraw(ImGuiIO& io) {
 
     ImGui::SameLine();
 
-    if (ImGui::Button("Cancel")) {
+    if (ImGui::Button(XE_TR("Cancel"))) {
       Close();
     }
   }

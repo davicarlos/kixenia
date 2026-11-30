@@ -14,6 +14,7 @@
 
 #include "third_party/tomlplusplus/toml.hpp"
 #include "xenia/base/filesystem.h"
+#include "xenia/base/i18n.h"
 #include "xenia/base/logging.h"
 #include "xenia/base/string_util.h"
 #include "xenia/base/utf8.h"
@@ -70,7 +71,7 @@ void ReadString(const toml::table& tbl, const char* key, std::string& out) {
   } else if (auto i = tbl[key].value<int64_t>()) {
     out = std::to_string(*i);
   } else if (auto b = tbl[key].value<bool>()) {
-    out = *b ? "sim" : "não";
+    out = *b ? XE_TR("Yes") : XE_TR("No");
   }
 }
 

@@ -11,6 +11,7 @@
 
 #include "third_party/imgui/imgui.h"
 #include "xenia/base/assert.h"
+#include "xenia/base/i18n.h"
 #include "xenia/ui/imgui_drawer.h"
 
 namespace xe {
@@ -80,7 +81,7 @@ class MessageBoxDialog final : public ImGuiDialog {
       ImGui::InputTextMultiline(
           "##body", text, body_.size() + 1, ImVec2(600, 0),
           ImGuiInputTextFlags_AutoSelectAll | ImGuiInputTextFlags_ReadOnly);
-      if (ImGui::Button("OK")) {
+      if (ImGui::Button(XE_TR("OK"))) {
         ImGui::CloseCurrentPopup();
         Close();
       }

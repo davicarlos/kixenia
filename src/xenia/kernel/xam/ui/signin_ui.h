@@ -10,6 +10,7 @@
 #ifndef XENIA_KERNEL_XAM_UI_SIGNIN_UI_H_
 #define XENIA_KERNEL_XAM_UI_SIGNIN_UI_H_
 
+#include "xenia/base/i18n.h"
 #include "xenia/kernel/xam/xam_ui.h"
 
 namespace xe {
@@ -30,7 +31,10 @@ class SigninUI final : public XamDialog {
   void ReloadProfiles(bool first_draw);
 
   const std::map<uint8_t, std::string> slot_data_ = {
-      {0, "Slot 0"}, {1, "Slot 1"}, {2, "Slot 2"}, {3, "Slot 3"}};
+      {0, XE_TR_NOOP("Slot 0")},
+      {1, XE_TR_NOOP("Slot 1")},
+      {2, XE_TR_NOOP("Slot 2")},
+      {3, XE_TR_NOOP("Slot 3")}};
 
   ProfileManager* profile_manager_ = nullptr;
 

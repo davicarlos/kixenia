@@ -13,6 +13,7 @@
 #include <sstream>
 
 #include "third_party/imgui/imgui.h"
+#include "xenia/base/i18n.h"
 #include "xenia/hid/input_system.h"
 
 namespace xe {
@@ -113,14 +114,14 @@ void ImGuiConfirmDialog::OnDraw(ImGuiIO& io) {
     ImGui::PushStyleColor(ImGuiCol_ButtonActive, xbox_green);
 
     // No button
-    if (ImGui::Button("No", ImVec2(button_width, 0))) {
+    if (ImGui::Button(XE_TR("No"), ImVec2(button_width, 0))) {
       Confirm(false);
     }
 
     ImGui::SameLine(0, spacing);
 
     // Yes button - set as default focus
-    if (ImGui::Button("Yes", ImVec2(button_width, 0))) {
+    if (ImGui::Button(XE_TR("Yes"), ImVec2(button_width, 0))) {
       Confirm(true);
     }
     ImGui::SetItemDefaultFocus();

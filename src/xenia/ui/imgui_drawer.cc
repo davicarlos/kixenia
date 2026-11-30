@@ -17,6 +17,7 @@
 #include "third_party/imgui/imgui.h"
 #include "xenia/base/assert.h"
 #include "xenia/base/clock.h"
+#include "xenia/base/i18n.h"
 #include "xenia/base/logging.h"
 #include "xenia/base/math.h"
 #include "xenia/ui/imgui_dialog.h"
@@ -530,6 +531,114 @@ void ImGuiDrawer::InitializeFonts(const float font_size) {
   }
 
   LoadJapaneseFont(io, font_size);
+  LoadLanguageFont(io, font_size);
+}
+
+bool ImGuiDrawer::LoadLanguageFont(ImGuiIO& io, float font_size) {
+  const auto& codepoints = xe::i18n::LanguageCodepoints();
+  // The bundled M PLUS 1p has the Japanese ones.
+  if (codepoints.empty() || xe::i18n::Language().rfind("ja", 0) == 0) {
+    return true;
+  }
+  // Built once and kept for every size: the atlas reads the ranges only when
+  // it builds.
+  static std::vector<ImWchar> ranges;
+  static bool ranges_built = false;
+  ImFont* base = io.Fonts->Fonts.empty() ? nullptr : io.Fonts->Fonts[0];
+  for (uint32_t c : ranges_built ? std::vector<uint32_t>() : codepoints) {
+    if (c > 0xFFFF) {
+      continue;
+    }
+    // Already drawn by the base or the Japanese font.
+    if (base && base->FindGlyphNoFallback(ImWchar(c))) {
+      continue;
+    }
+    if (!ranges.empty() && ranges.back() + 1 == c) {
+      ranges.back() = ImWchar(c);
+    } else {
+      ranges.push_back(ImWchar(c));
+      ranges.push_back(ImWchar(c));
+    }
+  }
+  if (!ranges_built) {
+    ranges_built = true;
+    if (!ranges.empty()) {
+      ranges.push_back(0);
+    }
+  }
+  if (ranges.empty()) {
+    return true;
+  }
+  const size_t wanted = ranges.size() - 1;
+#if XE_PLATFORM_LINUX
+  // stb_truetype reads TrueType outlines only, so the system's CFF fonts
+  // (Noto CJK) are passed over.
+  FcConfig* config = FcInitLoadConfigAndFonts();
+  if (!config) {
+    return false;
+  }
+  std::string language = xe::i18n::Language();
+  for (char& ch : language) {
+    if (ch == '_') {
+      ch = '-';
+    }
+  }
+  FcPattern* pattern = FcPatternCreate();
+  FcPatternAddString(pattern, FC_LANG,
+                     reinterpret_cast<const FcChar8*>(language.c_str()));
+  FcPatternAddString(pattern, FC_FONTFORMAT,
+                     reinterpret_cast<const FcChar8*>("TrueType"));
+  FcConfigSubstitute(config, pattern, FcMatchPattern);
+  FcDefaultSubstitute(pattern);
+  FcResult result;
+  FcFontSet* set = FcFontSort(config, pattern, FcFalse, nullptr, &result);
+  std::string chosen;
+  size_t best_cover = 0;
+  if (set) {
+    for (int i = 0; i < set->nfont && i < 64; ++i) {
+      FcChar8* file = nullptr;
+      FcChar8* format = nullptr;
+      FcCharSet* charset = nullptr;
+      if (FcPatternGetString(set->fonts[i], FC_FILE, 0, &file) !=
+              FcResultMatch ||
+          FcPatternGetString(set->fonts[i], FC_FONTFORMAT, 0, &format) !=
+              FcResultMatch ||
+          std::strcmp(reinterpret_cast<const char*>(format), "TrueType") ||
+          FcPatternGetCharSet(set->fonts[i], FC_CHARSET, 0, &charset) !=
+              FcResultMatch) {
+        continue;
+      }
+      size_t cover = 0;
+      for (size_t r = 0; r + 1 < wanted; r += 2) {
+        for (uint32_t c = ranges[r]; c <= ranges[r + 1]; ++c) {
+          cover += FcCharSetHasChar(charset, c) ? 1 : 0;
+        }
+      }
+      if (cover > best_cover) {
+        best_cover = cover;
+        chosen = reinterpret_cast<const char*>(file);
+      }
+    }
+    FcFontSetDestroy(set);
+  }
+  FcPatternDestroy(pattern);
+  FcConfigDestroy(config);
+  if (chosen.empty()) {
+    XELOGW("No TrueType font for the {} text of the in-game screens",
+           xe::i18n::Language());
+    return false;
+  }
+  ImFontConfig config_merge;
+  config_merge.MergeMode = true;
+  config_merge.OversampleH = config_merge.OversampleV = 2;
+  config_merge.PixelSnapH = true;
+  ImFont* font = io.Fonts->AddFontFromFileTTF(chosen.c_str(), font_size,
+                                              &config_merge, ranges.data());
+  XELOGI("In-game {} text from {}", xe::i18n::Language(), chosen);
+  return font != nullptr;
+#else
+  return false;
+#endif
 }
 
 void ImGuiDrawer::SetupFontTexture() {
