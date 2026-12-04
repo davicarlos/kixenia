@@ -16,6 +16,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
@@ -1146,6 +1147,11 @@ static void ResolveDnsHost(const std::string& host, XNDNS* dns) {
   }
 }
 
+// Each live XNDNS, by guest address, with the caller that looked it up; the
+// console keeps them in a list (xam 17559, ctx+4680).
+static std::mutex dns_entries_lock;
+static std::unordered_map<uint32_t, uint32_t> dns_entries;
+
 dword_result_t NetDll_XNetDnsLookup_entry(dword_t caller, lpstring_t host,
                                           dword_t event_handle,
                                           lpdword_t pdns) {
@@ -1179,6 +1185,10 @@ dword_result_t NetDll_XNetDnsLookup_entry(dword_t caller, lpstring_t host,
     auto dns_guest = kernel_memory()->SystemHeapAlloc(sizeof(XNDNS));
     std::memcpy(kernel_memory()->TranslateVirtual(dns_guest), &result,
                 sizeof(XNDNS));
+    {
+      std::lock_guard<std::mutex> lock(dns_entries_lock);
+      dns_entries[dns_guest] = caller;
+    }
     *pdns = dns_guest;
   }
   if (ev) {
@@ -1188,15 +1198,22 @@ dword_result_t NetDll_XNetDnsLookup_entry(dword_t caller, lpstring_t host,
 }
 DECLARE_XAM_EXPORT1(NetDll_XNetDnsLookup, kNetworking, kImplemented);
 
+// xam 17559 (0x81756930): an XNDNS that is not in the list, NULL or one already
+// released, or one another caller looked up, is WSAEINVAL and nothing is freed.
 dword_result_t NetDll_XNetDnsRelease_entry(dword_t caller,
                                            pointer_t<XNDNS> dns) {
-  if (!dns) {
-    return X_STATUS_INVALID_PARAMETER;
+  {
+    std::lock_guard<std::mutex> lock(dns_entries_lock);
+    auto it = dns_entries.find(dns.guest_address());
+    if (it == dns_entries.end() || it->second != caller) {
+      return uint32_t(X_WSAError::X_WSAEINVAL);
+    }
+    dns_entries.erase(it);
   }
   kernel_memory()->SystemHeapFree(dns.guest_address());
   return 0;
 }
-DECLARE_XAM_EXPORT1(NetDll_XNetDnsRelease, kNetworking, kStub);
+DECLARE_XAM_EXPORT1(NetDll_XNetDnsRelease, kNetworking, kImplemented);
 
 dword_result_t NetDll_XNetQosServiceLookup_entry(dword_t caller, dword_t flags,
                                                  dword_t event_handle,
