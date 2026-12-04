@@ -2183,12 +2183,17 @@ pointer_result_t InterlockedFlushSList_entry(
   alignas(8) X_SLIST_HEADER old_hdr = *plist_ptr;
   alignas(8) X_SLIST_HEADER new_hdr = {{0}, 0, 0};
   uint32_t first = 0;
+  // 17559 (0x800671A4): an empty list is left untouched; otherwise Next and
+  // Depth are cleared and Sequence is kept (clrlwi 16 at 0x800671C0).
   do {
     old_hdr = *plist_ptr;
     first = old_hdr.next.next;
+    if (!first) {
+      return 0;
+    }
     new_hdr.next.next = 0;
     new_hdr.depth = 0;
-    new_hdr.sequence = 0;
+    new_hdr.sequence = old_hdr.sequence;
   } while (
       !xe::atomic_cas(*(uint64_t*)(&old_hdr), *(uint64_t*)(&new_hdr),
                       reinterpret_cast<uint64_t*>(plist_ptr.host_address())));
