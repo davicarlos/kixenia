@@ -9,6 +9,7 @@
 
 #include "xenia/kernel/xboxkrnl/xboxkrnl_modules.h"
 #include "xenia/base/logging.h"
+#include "xenia/cpu/processor.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/user_module.h"
 #include "xenia/kernel/util/shim_utils.h"
@@ -69,10 +70,32 @@ DECLARE_XBOXKRNL_EXPORT1(XexGetModuleHandle, kModules, kImplemented);
 
 dword_result_t XexGetModuleSection_entry(lpvoid_t hmodule, lpstring_t name,
                                          lpdword_t data_ptr,
-                                         lpdword_t size_ptr) {
+                                         lpdword_t size_ptr,
+                                         const ppc_context_t& ctx) {
   X_STATUS result = X_STATUS_SUCCESS;
 
-  auto module = XModule::GetFromHModule(kernel_state(), hmodule);
+  // Kernel 17559, 0x8007D224: hmodule -1 means the caller's module, found
+  // from the return address (XexPcToFileHeader); both outputs are zeroed
+  // (0x8007D248) before any failure.
+  object_ref<XModule> module;
+  if (hmodule.guest_address() == 0xFFFFFFFF) {
+    auto* caller = kernel_state()->processor()->LookupModule(
+        static_cast<uint32_t>(ctx->lr));
+    for (auto& user_module : kernel_state()->GetUserModules()) {
+      if (caller && user_module->xex_module() == caller) {
+        module = user_module;
+        break;
+      }
+    }
+  } else {
+    module = XModule::GetFromHModule(kernel_state(), hmodule);
+  }
+  if (data_ptr) {
+    *data_ptr = 0;
+  }
+  if (size_ptr) {
+    *size_ptr = 0;
+  }
   if (module) {
     uint32_t section_data = 0;
     uint32_t section_size = 0;
