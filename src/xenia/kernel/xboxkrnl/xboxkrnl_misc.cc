@@ -296,20 +296,25 @@ dword_result_t LDIDecompress_entry(dword_t handle, lpvoid_t source,
   }
   // The size the caller expects this frame to inflate to.
   const uint32_t frame_size = *dest_size;
-  if (!frame_size || frame_size > kLdiFrameSize) {
+  if (frame_size > kLdiFrameSize) {
     return kLdiErrorBufferOverflow;
   }
   if (source_size > kLdiSourceBufferMin) {
     return kLdiErrorBadParameters;
   }
-  if (!context->decoder->Decompress(source.as<const uint8_t*>(), source_size,
+  // 17559 0x8012967C: *dest_size always gets the bytes inflated, which is 0
+  // on a failure; asking for none inflates nothing and succeeds.
+  if (frame_size &&
+      !context->decoder->Decompress(source.as<const uint8_t*>(), source_size,
                                     dest.as<uint8_t*>(), frame_size)) {
     XELOGE("LDIDecompress: frame of {:X} bytes at {:08X} (context {:08X}) "
            "failed to inflate to {:X}",
            uint32_t(source_size), source.guest_address(), uint32_t(handle),
            frame_size);
+    *dest_size = 0;
     return kLdiErrorFailed;
   }
+  *dest_size = frame_size;
   return kLdiErrorNone;
 }
 DECLARE_XBOXKRNL_EXPORT1(LDIDecompress, kNone, kImplemented);
