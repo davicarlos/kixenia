@@ -80,18 +80,27 @@ dword_result_t XamUserGetIndexFromXUID_entry(qword_t xuid, dword_t flags,
     return X_E_INVALIDARG;
   }
 
-  const uint8_t user_index = kernel_state()
-                                 ->xam_state()
-                                 ->profile_manager()
-                                 ->GetUserIndexAssignedToProfile(xuid);
-
-  if (user_index == XUserIndexAny) {
-    return X_E_NO_SUCH_USER;
+  // xam 17559, 0x816D8618: each user's sign-in flags are masked with |flags|
+  // as in XamUserGetXUID; 1 matches the offline XUID, 2 or 4 the online one.
+  for (uint32_t i = 0; i < XUserMaxUserCount; ++i) {
+    if (!kernel_state()->xam_state()->IsUserSignedIn(i)) {
+      continue;
+    }
+    const auto& user_profile = kernel_state()->xam_state()->GetUserProfile(i);
+    uint32_t types = X_USER_XUID_OFFLINE;
+    if (user_profile->signin_state() ==
+        static_cast<uint32_t>(SignInState::SignedInToLive)) {
+      types |= X_USER_XUID_ONLINE;
+    }
+    types &= flags;
+    if (((types & X_USER_XUID_ONLINE) &&
+         user_profile->GetOnlineXUID() == xuid) ||
+        ((types & X_USER_XUID_OFFLINE) && user_profile->xuid() == xuid)) {
+      *index = i;
+      return X_ERROR_SUCCESS;
+    }
   }
-
-  *index = user_index;
-
-  return X_ERROR_SUCCESS;
+  return X_E_NO_SUCH_USER;
 }
 DECLARE_XAM_EXPORT1(XamUserGetIndexFromXUID, kUserProfiles, kImplemented);
 
