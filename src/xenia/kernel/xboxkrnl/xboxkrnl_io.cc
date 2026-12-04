@@ -709,42 +709,62 @@ dword_result_t NtQueryDirectoryFile_entry(
     dword_t file_handle, dword_t event_handle, function_t apc_routine,
     lpvoid_t apc_context, pointer_t<X_IO_STATUS_BLOCK> io_status_block,
     pointer_t<X_FILE_DIRECTORY_INFORMATION> file_info_ptr, dword_t length,
-    pointer_t<X_ANSI_STRING> file_name, dword_t restart_scan) {
+    pointer_t<X_ANSI_STRING> file_name, dword_t restart_scan,
+    const ppc_context_t& context) {
+  // Kernel 17559 (0x8006CFA8): the length, then the file handle, a completion
+  // port with an APC routine and the event are checked before the driver sees
+  // the name. The event and the file's own event are cleared at issue.
   if (length < 72) {
     return X_STATUS_INFO_LENGTH_MISMATCH;
   }
 
-  X_STATUS result = X_STATUS_UNSUCCESSFUL;
-  uint32_t info = 0;
-
   auto file = kernel_state()->object_table()->LookupObject<XFile>(file_handle);
-  auto name = util::TranslateAnsiPath(kernel_memory(), file_name);
-
-  // Enforce that the path is ASCII.
-  if (!IsValidPath(name, true)) {
+  if (!file) {
+    return X_STATUS_INVALID_HANDLE;
+  }
+  if (apc_routine && file->HasCompletionPort()) {
     return X_STATUS_INVALID_PARAMETER;
   }
+  auto ev = kernel_state()->object_table()->LookupObject<XEvent>(event_handle);
+  if (event_handle && !ev) {
+    return X_STATUS_INVALID_HANDLE;
+  }
+  if (ev) {
+    ev->Reset();
+  }
+  file->ResetWaitState();
 
-  if (file) {
-    X_FILE_DIRECTORY_INFORMATION dir_info = {0};
+  X_STATUS result;
+  auto name = util::TranslateAnsiPath(kernel_memory(), file_name);
+  // Enforce that the path is ASCII.
+  if (!IsValidPath(name, true)) {
+    result = X_STATUS_INVALID_PARAMETER;
+  } else {
     result =
         file->QueryDirectory(file_info_ptr, length, name, restart_scan != 0);
-    if (XSUCCEEDED(result)) {
-      info = length;
-    }
-  } else {
-    result = X_STATUS_NO_SUCH_FILE;
   }
 
-  if (XFAILED(result)) {
-    info = 0;
+  // The inline completion (0x8006E230) writes nothing for an error; a success
+  // or a warning such as NO_MORE_FILES fills in the IOSB, sets the event and
+  // queues the APC.
+  if ((result & 0xC0000000) == 0xC0000000) {
+    return result;
   }
-
+  uint32_t info = XSUCCEEDED(result) ? uint32_t(length) : 0;
   if (io_status_block) {
-    io_status_block->status = result;
-    io_status_block->information = info;
+    WriteIoStatus(io_status_block, result, info);
   }
-
+  uint32_t apc_routine_address = apc_routine;
+  if (QueuesApc(apc_routine_address)) {
+    QueueIoApc(XThread::GetCurrentThread(), apc_routine_address,
+               apc_context.guest_address(), io_status_block.guest_address());
+  }
+  file->NotifyCompletion(result, info, apc_context.guest_address());
+  if (ev) {
+    ev->Set(KernelState::kIoDiskIncrement, false);
+  }
+  // A kernel APC the completion queued runs before the service returns.
+  xeProcessKernelApcs(context);
   return result;
 }
 DECLARE_XBOXKRNL_EXPORT1(NtQueryDirectoryFile, kFileSystem, kImplemented);
