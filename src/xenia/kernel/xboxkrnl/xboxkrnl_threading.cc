@@ -631,7 +631,7 @@ dword_result_t KePulseEvent_entry(pointer_t<X_KEVENT> event_ptr,
 DECLARE_XBOXKRNL_EXPORT2(KePulseEvent, kThreading, kImplemented,
                          kHighFrequency);
 
-dword_result_t KeResetEvent_entry(pointer_t<X_KEVENT> event_ptr) {
+uint32_t xeKeResetEvent(X_KEVENT* event_ptr) {
   auto ev = XObject::GetNativeObject<XEvent>(kernel_state(), event_ptr,
                                              event_ptr->header.type);
   if (!ev) {
@@ -640,6 +640,10 @@ dword_result_t KeResetEvent_entry(pointer_t<X_KEVENT> event_ptr) {
   }
 
   return ev->Reset();
+}
+
+dword_result_t KeResetEvent_entry(pointer_t<X_KEVENT> event_ptr) {
+  return xeKeResetEvent(event_ptr);
 }
 DECLARE_XBOXKRNL_EXPORT1(KeResetEvent, kThreading, kImplemented);
 

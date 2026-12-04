@@ -47,6 +47,7 @@ namespace {
 constexpr uint32_t kRequestSize = 0x00;
 constexpr uint32_t kRequestBuffers = 0x04;
 constexpr uint32_t kRequestSizes = 0x18;
+constexpr uint32_t kRequestFormats = 0x2C;
 constexpr uint32_t kRequestTic = 0x40;
 constexpr uint32_t kRequestTimeHigh = 0x44;
 constexpr uint32_t kRequestTimeLow = 0x48;
@@ -102,9 +103,16 @@ X_STATUS KinectAudio::ReadMicrophones(uint32_t request_ptr,
                                       uint32_t event_ptr) {
   Memory* memory = KernelState::shared()->memory();
   if (!request_ptr || !memory->LookupHeap(request_ptr) ||
-      !memory->LookupHeap(request_ptr + kRequestSizes + kRequestChannels * 4 -
-                          1)) {
+      !memory->LookupHeap(request_ptr + kRequestFormats +
+                          kRequestChannels * 4 - 1)) {
     return X_STATUS_INVALID_PARAMETER;
+  }
+  // xam 17559 writes these before anything else (0x816FBD28..44): 0 for the
+  // 16-bit mix, 5 for each 32-bit microphone.
+  uint8_t* fields = memory->TranslateVirtual<uint8_t*>(request_ptr);
+  for (uint32_t channel = 0; channel < kRequestChannels; ++channel) {
+    xe::store_and_swap<uint32_t>(fields + kRequestFormats + channel * 4,
+                                 channel ? 5 : 0);
   }
   {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -119,6 +127,13 @@ X_STATUS KinectAudio::ReadMicrophones(uint32_t request_ptr,
       microphones_in_use_ = true;
       next_window_ = 0;
       XELOGI("Kinect: the title is reading the microphones");
+    }
+    // The request is pending until completed: the event is cleared before it
+    // goes to the device (0x81983248), so a manual-reset event the title
+    // left set does not wake it early.
+    if (event_ptr) {
+      xboxkrnl::xeKeResetEvent(
+          memory->TranslateVirtual<X_KEVENT*>(event_ptr));
     }
     requests_.push_back({request_ptr, event_ptr});
   }
