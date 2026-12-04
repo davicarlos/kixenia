@@ -987,8 +987,24 @@ dword_result_t NetDll_XNetXnAddrToMachineId_entry(dword_t caller,
     return 0;
   }
 
-  // Tell the caller we're not signed in to live (non-zero ret)
-  return 1;
+  // xam 17559 (0x8174AE78): only an XNADDR with a valid online address has a
+  // machine ID; ina and inaOnline must not be 0, 0.x, 255.255.255.255,
+  // multicast or 127.x (0x817498C8), and wPortOnline must not be 0. Otherwise
+  // *id = 0 and WSAEINVAL.
+  auto valid_ina = [](const in_addr& ina) {
+    const uint32_t v = xe::load_and_swap<uint32_t>(&ina);
+    return v && (v & 0xFF000000) && v != 0xFFFFFFFF &&
+           (v & 0xF0000000) != 0xE0000000 &&
+           (v & 0xFF000000) != 0x7F000000;
+  };
+  if (!valid_ina(addr_ptr->ina) || !valid_ina(addr_ptr->inaOnline) ||
+      !addr_ptr->wPortOnline) {
+    *id_ptr = 0;
+    return 10022;  // WSAEINVAL
+  }
+  // abOnline + 8, read as a little-endian 64-bit value (lwbrx pair).
+  *id_ptr = xe::load<uint64_t>(addr_ptr->abOnline + 8);
+  return 0;
 }
 DECLARE_XAM_EXPORT1(NetDll_XNetXnAddrToMachineId, kNetworking, kImplemented);
 
