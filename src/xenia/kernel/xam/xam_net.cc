@@ -341,6 +341,26 @@ dword_result_t NetDll_XnpGetConfigStatus_entry(dword_t caller,
 }
 DECLARE_XAM_EXPORT1(NetDll_XnpGetConfigStatus, kNetworking, kSketchy);
 
+// NetDll_XnpLoadConfigParams(caller, params492): read from xam 17559 (thunk
+// 0x81741430 -> 0x81763a30). It does not need an XNet context: 0x81763488
+// reads ExGetXConfigSetting(XNET_PARAMETERS, 1) and gives TRUE only for a
+// 492-byte block whose HMAC (key 23) and SHA check out, decrypted in place.
+// Otherwise it zeroes the 492 bytes, saves that block back (0x81763798,
+// ExSetXConfigSetting) and gives TRUE when the save worked. No XNet
+// parameters are ever stored here, so it is always the zeroed block and TRUE.
+// A bad pointer would fault in the xam; FALSE here.
+dword_result_t NetDll_XnpLoadConfigParams_entry(dword_t caller,
+                                                lpvoid_t params_ptr) {
+  constexpr uint32_t kConfigParamsSize = 492;
+  if (!params_ptr || !kernel_memory()->IsGuestRangeCommitted(
+                         params_ptr.guest_address(), kConfigParamsSize)) {
+    return 0;
+  }
+  std::memset(params_ptr.as<uint8_t*>(), 0, kConfigParamsSize);
+  return 1;
+}
+DECLARE_XAM_EXPORT1(NetDll_XnpLoadConfigParams, kNetworking, kSketchy);
+
 // NetDll_XNetQosGetListenStats(caller, key, out): read from xam 17559 (thunk
 // 0x817412b0). It looks the listener up by its XNKID and, when there is none,
 // gives WSAEINVAL and writes nothing; when there is, copies six counters.
