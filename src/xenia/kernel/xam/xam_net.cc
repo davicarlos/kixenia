@@ -2053,8 +2053,14 @@ dword_result_t NetDll_sendto_entry(dword_t caller, dword_t socket_handle,
     return -1;
   }
 
-  N_XSOCKADDR_IN native_to(to_ptr);
-  int ret = socket->SendTo(buf_ptr, buf_len, flags, &native_to, to_len);
+  // A null destination is valid on a connected socket, which sends to its
+  // peer (xam 17559, 0x81746900 skips the address checks without one).
+  N_XSOCKADDR_IN native_to;
+  if (to_ptr) {
+    native_to = *to_ptr;
+  }
+  int ret = socket->SendTo(buf_ptr, buf_len, flags,
+                           to_ptr ? &native_to : nullptr, to_len);
   if (ret == -1) {
     XThread::SetLastError(socket->GetLastWSAError());
   }
