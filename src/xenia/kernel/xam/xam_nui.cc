@@ -115,12 +115,13 @@ dword_result_t XamNuiGetDeviceStatus_entry(pointer_t<X_NUI_DEVICE_STATUS> status
   NUIController* nui = kernel_state()->nui();
   auto* device = nui->device();
   // A sensor switched off in the settings, absent or momentarily off the USB
-  // bus, reads as not connected (0x817FC990).
+  // bus, reads as not connected (0x817FC990). The call returns the hub's
+  // status, so it fails the same way (0x817FC814..8A8, 0x817FC940).
   if (!nui->NuiInitialized() || !device->camera_present() ||
       !device->connected()) {
     status->camera_status = X_STATUS_DEVICE_NOT_CONNECTED;
     status->audio_status = X_STATUS_DEVICE_NOT_CONNECTED;
-    return X_E_SUCCESS;
+    return X_STATUS_DEVICE_NOT_CONNECTED;
   }
   uint32_t flags = kNuiStatusReady;
   if (device->audio_present()) {
