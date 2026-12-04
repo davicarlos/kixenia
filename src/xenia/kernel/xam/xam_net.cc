@@ -319,6 +319,28 @@ dword_result_t NetDll_XnpLogonGetStatus_entry(dword_t caller, lpvoid_t out20,
 }
 DECLARE_XAM_EXPORT1(NetDll_XnpLogonGetStatus, kNetworking, kSketchy);
 
+// NetDll_XnpGetConfigStatus(caller, status58): read from xam 17559 (thunk
+// 0x81741498 -> 0x8175c450). Without an XNet context it is WSANOTINITIALISED;
+// with one it zeroes the 58 bytes and copies the network configuration state
+// (state bits, IP, mask, addresses, UPnP port) into them, and gives 0. There
+// is no such configuration here, so the zeroed status is all that is written.
+// A bad pointer would fault in the xam; WSAEFAULT here.
+dword_result_t NetDll_XnpGetConfigStatus_entry(dword_t caller,
+                                               lpvoid_t status_ptr) {
+  constexpr uint32_t kConfigStatusSize = 58;
+  auto xam = kernel_state()->GetKernelModule<XamModule>("xam.xex");
+  if (!xam->xnet_started()) {
+    return uint32_t(X_WSAError::X_WSANOTINITIALISED);
+  }
+  if (!status_ptr || !kernel_memory()->IsGuestRangeCommitted(
+                         status_ptr.guest_address(), kConfigStatusSize)) {
+    return uint32_t(X_WSAError::X_WSAEFAULT);
+  }
+  std::memset(status_ptr.as<uint8_t*>(), 0, kConfigStatusSize);
+  return 0;
+}
+DECLARE_XAM_EXPORT1(NetDll_XnpGetConfigStatus, kNetworking, kSketchy);
+
 // NetDll_XNetQosGetListenStats(caller, key, out): read from xam 17559 (thunk
 // 0x817412b0). It looks the listener up by its XNKID and, when there is none,
 // gives WSAEINVAL and writes nothing; when there is, copies six counters.

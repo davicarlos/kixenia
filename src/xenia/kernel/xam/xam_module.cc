@@ -115,6 +115,11 @@ net::StartupParams XamModule::xnet_startup_params() {
   return xnet_startup_params_;
 }
 
+bool XamModule::xnet_started() {
+  std::lock_guard lock(xnet_mutex_);
+  return xnet_starts_ || wsa_starts_;
+}
+
 }  // namespace xam
 }  // namespace kernel
 }  // namespace xe

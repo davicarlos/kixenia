@@ -64,6 +64,9 @@ class XamModule : public KernelModule {
   enum class XNetCleanupResult { kNotStarted, kStillInUse, kLast };
   XNetCleanupResult CleanupXNet(bool wsa);
   net::StartupParams xnet_startup_params();
+  // Whether an XNetStartup or WSAStartup is still not cleaned up: xam 17559
+  // keeps its XNet context (0x81AC7C04) only while one is.
+  bool xnet_started();
 
  private:
   uint32_t callback_ = 0;
