@@ -464,9 +464,12 @@ X_RESULT CheckUserPrivilege(uint32_t user_index, uint32_t mask,
     return X_ERROR_NO_SUCH_USER;
   }
 
+  // A profile signed in only locally holds no Live privilege, but the check
+  // itself succeeds (xam 17559, 0x816DD470). ERROR_NOT_LOGGED_ON is only for a
+  // guest outside Live, and the emulator has no guests.
   if (kernel_state()->xam_state()->GetUserProfile(user_index)->signin_state() !=
       static_cast<uint32_t>(SignInState::SignedInToLive)) {
-    return X_ERROR_NOT_LOGGED_ON;
+    return X_ERROR_SUCCESS;
   }
 
   *out_value = granted;
