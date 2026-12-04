@@ -806,20 +806,35 @@ DECLARE_XBOXKRNL_EXPORT1(NtOpenSymbolicLinkObject, kFileSystem, kImplemented);
 
 // https://docs.microsoft.com/en-us/windows/win32/devnotes/ntquerysymboliclinkobject
 dword_result_t NtQuerySymbolicLinkObject_entry(
-    dword_t handle, pointer_t<X_ANSI_STRING> target) {
+    dword_t handle, pointer_t<X_ANSI_STRING> target,
+    lpdword_t returned_length_ptr) {
+  // 17559 (0x8008AE60): the status comes from ObReferenceObjectByHandle;
+  // a target longer than MaximumLength is truncated and returns
+  // STATUS_BUFFER_TOO_SMALL, and the optional third argument always gets the
+  // full target length.
   auto symlink =
       kernel_state()->object_table()->LookupObject<XSymbolicLink>(handle);
   if (!symlink) {
-    return X_STATUS_NO_SUCH_FILE;
+    return kernel_state()->object_table()->LookupObject<XObject>(handle)
+               ? X_STATUS_OBJECT_TYPE_MISMATCH
+               : X_STATUS_INVALID_HANDLE;
   }
-  auto length = std::min(static_cast<size_t>(target->maximum_length),
-                         symlink->target().size());
+  auto full_length = static_cast<uint16_t>(symlink->target().size());
+  X_STATUS result = X_STATUS_SUCCESS;
+  size_t length = full_length;
+  if (length > target->maximum_length) {
+    length = target->maximum_length;
+    result = X_STATUS_BUFFER_TOO_SMALL;
+  }
   if (length > 0) {
     auto target_buf = kernel_memory()->TranslateVirtual(target->pointer);
     std::memcpy(target_buf, symlink->target().c_str(), length);
   }
   target->length = static_cast<uint16_t>(length);
-  return X_STATUS_SUCCESS;
+  if (returned_length_ptr) {
+    *returned_length_ptr = full_length;
+  }
+  return result;
 }
 DECLARE_XBOXKRNL_EXPORT1(NtQuerySymbolicLinkObject, kFileSystem, kImplemented);
 
