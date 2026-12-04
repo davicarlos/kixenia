@@ -700,9 +700,10 @@ struct X_NUI_TILT_STATUS {
   // Bits 0 and 1: the motor is moving. 0x10: the floor was forgotten after
   // a motor event, until a title remembers one with reset set.
   xe::be<uint32_t> motor_state;
-  xe::be<uint32_t> unknown_30[2];
-  // The floor plane's normal Z and distance as the title remembered them;
+  // The floor plane as the title remembered it: normal X, Y, Z and distance;
   // titles take a distance of 0 for no floor (4D5308ED's tilt search).
+  xe::be<float> floor_normal_x;
+  xe::be<float> floor_normal_y;
   xe::be<float> floor_normal_z;
   xe::be<float> floor_distance;
   xe::be<uint32_t> unknown_40;
@@ -732,23 +733,25 @@ static bool ReadTilt(NUIController* nui, hid::kinect::UsbAudio::State& motor) {
 
 dword_result_t XamNuiCameraTiltGetStatus_entry(
     pointer_t<X_NUI_TILT_STATUS> status) {
-  if (!status || status->signature != kTiltStatusSignature ||
-      status->size < sizeof(X_NUI_TILT_STATUS)) {
+  if (!status) {
     return X_E_INVALIDARG;
   }
   if (!HasTiltController()) {
     return kNuiNotConnected;
   }
-  status.Zero();
-  status->size = sizeof(X_NUI_TILT_STATUS);
-  status->signature = kTiltStatusSignature;
+  // xam 17559 (0x816FAA60) fills a local copy and hands back as much as the
+  // title has room for: up to 0x50 bytes when the header has 'XtSs', or the
+  // 40 bytes from the accelerometer to the motor state at the start of the
+  // buffer in the older form without a header.
+  X_NUI_TILT_STATUS local = {};
+  local.signature = kTiltStatusSignature;
   NUIController* nui = kernel_state()->nui();
   hid::kinect::UsbAudio::State motor;
   ReadTilt(nui, motor);
   for (size_t i = 0; i < 3; ++i) {
-    status->accelerometer[i] = motor.accelerometer[i];
-    status->filtered[i] = motor.filtered[i];
-    status->gravity[i] = motor.gravity[i];
+    local.accelerometer[i] = motor.accelerometer[i];
+    local.filtered[i] = motor.filtered[i];
+    local.gravity[i] = motor.gravity[i];
   }
   uint32_t motor_state = motor.flags & 3;
   // The kernel turns the firmware's recent event bit (0x4, not the motor's
@@ -760,11 +763,26 @@ dword_result_t XamNuiCameraTiltGetStatus_entry(
   if (floor.invalid) {
     motor_state |= kTiltFloorInvalid;
   }
-  status->motor_state = motor_state;
-  status->floor_normal_z = floor.plane[2];
-  status->floor_distance = floor.plane[3];
+  local.motor_state = motor_state;
+  local.floor_normal_x = floor.plane[0];
+  local.floor_normal_y = floor.plane[1];
+  local.floor_normal_z = floor.plane[2];
+  local.floor_distance = floor.plane[3];
   for (size_t i = 0; i < 3; ++i) {
-    status->floor_gravity[i] = int32_t(floor.gravity[i] * kOneG);
+    local.floor_gravity[i] = int32_t(floor.gravity[i] * kOneG);
+  }
+  if (status->signature == kTiltStatusSignature) {
+    const uint32_t size =
+        std::min<uint32_t>(status->size, sizeof(X_NUI_TILT_STATUS));
+    local.size = size;
+    std::memcpy(static_cast<X_NUI_TILT_STATUS*>(status), &local, size);
+  } else {
+    constexpr size_t kOldFormatOffset =
+        offsetof(X_NUI_TILT_STATUS, accelerometer);
+    constexpr size_t kOldFormatSize = 40;
+    std::memcpy(static_cast<X_NUI_TILT_STATUS*>(status),
+                reinterpret_cast<const uint8_t*>(&local) + kOldFormatOffset,
+                kOldFormatSize);
   }
   return kNuiNtSuccess;
 }
