@@ -376,16 +376,6 @@ dword_result_t NetDll_XNetInAddrToServer_entry(dword_t caller, dword_t in_addr,
 }
 DECLARE_XAM_EXPORT1(NetDll_XNetInAddrToServer, kNetworking, kSketchy);
 
-// NetDll_XNetDnsReverseRelease(caller, xndns*): body 0x81756930 looks the
-// pointer up among the queries that XNetDnsReverseLookup made, and gives
-// WSAEINVAL for one it doesn't know. There is no reverse lookup here (it is a
-// real DNS query), so none is known, and nothing is freed.
-dword_result_t NetDll_XNetDnsReverseRelease_entry(dword_t caller,
-                                                  lpvoid_t xndns_ptr) {
-  return uint32_t(X_WSAError::X_WSAEINVAL);
-}
-DECLARE_XAM_EXPORT1(NetDll_XNetDnsReverseRelease, kNetworking, kSketchy);
-
 dword_result_t NetDll_XNetGetOpt_entry(dword_t one, dword_t option_id,
                                        lpvoid_t buffer_ptr,
                                        lpdword_t buffer_size) {
@@ -1230,6 +1220,51 @@ dword_result_t NetDll_XNetDnsRelease_entry(dword_t caller,
   return 0;
 }
 DECLARE_XAM_EXPORT1(NetDll_XNetDnsRelease, kNetworking, kImplemented);
+
+// xam 17559 (0x817570A8): a reverse lookup goes in the same list as a forward
+// one. Its XNDNS has the name buffer's address at +4 (where cina is); the
+// query is answered later in iStatus and the event. No reverse query is made
+// here: it is answered at once as not found, with an empty name. A bad event
+// is 10107 and *pdns is left alone, as in XNetDnsLookup.
+dword_result_t NetDll_XNetDnsReverseLookup_entry(dword_t caller,
+                                                 dword_t in_addr,
+                                                 dword_t event_handle,
+                                                 lpdword_t pdns) {
+  object_ref<XEvent> ev;
+  if (event_handle) {
+    ev = kernel_state()->object_table()->LookupObject<XEvent>(event_handle);
+    if (!ev) {
+      return uint32_t(X_WSAError::X_WSASYSCALLFAILURE);
+    }
+  }
+  if (pdns) {
+    // The console's name buffer is 255 bytes; one more keeps it terminated.
+    constexpr uint32_t kNameSize = 256;
+    auto dns_guest =
+        kernel_memory()->SystemHeapAlloc(sizeof(XNDNS) + kNameSize);
+    auto dns = kernel_memory()->TranslateVirtual<XNDNS*>(dns_guest);
+    std::memset(dns, 0, sizeof(XNDNS) + kNameSize);
+    dns->status = int32_t(X_WSAError::X_WSAHOST_NOT_FOUND);
+    dns->cina = dns_guest + uint32_t(sizeof(XNDNS));
+    {
+      std::lock_guard<std::mutex> lock(dns_entries_lock);
+      dns_entries[dns_guest] = caller;
+    }
+    *pdns = dns_guest;
+  }
+  if (ev) {
+    ev->Set(0, false);
+  }
+  return 0;
+}
+DECLARE_XAM_EXPORT1(NetDll_XNetDnsReverseLookup, kNetworking, kSketchy);
+
+// xam 17559: the same export as XNetDnsRelease (0x81741408 -> 0x81756930).
+dword_result_t NetDll_XNetDnsReverseRelease_entry(dword_t caller,
+                                                  pointer_t<XNDNS> dns) {
+  return NetDll_XNetDnsRelease_entry(caller, dns);
+}
+DECLARE_XAM_EXPORT1(NetDll_XNetDnsReverseRelease, kNetworking, kImplemented);
 
 dword_result_t NetDll_XNetQosServiceLookup_entry(dword_t caller, dword_t flags,
                                                  dword_t event_handle,
