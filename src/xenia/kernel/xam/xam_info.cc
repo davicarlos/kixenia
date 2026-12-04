@@ -522,7 +522,7 @@ dword_result_t XamLoaderGetLaunchDataSize_entry(lpdword_t size_ptr) {
 
   auto xam = kernel_state()->GetKernelModule<XamModule>("xam.xex");
   auto& loader_data = xam->loader_data();
-  if (loader_data.launch_data.empty() &&
+  if (loader_data.launch_data.empty() && !loader_data.launch_data_read &&
       kernel_state()->title_id() == kXN_2002) {
     ChooseIndieGameLaunchData(loader_data);
   }
@@ -544,17 +544,27 @@ dword_result_t XamLoaderGetLaunchData_entry(lpvoid_t buffer_ptr,
                                             dword_t buffer_size) {
   auto xam = kernel_state()->GetKernelModule<XamModule>("xam.xex");
   auto& loader_data = xam->loader_data();
-  if (!loader_data.launch_data_present) {
+  if (!loader_data.launch_data_present || loader_data.launch_data.empty()) {
     XELOGI("XamLoaderGetLaunchData: none");
     return X_ERROR_NOT_FOUND;
   }
 
-  uint32_t copy_size =
-      std::min(uint32_t(loader_data.launch_data.size()), uint32_t(buffer_size));
-  std::memcpy(buffer_ptr, loader_data.launch_data.data(), copy_size);
+  // xam 17559 (0x81699A78): a buffer smaller than the data copies nothing and
+  // gives ERROR_BUFFER_OVERFLOW; a read that fits consumes the data, so the
+  // next one finds none.
+  const uint32_t size = uint32_t(loader_data.launch_data.size());
+  if (size > buffer_size) {
+    XELOGI("XamLoaderGetLaunchData: buffer_size={} < size={}",
+           uint32_t(buffer_size), size);
+    return X_ERROR_BUFFER_OVERFLOW;
+  }
+  std::memcpy(buffer_ptr, loader_data.launch_data.data(), size);
   XELOGI("XamLoaderGetLaunchData: buffer_size={} copied={} data={}",
-         uint32_t(buffer_size), copy_size,
+         uint32_t(buffer_size), size,
          HexBytes(loader_data.launch_data, kLaunchDataLogBytes));
+  loader_data.launch_data.clear();
+  loader_data.launch_data_present = false;
+  loader_data.launch_data_read = true;
   return X_ERROR_SUCCESS;
 }
 DECLARE_XAM_EXPORT1(XamLoaderGetLaunchData, kNone, kSketchy);

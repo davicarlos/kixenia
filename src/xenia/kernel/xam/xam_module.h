@@ -33,6 +33,8 @@ class XamModule : public KernelModule {
 
   struct LoaderData {
     bool launch_data_present = false;
+    // Set once the title has read its launch data, which the read consumes.
+    bool launch_data_read = false;
     std::string host_path;  // Full host path to next title to load
     std::string
         launch_path;  // Full guest path to next xex. might be default.xex
