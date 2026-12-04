@@ -670,11 +670,17 @@ dword_result_t NtQueryFullAttributesFile_entry(
   // Resolve the file using the virtual file system. The host lookup can block
   // on a slow drive.
   vfs::Entry* entry = nullptr;
+  bool parent_missing = false;
   kernel_state()->RunBlockingIo(
       [&]() {
         entry = kernel_state()->file_system()->ResolvePath(target_path);
         if (entry) {
           entry->update();
+        } else {
+          auto base_path = xe::utf8::find_base_guest_path(target_path);
+          parent_missing =
+              !base_path.empty() &&
+              !kernel_state()->file_system()->ResolvePath(base_path);
         }
       },
       GuestScheduler::BlockingCallClass::kConcurrent);
@@ -691,7 +697,11 @@ dword_result_t NtQueryFullAttributesFile_entry(
     return X_STATUS_SUCCESS;
   }
 
-  return X_STATUS_NO_SUCH_FILE;
+  // Kernel 17559 (0x8006DFDC) returns the IoCreateFile status: the file system
+  // drivers fail a missing last component with OBJECT_NAME_NOT_FOUND and a
+  // missing directory on the way with OBJECT_PATH_NOT_FOUND (0x800A5508..74).
+  return parent_missing ? X_STATUS_OBJECT_PATH_NOT_FOUND
+                        : X_STATUS_OBJECT_NAME_NOT_FOUND;
 }
 DECLARE_XBOXKRNL_EXPORT1(NtQueryFullAttributesFile, kFileSystem, kImplemented);
 

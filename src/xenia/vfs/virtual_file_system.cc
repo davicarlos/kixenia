@@ -194,9 +194,10 @@ Entry* VirtualFileSystem::ResolvePath(const std::string_view path) {
     }
   }
   if (!device) {
-    // Supress logging the error for ShaderDumpxe:\CompareBackEnds as this is
-    // not an actual problem nor something we care about.
-    if (path != "ShaderDumpxe:\\CompareBackEnds") {
+    // Supress logging the error for ShaderDumpxe:\CompareBackEnds (and its
+    // parent, looked up by NtQueryFullAttributesFile) as this is not an actual
+    // problem nor something we care about.
+    if (!xe::utf8::starts_with_case(path, "ShaderDumpxe:")) {
       XELOGE("ResolvePath({}) failed - device not found", path);
     }
     return nullptr;
