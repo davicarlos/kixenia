@@ -947,12 +947,9 @@ DECLARE_XBOXKRNL_EXPORT1(NtCreateMutant, kThreading, kImplemented);
 
 dword_result_t NtReleaseMutant_entry(dword_t mutant_handle,
                                      lpdword_t previous_count) {
-  // This doesn't seem to be supported.
-  // int32_t previous_count_ptr = SHIM_GET_ARG_32(2);
-
-  // Whatever arg 1 is all games seem to set it to 0, so whether it's
-  // abandon or wait we just say false. Which is good, cause they are
-  // both ignored.
+  // Kernel 17559 (0x80066618) calls KeReleaseMutant(mutant, 1, FALSE, FALSE)
+  // and, on success, stores the signal state from before the release in
+  // *previous_count when given (0x800666AC).
   uint32_t priority_increment = 0;
   bool abandon = false;
   bool wait = false;
@@ -962,7 +959,17 @@ dword_result_t NtReleaseMutant_entry(dword_t mutant_handle,
   auto mutant =
       kernel_state()->object_table()->LookupObject<XMutant>(mutant_handle);
   if (mutant) {
+    int32_t previous_state = 0;
+    if (mutant->guest_object()) {
+      previous_state =
+          kernel_memory()
+              ->TranslateVirtual<X_KMUTANT*>(mutant->guest_object())
+              ->header.signal_state;
+    }
     result = mutant->ReleaseMutant(priority_increment, abandon, wait);
+    if (XSUCCEEDED(result) && previous_count) {
+      *previous_count = static_cast<uint32_t>(previous_state);
+    }
   } else {
     result = X_STATUS_INVALID_HANDLE;
   }
