@@ -694,17 +694,22 @@ dword_result_t NtDuplicateObject_entry(dword_t handle, lpdword_t new_handle_ptr,
   // This function actually just creates a new handle to the same object.
   // Most games use it to get real handles to the current thread or whatever.
 
-  X_HANDLE new_handle = X_INVALID_HANDLE_VALUE;
+  // 17559 (0x80089FE0): on failure the new handle is 0 and the source stays
+  // open; on success DUPLICATE_CLOSE_SOURCE (options & 1) goes through
+  // NtClose (0x80089EB0), which does nothing for the -2 pseudo handle.
+  X_HANDLE new_handle = 0;
   X_STATUS result =
       kernel_state()->object_table()->DuplicateHandle(handle, &new_handle);
+  if (XFAILED(result)) {
+    new_handle = 0;
+  }
 
   if (new_handle_ptr) {
     *new_handle_ptr = new_handle;
   }
 
-  if (options == 1 /* DUPLICATE_CLOSE_SOURCE */) {
-    // Always close the source object.
-    kernel_state()->object_table()->RemoveHandle(handle);
+  if (XSUCCEEDED(result) && (options & 1) /* DUPLICATE_CLOSE_SOURCE */) {
+    NtClose(handle);
   }
 
   return result;
