@@ -398,11 +398,17 @@ dword_result_t NtQueryVirtualMemory_entry(
     return X_STATUS_INVALID_PARAMETER;
   }
 
-  memory_basic_information_ptr->base_address = alloc_info.base_address;
+  // 17559 (0x80082D10): BaseAddress is the address rounded down to 4 KB even
+  // in 64 KB page ranges, and RegionSize is measured from that base
+  // (0x80082E10, 0x80082F70).
+  uint32_t page_base = base_address & ~0xFFFu;
+  uint32_t region_end = (base_address & ~(heap->page_size() - 1)) +
+                        alloc_info.region_size;
+  memory_basic_information_ptr->base_address = page_base;
   memory_basic_information_ptr->allocation_base = alloc_info.allocation_base;
   memory_basic_information_ptr->allocation_protect =
       ToXdkProtectFlags(alloc_info.allocation_protect);
-  memory_basic_information_ptr->region_size = alloc_info.region_size;
+  memory_basic_information_ptr->region_size = region_end - page_base;
   // https://docs.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-memory_basic_information
   // State: ... This member can be one of the following values: MEM_COMMIT,
   // MEM_FREE, MEM_RESERVE.
@@ -419,6 +425,16 @@ dword_result_t NtQueryVirtualMemory_entry(
   memory_basic_information_ptr->state = x_state;
   memory_basic_information_ptr->protect = ToXdkProtectFlags(alloc_info.protect);
   memory_basic_information_ptr->type = X_MEM_PRIVATE;
+  if (x_state == X_MEM_FREE) {
+    // 17559 0x80082E24: free region has AllocationProtect = 0,
+    // Protect = PAGE_NOACCESS and Type = 0.
+    memory_basic_information_ptr->allocation_protect = 0;
+    memory_basic_information_ptr->protect = X_PAGE_NOACCESS;
+    memory_basic_information_ptr->type = 0;
+  } else if (x_state == X_MEM_RESERVE) {
+    // 17559 0x80082EBC: a reserved (uncommitted) page reports Protect = 0.
+    memory_basic_information_ptr->protect = 0;
+  }
 
   return X_STATUS_SUCCESS;
 }
