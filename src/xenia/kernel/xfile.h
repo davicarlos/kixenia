@@ -209,6 +209,13 @@ class XFile : public XObject {
 
   bool is_synchronous() const { return is_synchronous_; }
   bool is_buffered() const { return is_buffered_; }
+  // FILE_SEQUENTIAL_ONLY, from the open.
+  bool is_sequential() const { return is_sequential_; }
+  void set_sequential(bool value) { is_sequential_ = value; }
+  // FileIoPriorityInformation (0-5), kept per open like the console's
+  // FILE_OBJECT+88.
+  uint8_t io_priority() const { return io_priority_; }
+  void set_io_priority(uint8_t value) { io_priority_ = value; }
 
  protected:
   void NotifyIOCompletionPorts(XIOCompletion::IONotification& notification);
@@ -281,6 +288,8 @@ class XFile : public XObject {
   bool is_synchronous_ = false;
   bool is_alertable_ = false;
   bool is_buffered_ = false;
+  bool is_sequential_ = false;
+  uint8_t io_priority_ = 0;
 };
 
 }  // namespace kernel

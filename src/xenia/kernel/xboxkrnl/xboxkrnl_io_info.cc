@@ -99,6 +99,30 @@ dword_result_t NtQueryInformationFile_entry(
       out_length = sizeof(*info);
       break;
     }
+    case XFileModeInformation: {
+      // Answered by the kernel from the open's options (17559, 0x8006D714):
+      // FILE_SYNCHRONOUS_IO_NONALERT for either synchronous kind,
+      // FILE_NO_INTERMEDIATE_BUFFERING and FILE_SEQUENTIAL_ONLY.
+      uint32_t mode = 0;
+      if (file->is_synchronous()) {
+        mode |= 0x20;
+      }
+      if (!file->is_buffered()) {
+        mode |= 0x08;
+      }
+      if (file->is_sequential()) {
+        mode |= 0x04;
+      }
+      *info_ptr.as<xe::be<uint32_t>*>() = mode;
+      out_length = sizeof(uint32_t);
+      break;
+    }
+    case XFileIoPriorityInformation: {
+      // The byte NtSetInformationFile keeps (17559, 0x8006D74C).
+      *info_ptr.as<xe::be<uint32_t>*>() = file->io_priority();
+      out_length = sizeof(uint32_t);
+      break;
+    }
     case XFileSectorInformation: {
       // SW that uses this seems to use the output as a way of uniquely
       // identifying a file for sorting/lookup so we can just give it an
@@ -342,6 +366,16 @@ dword_result_t NtSetInformationFile_entry(
         result = X_STATUS_INVALID_HANDLE;
       } else if (!file->RegisterIOCompletionPort(key, port)) {
         result = X_STATUS_INVALID_PARAMETER;
+      }
+      break;
+    }
+    case XFileIoPriorityInformation: {
+      // 17559: a priority of 6 or more is refused, else kept for the open.
+      const uint32_t priority = *info_ptr.as<xe::be<uint32_t>*>();
+      if (priority >= 6) {
+        result = X_STATUS_INVALID_PARAMETER;
+      } else {
+        file->set_io_priority(static_cast<uint8_t>(priority));
       }
       break;
     }

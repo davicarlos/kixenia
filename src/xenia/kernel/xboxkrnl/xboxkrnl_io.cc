@@ -350,6 +350,8 @@ dword_result_t IoCreateFile_entry(lpdword_t handle_out, dword_t desired_access,
         !(create_options & CreateOptions::FILE_NO_INTERMEDIATE_BUFFERING);
     file = object_ref<XFile>(
         new XFile(kernel_state(), vfs_file, synchronous, alertable, buffered));
+    file->set_sequential(
+        (create_options & CreateOptions::FILE_SEQUENTIAL_ONLY) != 0);
 
     // Handle ref is incremented, so return that.
     handle = file->handle();
