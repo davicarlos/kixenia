@@ -91,7 +91,8 @@ X_HRESULT xeXMsgStartIORequestEx(uint32_t app, uint32_t message,
                                  X_TASK_ARGS* xam_task_args_ptr) {
   auto result = kernel_state()->app_manager()->DispatchMessageAsync(
       app, message, buffer_ptr, buffer_length, overlapped_ptr);
-  if (result == X_E_NOTFOUND) {
+  const bool unknown_app = result == X_E_NOTFOUND;
+  if (unknown_app) {
     LogUndefinedAppMessage("XMsgStartIORequestEx", app, message, buffer_ptr,
                            buffer_length);
     result = X_E_INVALIDARG;
@@ -100,6 +101,17 @@ X_HRESULT xeXMsgStartIORequestEx(uint32_t app, uint32_t message,
       kernel_state()->CompleteOverlappedImmediate(overlapped_ptr, result);
       result = X_ERROR_IO_PENDING;
     }
+  }
+  if (!overlapped_ptr) {
+    // xam 17559 (0x816A2CF0): without an overlapped it waits on a local one,
+    // puts the message's result in the last error and returns the scheduling
+    // status. The XDK wrappers read the result back from the last error when
+    // the return is not negative (AvatarEditor 17559, 0x92204098).
+    if (unknown_app) {
+      return result;
+    }
+    XThread::SetLastError(result);
+    return X_ERROR_SUCCESS;
   }
   if (result == X_ERROR_SUCCESS || result == X_ERROR_IO_PENDING) {
     XThread::SetLastError(0);
