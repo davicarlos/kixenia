@@ -620,7 +620,10 @@ dword_result_t XamReadBiometricData_entry(qword_t xuid, lpdword_t version,
   if (!version || !buffer || !size) {
     return X_ERROR_INVALID_PARAMETER;
   }
-  X_RESULT result = X_ERROR_NOT_FOUND;
+  // Without data the handler's lookup fails with E_INVALIDARG before writing
+  // anything (0x81924600), so the version and size are left as they were and
+  // the call fails with 1627, also in the overlapped (0x8190B4F8, 0x816B1E1C).
+  X_RESULT result = X_ERROR_FUNCTION_FAILED;
   if (FILE* file = xe::filesystem::OpenFile(BiometricDataPath(xuid), "rb")) {
     uint32_t be_version = 0;
     if (std::fread(&be_version, 4, 1, file) == 1) {
@@ -632,12 +635,9 @@ dword_result_t XamReadBiometricData_entry(qword_t xuid, lpdword_t version,
     }
     std::fclose(file);
   }
-  if (result != X_ERROR_SUCCESS) {
-    *version = NUIController::kBiometricNone;
-    *size = 0;
-  }
   if (overlapped) {
-    kernel_state()->CompleteOverlappedImmediate(overlapped, result);
+    kernel_state()->CompleteOverlappedImmediateEx(
+        overlapped, result, result ? uint32_t(X_E_INVALIDARG) : 0, 0);
     return X_ERROR_IO_PENDING;
   }
   return result;
