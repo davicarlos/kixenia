@@ -1233,6 +1233,12 @@ static uint32_t LoadExtraAVCodecsModule(std::string_view name,
                                         uint32_t* hmodule) {
   const std::string path = FindSystemImage(name);
   if (path.empty()) {
+    // Every console has it in its update cache; titles such as Kinect Sesame
+    // Street TV don't handle the failure and crash later.
+    XELOGW(
+        "XamLoadExtraAVCodecs: {} not found; set system_update_path to an "
+        "extracted system update ($SystemUpdate)",
+        name);
     return X_E_NOTFOUND;
   }
   auto module = kernel_state()->GetModule(path);
