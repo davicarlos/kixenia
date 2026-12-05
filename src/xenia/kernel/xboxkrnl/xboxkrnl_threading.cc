@@ -1033,6 +1033,12 @@ dword_result_t NtSetTimerEx_entry(dword_t timer_handle, lpqword_t due_time_ptr,
                                   lpvoid_t previous_state_ptr) {
   assert_true(mode == 1);
 
+  // Kernel 17559 (0x80066F70): a negative period is rejected before the
+  // handle is referenced.
+  if (static_cast<int32_t>(static_cast<uint32_t>(period_ms)) < 0) {
+    return X_STATUS_INVALID_PARAMETER;
+  }
+
   uint64_t due_time = *due_time_ptr;
 
   X_STATUS result = X_STATUS_SUCCESS;
@@ -1046,6 +1052,11 @@ dword_result_t NtSetTimerEx_entry(dword_t timer_handle, lpqword_t due_time_ptr,
     result =
         timer->SetTimer(due_time, period_ms, routine_ptr.guest_address(),
                         routine_arg.guest_address(), resume ? true : false);
+    // Kernel 17559 (0x80066FA0): a nonzero resume BOOLEAN is ignored but
+    // reported; the timer is armed anyway.
+    if (XSUCCEEDED(result) && static_cast<uint8_t>(resume)) {
+      result = X_STATUS_TIMER_RESUME_IGNORED;
+    }
     if (previous_state_ptr) {
       *previous_state_ptr.as<uint8_t*>() = previous_state ? 1 : 0;
     }
