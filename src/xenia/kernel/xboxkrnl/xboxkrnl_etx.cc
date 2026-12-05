@@ -55,6 +55,12 @@ static std::mutex etx_producer_mutex;
 static std::array<uint32_t, 128> etx_producer_slots = {};
 static uint32_t etx_producer_hint = 0;
 
+void ForgetEtxProducers() {
+  std::lock_guard<std::mutex> lock(etx_producer_mutex);
+  etx_producer_slots.fill(0);
+  etx_producer_hint = 0;
+}
+
 dword_result_t EtxProducerRegister_entry(dword_t producer_id,
                                          lpvoid_t event_table,
                                          dword_t event_count, dword_t flags,

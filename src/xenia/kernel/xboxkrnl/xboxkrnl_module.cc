@@ -272,6 +272,7 @@ void XboxkrnlModule::RegisterExportTable(
 XboxkrnlModule::~XboxkrnlModule() {
   ShutdownCameraService();
   xeMmForgetSegmentArrays();
+  ForgetEtxProducers();
 }
 
 }  // namespace xboxkrnl

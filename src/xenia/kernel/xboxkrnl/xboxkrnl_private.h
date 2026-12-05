@@ -34,6 +34,9 @@ xe::cpu::Export* RegisterExport_xboxkrnl(xe::cpu::Export* export_entry);
 // OpenCameraService, which a new title's kernel calls.
 void ShutdownCameraService();
 void OpenCameraService();
+// Frees every EtxProducerRegister slot. The console's kernel starts empty with
+// each title; this runs when the title's kernel goes away.
+void ForgetEtxProducers();
 // For the Kinect Tuner: the camera's newest frames, if newer than the
 // sequence numbers given, which are updated. The color frame is 640x480 Bayer
 // (a byte a pixel) or UYVY (two), whichever the title streams. False without
