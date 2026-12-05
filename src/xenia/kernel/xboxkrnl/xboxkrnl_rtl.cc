@@ -556,7 +556,8 @@ X_STATUS xeRtlInitializeCriticalSectionAndSpinCount(X_RTL_CRITICAL_SECTION* cs,
                                                     uint32_t spin_count) {
   // Spin count is rounded up to 256 intervals then packed in.
   // uint32_t spin_count_div_256 = (uint32_t)floor(spin_count / 256.0f + 0.5f);
-  uint32_t spin_count_div_256 = (spin_count + 255) >> 8;
+  // Kernel 17559, 0x80089710: bit 31 is dropped first (clrlwi r10, r4, 1).
+  uint32_t spin_count_div_256 = ((spin_count & 0x7FFFFFFF) + 255) >> 8;
   if (spin_count_div_256 > 255) {
     spin_count_div_256 = 255;
   }
