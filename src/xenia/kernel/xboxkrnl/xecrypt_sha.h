@@ -210,22 +210,31 @@ inline void XeCryptSha512Update(XECRYPT_SHA512_STATE* state,
   StoreSha512(context, *state);
 }
 
-// Leaves the count and state words alone and copies the digest into the
-// buffer.
+// Pads like XeCryptSha256Final (17559 0x801170A8): a 32-bit bit count at the
+// end of the 128-bit length, the state words become the digest, the last block
+// compressed stays in the buffer and the count is kept.
 inline void XeCryptSha512Final(XECRYPT_SHA512_STATE* state, uint8_t* out,
                                uint32_t out_size) {
+  const uint64_t count = state->count;
+  const uint32_t used = count % 128;
+  const uint32_t length_offset = (used < 112 ? 112 : 240) - used;
+  uint8_t padding[256] = {0x80};
+  const xe::be<uint32_t> bit_count = static_cast<uint32_t>(count) << 3;
+  std::memcpy(padding + length_offset + 12, &bit_count, sizeof(bit_count));
+
   auto context = LoadSha512(*state);
-  uint8_t digest[64];
-  mbedtls_sha512_finish(&context, digest);
+  mbedtls_sha512_update(&context, padding, length_offset);
+  mbedtls_sha512_update(&context, padding + length_offset, 16);
+  StoreSha512(context, *state);
+  state->count = count;
+
   if (out_size) {
-    std::memcpy(out, digest, std::min<uint32_t>(out_size, sizeof(digest)));
+    std::memcpy(out, state->state, std::min<uint32_t>(out_size, 0x40));
   }
-  std::memcpy(state->buffer, digest, sizeof(digest));
 }
 
 // SHA-384 is SHA-512 with other initial values and a digest cut to 48 bytes, so
-// it shares the 512 state and its update. The digest length is not kept in the
-// state, which is why Final sets it on the context it loads.
+// it shares the 512 state, its update and its Final.
 inline void XeCryptSha384Init(XECRYPT_SHA512_STATE* state) {
   mbedtls_sha512_context context;
   mbedtls_sha512_init(&context);
@@ -238,18 +247,16 @@ inline void XeCryptSha384Update(XECRYPT_SHA512_STATE* state,
   XeCryptSha512Update(state, input, input_size);
 }
 
-// Leaves the count and state words alone and copies the digest into the
-// buffer, as the 512 one does.
+// 17559 0x801162E8: zeroes the output past 48 bytes, runs the 512 Final with
+// the size cut to 48 and then zeroes the two state words SHA-384 drops.
 inline void XeCryptSha384Final(XECRYPT_SHA512_STATE* state, uint8_t* out,
                                uint32_t out_size) {
-  auto context = LoadSha512(*state);
-  context.MBEDTLS_PRIVATE(is384) = 1;
-  uint8_t digest[48];
-  mbedtls_sha512_finish(&context, digest);
-  if (out_size) {
-    std::memcpy(out, digest, std::min<uint32_t>(out_size, sizeof(digest)));
+  if (out_size > 48) {
+    std::memset(out + 48, 0, out_size - 48);
   }
-  std::memcpy(state->buffer, digest, sizeof(digest));
+  XeCryptSha512Final(state, out, std::min<uint32_t>(out_size, 48));
+  state->state[6] = 0;
+  state->state[7] = 0;
 }
 
 inline void XeCryptSha384(const uint8_t* input_1, uint32_t input_1_size,

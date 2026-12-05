@@ -287,16 +287,36 @@ TEST_CASE("XeCryptSha512Update_streams_across_blocks", "[crypt]") {
           "de0ff244877ea60a4cb0432ce577c31beb009c5c2c49aa2e4eadb217ad8cc09b"));
 }
 
-TEST_CASE("XeCryptSha512Final_copies_digest_to_buffer", "[crypt]") {
+TEST_CASE("XeCryptSha512Final_keeps_count_and_last_block", "[crypt]") {
   XECRYPT_SHA512_STATE state;
   XeCryptSha512Init(&state);
   XeCryptSha512Update(&state, Bytes("abc"), 3);
-  const XECRYPT_SHA512_STATE before = state;
   const Digest512 digest = Final512(state);
 
   REQUIRE(state.count == 3);
-  REQUIRE(std::memcmp(state.state, before.state, sizeof(state.state)) == 0);
-  REQUIRE(std::memcmp(state.buffer, digest.data(), digest.size()) == 0);
+  REQUIRE(std::memcmp(state.state, digest.data(), digest.size()) == 0);
+  std::array<uint8_t, 128> block{'a', 'b', 'c', 0x80};
+  block[127] = 0x18;
+  REQUIRE(std::memcmp(state.buffer, block.data(), block.size()) == 0);
+}
+
+TEST_CASE("XeCryptSha512Final_two_padding_blocks", "[crypt]") {
+  // 120 bytes need a second padding block, which is the one left in the buffer.
+  std::array<uint8_t, 120> message;
+  std::iota(message.begin(), message.end(), uint8_t(0));
+  XECRYPT_SHA512_STATE state;
+  XeCryptSha512Init(&state);
+  XeCryptSha512Update(&state, message.data(), 120);
+  const Digest512 first = Final512(state);
+  REQUIRE(first ==
+          FromHex<Digest512>(
+              "9636708964c5ff6600510319e07bf3fcfcb1f4058fec278efb677964ba1e140c"
+              "1632505452f802e99bcf09da3d456dc3868d149a0788a730e49d239ce7415145"));
+  std::array<uint8_t, 128> block{};
+  block[126] = 0x03;
+  block[127] = 0xC0;
+  REQUIRE(std::memcmp(state.buffer, block.data(), block.size()) == 0);
+  REQUIRE(state.count == 120);
 }
 
 namespace {
@@ -341,26 +361,29 @@ TEST_CASE("XeCryptSha384Update_streams_across_blocks", "[crypt]") {
   }
 }
 
-TEST_CASE("XeCryptSha384Final_copies_digest_to_buffer", "[crypt]") {
+TEST_CASE("XeCryptSha384Final_leaves_digest_in_state", "[crypt]") {
   XECRYPT_SHA512_STATE state;
   XeCryptSha384Init(&state);
   XeCryptSha384Update(&state, Bytes("abc"), 3);
-  const XECRYPT_SHA512_STATE before = state;
   Digest384 digest;
   XeCryptSha384Final(&state, digest.data(),
                      static_cast<uint32_t>(digest.size()));
 
   REQUIRE(state.count == 3);
-  REQUIRE(std::memcmp(state.state, before.state, sizeof(state.state)) == 0);
-  REQUIRE(std::memcmp(state.buffer, digest.data(), digest.size()) == 0);
+  REQUIRE(std::memcmp(state.state, digest.data(), digest.size()) == 0);
+  REQUIRE(state.state[6] == 0);
+  REQUIRE(state.state[7] == 0);
+  std::array<uint8_t, 128> block{'a', 'b', 'c', 0x80};
+  block[127] = 0x18;
+  REQUIRE(std::memcmp(state.buffer, block.data(), block.size()) == 0);
 }
 
-TEST_CASE("XeCryptSha384_out_size_truncates", "[crypt]") {
+TEST_CASE("XeCryptSha384Final_out_size", "[crypt]") {
   const Digest384 full = Sha384Of("abc");
   XECRYPT_SHA512_STATE state;
   XeCryptSha384Init(&state);
   XeCryptSha384Update(&state, Bytes("abc"), 3);
-  uint8_t out[48];
+  uint8_t out[64];
   std::memset(out, 0xEE, sizeof(out));
   XeCryptSha384Final(&state, out, 20);
   REQUIRE(std::memcmp(out, full.data(), 20) == 0);
@@ -370,6 +393,16 @@ TEST_CASE("XeCryptSha384_out_size_truncates", "[crypt]") {
   std::memset(out, 0xEE, sizeof(out));
   XeCryptSha384Final(&state, out, 0);
   REQUIRE(out[0] == 0xEE);
+
+  // Past 48 bytes the output is zeroed up to the size asked.
+  XeCryptSha384Init(&state);
+  XeCryptSha384Update(&state, Bytes("abc"), 3);
+  std::memset(out, 0xEE, sizeof(out));
+  XeCryptSha384Final(&state, out, 56);
+  REQUIRE(std::memcmp(out, full.data(), full.size()) == 0);
+  REQUIRE(out[48] == 0);
+  REQUIRE(out[55] == 0);
+  REQUIRE(out[56] == 0xEE);
 }
 
 TEST_CASE("XeCryptSha384_one_shot_joins_the_inputs", "[crypt]") {
