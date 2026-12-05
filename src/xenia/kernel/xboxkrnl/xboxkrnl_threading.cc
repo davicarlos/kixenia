@@ -680,15 +680,20 @@ dword_result_t NtCreateEvent_entry(
 }
 DECLARE_XBOXKRNL_EXPORT1(NtCreateEvent, kThreading, kImplemented);
 
+// The status ObReferenceObjectByHandle gives for a handle the typed lookup
+// didn't find (17559, 0x8008BAE8/0x8008BAF4): an object of another type is
+// STATUS_OBJECT_TYPE_MISMATCH, no object STATUS_INVALID_HANDLE.
+static X_STATUS ReferenceFailureStatus(uint32_t handle) {
+  return kernel_state()->object_table()->LookupObject<XObject>(handle)
+             ? X_STATUS_OBJECT_TYPE_MISMATCH
+             : X_STATUS_INVALID_HANDLE;
+}
+
 uint32_t xeNtSetEvent(uint32_t handle, xe::be<uint32_t>* previous_state_ptr) {
   X_STATUS result = X_STATUS_SUCCESS;
 
   auto ev = kernel_state()->object_table()->LookupObject<XEvent>(handle);
   if (ev) {
-    // d3 ros does this
-    if (ev->type() != XObject::Type::Event) {
-      return X_STATUS_OBJECT_TYPE_MISMATCH;
-    }
     // Kernel 17559 (0x80066340): KeSetEvent(event, 1, FALSE), so the thread
     // it wakes gets the priority increment of 1.
     int32_t was_signalled = ev->Set(1, false);
@@ -696,7 +701,7 @@ uint32_t xeNtSetEvent(uint32_t handle, xe::be<uint32_t>* previous_state_ptr) {
       *previous_state_ptr = static_cast<uint32_t>(was_signalled);
     }
   } else {
-    result = X_STATUS_INVALID_HANDLE;
+    result = ReferenceFailureStatus(handle);
   }
 
   return result;
@@ -719,7 +724,7 @@ dword_result_t NtPulseEvent_entry(dword_t handle,
       *previous_state_ptr = static_cast<uint32_t>(was_signalled);
     }
   } else {
-    result = X_STATUS_INVALID_HANDLE;
+    result = ReferenceFailureStatus(handle);
   }
 
   return result;
@@ -886,33 +891,32 @@ DECLARE_XBOXKRNL_EXPORT1(NtCreateSemaphore, kThreading, kImplemented);
 dword_result_t NtReleaseSemaphore_entry(dword_t sem_handle,
                                         dword_t release_count,
                                         lpdword_t previous_count_ptr) {
-  X_STATUS result = X_STATUS_SUCCESS;
-  int32_t previous_count = 0;
-
+  // Kernel 17559 (0x80066A68): a count under 1 is refused first, and
+  // *previous_count_ptr is written only on success (0x80066B14).
+  if (int32_t(release_count) <= 0) {
+    return X_STATUS_INVALID_PARAMETER;
+  }
   auto sem =
       kernel_state()->object_table()->LookupObject<XSemaphore>(sem_handle);
-  if (sem) {
-    // Kernel 17559 (0x80066AD4): KeReleaseSemaphore(semaphore, 1, count,
-    // FALSE).
-    sem->set_priority_increment(1);
-    bool success =
-        sem->ReleaseSemaphore((int32_t)release_count, &previous_count);
-    if (!success) {
-      // Releasing would exceed the semaphore's maximum count
-      XELOGW(
-          "NtReleaseSemaphore: release_count={} would exceed maximum (current "
-          "count={})",
-          uint32_t(release_count), previous_count);
-      result = X_STATUS_SEMAPHORE_LIMIT_EXCEEDED;
-    }
-  } else {
-    result = X_STATUS_INVALID_HANDLE;
+  if (!sem) {
+    return ReferenceFailureStatus(sem_handle);
+  }
+  // Kernel 17559 (0x80066AD4): KeReleaseSemaphore(semaphore, 1, count,
+  // FALSE).
+  sem->set_priority_increment(1);
+  int32_t previous_count = 0;
+  if (!sem->ReleaseSemaphore((int32_t)release_count, &previous_count)) {
+    // Releasing would exceed the semaphore's maximum count
+    XELOGW(
+        "NtReleaseSemaphore: release_count={} would exceed maximum (current "
+        "count={})",
+        uint32_t(release_count), previous_count);
+    return X_STATUS_SEMAPHORE_LIMIT_EXCEEDED;
   }
   if (previous_count_ptr) {
     *previous_count_ptr = (uint32_t)previous_count;
   }
-
-  return result;
+  return X_STATUS_SUCCESS;
 }
 DECLARE_XBOXKRNL_EXPORT2(NtReleaseSemaphore, kThreading, kImplemented,
                          kHighFrequency);
@@ -977,7 +981,7 @@ dword_result_t NtReleaseMutant_entry(dword_t mutant_handle,
       *previous_count = static_cast<uint32_t>(previous_state);
     }
   } else {
-    result = X_STATUS_INVALID_HANDLE;
+    result = ReferenceFailureStatus(mutant_handle);
   }
 
   return result;
