@@ -500,7 +500,12 @@ class CameraService {
     if (!IsGuestRange(request_ptr, RequestSize(code))) {
       return X_STATUS_INVALID_PARAMETER;
     }
-    uint32_t routine = header->completion_routine;
+    // Only the codes the console queues (0x8014D068, 0x8014D0AC, 0x8014D124,
+    // via 0x8014EC30) have a completion routine; the others answer at once
+    // and never read +0x14 (code 30, 0x8014CFF8, takes +0x04..+0x10 only).
+    uint32_t routine =
+        CompletesAsynchronously(code) ? uint32_t(header->completion_routine)
+                                      : 0;
     if (routine == kNoCompletionRoutine) {
       routine = 0;
     }
@@ -607,6 +612,29 @@ class CameraService {
   template <typename T>
   T* Guest(uint32_t address) {
     return memory_->TranslateVirtual<T*>(address);
+  }
+
+  // The jump table at 0x8014CA90 sends these to the queue and returns
+  // STATUS_PENDING.
+  static bool CompletesAsynchronously(PsCamCode code) {
+    switch (uint32_t(code)) {
+      case 1:
+      case 2:
+      case 3:
+      case 5:
+      case 15:
+      case 19:
+      case 20:
+      case 21:
+      case 27:
+      case 35:
+      case 36:
+      case 43:
+      case 47:
+        return true;
+      default:
+        return false;
+    }
   }
 
   bool IsGuestRange(uint32_t address, size_t size) {
