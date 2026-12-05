@@ -689,7 +689,9 @@ uint32_t xeNtSetEvent(uint32_t handle, xe::be<uint32_t>* previous_state_ptr) {
     if (ev->type() != XObject::Type::Event) {
       return X_STATUS_OBJECT_TYPE_MISMATCH;
     }
-    int32_t was_signalled = ev->Set(0, false);
+    // Kernel 17559 (0x80066340): KeSetEvent(event, 1, FALSE), so the thread
+    // it wakes gets the priority increment of 1.
+    int32_t was_signalled = ev->Set(1, false);
     if (previous_state_ptr) {
       *previous_state_ptr = static_cast<uint32_t>(was_signalled);
     }
@@ -711,7 +713,8 @@ dword_result_t NtPulseEvent_entry(dword_t handle,
 
   auto ev = kernel_state()->object_table()->LookupObject<XEvent>(handle);
   if (ev) {
-    int32_t was_signalled = ev->Pulse(0, false);
+    // Kernel 17559 (0x80066238): KePulseEvent(event, 1, FALSE).
+    int32_t was_signalled = ev->Pulse(1, false);
     if (previous_state_ptr) {
       *previous_state_ptr = static_cast<uint32_t>(was_signalled);
     }
@@ -889,6 +892,9 @@ dword_result_t NtReleaseSemaphore_entry(dword_t sem_handle,
   auto sem =
       kernel_state()->object_table()->LookupObject<XSemaphore>(sem_handle);
   if (sem) {
+    // Kernel 17559 (0x80066AD4): KeReleaseSemaphore(semaphore, 1, count,
+    // FALSE).
+    sem->set_priority_increment(1);
     bool success =
         sem->ReleaseSemaphore((int32_t)release_count, &previous_count);
     if (!success) {
@@ -950,7 +956,7 @@ dword_result_t NtReleaseMutant_entry(dword_t mutant_handle,
   // Kernel 17559 (0x80066618) calls KeReleaseMutant(mutant, 1, FALSE, FALSE)
   // and, on success, stores the signal state from before the release in
   // *previous_count when given (0x800666AC).
-  uint32_t priority_increment = 0;
+  uint32_t priority_increment = 1;
   bool abandon = false;
   bool wait = false;
 
