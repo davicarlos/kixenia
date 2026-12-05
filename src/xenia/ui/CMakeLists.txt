@@ -22,6 +22,8 @@ if(_ui_exclude AND _ui_srcs)
   set_target_properties(xenia-ui PROPERTIES SOURCES "${_ui_srcs}")
 endif()
 target_link_libraries(xenia-ui PUBLIC xenia-base)
+# system_update_installer_wx.cc checks the download's SHA-256.
+target_link_libraries(xenia-ui PRIVATE mbedtls)
 # cover_download.cc reads XboxUnity's JSON.
 target_include_directories(xenia-ui PRIVATE
     "${PROJECT_SOURCE_DIR}/third_party/rapidjson/include")

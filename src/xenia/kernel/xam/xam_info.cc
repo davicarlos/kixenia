@@ -9,6 +9,7 @@
 
 #include <atomic>
 #include <mutex>
+#include <vector>
 #include <thread>
 
 #include "xenia/base/clock.h"
@@ -19,6 +20,7 @@
 #include "xenia/base/threading.h"
 #include "xenia/base/utf8.h"
 #include "xenia/emulator.h"
+#include "xenia/kernel/guest_scheduler.h"
 #include "xenia/kernel/kernel_state.h"
 #include "xenia/kernel/title_id_utils.h"
 #include "xenia/kernel/user_module.h"
@@ -734,7 +736,7 @@ static void LaunchTitle(std::string path, std::string_view d_drive_path,
 // one of avatar_asset_package, <$SystemUpdate>/FFFE07DF00000002), mounted
 // for the load. The console looks in its flash and system update cache
 // (0x8168CAB8).
-static std::string FindSystemImage(std::string_view name) {
+static std::string LookupSystemImage(std::string_view name) {
   auto* file_system = kernel_state()->file_system();
   const std::string in_root = fmt::format("\\SystemRoot\\{}", name);
   if (file_system->ResolvePath(in_root)) {
@@ -750,17 +752,68 @@ static std::string FindSystemImage(std::string_view name) {
   if (!std::filesystem::exists(folder / std::filesystem::path(name))) {
     return {};
   }
+  // One mount per folder: system_update_path can change while images loaded
+  // from the old folder stay open, so that one isn't replaced.
   constexpr std::string_view kMount = "\\Device\\KixeniaSystemUpdate";
-  const std::string in_update = fmt::format("{}\\{}", kMount, name);
-  if (!file_system->ResolvePath(in_update)) {
-    auto device =
-        std::make_unique<vfs::HostPathDevice>(kMount, folder, true);
-    if (!device->Initialize() ||
-        !file_system->RegisterDevice(std::move(device))) {
-      return {};
+  static std::mutex mounts_mutex;
+  static std::vector<std::filesystem::path> mounted_folders;
+  std::lock_guard<std::mutex> lock(mounts_mutex);
+  for (size_t i = 0;; ++i) {
+    const std::string mount =
+        i ? fmt::format("{}{}", kMount, i) : std::string(kMount);
+    if (mounted_folders.size() <= i) {
+      mounted_folders.resize(i + 1);
     }
+    const bool mounted = file_system->GetDevice(mount) != nullptr;
+    if (mounted && mounted_folders[i] != folder) {
+      continue;
+    }
+    const std::string in_update = fmt::format("{}\\{}", mount, name);
+    if (!mounted) {
+      auto device = std::make_unique<vfs::HostPathDevice>(mount, folder, true);
+      if (!device->Initialize() ||
+          !file_system->RegisterDevice(std::move(device))) {
+        return {};
+      }
+      mounted_folders[i] = folder;
+    }
+    return file_system->ResolvePath(in_update) ? in_update : std::string();
   }
-  return file_system->ResolvePath(in_update) ? in_update : std::string();
+}
+
+// Without the image, asks the user (once a run, through the UI) to install
+// the system update, as the console has it in its update cache, and blocks
+// this guest thread until they're done.
+static bool RequestSystemUpdate(std::string_view name) {
+  auto request = kernel_state()->emulator()->on_system_update_request();
+  if (!request) {
+    return false;
+  }
+  // Shared with the callback, which may outlive this wait if the title ends.
+  struct Answer {
+    xe::threading::Fence fence;
+    std::atomic<bool> installed{false};
+  };
+  auto answer = std::make_shared<Answer>();
+  if (!request(std::string(name), [answer](bool installed) {
+        answer->installed = installed;
+        answer->fence.Signal();
+      })) {
+    return false;
+  }
+  XELOGI("Waiting for the user to install the system update for {}", name);
+  kernel_state()->BroadcastNotification(kXNotificationSystemUI, true);
+  GuestScheduler::WaitOnFence(answer->fence);
+  kernel_state()->BroadcastNotification(kXNotificationSystemUI, false);
+  return answer->installed;
+}
+
+static std::string FindSystemImage(std::string_view name) {
+  std::string path = LookupSystemImage(name);
+  if (path.empty() && RequestSystemUpdate(name)) {
+    path = LookupSystemImage(name);
+  }
+  return path;
 }
 
 uint32_t xeXdfLaunchNewImageFromCache(std::string_view name,

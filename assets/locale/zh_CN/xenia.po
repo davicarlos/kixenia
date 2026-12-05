@@ -27,7 +27,7 @@ msgstr " - %s (%08X)"
 msgid "%d degrees"
 msgstr "%d 度"
 
-#: src/xenia/app/emulator_window.cc:2443
+#: src/xenia/app/emulator_window.cc:2482
 msgid "%s (Slot %d)"
 msgstr "%s (槽位 %d)"
 
@@ -63,59 +63,59 @@ msgstr "已获得 %zu / %zu"
 msgid "%zu of %zu unlocked"
 msgstr "已解锁 %zu / %zu"
 
-#: src/xenia/app/emulator_window.cc:1127
+#: src/xenia/app/emulator_window.cc:1166
 msgid "&About..."
 msgstr "关于(&A)…"
 
-#: src/xenia/app/emulator_window.cc:1020
+#: src/xenia/app/emulator_window.cc:1059
 msgid "&Add Games..."
 msgstr "添加游戏(&A)…"
 
-#: src/xenia/app/emulator_window.cc:1090
+#: src/xenia/app/emulator_window.cc:1129
 msgid "&Audio"
 msgstr "音频(&A)"
 
-#: src/xenia/app/emulator_window.cc:1050
+#: src/xenia/app/emulator_window.cc:1089
 msgid "&Configuration"
 msgstr "配置(&C)"
 
-#: src/xenia/app/emulator_window.cc:1012
+#: src/xenia/app/emulator_window.cc:1051
 msgid "&File"
 msgstr "文件(&F)"
 
-#: src/xenia/app/emulator_window.cc:1116
+#: src/xenia/app/emulator_window.cc:1155
 msgid "&Help"
 msgstr "帮助(&H)"
 
-#: src/xenia/app/emulator_window.cc:1109
+#: src/xenia/app/emulator_window.cc:1148
 msgid "&Install Content..."
 msgstr "安装内容(&I)…"
 
-#: src/xenia/app/emulator_window.cc:1052
+#: src/xenia/app/emulator_window.cc:1091
 msgid "&Main"
 msgstr "主要(&M)"
 
-#: src/xenia/app/emulator_window.cc:1015
+#: src/xenia/app/emulator_window.cc:1054
 msgid "&Open..."
 msgstr "打开(&O)…"
 
-#: src/xenia/app/emulator_window.cc:1042
+#: src/xenia/app/emulator_window.cc:1081
 msgid "&Profile"
 msgstr "档案(&P)"
 
-#: src/xenia/app/emulator_window.cc:1025
+#: src/xenia/app/emulator_window.cc:1064
 msgid "&Stop Game"
 msgstr "停止游戏(&S)"
 
-#: src/xenia/app/emulator_window.cc:1106
+#: src/xenia/app/emulator_window.cc:1145
 msgid "&Tools"
 msgstr "工具(&T)"
 
-#: src/xenia/app/emulator_window.cc:1079
+#: src/xenia/app/emulator_window.cc:1118
 msgid "&View"
 msgstr "视图(&V)"
 
-#: src/xenia/app/emulator_window.cc:1093
+#: src/xenia/app/emulator_window.cc:1132
 msgid "&Volume"
 msgstr "音量(&V)"
 
@@ -188,7 +188,7 @@ msgstr "待解锁的成就"
 msgid "Action Games Settings"
 msgstr "动作游戏设置"
 
-#: src/xenia/app/emulator_window.cc:2976
+#: src/xenia/app/emulator_window.cc:3015
 msgid "Add Games"
 msgstr "添加游戏"
 
@@ -197,7 +197,7 @@ msgstr "添加游戏"
 msgid "Add Override"
 msgstr "添加覆盖"
 
-#: src/xenia/app/emulator_window.cc:2977
+#: src/xenia/app/emulator_window.cc:3016
 msgid "Add games"
 msgstr "添加游戏"
 
@@ -225,8 +225,8 @@ msgstr "阿尔及利亚"
 msgid "All"
 msgstr "全部"
 
-#: src/xenia/app/emulator_window.cc:1892
-#: src/xenia/app/emulator_window.cc:2260
+#: src/xenia/app/emulator_window.cc:1931
+#: src/xenia/app/emulator_window.cc:2299
 #: src/xenia/ui/file_picker_wx.cc:59
 msgid "All Files"
 msgstr "所有文件"
@@ -239,7 +239,7 @@ msgstr "所有文件 (*.*)|*.*"
 msgid "All cvars are already overridden."
 msgstr "所有 cvar 均已覆盖。"
 
-#: src/xenia/app/emulator_window.cc:447
+#: src/xenia/app/emulator_window.cc:448
 msgid "Alternate Guitar"
 msgstr "替代吉他"
 
@@ -252,11 +252,11 @@ msgstr "其他颜色…"
 msgid "Anti-Aliasing"
 msgstr "抗锯齿"
 
-#: src/xenia/app/emulator_window.cc:453
+#: src/xenia/app/emulator_window.cc:454
 msgid "Arcade Pad"
 msgstr "街机控制板"
 
-#: src/xenia/app/emulator_window.cc:439
+#: src/xenia/app/emulator_window.cc:440
 msgid "Arcade Stick"
 msgstr "街机摇杆"
 
@@ -282,7 +282,7 @@ msgstr "亚美尼亚"
 msgid "Assigned to slot: {}"
 msgstr "已分配到槽位：{}"
 
-#: src/xenia/app/emulator_window.cc:1718
+#: src/xenia/app/emulator_window.cc:1757
 #: src/xenia/ui/imgui_audio_dialog.cc:60
 msgid "Audio"
 msgstr "音频"
@@ -297,7 +297,7 @@ msgstr "澳大利亚"
 msgid "Austria"
 msgstr "奥地利"
 
-#: src/xenia/app/emulator_window.cc:2747
+#: src/xenia/app/emulator_window.cc:2786
 msgid "Auto (%s)"
 msgstr "自动 (%s)"
 
@@ -356,7 +356,7 @@ msgstr "奖励"
 msgid "Azerbaijan"
 msgstr "阿塞拜疆"
 
-#: src/xenia/app/emulator_window.cc:503
+#: src/xenia/app/emulator_window.cc:504
 msgid "BSD 3-Clause License"
 msgstr "BSD 3-Clause 许可证"
 
@@ -373,7 +373,7 @@ msgstr "巴林"
 msgid "Bald"
 msgstr "光头"
 
-#: src/xenia/app/emulator_window.cc:449
+#: src/xenia/app/emulator_window.cc:450
 msgid "Bass Guitar"
 msgstr "贝斯"
 
@@ -455,7 +455,7 @@ msgstr "下装"
 msgid "Brake Control"
 msgstr "刹车控制"
 
-#: src/xenia/app/emulator_window.cc:498
+#: src/xenia/app/emulator_window.cc:499
 msgid ""
 "Branch: %s\n"
 "Commit: %s\n"
@@ -519,7 +519,7 @@ msgstr "按钮"
 msgid "Button nose"
 msgstr "小巧鼻"
 
-#: src/xenia/app/emulator_window.cc:1101
+#: src/xenia/app/emulator_window.cc:1140
 msgid "C&ontrollers"
 msgstr "控制器(&O)"
 
@@ -591,6 +591,10 @@ msgstr "更换图标…"
 msgid "Changing gamertag currently not implemented."
 msgstr "目前尚不支持更改玩家标签。"
 
+#: src/xenia/ui/system_update_installer_wx.cc:197
+msgid "Checking the download..."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:60
 #: src/xenia/ui/profile_editor_dialog_wx.cc:83
 msgid "Chile"
@@ -609,11 +613,27 @@ msgstr "中国"
 msgid "Choose"
 msgstr "选择"
 
+#: src/xenia/ui/system_update_installer_wx.cc:582
+msgid "Choose ZIP file..."
+msgstr ""
+
 #: src/xenia/ui/console_avatar_editor_wx.cc:494
 #: src/xenia/ui/console_avatar_editor_wx.cc:1473
 #: src/xenia/ui/console_avatar_editor_wx.cc:1478
 msgid "Choose a new avatar"
 msgstr "选择新的虚拟形象"
+
+#: src/xenia/ui/system_update_installer_wx.cc:584
+msgid "Choose folder..."
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:621
+msgid "Choose the extracted $SystemUpdate folder"
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:595
+msgid "Choose the system update ZIP file"
+msgstr ""
 
 #: src/xenia/ui/profile_editor_dialog_wx.cc:388
 msgid "Clear Icon"
@@ -693,7 +713,7 @@ msgstr "内容类型: %s"
 msgid "Control Sensitivity"
 msgstr "控制灵敏度"
 
-#: src/xenia/app/emulator_window.cc:3101
+#: src/xenia/app/emulator_window.cc:3140
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:557
 msgid "Controller Vibration"
 msgstr "控制器振动"
@@ -701,6 +721,10 @@ msgstr "控制器振动"
 #: src/xenia/kernel/xam/xam_ui.cc:1609
 msgid "Controller required"
 msgstr "需要控制器"
+
+#: src/xenia/ui/system_update_installer_wx.cc:201
+msgid "Copying the system update..."
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:63
 #: src/xenia/ui/profile_editor_dialog_wx.cc:86
@@ -724,6 +748,10 @@ msgstr "无法保存虚拟形象。"
 msgid "Could not save the outfit."
 msgstr ""
 
+#: src/xenia/ui/system_update_installer_wx.cc:251
+msgid "Couldn't install the system update. Check xenia.log for details."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:501
 #: src/xenia/ui/profile_editor_dialog_wx.cc:449
 #: src/xenia/ui/quick_settings_dialog_wx.cc:390
@@ -742,19 +770,19 @@ msgstr "创建"
 msgid "Create Profile"
 msgstr "创建档案"
 
-#: src/xenia/app/emulator_window.cc:2521
+#: src/xenia/app/emulator_window.cc:2560
 msgid "Create new..."
 msgstr "新建…"
 
-#: src/xenia/app/emulator_window.cc:2525
-#: src/xenia/app/emulator_window.cc:2537
-#: src/xenia/app/emulator_window.cc:2924
-#: src/xenia/app/emulator_window.cc:2931
-#: src/xenia/app/emulator_window.cc:2943
+#: src/xenia/app/emulator_window.cc:2564
+#: src/xenia/app/emulator_window.cc:2576
+#: src/xenia/app/emulator_window.cc:2963
+#: src/xenia/app/emulator_window.cc:2970
+#: src/xenia/app/emulator_window.cc:2982
 msgid "Create profile"
 msgstr "创建档案"
 
-#: src/xenia/app/emulator_window.cc:2923
+#: src/xenia/app/emulator_window.cc:2962
 msgid "Create profile && migrate data"
 msgstr "创建配置文件并迁移数据"
 
@@ -790,7 +818,7 @@ msgid ""
 "D3D12SDKLayers.dll not found, required for the Direct3D 12 debug layer. Download now (~35 MB) and restart?"
 msgstr "未找到 D3D12SDKLayers.dll，Direct3D 12 调试层需要它。立即下载 (~35 MB) 并重启？"
 
-#: src/xenia/app/emulator_window.cc:443
+#: src/xenia/app/emulator_window.cc:444
 msgid "Dance Pad"
 msgstr "跳舞毯"
 
@@ -802,11 +830,11 @@ msgstr "仪表板"
 msgid "Dashboard background"
 msgstr "仪表板背景"
 
-#: src/xenia/app/emulator_window.cc:2959
+#: src/xenia/app/emulator_window.cc:2998
 msgid "Data migration"
 msgstr "数据迁移"
 
-#: src/xenia/app/emulator_window.cc:1710
+#: src/xenia/app/emulator_window.cc:1749
 msgid "Debug Settings"
 msgstr "调试设置"
 
@@ -858,11 +886,11 @@ msgstr "已禁用"
 msgid "Disc %zu"
 msgstr "光盘 %zu"
 
-#: src/xenia/app/emulator_window.cc:1889
+#: src/xenia/app/emulator_window.cc:1928
 msgid "Disc Archive (*.zar)"
 msgstr "光盘归档 (*.zar)"
 
-#: src/xenia/app/emulator_window.cc:1888
+#: src/xenia/app/emulator_window.cc:1927
 msgid "Disc Image (*.iso)"
 msgstr "光盘镜像 (*.iso)"
 
@@ -870,7 +898,7 @@ msgstr "光盘镜像 (*.iso)"
 msgid "Disc Read Error"
 msgstr "光盘读取错误"
 
-#: src/xenia/app/emulator_window.cc:834
+#: src/xenia/app/emulator_window.cc:835
 #: src/xenia/kernel/xam/ui/disc_swap_ui.cc:131
 msgid "Disc {}"
 msgstr "光盘 {}"
@@ -884,7 +912,7 @@ msgstr "放弃更改"
 msgid "Discard all unsaved changes?"
 msgstr "放弃所有未保存的更改？"
 
-#: src/xenia/app/emulator_window.cc:2717
+#: src/xenia/app/emulator_window.cc:2756
 msgid "Disconnect"
 msgstr "断开连接"
 
@@ -926,6 +954,10 @@ msgstr "双击以编辑"
 msgid "Down"
 msgstr "下"
 
+#: src/xenia/ui/system_update_installer_wx.cc:582
+msgid "Download"
+msgstr ""
+
 #: src/xenia/ui/game_list_panel_wx.cc:834
 msgid "Download another cover"
 msgstr "下载其他封面"
@@ -936,18 +968,24 @@ msgstr "下载封面"
 
 #: src/xenia/ui/redist_installer_wx.cc:572
 #: src/xenia/ui/redist_installer_wx.cc:804
+#: src/xenia/ui/system_update_installer_wx.cc:240
 msgid "Download failed. Check your internet connection and try again."
 msgstr "下载失败。请检查网络连接后重试。"
+
+#: src/xenia/ui/system_update_installer_wx.cc:192
+msgid ""
+"Downloading the system update from the Internet Archive... %.1f of %.1f MB"
+msgstr ""
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:46
 msgid "Drag to turn"
 msgstr "拖动以旋转"
 
-#: src/xenia/app/emulator_window.cc:451
+#: src/xenia/app/emulator_window.cc:452
 msgid "Drum Kit"
 msgstr "架子鼓"
 
-#: src/xenia/app/emulator_window.cc:1035
+#: src/xenia/app/emulator_window.cc:1074
 msgid "E&xit"
 msgstr "退出(&X)"
 
@@ -976,7 +1014,7 @@ msgstr "简单"
 msgid "Ecuador"
 msgstr "厄瓜多尔"
 
-#: src/xenia/app/emulator_window.cc:2501
+#: src/xenia/app/emulator_window.cc:2540
 msgid "Edit..."
 msgstr "编辑…"
 
@@ -1031,8 +1069,8 @@ msgstr "输入此版本的名称："
 msgid "Enter a name for your outfit."
 msgstr ""
 
-#: src/xenia/app/emulator_window.cc:2524
-#: src/xenia/app/emulator_window.cc:2930
+#: src/xenia/app/emulator_window.cc:2563
+#: src/xenia/app/emulator_window.cc:2969
 msgid "Enter gamertag for new profile:"
 msgstr "输入新档案的玩家标签:"
 
@@ -1053,9 +1091,13 @@ msgstr "爱沙尼亚"
 msgid "Exit"
 msgstr "退出"
 
-#: src/xenia/app/emulator_window.cc:1682
+#: src/xenia/app/emulator_window.cc:1721
 msgid "Exit Fullscreen"
 msgstr "退出全屏"
+
+#: src/xenia/ui/system_update_installer_wx.cc:199
+msgid "Extracting the system update..."
+msgstr ""
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:270
 msgid "Eye colour"
@@ -1082,7 +1124,7 @@ msgstr "眼睛"
 msgid "Eyes and eyebrows"
 msgstr "眼睛和眉毛"
 
-#: src/xenia/app/emulator_window.cc:1119
+#: src/xenia/app/emulator_window.cc:1158
 msgid "FA&Q..."
 msgstr "FAQ(&Q)…"
 
@@ -1128,7 +1170,7 @@ msgstr "胡须"
 msgid "Failed to install the downloaded files."
 msgstr "无法安装下载的文件。"
 
-#: src/xenia/app/emulator_window.cc:2064
+#: src/xenia/app/emulator_window.cc:2103
 msgid ""
 "Failed to launch title.\n"
 "\n"
@@ -1199,7 +1241,7 @@ msgstr "身材"
 msgid "File Corrupted"
 msgstr "文件已损坏"
 
-#: src/xenia/app/emulator_window.cc:3690
+#: src/xenia/app/emulator_window.cc:3729
 msgid ""
 "File not found:\n"
 "%s"
@@ -1228,7 +1270,7 @@ msgstr "筛选 cvar"
 msgid "Finland"
 msgstr "芬兰"
 
-#: src/xenia/app/emulator_window.cc:441
+#: src/xenia/app/emulator_window.cc:442
 msgid "Flight Stick"
 msgstr "飞行摇杆"
 
@@ -1262,11 +1304,11 @@ msgstr "完整"
 msgid "Full Screen:"
 msgstr "全屏:"
 
-#: src/xenia/app/emulator_window.cc:1682
+#: src/xenia/app/emulator_window.cc:1721
 msgid "Fullscreen"
 msgstr "全屏"
 
-#: src/xenia/app/emulator_window.cc:1123
+#: src/xenia/app/emulator_window.cc:1162
 msgid "Game &compatibility..."
 msgstr "游戏兼容性(&C)…"
 
@@ -1309,8 +1351,8 @@ msgstr "游戏请求打开包含当前 Title ID 所有内容的市场页面。"
 msgid "GameMode not in PATH; install to enable."
 msgstr "GameMode 不在 PATH 中；请安装以启用。"
 
-#: src/xenia/app/emulator_window.cc:435
-#: src/xenia/app/emulator_window.cc:455
+#: src/xenia/app/emulator_window.cc:436
+#: src/xenia/app/emulator_window.cc:456
 msgid "Gamepad"
 msgstr "游戏手柄"
 
@@ -1436,11 +1478,11 @@ msgstr "咧嘴笑"
 msgid "Guatemala"
 msgstr "危地马拉"
 
-#: src/xenia/app/emulator_window.cc:2170
+#: src/xenia/app/emulator_window.cc:2209
 msgid "Guide"
 msgstr "指南"
 
-#: src/xenia/app/emulator_window.cc:445
+#: src/xenia/app/emulator_window.cc:446
 msgid "Guitar"
 msgstr "吉他"
 
@@ -1526,11 +1568,11 @@ msgstr "游戏运行时无法更改图标。"
 msgid "Icon change is disabled while a title is running."
 msgstr "游戏运行时无法更改图标。"
 
-#: src/xenia/app/emulator_window.cc:508
+#: src/xenia/app/emulator_window.cc:509
 msgid "Icons by %s"
 msgstr "图标来自 %s"
 
-#: src/xenia/app/emulator_window.cc:508
+#: src/xenia/app/emulator_window.cc:509
 msgid "Icons8"
 msgstr "Icons8"
 
@@ -1542,7 +1584,7 @@ msgstr "导入"
 msgid "Import %zu New Items"
 msgstr "导入 %zu 个新项目"
 
-#: src/xenia/app/emulator_window.cc:1943
+#: src/xenia/app/emulator_window.cc:1982
 msgid "Import failed"
 msgstr "导入失败"
 
@@ -1603,7 +1645,7 @@ msgid ""
 "Installed the Microsoft Visual C++ runtime, but couldn't restart automatically. Please restart Kixenia."
 msgstr "已安装 Microsoft Visual C++ 运行库，但无法自动重启。请重新启动 Kixenia。"
 
-#: src/xenia/app/emulator_window.cc:507
+#: src/xenia/app/emulator_window.cc:508
 msgid "Inter by Rasmus Andersson"
 msgstr "Inter，作者 Rasmus Andersson"
 
@@ -1620,8 +1662,8 @@ msgstr "无效文件"
 msgid "Invalid gamertag"
 msgstr "无效的玩家标签"
 
-#: src/xenia/app/emulator_window.cc:2537
-#: src/xenia/app/emulator_window.cc:2943
+#: src/xenia/app/emulator_window.cc:2576
+#: src/xenia/app/emulator_window.cc:2982
 msgid "Invalid gamertag."
 msgstr "无效的玩家标签。"
 
@@ -1705,7 +1747,7 @@ msgstr "肯尼亚"
 msgid "Kinect"
 msgstr "Kinect"
 
-#: src/xenia/app/emulator_window.cc:1723
+#: src/xenia/app/emulator_window.cc:1762
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:319
 msgid "Kinect Tuner"
 msgstr "Kinect 调节器"
@@ -1714,16 +1756,16 @@ msgstr "Kinect 调节器"
 msgid "Kinect titles estimate the calories you burn from these."
 msgstr "Kinect 游戏会根据这些数据估算您消耗的卡路里。"
 
-#: src/xenia/app/emulator_window.cc:2324
+#: src/xenia/app/emulator_window.cc:2363
 msgid "Kixenia Debugger"
 msgstr "Kixenia 调试器"
 
-#: src/xenia/app/emulator_window.cc:1941
+#: src/xenia/app/emulator_window.cc:1980
 msgid ""
 "Kixenia is not fully initialized yet. Try again after the app finishes starting up."
 msgstr "Kixenia 尚未完全初始化。请在应用启动完成后重试。"
 
-#: src/xenia/app/emulator_window.cc:2325
+#: src/xenia/app/emulator_window.cc:2364
 msgid ""
 "Kixenia must be launched with the --debug flag in order to enable debugging."
 msgstr "必须使用 --debug 参数启动 Kixenia 才能启用调试。"
@@ -1806,7 +1848,7 @@ msgstr "黑边模式:"
 msgid "Library"
 msgstr "游戏库"
 
-#: src/xenia/app/emulator_window.cc:676
+#: src/xenia/app/emulator_window.cc:677
 msgid "Library updated"
 msgstr "已更新游戏库"
 
@@ -1856,7 +1898,7 @@ msgstr "正在加载游戏…"
 msgid "Loads"
 msgstr "可启动"
 
-#: src/xenia/app/emulator_window.cc:2451
+#: src/xenia/app/emulator_window.cc:2490
 #: src/xenia/ui/profile_dialogs.cc:191
 msgid "Login"
 msgstr "登录"
@@ -1865,7 +1907,7 @@ msgstr "登录"
 msgid "Login to slot:"
 msgstr "登录到槽位："
 
-#: src/xenia/app/emulator_window.cc:2479
+#: src/xenia/app/emulator_window.cc:2518
 #: src/xenia/ui/profile_dialogs.cc:223
 msgid "Logout"
 msgstr "登出"
@@ -2002,8 +2044,8 @@ msgstr "嘴巴和下巴"
 msgid "Movement Control"
 msgstr "移动控制"
 
-#: src/xenia/app/emulator_window.cc:1220
-#: src/xenia/app/emulator_window.cc:3064
+#: src/xenia/app/emulator_window.cc:1259
+#: src/xenia/app/emulator_window.cc:3103
 msgid "Mute"
 msgstr "静音"
 
@@ -2081,7 +2123,7 @@ msgstr "未使用 Kinect 摄像头。请启用 allow_kinect_camera 并连接 Xbo
 msgid "No Kinect microphones (they need the audio firmware too)."
 msgstr "没有 Kinect 麦克风（它们还需要音频固件）。"
 
-#: src/xenia/app/emulator_window.cc:2921
+#: src/xenia/app/emulator_window.cc:2960
 msgid "No Profiles Found"
 msgstr "未找到配置文件"
 
@@ -2110,7 +2152,7 @@ msgstr "暂无描述。在游戏旁放置 info.toml（descricao、genero、jogad
 msgid "No eye shadow"
 msgstr "无眼影"
 
-#: src/xenia/app/emulator_window.cc:3688
+#: src/xenia/app/emulator_window.cc:3727
 msgid "No file path is set for this title."
 msgstr "未为此游戏设置文件路径。"
 
@@ -2194,13 +2236,14 @@ msgid ""
 "played"
 msgstr "未游玩"
 
-#: src/xenia/app/emulator_window.cc:1289
-#: src/xenia/app/emulator_window.cc:2894
+#: src/xenia/app/emulator_window.cc:1328
+#: src/xenia/app/emulator_window.cc:2933
 msgid "Not logged in"
 msgstr "未登录"
 
-#: src/xenia/app/emulator_window.cc:2925
-#: src/xenia/app/emulator_window.cc:2977
+#: src/xenia/app/emulator_window.cc:2964
+#: src/xenia/app/emulator_window.cc:3016
+#: src/xenia/ui/system_update_installer_wx.cc:583
 msgid "Not now"
 msgstr "暂不"
 
@@ -2271,7 +2314,7 @@ msgstr "在线档案设置"
 msgid "Online XUID:"
 msgstr "在线 XUID:"
 
-#: src/xenia/app/emulator_window.cc:1182
+#: src/xenia/app/emulator_window.cc:1221
 msgid "Open"
 msgstr "打开"
 
@@ -2283,8 +2326,8 @@ msgstr "打开 DLC 目录"
 msgid "Open Title Update directory"
 msgstr "打开游戏更新目录"
 
-#: src/xenia/app/emulator_window.cc:1183
-#: src/xenia/app/emulator_window.cc:2164
+#: src/xenia/app/emulator_window.cc:1222
+#: src/xenia/app/emulator_window.cc:2203
 msgid "Open a title"
 msgstr "打开游戏"
 
@@ -2308,7 +2351,7 @@ msgstr ""
 msgid "Orange"
 msgstr "橙色"
 
-#: src/xenia/app/emulator_window.cc:2072
+#: src/xenia/app/emulator_window.cc:2111
 msgid ""
 "Original Xbox games run through XeFu, the Xbox 360's backward compatibility emulator, and %s is missing from its folder:\n"
 "\n"
@@ -2398,7 +2441,7 @@ msgstr "补丁"
 msgid "Path"
 msgstr "路径"
 
-#: src/xenia/app/emulator_window.cc:1706
+#: src/xenia/app/emulator_window.cc:1745
 #: src/xenia/ui/imgui_performance_dialog.cc:197
 msgid "Performance Settings"
 msgstr "性能设置"
@@ -2470,7 +2513,7 @@ msgstr "葡萄牙"
 msgid "Portuguese"
 msgstr "葡萄牙语"
 
-#: src/xenia/app/emulator_window.cc:1702
+#: src/xenia/app/emulator_window.cc:1741
 msgid "Post-Processing"
 msgstr "后期处理"
 
@@ -2483,8 +2526,8 @@ msgstr "后期处理设置"
 msgid "Pro"
 msgstr "Pro"
 
-#: src/xenia/app/emulator_window.cc:1292
-#: src/xenia/app/emulator_window.cc:1293
+#: src/xenia/app/emulator_window.cc:1331
+#: src/xenia/app/emulator_window.cc:1332
 msgid "Profile"
 msgstr "档案"
 
@@ -2505,7 +2548,7 @@ msgstr "档案未登录"
 msgid "Profile must be signed in to change the icon."
 msgstr "必须登录档案才能更改图标。"
 
-#: src/xenia/app/emulator_window.cc:1715
+#: src/xenia/app/emulator_window.cc:1754
 #: src/xenia/ui/profile_dialogs.cc:120
 msgid "Profiles Menu"
 msgstr "档案菜单"
@@ -2542,8 +2585,8 @@ msgstr "紫色"
 msgid "Qatar"
 msgstr "卡塔尔"
 
-#: src/xenia/app/emulator_window.cc:1742
-#: src/xenia/app/emulator_window.cc:1744
+#: src/xenia/app/emulator_window.cc:1781
+#: src/xenia/app/emulator_window.cc:1783
 msgid "Quit Kixenia"
 msgstr "退出 Kixenia"
 
@@ -2551,12 +2594,12 @@ msgstr "退出 Kixenia"
 msgid "Racing Games Settings"
 msgstr "赛车游戏设置"
 
-#: src/xenia/app/emulator_window.cc:1745
+#: src/xenia/app/emulator_window.cc:1784
 msgid "Really quit Kixenia? Unsaved progress will be lost."
 msgstr "确定要退出 Kixenia 吗？未保存的进度将会丢失。"
 
-#: src/xenia/app/emulator_window.cc:1733
-#: src/xenia/app/emulator_window.cc:2006
+#: src/xenia/app/emulator_window.cc:1772
+#: src/xenia/app/emulator_window.cc:2045
 msgid "Really stop title? Unsaved progress will be lost."
 msgstr "确定要停止游戏吗？未保存的进度将会丢失。"
 
@@ -2657,8 +2700,8 @@ msgstr "重置为默认"
 msgid "Resolution Scale:"
 msgstr "分辨率缩放:"
 
-#: src/xenia/app/emulator_window.cc:1730
-#: src/xenia/app/emulator_window.cc:1732
+#: src/xenia/app/emulator_window.cc:1769
+#: src/xenia/app/emulator_window.cc:1771
 msgid "Return to Game List"
 msgstr "返回游戏列表"
 
@@ -2762,11 +2805,11 @@ msgstr "扫描游戏"
 msgid "Scanning: %s"
 msgstr "正在扫描: %s"
 
-#: src/xenia/app/emulator_window.cc:1814
+#: src/xenia/app/emulator_window.cc:1853
 msgid "Screenshot Created!"
 msgstr "已创建截图！"
 
-#: src/xenia/app/emulator_window.cc:1809
+#: src/xenia/app/emulator_window.cc:1848
 msgid "Screenshot saved: {}"
 msgstr "截图已保存：{}"
 
@@ -2805,12 +2848,12 @@ msgstr "隐藏奖杯"
 msgid "Select %s"
 msgstr "选择 %s"
 
-#: src/xenia/app/emulator_window.cc:1875
+#: src/xenia/app/emulator_window.cc:1914
 #: src/xenia/ui/game_list_panel_wx.cc:645
 msgid "Select Content Package"
 msgstr "选择内容包"
 
-#: src/xenia/app/emulator_window.cc:2252
+#: src/xenia/app/emulator_window.cc:2291
 msgid "Select Content Package(s)"
 msgstr "选择内容包"
 
@@ -2843,7 +2886,7 @@ msgstr "选择内容包"
 msgid "Select directory for %s"
 msgstr "选择 %s 的目录"
 
-#: src/xenia/app/emulator_window.cc:1909
+#: src/xenia/app/emulator_window.cc:1948
 msgid "Select directory to scan for games"
 msgstr "选择要扫描游戏的目录"
 
@@ -2871,9 +2914,9 @@ msgstr "传感器仰角：%+.0f 度（移动中）"
 msgid "Set"
 msgstr "设定"
 
-#: src/xenia/app/emulator_window.cc:1187
-#: src/xenia/app/emulator_window.cc:1188
-#: src/xenia/app/emulator_window.cc:2170
+#: src/xenia/app/emulator_window.cc:1226
+#: src/xenia/app/emulator_window.cc:1227
+#: src/xenia/app/emulator_window.cc:2209
 msgid "Settings"
 msgstr "设置"
 
@@ -2894,11 +2937,11 @@ msgstr "短"
 msgid "Shorts"
 msgstr "短裤"
 
-#: src/xenia/app/emulator_window.cc:1082
+#: src/xenia/app/emulator_window.cc:1121
 msgid "Show &Toolbar"
 msgstr "显示工具栏(&T)"
 
-#: src/xenia/app/emulator_window.cc:1031
+#: src/xenia/app/emulator_window.cc:1070
 msgid "Show content directory..."
 msgstr "显示内容目录…"
 
@@ -2972,9 +3015,9 @@ msgstr "困倦"
 msgid "Slim"
 msgstr "苗条"
 
-#: src/xenia/app/emulator_window.cc:2455
-#: src/xenia/app/emulator_window.cc:2670
-#: src/xenia/app/emulator_window.cc:2783
+#: src/xenia/app/emulator_window.cc:2494
+#: src/xenia/app/emulator_window.cc:2709
+#: src/xenia/app/emulator_window.cc:2822
 msgid "Slot %d"
 msgstr "槽位 %d"
 
@@ -3012,7 +3055,7 @@ msgstr "微笑"
 msgid "Soft"
 msgstr "柔和"
 
-#: src/xenia/app/emulator_window.cc:2961
+#: src/xenia/app/emulator_window.cc:3000
 msgid ""
 "Some of your existing data couldn't be migrated to the new profile. Items that failed: %u\n"
 "\n"
@@ -3063,11 +3106,11 @@ msgstr "状态"
 msgid "Status: %s"
 msgstr "状态: %s"
 
-#: src/xenia/app/emulator_window.cc:2161
+#: src/xenia/app/emulator_window.cc:2200
 msgid "Stop the running title and return to the list"
 msgstr "停止当前游戏并返回列表"
 
-#: src/xenia/app/emulator_window.cc:2005
+#: src/xenia/app/emulator_window.cc:2044
 msgid "Stop title"
 msgstr "停止游戏"
 
@@ -3093,7 +3136,7 @@ msgstr "订阅级别:"
 msgid "Successfully installed %d package(s)."
 msgstr "成功安装 %d 个软件包。"
 
-#: src/xenia/app/emulator_window.cc:1887
+#: src/xenia/app/emulator_window.cc:1926
 msgid "Supported Files"
 msgstr "支持的文件"
 
@@ -3135,7 +3178,7 @@ msgstr "T 恤"
 msgid "Taiwan"
 msgstr "台湾"
 
-#: src/xenia/app/emulator_window.cc:1697
+#: src/xenia/app/emulator_window.cc:1736
 msgid "Take Screenshot"
 msgstr "截图"
 
@@ -3180,6 +3223,7 @@ msgstr "虚拟形象穿戴了此档案未获得的虚拟形象奖励，已将其
 
 #: src/xenia/ui/redist_installer_wx.cc:578
 #: src/xenia/ui/redist_installer_wx.cc:825
+#: src/xenia/ui/system_update_installer_wx.cc:246
 msgid "The downloaded file failed integrity verification and was discarded."
 msgstr "下载的文件未通过完整性校验，已丢弃。"
 
@@ -3197,6 +3241,16 @@ msgid ""
 msgstr ""
 "已安装的 Microsoft Visual C++ 运行库 %u.%u.%u 低于此版本 Kixenia 所需的 %u.%u。是否立即从 Microsoft 下载最新版本（约 25 MB）并安装？"
 
+#: src/xenia/ui/system_update_installer_wx.cc:609
+msgid ""
+"The selected file isn't the Xbox 360 system update: it doesn't contain %s."
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:632
+msgid ""
+"The selected folder isn't an extracted Xbox 360 system update: it doesn't contain %s."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:418
 msgid ""
 "The sensor doesn't tilt: model 1473 Kinects drive their motor through Microsoft's audio firmware; set kinect_audio_firmware_path to use it. Tilt the sensor by hand to match meanwhile."
@@ -3211,7 +3265,7 @@ msgstr "目前没有从 Xbox Marketplace 下载文件的计划。"
 msgid "There are no titles, so far."
 msgstr "目前还没有游戏。"
 
-#: src/xenia/app/emulator_window.cc:2919
+#: src/xenia/app/emulator_window.cc:2958
 msgid ""
 "There is no profile available. You will not be able to save without one.\n"
 "\n"
@@ -3229,7 +3283,7 @@ msgstr ""
 "读取游戏光盘内容时出现问题。\n"
 "这可能是由错误或未实现的文件 IO 调用引起的。"
 
-#: src/xenia/app/emulator_window.cc:669
+#: src/xenia/app/emulator_window.cc:670
 msgid ""
 "These games were found in more than one version, and each version now has its own entry in the list. Saves and updates belong to a single version, so they are kept apart.\n"
 "\n"
@@ -3260,6 +3314,17 @@ msgstr "此奖励适用于另一种体型。"
 msgid "This game has %zu discs. Select which disc to load:"
 msgstr "此游戏有 %zu 张光盘。请选择要加载的光盘："
 
+#: src/xenia/ui/system_update_installer_wx.cc:569
+msgid ""
+"This game needs %s, a file from the Xbox 360 system update, which isn't installed. Without it the game may crash.\n"
+"\n"
+"Kixenia can download the system update 2.0.17559 (~116 MB) from the Internet Archive. It's an unofficial mirror, since Microsoft no longer hosts the update; the download is checked against its known SHA-256 before use.\n"
+"\n"
+"You can also choose SystemUpdate_17559_USB.zip or an extracted $SystemUpdate folder already on this PC.\n"
+"\n"
+"If you choose Not now, Kixenia won't ask again (system_update_path can still be set in the settings)."
+msgstr ""
+
 #: src/xenia/ui/console_avatar_editor_wx.cc:824
 msgid "This outfit is already saved."
 msgstr ""
@@ -3289,7 +3354,7 @@ msgstr "名称"
 msgid "Title ID %08X"
 msgstr "Title ID %08X"
 
-#: src/xenia/app/emulator_window.cc:2063
+#: src/xenia/app/emulator_window.cc:2102
 msgid "Title Launch Failed!"
 msgstr "游戏启动失败！"
 
@@ -3297,7 +3362,7 @@ msgstr "游戏启动失败！"
 msgid "Title Updates (%zu)"
 msgstr "游戏更新 (%zu)"
 
-#: src/xenia/app/emulator_window.cc:3686
+#: src/xenia/app/emulator_window.cc:3725
 #: src/xenia/ui/game_list_panel_wx.cc:638
 msgid "Title not found"
 msgstr "未找到游戏"
@@ -3389,12 +3454,12 @@ msgstr "旋转"
 msgid "Turn back"
 msgstr "转回"
 
-#: src/xenia/app/emulator_window.cc:2739
+#: src/xenia/app/emulator_window.cc:2778
 #: src/xenia/ui/game_scan_progress_dialog_wx.cc:89
 msgid "Type: %s"
 msgstr "类型: %s"
 
-#: src/xenia/app/emulator_window.cc:506
+#: src/xenia/app/emulator_window.cc:507
 msgid "UI font: %s (SIL Open Font License 1.1)"
 msgstr "界面字体: %s (SIL Open Font License 1.1)"
 
@@ -3472,7 +3537,7 @@ msgstr "已解锁：离线（{:%Y-%m-%d %H:%M}）"
 msgid "Unlocked: Online {:%Y-%m-%d %H:%M}"
 msgstr "已解锁：在线 {:%Y-%m-%d %H:%M}"
 
-#: src/xenia/app/emulator_window.cc:3063
+#: src/xenia/app/emulator_window.cc:3102
 msgid "Unmute"
 msgstr "取消静音"
 
@@ -3485,7 +3550,7 @@ msgstr "不可玩"
 msgid "Unsaved Changes"
 msgstr "未保存的更改"
 
-#: src/xenia/app/emulator_window.cc:3754
+#: src/xenia/app/emulator_window.cc:3793
 msgid ""
 "Unsupported format!\n"
 "Kixenia does not support running software in an archived format."
@@ -3545,19 +3610,19 @@ msgstr "版本"
 msgid "Version: %s"
 msgstr "版本: %s"
 
-#: src/xenia/app/emulator_window.cc:3096
+#: src/xenia/app/emulator_window.cc:3135
 msgid "Vibration is now Off"
 msgstr "振动已关闭"
 
-#: src/xenia/app/emulator_window.cc:3095
+#: src/xenia/app/emulator_window.cc:3134
 msgid "Vibration is now On"
 msgstr "振动已开启"
 
-#: src/xenia/app/emulator_window.cc:1692
+#: src/xenia/app/emulator_window.cc:1731
 msgid "Vibration: Off"
 msgstr "振动：关"
 
-#: src/xenia/app/emulator_window.cc:1691
+#: src/xenia/app/emulator_window.cc:1730
 msgid "Vibration: On"
 msgstr "振动：开"
 
@@ -3566,7 +3631,7 @@ msgstr "振动：开"
 msgid "Viet Nam"
 msgstr "越南"
 
-#: src/xenia/app/emulator_window.cc:1230
+#: src/xenia/app/emulator_window.cc:1269
 #: src/xenia/ui/imgui_audio_dialog.cc:82
 msgid "Volume"
 msgstr "音量"
@@ -3600,7 +3665,7 @@ msgstr "体重"
 msgid "Weight (kg)"
 msgstr "体重（千克）"
 
-#: src/xenia/app/emulator_window.cc:437
+#: src/xenia/app/emulator_window.cc:438
 msgid "Wheel"
 msgstr "方向盘"
 
@@ -3608,7 +3673,7 @@ msgstr "方向盘"
 msgid "White"
 msgstr "白色"
 
-#: src/xenia/app/emulator_window.cc:2974
+#: src/xenia/app/emulator_window.cc:3013
 msgid ""
 "Would you like to add games now?\n"
 "\n"
@@ -3626,11 +3691,17 @@ msgstr "腕饰"
 msgid "Xbox 360 Launch Team"
 msgstr "Xbox 360 首发团队"
 
-#: src/xenia/app/emulator_window.cc:3151
+#: src/xenia/ui/system_update_installer_wx.cc:213
+#: src/xenia/ui/system_update_installer_wx.cc:255
+#: src/xenia/ui/system_update_installer_wx.cc:564
+msgid "Xbox 360 System Update"
+msgstr ""
+
+#: src/xenia/app/emulator_window.cc:3190
 msgid "Xbox 360 emulator based on Xenia Edge."
 msgstr "基于 Xenia Edge 的 Xbox 360 模拟器。"
 
-#: src/xenia/app/emulator_window.cc:1890
+#: src/xenia/app/emulator_window.cc:1929
 msgid "Xbox Executable (*.xex)"
 msgstr "Xbox 可执行文件 (*.xex)"
 
@@ -3644,11 +3715,11 @@ msgid ""
 "Xbox Marketplace requested access to credit card information page 0x{:016X}."
 msgstr "Xbox Marketplace 请求访问信用卡信息页面 0x{:016X}。"
 
-#: src/xenia/app/emulator_window.cc:2078
+#: src/xenia/app/emulator_window.cc:2117
 msgid "XeFu not found"
 msgstr "未找到 XeFu"
 
-#: src/xenia/app/emulator_window.cc:502
+#: src/xenia/app/emulator_window.cc:503
 msgid "Xenia is distributed under the %s"
 msgstr "Xenia 基于 %s 分发"
 
@@ -3697,13 +3768,17 @@ msgstr "存在未保存的更改。放弃吗？"
 msgid "You have unsaved changes. Save them before opening advanced settings?"
 msgstr "存在未保存的更改。打开高级设置前是否保存？"
 
-#: src/xenia/app/emulator_window.cc:2965
+#: src/xenia/app/emulator_window.cc:3004
 msgid "Your existing data was migrated to the new profile."
 msgstr "现有数据已迁移到新配置文件。"
 
 #: src/xenia/ui/console_avatar_editor_wx.cc:920
 msgid "Your own colour"
 msgstr "自定义颜色"
+
+#: src/xenia/ui/system_update_installer_wx.cc:597
+msgid "ZIP archives (*.zip)|*.zip;*.ZIP"
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:151
 #: src/xenia/ui/profile_editor_dialog_wx.cc:174

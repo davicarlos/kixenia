@@ -28,7 +28,7 @@ msgstr " — %s (%08X)"
 msgid "%d degrees"
 msgstr "%d град."
 
-#: src/xenia/app/emulator_window.cc:2443
+#: src/xenia/app/emulator_window.cc:2482
 msgid "%s (Slot %d)"
 msgstr "%s (Слот %d)"
 
@@ -65,59 +65,59 @@ msgstr "Отримано %zu з %zu"
 msgid "%zu of %zu unlocked"
 msgstr "Розблоковано %zu з %zu"
 
-#: src/xenia/app/emulator_window.cc:1127
+#: src/xenia/app/emulator_window.cc:1166
 msgid "&About..."
 msgstr "&Про програму…"
 
-#: src/xenia/app/emulator_window.cc:1020
+#: src/xenia/app/emulator_window.cc:1059
 msgid "&Add Games..."
 msgstr "&Додати ігри…"
 
-#: src/xenia/app/emulator_window.cc:1090
+#: src/xenia/app/emulator_window.cc:1129
 msgid "&Audio"
 msgstr "&Звук"
 
-#: src/xenia/app/emulator_window.cc:1050
+#: src/xenia/app/emulator_window.cc:1089
 msgid "&Configuration"
 msgstr "&Налаштування"
 
-#: src/xenia/app/emulator_window.cc:1012
+#: src/xenia/app/emulator_window.cc:1051
 msgid "&File"
 msgstr "&Файл"
 
-#: src/xenia/app/emulator_window.cc:1116
+#: src/xenia/app/emulator_window.cc:1155
 msgid "&Help"
 msgstr "&Довідка"
 
-#: src/xenia/app/emulator_window.cc:1109
+#: src/xenia/app/emulator_window.cc:1148
 msgid "&Install Content..."
 msgstr "&Встановити вміст…"
 
-#: src/xenia/app/emulator_window.cc:1052
+#: src/xenia/app/emulator_window.cc:1091
 msgid "&Main"
 msgstr "&Головне"
 
-#: src/xenia/app/emulator_window.cc:1015
+#: src/xenia/app/emulator_window.cc:1054
 msgid "&Open..."
 msgstr "&Відкрити…"
 
-#: src/xenia/app/emulator_window.cc:1042
+#: src/xenia/app/emulator_window.cc:1081
 msgid "&Profile"
 msgstr "&Профіль"
 
-#: src/xenia/app/emulator_window.cc:1025
+#: src/xenia/app/emulator_window.cc:1064
 msgid "&Stop Game"
 msgstr "&Зупинити гру"
 
-#: src/xenia/app/emulator_window.cc:1106
+#: src/xenia/app/emulator_window.cc:1145
 msgid "&Tools"
 msgstr "&Інструменти"
 
-#: src/xenia/app/emulator_window.cc:1079
+#: src/xenia/app/emulator_window.cc:1118
 msgid "&View"
 msgstr "&Вигляд"
 
-#: src/xenia/app/emulator_window.cc:1093
+#: src/xenia/app/emulator_window.cc:1132
 msgid "&Volume"
 msgstr "&Гучність"
 
@@ -191,7 +191,7 @@ msgstr "Досягнення для розблокування"
 msgid "Action Games Settings"
 msgstr "Налаштування екшн-ігор"
 
-#: src/xenia/app/emulator_window.cc:2976
+#: src/xenia/app/emulator_window.cc:3015
 msgid "Add Games"
 msgstr "Додати ігри"
 
@@ -200,7 +200,7 @@ msgstr "Додати ігри"
 msgid "Add Override"
 msgstr "Додати перевизначення"
 
-#: src/xenia/app/emulator_window.cc:2977
+#: src/xenia/app/emulator_window.cc:3016
 msgid "Add games"
 msgstr "Додати ігри"
 
@@ -228,8 +228,8 @@ msgstr "Алжир"
 msgid "All"
 msgstr "Усі"
 
-#: src/xenia/app/emulator_window.cc:1892
-#: src/xenia/app/emulator_window.cc:2260
+#: src/xenia/app/emulator_window.cc:1931
+#: src/xenia/app/emulator_window.cc:2299
 #: src/xenia/ui/file_picker_wx.cc:59
 msgid "All Files"
 msgstr "Усі файли"
@@ -242,7 +242,7 @@ msgstr "Усі файли (*.*)|*.*"
 msgid "All cvars are already overridden."
 msgstr "Усі cvar уже перевизначено."
 
-#: src/xenia/app/emulator_window.cc:447
+#: src/xenia/app/emulator_window.cc:448
 msgid "Alternate Guitar"
 msgstr "Альтернативна гітара"
 
@@ -255,11 +255,11 @@ msgstr "Інший колір..."
 msgid "Anti-Aliasing"
 msgstr "Згладжування"
 
-#: src/xenia/app/emulator_window.cc:453
+#: src/xenia/app/emulator_window.cc:454
 msgid "Arcade Pad"
 msgstr "Аркадний пед"
 
-#: src/xenia/app/emulator_window.cc:439
+#: src/xenia/app/emulator_window.cc:440
 msgid "Arcade Stick"
 msgstr "Аркадний стік"
 
@@ -285,7 +285,7 @@ msgstr "Вірменія"
 msgid "Assigned to slot: {}"
 msgstr "Призначено слоту: {}"
 
-#: src/xenia/app/emulator_window.cc:1718
+#: src/xenia/app/emulator_window.cc:1757
 #: src/xenia/ui/imgui_audio_dialog.cc:60
 msgid "Audio"
 msgstr "Звук"
@@ -300,7 +300,7 @@ msgstr "Австралія"
 msgid "Austria"
 msgstr "Австрія"
 
-#: src/xenia/app/emulator_window.cc:2747
+#: src/xenia/app/emulator_window.cc:2786
 msgid "Auto (%s)"
 msgstr "Авто (%s)"
 
@@ -359,7 +359,7 @@ msgstr "Нагороди"
 msgid "Azerbaijan"
 msgstr "Азербайджан"
 
-#: src/xenia/app/emulator_window.cc:503
+#: src/xenia/app/emulator_window.cc:504
 msgid "BSD 3-Clause License"
 msgstr "ліцензією BSD 3-Clause"
 
@@ -376,7 +376,7 @@ msgstr "Бахрейн"
 msgid "Bald"
 msgstr "Лисий"
 
-#: src/xenia/app/emulator_window.cc:449
+#: src/xenia/app/emulator_window.cc:450
 msgid "Bass Guitar"
 msgstr "Бас-гітара"
 
@@ -458,7 +458,7 @@ msgstr "Низ"
 msgid "Brake Control"
 msgstr "Керування гальмом"
 
-#: src/xenia/app/emulator_window.cc:498
+#: src/xenia/app/emulator_window.cc:499
 msgid ""
 "Branch: %s\n"
 "Commit: %s\n"
@@ -522,7 +522,7 @@ msgstr "Кнопка"
 msgid "Button nose"
 msgstr "Кирпатий ніс"
 
-#: src/xenia/app/emulator_window.cc:1101
+#: src/xenia/app/emulator_window.cc:1140
 msgid "C&ontrollers"
 msgstr "&Контролери"
 
@@ -594,6 +594,10 @@ msgstr "Змінити значок…"
 msgid "Changing gamertag currently not implemented."
 msgstr "Зміну ґеймертеґа поки не реалізовано."
 
+#: src/xenia/ui/system_update_installer_wx.cc:197
+msgid "Checking the download..."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:60
 #: src/xenia/ui/profile_editor_dialog_wx.cc:83
 msgid "Chile"
@@ -612,11 +616,27 @@ msgstr "Китай"
 msgid "Choose"
 msgstr "Вибрати"
 
+#: src/xenia/ui/system_update_installer_wx.cc:582
+msgid "Choose ZIP file..."
+msgstr ""
+
 #: src/xenia/ui/console_avatar_editor_wx.cc:494
 #: src/xenia/ui/console_avatar_editor_wx.cc:1473
 #: src/xenia/ui/console_avatar_editor_wx.cc:1478
 msgid "Choose a new avatar"
 msgstr "Вибрати новий аватар"
+
+#: src/xenia/ui/system_update_installer_wx.cc:584
+msgid "Choose folder..."
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:621
+msgid "Choose the extracted $SystemUpdate folder"
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:595
+msgid "Choose the system update ZIP file"
+msgstr ""
 
 #: src/xenia/ui/profile_editor_dialog_wx.cc:388
 msgid "Clear Icon"
@@ -696,7 +716,7 @@ msgstr "Тип вмісту: %s"
 msgid "Control Sensitivity"
 msgstr "Чутливість керування"
 
-#: src/xenia/app/emulator_window.cc:3101
+#: src/xenia/app/emulator_window.cc:3140
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:557
 msgid "Controller Vibration"
 msgstr "Вібрація контролера"
@@ -704,6 +724,10 @@ msgstr "Вібрація контролера"
 #: src/xenia/kernel/xam/xam_ui.cc:1609
 msgid "Controller required"
 msgstr "Потрібен контролер"
+
+#: src/xenia/ui/system_update_installer_wx.cc:201
+msgid "Copying the system update..."
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:63
 #: src/xenia/ui/profile_editor_dialog_wx.cc:86
@@ -727,6 +751,10 @@ msgstr "Не вдалося зберегти аватар."
 msgid "Could not save the outfit."
 msgstr ""
 
+#: src/xenia/ui/system_update_installer_wx.cc:251
+msgid "Couldn't install the system update. Check xenia.log for details."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:501
 #: src/xenia/ui/profile_editor_dialog_wx.cc:449
 #: src/xenia/ui/quick_settings_dialog_wx.cc:390
@@ -745,19 +773,19 @@ msgstr "Створити"
 msgid "Create Profile"
 msgstr "Створити профіль"
 
-#: src/xenia/app/emulator_window.cc:2521
+#: src/xenia/app/emulator_window.cc:2560
 msgid "Create new..."
 msgstr "Створити новий…"
 
-#: src/xenia/app/emulator_window.cc:2525
-#: src/xenia/app/emulator_window.cc:2537
-#: src/xenia/app/emulator_window.cc:2924
-#: src/xenia/app/emulator_window.cc:2931
-#: src/xenia/app/emulator_window.cc:2943
+#: src/xenia/app/emulator_window.cc:2564
+#: src/xenia/app/emulator_window.cc:2576
+#: src/xenia/app/emulator_window.cc:2963
+#: src/xenia/app/emulator_window.cc:2970
+#: src/xenia/app/emulator_window.cc:2982
 msgid "Create profile"
 msgstr "Створення профілю"
 
-#: src/xenia/app/emulator_window.cc:2923
+#: src/xenia/app/emulator_window.cc:2962
 msgid "Create profile && migrate data"
 msgstr "Створити профіль і перенести дані"
 
@@ -795,7 +823,7 @@ msgid ""
 msgstr ""
 "D3D12SDKLayers.dll не знайдено, потрібен для шару налагодження Direct3D 12. Завантажити зараз (~35 MB) і перезапустити?"
 
-#: src/xenia/app/emulator_window.cc:443
+#: src/xenia/app/emulator_window.cc:444
 msgid "Dance Pad"
 msgstr "Танцювальний килимок"
 
@@ -807,11 +835,11 @@ msgstr "Панель керування"
 msgid "Dashboard background"
 msgstr "Тло панелі керування"
 
-#: src/xenia/app/emulator_window.cc:2959
+#: src/xenia/app/emulator_window.cc:2998
 msgid "Data migration"
 msgstr "Перенесення даних"
 
-#: src/xenia/app/emulator_window.cc:1710
+#: src/xenia/app/emulator_window.cc:1749
 msgid "Debug Settings"
 msgstr "Налаштування налагодження"
 
@@ -863,11 +891,11 @@ msgstr "Вимкнено"
 msgid "Disc %zu"
 msgstr "Диск %zu"
 
-#: src/xenia/app/emulator_window.cc:1889
+#: src/xenia/app/emulator_window.cc:1928
 msgid "Disc Archive (*.zar)"
 msgstr "Архів диска (*.zar)"
 
-#: src/xenia/app/emulator_window.cc:1888
+#: src/xenia/app/emulator_window.cc:1927
 msgid "Disc Image (*.iso)"
 msgstr "Образ диска (*.iso)"
 
@@ -875,7 +903,7 @@ msgstr "Образ диска (*.iso)"
 msgid "Disc Read Error"
 msgstr "Помилка читання диска"
 
-#: src/xenia/app/emulator_window.cc:834
+#: src/xenia/app/emulator_window.cc:835
 #: src/xenia/kernel/xam/ui/disc_swap_ui.cc:131
 msgid "Disc {}"
 msgstr "Диск {}"
@@ -889,7 +917,7 @@ msgstr "Скасувати зміни"
 msgid "Discard all unsaved changes?"
 msgstr "Скасувати всі незбережені зміни?"
 
-#: src/xenia/app/emulator_window.cc:2717
+#: src/xenia/app/emulator_window.cc:2756
 msgid "Disconnect"
 msgstr "Від'єднати"
 
@@ -931,6 +959,10 @@ msgstr "Двічі клацніть, щоб змінити"
 msgid "Down"
 msgstr "Вниз"
 
+#: src/xenia/ui/system_update_installer_wx.cc:582
+msgid "Download"
+msgstr ""
+
 #: src/xenia/ui/game_list_panel_wx.cc:834
 msgid "Download another cover"
 msgstr "Завантажити іншу обкладинку"
@@ -941,19 +973,25 @@ msgstr "Завантажити обкладинку"
 
 #: src/xenia/ui/redist_installer_wx.cc:572
 #: src/xenia/ui/redist_installer_wx.cc:804
+#: src/xenia/ui/system_update_installer_wx.cc:240
 msgid "Download failed. Check your internet connection and try again."
 msgstr ""
 "Не вдалося завантажити. Перевірте підключення до інтернету та спробуйте ще раз."
+
+#: src/xenia/ui/system_update_installer_wx.cc:192
+msgid ""
+"Downloading the system update from the Internet Archive... %.1f of %.1f MB"
+msgstr ""
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:46
 msgid "Drag to turn"
 msgstr "Перетягніть, щоб повернути"
 
-#: src/xenia/app/emulator_window.cc:451
+#: src/xenia/app/emulator_window.cc:452
 msgid "Drum Kit"
 msgstr "Барабанна установка"
 
-#: src/xenia/app/emulator_window.cc:1035
+#: src/xenia/app/emulator_window.cc:1074
 msgid "E&xit"
 msgstr "Ви&хід"
 
@@ -982,7 +1020,7 @@ msgstr "Легко"
 msgid "Ecuador"
 msgstr "Еквадор"
 
-#: src/xenia/app/emulator_window.cc:2501
+#: src/xenia/app/emulator_window.cc:2540
 msgid "Edit..."
 msgstr "Редагувати…"
 
@@ -1037,8 +1075,8 @@ msgstr "Введіть назву для цього випуску:"
 msgid "Enter a name for your outfit."
 msgstr ""
 
-#: src/xenia/app/emulator_window.cc:2524
-#: src/xenia/app/emulator_window.cc:2930
+#: src/xenia/app/emulator_window.cc:2563
+#: src/xenia/app/emulator_window.cc:2969
 msgid "Enter gamertag for new profile:"
 msgstr "Введіть ґеймертеґ для нового профілю:"
 
@@ -1059,9 +1097,13 @@ msgstr "Естонія"
 msgid "Exit"
 msgstr "Вихід"
 
-#: src/xenia/app/emulator_window.cc:1682
+#: src/xenia/app/emulator_window.cc:1721
 msgid "Exit Fullscreen"
 msgstr "Вийти з повноекранного режиму"
+
+#: src/xenia/ui/system_update_installer_wx.cc:199
+msgid "Extracting the system update..."
+msgstr ""
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:270
 msgid "Eye colour"
@@ -1088,7 +1130,7 @@ msgstr "Очі"
 msgid "Eyes and eyebrows"
 msgstr "Очі та брови"
 
-#: src/xenia/app/emulator_window.cc:1119
+#: src/xenia/app/emulator_window.cc:1158
 msgid "FA&Q..."
 msgstr "&FAQ…"
 
@@ -1134,7 +1176,7 @@ msgstr "Волосся на обличчі"
 msgid "Failed to install the downloaded files."
 msgstr "Не вдалося встановити завантажені файли."
 
-#: src/xenia/app/emulator_window.cc:2064
+#: src/xenia/app/emulator_window.cc:2103
 msgid ""
 "Failed to launch title.\n"
 "\n"
@@ -1205,7 +1247,7 @@ msgstr "Фігура"
 msgid "File Corrupted"
 msgstr "Файл пошкоджено"
 
-#: src/xenia/app/emulator_window.cc:3690
+#: src/xenia/app/emulator_window.cc:3729
 msgid ""
 "File not found:\n"
 "%s"
@@ -1234,7 +1276,7 @@ msgstr "Фільтр cvar"
 msgid "Finland"
 msgstr "Фінляндія"
 
-#: src/xenia/app/emulator_window.cc:441
+#: src/xenia/app/emulator_window.cc:442
 msgid "Flight Stick"
 msgstr "Авіасимуляторний джойстик"
 
@@ -1268,11 +1310,11 @@ msgstr "Повний"
 msgid "Full Screen:"
 msgstr "Повний екран:"
 
-#: src/xenia/app/emulator_window.cc:1682
+#: src/xenia/app/emulator_window.cc:1721
 msgid "Fullscreen"
 msgstr "Повноекранний режим"
 
-#: src/xenia/app/emulator_window.cc:1123
+#: src/xenia/app/emulator_window.cc:1162
 msgid "Game &compatibility..."
 msgstr "&Сумісність ігор…"
 
@@ -1319,8 +1361,8 @@ msgstr ""
 msgid "GameMode not in PATH; install to enable."
 msgstr "GameMode не знайдено в PATH; установіть для увімкнення."
 
-#: src/xenia/app/emulator_window.cc:435
-#: src/xenia/app/emulator_window.cc:455
+#: src/xenia/app/emulator_window.cc:436
+#: src/xenia/app/emulator_window.cc:456
 msgid "Gamepad"
 msgstr "Геймпад"
 
@@ -1446,11 +1488,11 @@ msgstr "Усмішка до вух"
 msgid "Guatemala"
 msgstr "Гватемала"
 
-#: src/xenia/app/emulator_window.cc:2170
+#: src/xenia/app/emulator_window.cc:2209
 msgid "Guide"
 msgstr "Довідник"
 
-#: src/xenia/app/emulator_window.cc:445
+#: src/xenia/app/emulator_window.cc:446
 msgid "Guitar"
 msgstr "Гітара"
 
@@ -1536,11 +1578,11 @@ msgstr "Зміна значка недоступна, поки запущено 
 msgid "Icon change is disabled while a title is running."
 msgstr "Зміна значка недоступна, поки запущено гру."
 
-#: src/xenia/app/emulator_window.cc:508
+#: src/xenia/app/emulator_window.cc:509
 msgid "Icons by %s"
 msgstr "Піктограми: %s"
 
-#: src/xenia/app/emulator_window.cc:508
+#: src/xenia/app/emulator_window.cc:509
 msgid "Icons8"
 msgstr "Icons8"
 
@@ -1552,7 +1594,7 @@ msgstr "Імпорт"
 msgid "Import %zu New Items"
 msgstr "Імпортувати нових елементів: %zu"
 
-#: src/xenia/app/emulator_window.cc:1943
+#: src/xenia/app/emulator_window.cc:1982
 msgid "Import failed"
 msgstr "Не вдалося імпортувати"
 
@@ -1616,7 +1658,7 @@ msgid ""
 msgstr ""
 "Середовище виконання Microsoft Visual C++ встановлено, але автоматично перезапуститися не вдалося. Перезапустіть Kixenia."
 
-#: src/xenia/app/emulator_window.cc:507
+#: src/xenia/app/emulator_window.cc:508
 msgid "Inter by Rasmus Andersson"
 msgstr "Inter, автор Rasmus Andersson"
 
@@ -1633,8 +1675,8 @@ msgstr "Неприпустимий файл"
 msgid "Invalid gamertag"
 msgstr "Неприпустимий ґеймертеґ"
 
-#: src/xenia/app/emulator_window.cc:2537
-#: src/xenia/app/emulator_window.cc:2943
+#: src/xenia/app/emulator_window.cc:2576
+#: src/xenia/app/emulator_window.cc:2982
 msgid "Invalid gamertag."
 msgstr "Неприпустимий ґеймертеґ."
 
@@ -1718,7 +1760,7 @@ msgstr "Кенія"
 msgid "Kinect"
 msgstr "Kinect"
 
-#: src/xenia/app/emulator_window.cc:1723
+#: src/xenia/app/emulator_window.cc:1762
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:319
 msgid "Kinect Tuner"
 msgstr "Kinect Tuner"
@@ -1727,17 +1769,17 @@ msgstr "Kinect Tuner"
 msgid "Kinect titles estimate the calories you burn from these."
 msgstr "Ігри для Kinect оцінюють за цими даними спалені калорії."
 
-#: src/xenia/app/emulator_window.cc:2324
+#: src/xenia/app/emulator_window.cc:2363
 msgid "Kixenia Debugger"
 msgstr "Налагоджувач Kixenia"
 
-#: src/xenia/app/emulator_window.cc:1941
+#: src/xenia/app/emulator_window.cc:1980
 msgid ""
 "Kixenia is not fully initialized yet. Try again after the app finishes starting up."
 msgstr ""
 "Kixenia ще не повністю ініціалізовано. Спробуйте знову, коли програма завершить запуск."
 
-#: src/xenia/app/emulator_window.cc:2325
+#: src/xenia/app/emulator_window.cc:2364
 msgid ""
 "Kixenia must be launched with the --debug flag in order to enable debugging."
 msgstr ""
@@ -1821,7 +1863,7 @@ msgstr "Леттербокс:"
 msgid "Library"
 msgstr "Бібліотека"
 
-#: src/xenia/app/emulator_window.cc:676
+#: src/xenia/app/emulator_window.cc:677
 msgid "Library updated"
 msgstr "Бібліотеку оновлено"
 
@@ -1871,7 +1913,7 @@ msgstr "Завантаження ігор…"
 msgid "Loads"
 msgstr "Запускається"
 
-#: src/xenia/app/emulator_window.cc:2451
+#: src/xenia/app/emulator_window.cc:2490
 #: src/xenia/ui/profile_dialogs.cc:191
 msgid "Login"
 msgstr "Увійти"
@@ -1880,7 +1922,7 @@ msgstr "Увійти"
 msgid "Login to slot:"
 msgstr "Увійти в слот:"
 
-#: src/xenia/app/emulator_window.cc:2479
+#: src/xenia/app/emulator_window.cc:2518
 #: src/xenia/ui/profile_dialogs.cc:223
 msgid "Logout"
 msgstr "Вийти"
@@ -2019,8 +2061,8 @@ msgstr "Рот і підборіддя"
 msgid "Movement Control"
 msgstr "Керування рухом"
 
-#: src/xenia/app/emulator_window.cc:1220
-#: src/xenia/app/emulator_window.cc:3064
+#: src/xenia/app/emulator_window.cc:1259
+#: src/xenia/app/emulator_window.cc:3103
 msgid "Mute"
 msgstr "Вимкнути звук"
 
@@ -2099,7 +2141,7 @@ msgstr ""
 msgid "No Kinect microphones (they need the audio firmware too)."
 msgstr "Немає мікрофонів Kinect (їм також потрібна аудіопрошивка)."
 
-#: src/xenia/app/emulator_window.cc:2921
+#: src/xenia/app/emulator_window.cc:2960
 msgid "No Profiles Found"
 msgstr "Профілі не знайдено"
 
@@ -2129,7 +2171,7 @@ msgstr ""
 msgid "No eye shadow"
 msgstr "Без тіней"
 
-#: src/xenia/app/emulator_window.cc:3688
+#: src/xenia/app/emulator_window.cc:3727
 msgid "No file path is set for this title."
 msgstr "Для цієї гри не задано шлях до файлу."
 
@@ -2217,13 +2259,14 @@ msgstr ""
 "Ще не\n"
 "грали"
 
-#: src/xenia/app/emulator_window.cc:1289
-#: src/xenia/app/emulator_window.cc:2894
+#: src/xenia/app/emulator_window.cc:1328
+#: src/xenia/app/emulator_window.cc:2933
 msgid "Not logged in"
 msgstr "Не виконано вхід"
 
-#: src/xenia/app/emulator_window.cc:2925
-#: src/xenia/app/emulator_window.cc:2977
+#: src/xenia/app/emulator_window.cc:2964
+#: src/xenia/app/emulator_window.cc:3016
+#: src/xenia/ui/system_update_installer_wx.cc:583
 msgid "Not now"
 msgstr "Не зараз"
 
@@ -2295,7 +2338,7 @@ msgstr "Налаштування мережевого профілю"
 msgid "Online XUID:"
 msgstr "Мережевий XUID:"
 
-#: src/xenia/app/emulator_window.cc:1182
+#: src/xenia/app/emulator_window.cc:1221
 msgid "Open"
 msgstr "Відкрити"
 
@@ -2307,8 +2350,8 @@ msgstr "Відкрити теку DLC"
 msgid "Open Title Update directory"
 msgstr "Відкрити теку оновлень гри"
 
-#: src/xenia/app/emulator_window.cc:1183
-#: src/xenia/app/emulator_window.cc:2164
+#: src/xenia/app/emulator_window.cc:1222
+#: src/xenia/app/emulator_window.cc:2203
 msgid "Open a title"
 msgstr "Відкрити гру"
 
@@ -2332,7 +2375,7 @@ msgstr ""
 msgid "Orange"
 msgstr "Помаранчевий"
 
-#: src/xenia/app/emulator_window.cc:2072
+#: src/xenia/app/emulator_window.cc:2111
 msgid ""
 "Original Xbox games run through XeFu, the Xbox 360's backward compatibility emulator, and %s is missing from its folder:\n"
 "\n"
@@ -2422,7 +2465,7 @@ msgstr "Патчі"
 msgid "Path"
 msgstr "Шлях"
 
-#: src/xenia/app/emulator_window.cc:1706
+#: src/xenia/app/emulator_window.cc:1745
 #: src/xenia/ui/imgui_performance_dialog.cc:197
 msgid "Performance Settings"
 msgstr "Налаштування продуктивності"
@@ -2495,7 +2538,7 @@ msgstr "Португалія"
 msgid "Portuguese"
 msgstr "португальська"
 
-#: src/xenia/app/emulator_window.cc:1702
+#: src/xenia/app/emulator_window.cc:1741
 msgid "Post-Processing"
 msgstr "Постобробка"
 
@@ -2508,8 +2551,8 @@ msgstr "Налаштування постобробки"
 msgid "Pro"
 msgstr "Pro"
 
-#: src/xenia/app/emulator_window.cc:1292
-#: src/xenia/app/emulator_window.cc:1293
+#: src/xenia/app/emulator_window.cc:1331
+#: src/xenia/app/emulator_window.cc:1332
 msgid "Profile"
 msgstr "Профіль"
 
@@ -2530,7 +2573,7 @@ msgstr "Профіль не увійшов"
 msgid "Profile must be signed in to change the icon."
 msgstr "Щоб змінити значок, профіль має бути в мережі."
 
-#: src/xenia/app/emulator_window.cc:1715
+#: src/xenia/app/emulator_window.cc:1754
 #: src/xenia/ui/profile_dialogs.cc:120
 msgid "Profiles Menu"
 msgstr "Меню профілів"
@@ -2568,8 +2611,8 @@ msgstr "Фіолетовий"
 msgid "Qatar"
 msgstr "Катар"
 
-#: src/xenia/app/emulator_window.cc:1742
-#: src/xenia/app/emulator_window.cc:1744
+#: src/xenia/app/emulator_window.cc:1781
+#: src/xenia/app/emulator_window.cc:1783
 msgid "Quit Kixenia"
 msgstr "Вийти з Kixenia"
 
@@ -2577,12 +2620,12 @@ msgstr "Вийти з Kixenia"
 msgid "Racing Games Settings"
 msgstr "Налаштування гоночних ігор"
 
-#: src/xenia/app/emulator_window.cc:1745
+#: src/xenia/app/emulator_window.cc:1784
 msgid "Really quit Kixenia? Unsaved progress will be lost."
 msgstr "Дійсно вийти з Kixenia? Незбережений прогрес буде втрачено."
 
-#: src/xenia/app/emulator_window.cc:1733
-#: src/xenia/app/emulator_window.cc:2006
+#: src/xenia/app/emulator_window.cc:1772
+#: src/xenia/app/emulator_window.cc:2045
 msgid "Really stop title? Unsaved progress will be lost."
 msgstr "Дійсно зупинити гру? Незбережений прогрес буде втрачено."
 
@@ -2683,8 +2726,8 @@ msgstr "Скинути до типових"
 msgid "Resolution Scale:"
 msgstr "Масштаб роздільної здатності:"
 
-#: src/xenia/app/emulator_window.cc:1730
-#: src/xenia/app/emulator_window.cc:1732
+#: src/xenia/app/emulator_window.cc:1769
+#: src/xenia/app/emulator_window.cc:1771
 msgid "Return to Game List"
 msgstr "Повернутися до списку ігор"
 
@@ -2788,11 +2831,11 @@ msgstr "Сканувати ігри"
 msgid "Scanning: %s"
 msgstr "Сканування: %s"
 
-#: src/xenia/app/emulator_window.cc:1814
+#: src/xenia/app/emulator_window.cc:1853
 msgid "Screenshot Created!"
 msgstr "Знімок екрана створено!"
 
-#: src/xenia/app/emulator_window.cc:1809
+#: src/xenia/app/emulator_window.cc:1848
 msgid "Screenshot saved: {}"
 msgstr "Знімок екрана збережено: {}"
 
@@ -2831,12 +2874,12 @@ msgstr "Секретний трофей"
 msgid "Select %s"
 msgstr "Вибрати %s"
 
-#: src/xenia/app/emulator_window.cc:1875
+#: src/xenia/app/emulator_window.cc:1914
 #: src/xenia/ui/game_list_panel_wx.cc:645
 msgid "Select Content Package"
 msgstr "Вибрати пакет вмісту"
 
-#: src/xenia/app/emulator_window.cc:2252
+#: src/xenia/app/emulator_window.cc:2291
 msgid "Select Content Package(s)"
 msgstr "Виберіть пакет(и) вмісту"
 
@@ -2869,7 +2912,7 @@ msgstr "Виберіть пакети контенту"
 msgid "Select directory for %s"
 msgstr "Вибрати теку для %s"
 
-#: src/xenia/app/emulator_window.cc:1909
+#: src/xenia/app/emulator_window.cc:1948
 msgid "Select directory to scan for games"
 msgstr "Виберіть теку для пошуку ігор"
 
@@ -2897,9 +2940,9 @@ msgstr "Нахил сенсора: %+.0f град. (рухається)"
 msgid "Set"
 msgstr "Задати"
 
-#: src/xenia/app/emulator_window.cc:1187
-#: src/xenia/app/emulator_window.cc:1188
-#: src/xenia/app/emulator_window.cc:2170
+#: src/xenia/app/emulator_window.cc:1226
+#: src/xenia/app/emulator_window.cc:1227
+#: src/xenia/app/emulator_window.cc:2209
 msgid "Settings"
 msgstr "Налаштування"
 
@@ -2920,11 +2963,11 @@ msgstr "Коротке"
 msgid "Shorts"
 msgstr "Шорти"
 
-#: src/xenia/app/emulator_window.cc:1082
+#: src/xenia/app/emulator_window.cc:1121
 msgid "Show &Toolbar"
 msgstr "&Показати панель інструментів"
 
-#: src/xenia/app/emulator_window.cc:1031
+#: src/xenia/app/emulator_window.cc:1070
 msgid "Show content directory..."
 msgstr "Показати каталог вмісту…"
 
@@ -2998,9 +3041,9 @@ msgstr "Сонний"
 msgid "Slim"
 msgstr "Струнка"
 
-#: src/xenia/app/emulator_window.cc:2455
-#: src/xenia/app/emulator_window.cc:2670
-#: src/xenia/app/emulator_window.cc:2783
+#: src/xenia/app/emulator_window.cc:2494
+#: src/xenia/app/emulator_window.cc:2709
+#: src/xenia/app/emulator_window.cc:2822
 msgid "Slot %d"
 msgstr "Слот %d"
 
@@ -3038,7 +3081,7 @@ msgstr "Усмішка"
 msgid "Soft"
 msgstr "М'які"
 
-#: src/xenia/app/emulator_window.cc:2961
+#: src/xenia/app/emulator_window.cc:3000
 msgid ""
 "Some of your existing data couldn't be migrated to the new profile. Items that failed: %u\n"
 "\n"
@@ -3090,11 +3133,11 @@ msgstr "Стан"
 msgid "Status: %s"
 msgstr "Стан: %s"
 
-#: src/xenia/app/emulator_window.cc:2161
+#: src/xenia/app/emulator_window.cc:2200
 msgid "Stop the running title and return to the list"
 msgstr "Зупинити гру й повернутися до списку"
 
-#: src/xenia/app/emulator_window.cc:2005
+#: src/xenia/app/emulator_window.cc:2044
 msgid "Stop title"
 msgstr "Зупинити гру"
 
@@ -3120,7 +3163,7 @@ msgstr "Рівень підписки:"
 msgid "Successfully installed %d package(s)."
 msgstr "Успішно встановлено пакетів: %d."
 
-#: src/xenia/app/emulator_window.cc:1887
+#: src/xenia/app/emulator_window.cc:1926
 msgid "Supported Files"
 msgstr "Підтримувані файли"
 
@@ -3162,7 +3205,7 @@ msgstr "Футболка"
 msgid "Taiwan"
 msgstr "Тайвань"
 
-#: src/xenia/app/emulator_window.cc:1697
+#: src/xenia/app/emulator_window.cc:1736
 msgid "Take Screenshot"
 msgstr "Зробити знімок екрана"
 
@@ -3207,6 +3250,7 @@ msgstr "На аватарі були нагороди, яких цей проф�
 
 #: src/xenia/ui/redist_installer_wx.cc:578
 #: src/xenia/ui/redist_installer_wx.cc:825
+#: src/xenia/ui/system_update_installer_wx.cc:246
 msgid "The downloaded file failed integrity verification and was discarded."
 msgstr "Завантажений файл не пройшов перевірку цілісності та був відхилений."
 
@@ -3224,6 +3268,16 @@ msgid ""
 msgstr ""
 "Встановлене середовище виконання Microsoft Visual C++ %u.%u.%u старше за версію %u.%u, потрібну цій збірці Kixenia. Завантажити останню версію з сайту Microsoft (~25 МБ) і встановити?"
 
+#: src/xenia/ui/system_update_installer_wx.cc:609
+msgid ""
+"The selected file isn't the Xbox 360 system update: it doesn't contain %s."
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:632
+msgid ""
+"The selected folder isn't an extracted Xbox 360 system update: it doesn't contain %s."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:418
 msgid ""
 "The sensor doesn't tilt: model 1473 Kinects drive their motor through Microsoft's audio firmware; set kinect_audio_firmware_path to use it. Tilt the sensor by hand to match meanwhile."
@@ -3238,7 +3292,7 @@ msgstr "Завантаження файлів з Xbox Marketplace поки не 
 msgid "There are no titles, so far."
 msgstr "Ігор поки немає."
 
-#: src/xenia/app/emulator_window.cc:2919
+#: src/xenia/app/emulator_window.cc:2958
 msgid ""
 "There is no profile available. You will not be able to save without one.\n"
 "\n"
@@ -3256,7 +3310,7 @@ msgstr ""
 "Сталася помилка під час читання даних з ігрового диска.\n"
 "Ймовірно, це спричинено некоректними або нереалізованими викликами файлового вводу-виводу."
 
-#: src/xenia/app/emulator_window.cc:669
+#: src/xenia/app/emulator_window.cc:670
 msgid ""
 "These games were found in more than one version, and each version now has its own entry in the list. Saves and updates belong to a single version, so they are kept apart.\n"
 "\n"
@@ -3287,6 +3341,17 @@ msgstr "Ця нагорода призначена для іншого типу 
 #: src/xenia/kernel/xam/ui/disc_swap_ui.cc:119
 msgid "This game has %zu discs. Select which disc to load:"
 msgstr "У цій грі дисків: %zu. Виберіть диск для завантаження:"
+
+#: src/xenia/ui/system_update_installer_wx.cc:569
+msgid ""
+"This game needs %s, a file from the Xbox 360 system update, which isn't installed. Without it the game may crash.\n"
+"\n"
+"Kixenia can download the system update 2.0.17559 (~116 MB) from the Internet Archive. It's an unofficial mirror, since Microsoft no longer hosts the update; the download is checked against its known SHA-256 before use.\n"
+"\n"
+"You can also choose SystemUpdate_17559_USB.zip or an extracted $SystemUpdate folder already on this PC.\n"
+"\n"
+"If you choose Not now, Kixenia won't ask again (system_update_path can still be set in the settings)."
+msgstr ""
 
 #: src/xenia/ui/console_avatar_editor_wx.cc:824
 msgid "This outfit is already saved."
@@ -3319,7 +3384,7 @@ msgstr "Назва"
 msgid "Title ID %08X"
 msgstr "Title ID %08X"
 
-#: src/xenia/app/emulator_window.cc:2063
+#: src/xenia/app/emulator_window.cc:2102
 msgid "Title Launch Failed!"
 msgstr "Не вдалося запустити гру!"
 
@@ -3327,7 +3392,7 @@ msgstr "Не вдалося запустити гру!"
 msgid "Title Updates (%zu)"
 msgstr "Оновлення гри (%zu)"
 
-#: src/xenia/app/emulator_window.cc:3686
+#: src/xenia/app/emulator_window.cc:3725
 #: src/xenia/ui/game_list_panel_wx.cc:638
 msgid "Title not found"
 msgstr "Гру не знайдено"
@@ -3419,12 +3484,12 @@ msgstr "Повернути"
 msgid "Turn back"
 msgstr "Розвернути"
 
-#: src/xenia/app/emulator_window.cc:2739
+#: src/xenia/app/emulator_window.cc:2778
 #: src/xenia/ui/game_scan_progress_dialog_wx.cc:89
 msgid "Type: %s"
 msgstr "Тип: %s"
 
-#: src/xenia/app/emulator_window.cc:506
+#: src/xenia/app/emulator_window.cc:507
 msgid "UI font: %s (SIL Open Font License 1.1)"
 msgstr "Шрифт інтерфейсу: %s (SIL Open Font License 1.1)"
 
@@ -3502,7 +3567,7 @@ msgstr "Розблоковано: офлайн ({:%Y-%m-%d %H:%M})"
 msgid "Unlocked: Online {:%Y-%m-%d %H:%M}"
 msgstr "Розблоковано: онлайн {:%Y-%m-%d %H:%M}"
 
-#: src/xenia/app/emulator_window.cc:3063
+#: src/xenia/app/emulator_window.cc:3102
 msgid "Unmute"
 msgstr "Увімкнути звук"
 
@@ -3515,7 +3580,7 @@ msgstr "Неіграбельна"
 msgid "Unsaved Changes"
 msgstr "Незбережені зміни"
 
-#: src/xenia/app/emulator_window.cc:3754
+#: src/xenia/app/emulator_window.cc:3793
 msgid ""
 "Unsupported format!\n"
 "Kixenia does not support running software in an archived format."
@@ -3575,19 +3640,19 @@ msgstr "Версія"
 msgid "Version: %s"
 msgstr "Версія: %s"
 
-#: src/xenia/app/emulator_window.cc:3096
+#: src/xenia/app/emulator_window.cc:3135
 msgid "Vibration is now Off"
 msgstr "Вібрацію вимкнено"
 
-#: src/xenia/app/emulator_window.cc:3095
+#: src/xenia/app/emulator_window.cc:3134
 msgid "Vibration is now On"
 msgstr "Вібрацію увімкнено"
 
-#: src/xenia/app/emulator_window.cc:1692
+#: src/xenia/app/emulator_window.cc:1731
 msgid "Vibration: Off"
 msgstr "Вібрація: вимк."
 
-#: src/xenia/app/emulator_window.cc:1691
+#: src/xenia/app/emulator_window.cc:1730
 msgid "Vibration: On"
 msgstr "Вібрація: увімк."
 
@@ -3596,7 +3661,7 @@ msgstr "Вібрація: увімк."
 msgid "Viet Nam"
 msgstr "В’єтнам"
 
-#: src/xenia/app/emulator_window.cc:1230
+#: src/xenia/app/emulator_window.cc:1269
 #: src/xenia/ui/imgui_audio_dialog.cc:82
 msgid "Volume"
 msgstr "Гучність"
@@ -3630,7 +3695,7 @@ msgstr "Вага"
 msgid "Weight (kg)"
 msgstr "Вага (кг)"
 
-#: src/xenia/app/emulator_window.cc:437
+#: src/xenia/app/emulator_window.cc:438
 msgid "Wheel"
 msgstr "Кермо"
 
@@ -3638,7 +3703,7 @@ msgstr "Кермо"
 msgid "White"
 msgstr "Білий"
 
-#: src/xenia/app/emulator_window.cc:2974
+#: src/xenia/app/emulator_window.cc:3013
 msgid ""
 "Would you like to add games now?\n"
 "\n"
@@ -3656,11 +3721,17 @@ msgstr "На зап'ясті"
 msgid "Xbox 360 Launch Team"
 msgstr "Команда запуску Xbox 360"
 
-#: src/xenia/app/emulator_window.cc:3151
+#: src/xenia/ui/system_update_installer_wx.cc:213
+#: src/xenia/ui/system_update_installer_wx.cc:255
+#: src/xenia/ui/system_update_installer_wx.cc:564
+msgid "Xbox 360 System Update"
+msgstr ""
+
+#: src/xenia/app/emulator_window.cc:3190
 msgid "Xbox 360 emulator based on Xenia Edge."
 msgstr "Емулятор Xbox 360 на основі Xenia Edge."
 
-#: src/xenia/app/emulator_window.cc:1890
+#: src/xenia/app/emulator_window.cc:1929
 msgid "Xbox Executable (*.xex)"
 msgstr "Виконуваний файл Xbox (*.xex)"
 
@@ -3676,11 +3747,11 @@ msgid ""
 msgstr ""
 "Xbox Marketplace запитав доступ до сторінки даних кредитної картки 0x{:016X}."
 
-#: src/xenia/app/emulator_window.cc:2078
+#: src/xenia/app/emulator_window.cc:2117
 msgid "XeFu not found"
 msgstr "XeFu не знайдено"
 
-#: src/xenia/app/emulator_window.cc:502
+#: src/xenia/app/emulator_window.cc:503
 msgid "Xenia is distributed under the %s"
 msgstr "Xenia розповсюджується за %s"
 
@@ -3730,13 +3801,17 @@ msgid "You have unsaved changes. Save them before opening advanced settings?"
 msgstr ""
 "Є незбережені зміни. Зберегти їх перед відкриттям розширених налаштувань?"
 
-#: src/xenia/app/emulator_window.cc:2965
+#: src/xenia/app/emulator_window.cc:3004
 msgid "Your existing data was migrated to the new profile."
 msgstr "Ваші наявні дані перенесено до нового профілю."
 
 #: src/xenia/ui/console_avatar_editor_wx.cc:920
 msgid "Your own colour"
 msgstr "Власний колір"
+
+#: src/xenia/ui/system_update_installer_wx.cc:597
+msgid "ZIP archives (*.zip)|*.zip;*.ZIP"
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:151
 #: src/xenia/ui/profile_editor_dialog_wx.cc:174

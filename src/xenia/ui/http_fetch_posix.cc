@@ -11,7 +11,9 @@
 
 #include <dlfcn.h>
 
+#include <cstdio>
 #include <mutex>
+#include <system_error>
 
 namespace xe {
 namespace ui {
@@ -25,6 +27,8 @@ using CURL = void;
 constexpr int kOptWriteData = 10001;
 constexpr int kOptUrl = 10002;
 constexpr int kOptTimeout = 13;
+constexpr int kOptLowSpeedLimit = 19;
+constexpr int kOptLowSpeedTime = 20;
 constexpr int kOptUserAgent = 10018;
 constexpr int kOptWriteFunction = 20011;
 constexpr int kOptNoProgress = 43;
@@ -116,6 +120,34 @@ int OnProgress(void* user, int64_t, int64_t, int64_t, int64_t) {
   return t->cancel && t->cancel->load() ? 1 : 0;
 }
 
+struct FileTransfer {
+  std::FILE* file;
+  const HttpProgress* progress;
+  const std::atomic<bool>* cancel;
+  bool write_failed = false;
+};
+
+size_t OnFileWrite(char* data, size_t size, size_t count, void* user) {
+  auto* t = static_cast<FileTransfer*>(user);
+  const size_t n = size * count;
+  if (std::fwrite(data, 1, n, t->file) != n) {
+    t->write_failed = true;
+    return 0;  // aborts the transfer
+  }
+  return n;
+}
+
+int OnFileProgress(void* user, int64_t total, int64_t now, int64_t, int64_t) {
+  auto* t = static_cast<FileTransfer*>(user);
+  if (t->cancel && t->cancel->load()) {
+    return 1;
+  }
+  if (t->progress && *t->progress) {
+    (*t->progress)(uint64_t(now), uint64_t(total));
+  }
+  return 0;
+}
+
 }  // namespace
 
 bool HttpGet(const std::string& url, HttpResponse& response, size_t max_bytes,
@@ -161,6 +193,68 @@ bool HttpGet(const std::string& url, HttpResponse& response, size_t max_bytes,
   }
   curl.easy_cleanup(handle);
   return response.error.empty();
+}
+
+bool HttpDownloadToFile(const std::string& url,
+                        const std::filesystem::path& path, std::string& error,
+                        const HttpProgress& progress,
+                        const std::atomic<bool>* cancel) {
+  error.clear();
+  const Curl& curl = LoadCurl();
+  if (!curl.ok) {
+    error = "libcurl is not available";
+    return false;
+  }
+  std::FILE* file = std::fopen(path.c_str(), "wb");
+  if (!file) {
+    error = "can't create the file";
+    return false;
+  }
+  CURL* handle = curl.easy_init();
+  if (!handle) {
+    std::fclose(file);
+    std::error_code ec;
+    std::filesystem::remove(path, ec);
+    error = "curl_easy_init failed";
+    return false;
+  }
+  FileTransfer transfer{file, &progress, cancel};
+  curl.easy_setopt(handle, kOptUrl, url.c_str());
+  curl.easy_setopt(handle, kOptUserAgent, "Kixenia");
+  curl.easy_setopt(handle, kOptFollowLocation, 1L);
+  curl.easy_setopt(handle, kOptMaxRedirs, 10L);
+  curl.easy_setopt(handle, kOptProtocolsStr, "http,https");
+  curl.easy_setopt(handle, kOptConnectTimeout, 15L);
+  // No overall limit for a big file; below 1 KB/s for 30 s is a stall.
+  curl.easy_setopt(handle, kOptLowSpeedLimit, 1024L);
+  curl.easy_setopt(handle, kOptLowSpeedTime, 30L);
+  curl.easy_setopt(handle, kOptNoSignal, 1L);
+  curl.easy_setopt(handle, kOptWriteFunction, &OnFileWrite);
+  curl.easy_setopt(handle, kOptWriteData, &transfer);
+  curl.easy_setopt(handle, kOptNoProgress, 0L);
+  curl.easy_setopt(handle, kOptXferInfoFunction, &OnFileProgress);
+  curl.easy_setopt(handle, kOptXferInfoData, &transfer);
+
+  const int code = curl.easy_perform(handle);
+  long status = 0;
+  curl.easy_getinfo(handle, kInfoResponseCode, &status);
+  if (code != 0) {
+    error = transfer.write_failed ? "can't write the file"
+            : cancel && cancel->load() ? "cancelled"
+                                       : curl.easy_strerror(code);
+  } else if (status < 200 || status >= 300) {
+    error = "HTTP " + std::to_string(status);
+  }
+  curl.easy_cleanup(handle);
+  if (std::fclose(file) != 0 && error.empty()) {
+    error = "can't write the file";
+  }
+  if (!error.empty()) {
+    std::error_code ec;
+    std::filesystem::remove(path, ec);
+    return false;
+  }
+  return true;
 }
 
 }  // namespace ui

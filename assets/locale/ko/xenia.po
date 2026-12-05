@@ -27,7 +27,7 @@ msgstr " - %s (%08X)"
 msgid "%d degrees"
 msgstr "%d도"
 
-#: src/xenia/app/emulator_window.cc:2443
+#: src/xenia/app/emulator_window.cc:2482
 msgid "%s (Slot %d)"
 msgstr "%s (슬롯 %d)"
 
@@ -63,59 +63,59 @@ msgstr "%zu / %zu 획득"
 msgid "%zu of %zu unlocked"
 msgstr "%zu / %zu 달성"
 
-#: src/xenia/app/emulator_window.cc:1127
+#: src/xenia/app/emulator_window.cc:1166
 msgid "&About..."
 msgstr "정보(&A)…"
 
-#: src/xenia/app/emulator_window.cc:1020
+#: src/xenia/app/emulator_window.cc:1059
 msgid "&Add Games..."
 msgstr "게임 추가(&A)…"
 
-#: src/xenia/app/emulator_window.cc:1090
+#: src/xenia/app/emulator_window.cc:1129
 msgid "&Audio"
 msgstr "오디오(&A)"
 
-#: src/xenia/app/emulator_window.cc:1050
+#: src/xenia/app/emulator_window.cc:1089
 msgid "&Configuration"
 msgstr "설정(&C)"
 
-#: src/xenia/app/emulator_window.cc:1012
+#: src/xenia/app/emulator_window.cc:1051
 msgid "&File"
 msgstr "파일(&F)"
 
-#: src/xenia/app/emulator_window.cc:1116
+#: src/xenia/app/emulator_window.cc:1155
 msgid "&Help"
 msgstr "도움말(&H)"
 
-#: src/xenia/app/emulator_window.cc:1109
+#: src/xenia/app/emulator_window.cc:1148
 msgid "&Install Content..."
 msgstr "콘텐츠 설치(&I)…"
 
-#: src/xenia/app/emulator_window.cc:1052
+#: src/xenia/app/emulator_window.cc:1091
 msgid "&Main"
 msgstr "기본(&M)"
 
-#: src/xenia/app/emulator_window.cc:1015
+#: src/xenia/app/emulator_window.cc:1054
 msgid "&Open..."
 msgstr "열기(&O)…"
 
-#: src/xenia/app/emulator_window.cc:1042
+#: src/xenia/app/emulator_window.cc:1081
 msgid "&Profile"
 msgstr "프로필(&P)"
 
-#: src/xenia/app/emulator_window.cc:1025
+#: src/xenia/app/emulator_window.cc:1064
 msgid "&Stop Game"
 msgstr "게임 중지(&S)"
 
-#: src/xenia/app/emulator_window.cc:1106
+#: src/xenia/app/emulator_window.cc:1145
 msgid "&Tools"
 msgstr "도구(&T)"
 
-#: src/xenia/app/emulator_window.cc:1079
+#: src/xenia/app/emulator_window.cc:1118
 msgid "&View"
 msgstr "보기(&V)"
 
-#: src/xenia/app/emulator_window.cc:1093
+#: src/xenia/app/emulator_window.cc:1132
 msgid "&Volume"
 msgstr "음량(&V)"
 
@@ -189,7 +189,7 @@ msgstr "달성할 도전 과제"
 msgid "Action Games Settings"
 msgstr "액션 게임 설정"
 
-#: src/xenia/app/emulator_window.cc:2976
+#: src/xenia/app/emulator_window.cc:3015
 msgid "Add Games"
 msgstr "게임 추가"
 
@@ -198,7 +198,7 @@ msgstr "게임 추가"
 msgid "Add Override"
 msgstr "재정의 추가"
 
-#: src/xenia/app/emulator_window.cc:2977
+#: src/xenia/app/emulator_window.cc:3016
 msgid "Add games"
 msgstr "게임 추가"
 
@@ -226,8 +226,8 @@ msgstr "알제리"
 msgid "All"
 msgstr "모두"
 
-#: src/xenia/app/emulator_window.cc:1892
-#: src/xenia/app/emulator_window.cc:2260
+#: src/xenia/app/emulator_window.cc:1931
+#: src/xenia/app/emulator_window.cc:2299
 #: src/xenia/ui/file_picker_wx.cc:59
 msgid "All Files"
 msgstr "모든 파일"
@@ -240,7 +240,7 @@ msgstr "모든 파일 (*.*)|*.*"
 msgid "All cvars are already overridden."
 msgstr "모든 cvar이(가) 이미 재정의되었습니다."
 
-#: src/xenia/app/emulator_window.cc:447
+#: src/xenia/app/emulator_window.cc:448
 msgid "Alternate Guitar"
 msgstr "대체 기타"
 
@@ -253,11 +253,11 @@ msgstr "다른 색상..."
 msgid "Anti-Aliasing"
 msgstr "안티앨리어싱"
 
-#: src/xenia/app/emulator_window.cc:453
+#: src/xenia/app/emulator_window.cc:454
 msgid "Arcade Pad"
 msgstr "아케이드 패드"
 
-#: src/xenia/app/emulator_window.cc:439
+#: src/xenia/app/emulator_window.cc:440
 msgid "Arcade Stick"
 msgstr "아케이드 스틱"
 
@@ -283,7 +283,7 @@ msgstr "아르메니아"
 msgid "Assigned to slot: {}"
 msgstr "할당된 슬롯: {}"
 
-#: src/xenia/app/emulator_window.cc:1718
+#: src/xenia/app/emulator_window.cc:1757
 #: src/xenia/ui/imgui_audio_dialog.cc:60
 msgid "Audio"
 msgstr "오디오"
@@ -298,7 +298,7 @@ msgstr "호주"
 msgid "Austria"
 msgstr "오스트리아"
 
-#: src/xenia/app/emulator_window.cc:2747
+#: src/xenia/app/emulator_window.cc:2786
 msgid "Auto (%s)"
 msgstr "자동 (%s)"
 
@@ -357,7 +357,7 @@ msgstr "보상"
 msgid "Azerbaijan"
 msgstr "아제르바이잔"
 
-#: src/xenia/app/emulator_window.cc:503
+#: src/xenia/app/emulator_window.cc:504
 msgid "BSD 3-Clause License"
 msgstr "BSD 3-Clause 라이선스"
 
@@ -374,7 +374,7 @@ msgstr "바레인"
 msgid "Bald"
 msgstr "대머리"
 
-#: src/xenia/app/emulator_window.cc:449
+#: src/xenia/app/emulator_window.cc:450
 msgid "Bass Guitar"
 msgstr "베이스 기타"
 
@@ -456,7 +456,7 @@ msgstr "하의"
 msgid "Brake Control"
 msgstr "브레이크 조작"
 
-#: src/xenia/app/emulator_window.cc:498
+#: src/xenia/app/emulator_window.cc:499
 msgid ""
 "Branch: %s\n"
 "Commit: %s\n"
@@ -520,7 +520,7 @@ msgstr "버튼"
 msgid "Button nose"
 msgstr "작은 코"
 
-#: src/xenia/app/emulator_window.cc:1101
+#: src/xenia/app/emulator_window.cc:1140
 msgid "C&ontrollers"
 msgstr "컨트롤러(&O)"
 
@@ -592,6 +592,10 @@ msgstr "아이콘 변경…"
 msgid "Changing gamertag currently not implemented."
 msgstr "게이머태그 변경은 현재 구현되지 않았습니다."
 
+#: src/xenia/ui/system_update_installer_wx.cc:197
+msgid "Checking the download..."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:60
 #: src/xenia/ui/profile_editor_dialog_wx.cc:83
 msgid "Chile"
@@ -610,11 +614,27 @@ msgstr "중국"
 msgid "Choose"
 msgstr "선택"
 
+#: src/xenia/ui/system_update_installer_wx.cc:582
+msgid "Choose ZIP file..."
+msgstr ""
+
 #: src/xenia/ui/console_avatar_editor_wx.cc:494
 #: src/xenia/ui/console_avatar_editor_wx.cc:1473
 #: src/xenia/ui/console_avatar_editor_wx.cc:1478
 msgid "Choose a new avatar"
 msgstr "새 아바타 선택"
+
+#: src/xenia/ui/system_update_installer_wx.cc:584
+msgid "Choose folder..."
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:621
+msgid "Choose the extracted $SystemUpdate folder"
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:595
+msgid "Choose the system update ZIP file"
+msgstr ""
 
 #: src/xenia/ui/profile_editor_dialog_wx.cc:388
 msgid "Clear Icon"
@@ -694,7 +714,7 @@ msgstr "콘텐츠 유형: %s"
 msgid "Control Sensitivity"
 msgstr "조작 감도"
 
-#: src/xenia/app/emulator_window.cc:3101
+#: src/xenia/app/emulator_window.cc:3140
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:557
 msgid "Controller Vibration"
 msgstr "컨트롤러 진동"
@@ -702,6 +722,10 @@ msgstr "컨트롤러 진동"
 #: src/xenia/kernel/xam/xam_ui.cc:1609
 msgid "Controller required"
 msgstr "컨트롤러 필요"
+
+#: src/xenia/ui/system_update_installer_wx.cc:201
+msgid "Copying the system update..."
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:63
 #: src/xenia/ui/profile_editor_dialog_wx.cc:86
@@ -725,6 +749,10 @@ msgstr "아바타를 저장하지 못했습니다."
 msgid "Could not save the outfit."
 msgstr ""
 
+#: src/xenia/ui/system_update_installer_wx.cc:251
+msgid "Couldn't install the system update. Check xenia.log for details."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:501
 #: src/xenia/ui/profile_editor_dialog_wx.cc:449
 #: src/xenia/ui/quick_settings_dialog_wx.cc:390
@@ -743,19 +771,19 @@ msgstr "만들기"
 msgid "Create Profile"
 msgstr "프로필 만들기"
 
-#: src/xenia/app/emulator_window.cc:2521
+#: src/xenia/app/emulator_window.cc:2560
 msgid "Create new..."
 msgstr "새로 만들기…"
 
-#: src/xenia/app/emulator_window.cc:2525
-#: src/xenia/app/emulator_window.cc:2537
-#: src/xenia/app/emulator_window.cc:2924
-#: src/xenia/app/emulator_window.cc:2931
-#: src/xenia/app/emulator_window.cc:2943
+#: src/xenia/app/emulator_window.cc:2564
+#: src/xenia/app/emulator_window.cc:2576
+#: src/xenia/app/emulator_window.cc:2963
+#: src/xenia/app/emulator_window.cc:2970
+#: src/xenia/app/emulator_window.cc:2982
 msgid "Create profile"
 msgstr "프로필 만들기"
 
-#: src/xenia/app/emulator_window.cc:2923
+#: src/xenia/app/emulator_window.cc:2962
 msgid "Create profile && migrate data"
 msgstr "프로필 생성 및 데이터 마이그레이션"
 
@@ -793,7 +821,7 @@ msgid ""
 msgstr ""
 "D3D12SDKLayers.dll을 찾을 수 없습니다. Direct3D 12 디버그 레이어에 필요합니다. 지금 다운로드하고 다시 시작할까요 (~35 MB)?"
 
-#: src/xenia/app/emulator_window.cc:443
+#: src/xenia/app/emulator_window.cc:444
 msgid "Dance Pad"
 msgstr "댄스 패드"
 
@@ -805,11 +833,11 @@ msgstr "대시보드"
 msgid "Dashboard background"
 msgstr "대시보드 배경"
 
-#: src/xenia/app/emulator_window.cc:2959
+#: src/xenia/app/emulator_window.cc:2998
 msgid "Data migration"
 msgstr "데이터 마이그레이션"
 
-#: src/xenia/app/emulator_window.cc:1710
+#: src/xenia/app/emulator_window.cc:1749
 msgid "Debug Settings"
 msgstr "디버그 설정"
 
@@ -861,11 +889,11 @@ msgstr "사용 안 함"
 msgid "Disc %zu"
 msgstr "디스크 %zu"
 
-#: src/xenia/app/emulator_window.cc:1889
+#: src/xenia/app/emulator_window.cc:1928
 msgid "Disc Archive (*.zar)"
 msgstr "디스크 아카이브 (*.zar)"
 
-#: src/xenia/app/emulator_window.cc:1888
+#: src/xenia/app/emulator_window.cc:1927
 msgid "Disc Image (*.iso)"
 msgstr "디스크 이미지 (*.iso)"
 
@@ -873,7 +901,7 @@ msgstr "디스크 이미지 (*.iso)"
 msgid "Disc Read Error"
 msgstr "디스크 읽기 오류"
 
-#: src/xenia/app/emulator_window.cc:834
+#: src/xenia/app/emulator_window.cc:835
 #: src/xenia/kernel/xam/ui/disc_swap_ui.cc:131
 msgid "Disc {}"
 msgstr "디스크 {}"
@@ -887,7 +915,7 @@ msgstr "변경 사항 취소"
 msgid "Discard all unsaved changes?"
 msgstr "저장되지 않은 모든 변경 사항을 취소하시겠습니까?"
 
-#: src/xenia/app/emulator_window.cc:2717
+#: src/xenia/app/emulator_window.cc:2756
 msgid "Disconnect"
 msgstr "연결 해제"
 
@@ -929,6 +957,10 @@ msgstr "두 번 클릭하여 편집"
 msgid "Down"
 msgstr "아래"
 
+#: src/xenia/ui/system_update_installer_wx.cc:582
+msgid "Download"
+msgstr ""
+
 #: src/xenia/ui/game_list_panel_wx.cc:834
 msgid "Download another cover"
 msgstr "다른 표지 다운로드"
@@ -939,18 +971,24 @@ msgstr "표지 다운로드"
 
 #: src/xenia/ui/redist_installer_wx.cc:572
 #: src/xenia/ui/redist_installer_wx.cc:804
+#: src/xenia/ui/system_update_installer_wx.cc:240
 msgid "Download failed. Check your internet connection and try again."
 msgstr "다운로드에 실패했습니다. 인터넷 연결을 확인하고 다시 시도하세요."
+
+#: src/xenia/ui/system_update_installer_wx.cc:192
+msgid ""
+"Downloading the system update from the Internet Archive... %.1f of %.1f MB"
+msgstr ""
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:46
 msgid "Drag to turn"
 msgstr "드래그하여 회전"
 
-#: src/xenia/app/emulator_window.cc:451
+#: src/xenia/app/emulator_window.cc:452
 msgid "Drum Kit"
 msgstr "드럼 세트"
 
-#: src/xenia/app/emulator_window.cc:1035
+#: src/xenia/app/emulator_window.cc:1074
 msgid "E&xit"
 msgstr "종료(&X)"
 
@@ -979,7 +1017,7 @@ msgstr "쉬움"
 msgid "Ecuador"
 msgstr "에콰도르"
 
-#: src/xenia/app/emulator_window.cc:2501
+#: src/xenia/app/emulator_window.cc:2540
 msgid "Edit..."
 msgstr "편집…"
 
@@ -1034,8 +1072,8 @@ msgstr "이 버전의 이름을 입력하세요:"
 msgid "Enter a name for your outfit."
 msgstr ""
 
-#: src/xenia/app/emulator_window.cc:2524
-#: src/xenia/app/emulator_window.cc:2930
+#: src/xenia/app/emulator_window.cc:2563
+#: src/xenia/app/emulator_window.cc:2969
 msgid "Enter gamertag for new profile:"
 msgstr "새 프로필의 게이머태그 입력:"
 
@@ -1056,9 +1094,13 @@ msgstr "에스토니아"
 msgid "Exit"
 msgstr "종료"
 
-#: src/xenia/app/emulator_window.cc:1682
+#: src/xenia/app/emulator_window.cc:1721
 msgid "Exit Fullscreen"
 msgstr "전체 화면 종료"
+
+#: src/xenia/ui/system_update_installer_wx.cc:199
+msgid "Extracting the system update..."
+msgstr ""
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:270
 msgid "Eye colour"
@@ -1085,7 +1127,7 @@ msgstr "눈"
 msgid "Eyes and eyebrows"
 msgstr "눈과 눈썹"
 
-#: src/xenia/app/emulator_window.cc:1119
+#: src/xenia/app/emulator_window.cc:1158
 msgid "FA&Q..."
 msgstr "FAQ(&Q)…"
 
@@ -1131,7 +1173,7 @@ msgstr "수염"
 msgid "Failed to install the downloaded files."
 msgstr "다운로드한 파일을 설치하지 못했습니다."
 
-#: src/xenia/app/emulator_window.cc:2064
+#: src/xenia/app/emulator_window.cc:2103
 msgid ""
 "Failed to launch title.\n"
 "\n"
@@ -1202,7 +1244,7 @@ msgstr "체형"
 msgid "File Corrupted"
 msgstr "파일 손상됨"
 
-#: src/xenia/app/emulator_window.cc:3690
+#: src/xenia/app/emulator_window.cc:3729
 msgid ""
 "File not found:\n"
 "%s"
@@ -1231,7 +1273,7 @@ msgstr "cvar 필터"
 msgid "Finland"
 msgstr "핀란드"
 
-#: src/xenia/app/emulator_window.cc:441
+#: src/xenia/app/emulator_window.cc:442
 msgid "Flight Stick"
 msgstr "비행 스틱"
 
@@ -1265,11 +1307,11 @@ msgstr "전체"
 msgid "Full Screen:"
 msgstr "전체 화면:"
 
-#: src/xenia/app/emulator_window.cc:1682
+#: src/xenia/app/emulator_window.cc:1721
 msgid "Fullscreen"
 msgstr "전체 화면"
 
-#: src/xenia/app/emulator_window.cc:1123
+#: src/xenia/app/emulator_window.cc:1162
 msgid "Game &compatibility..."
 msgstr "게임 호환성(&C)…"
 
@@ -1312,8 +1354,8 @@ msgstr "게임이 현재 Title ID의 모든 콘텐츠가 있는 마켓플레이�
 msgid "GameMode not in PATH; install to enable."
 msgstr "GameMode이(가) PATH에 없습니다. 활성화하려면 설치하세요."
 
-#: src/xenia/app/emulator_window.cc:435
-#: src/xenia/app/emulator_window.cc:455
+#: src/xenia/app/emulator_window.cc:436
+#: src/xenia/app/emulator_window.cc:456
 msgid "Gamepad"
 msgstr "게임패드"
 
@@ -1439,11 +1481,11 @@ msgstr "싱긋"
 msgid "Guatemala"
 msgstr "과테말라"
 
-#: src/xenia/app/emulator_window.cc:2170
+#: src/xenia/app/emulator_window.cc:2209
 msgid "Guide"
 msgstr "가이드"
 
-#: src/xenia/app/emulator_window.cc:445
+#: src/xenia/app/emulator_window.cc:446
 msgid "Guitar"
 msgstr "기타"
 
@@ -1529,11 +1571,11 @@ msgstr "게임 실행 중에는 아이콘을 변경할 수 없습니다."
 msgid "Icon change is disabled while a title is running."
 msgstr "게임 실행 중에는 아이콘을 변경할 수 없습니다."
 
-#: src/xenia/app/emulator_window.cc:508
+#: src/xenia/app/emulator_window.cc:509
 msgid "Icons by %s"
 msgstr "아이콘: %s"
 
-#: src/xenia/app/emulator_window.cc:508
+#: src/xenia/app/emulator_window.cc:509
 msgid "Icons8"
 msgstr "Icons8"
 
@@ -1545,7 +1587,7 @@ msgstr "가져오기"
 msgid "Import %zu New Items"
 msgstr "새 항목 %zu개 가져오기"
 
-#: src/xenia/app/emulator_window.cc:1943
+#: src/xenia/app/emulator_window.cc:1982
 msgid "Import failed"
 msgstr "가져오기 실패"
 
@@ -1607,7 +1649,7 @@ msgid ""
 "Installed the Microsoft Visual C++ runtime, but couldn't restart automatically. Please restart Kixenia."
 msgstr "Microsoft Visual C++ 런타임을 설치했지만 자동으로 다시 시작하지 못했습니다. Kixenia를 다시 시작하세요."
 
-#: src/xenia/app/emulator_window.cc:507
+#: src/xenia/app/emulator_window.cc:508
 msgid "Inter by Rasmus Andersson"
 msgstr "Inter (제작: Rasmus Andersson)"
 
@@ -1624,8 +1666,8 @@ msgstr "잘못된 파일"
 msgid "Invalid gamertag"
 msgstr "잘못된 게이머태그"
 
-#: src/xenia/app/emulator_window.cc:2537
-#: src/xenia/app/emulator_window.cc:2943
+#: src/xenia/app/emulator_window.cc:2576
+#: src/xenia/app/emulator_window.cc:2982
 msgid "Invalid gamertag."
 msgstr "잘못된 게이머태그입니다."
 
@@ -1709,7 +1751,7 @@ msgstr "케냐"
 msgid "Kinect"
 msgstr "Kinect"
 
-#: src/xenia/app/emulator_window.cc:1723
+#: src/xenia/app/emulator_window.cc:1762
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:319
 msgid "Kinect Tuner"
 msgstr "Kinect 튜너"
@@ -1718,16 +1760,16 @@ msgstr "Kinect 튜너"
 msgid "Kinect titles estimate the calories you burn from these."
 msgstr "Kinect 게임은 이 값으로 소모 칼로리를 추정합니다."
 
-#: src/xenia/app/emulator_window.cc:2324
+#: src/xenia/app/emulator_window.cc:2363
 msgid "Kixenia Debugger"
 msgstr "Kixenia 디버거"
 
-#: src/xenia/app/emulator_window.cc:1941
+#: src/xenia/app/emulator_window.cc:1980
 msgid ""
 "Kixenia is not fully initialized yet. Try again after the app finishes starting up."
 msgstr "Kixenia가 아직 완전히 초기화되지 않았습니다. 앱 시작이 끝난 후 다시 시도하세요."
 
-#: src/xenia/app/emulator_window.cc:2325
+#: src/xenia/app/emulator_window.cc:2364
 msgid ""
 "Kixenia must be launched with the --debug flag in order to enable debugging."
 msgstr "디버깅을 사용하려면 Kixenia를 --debug 플래그로 실행해야 합니다."
@@ -1810,7 +1852,7 @@ msgstr "레터박스:"
 msgid "Library"
 msgstr "라이브러리"
 
-#: src/xenia/app/emulator_window.cc:676
+#: src/xenia/app/emulator_window.cc:677
 msgid "Library updated"
 msgstr "라이브러리가 업데이트됨"
 
@@ -1860,7 +1902,7 @@ msgstr "게임 불러오는 중…"
 msgid "Loads"
 msgstr "실행 가능"
 
-#: src/xenia/app/emulator_window.cc:2451
+#: src/xenia/app/emulator_window.cc:2490
 #: src/xenia/ui/profile_dialogs.cc:191
 msgid "Login"
 msgstr "로그인"
@@ -1869,7 +1911,7 @@ msgstr "로그인"
 msgid "Login to slot:"
 msgstr "로그인할 슬롯:"
 
-#: src/xenia/app/emulator_window.cc:2479
+#: src/xenia/app/emulator_window.cc:2518
 #: src/xenia/ui/profile_dialogs.cc:223
 msgid "Logout"
 msgstr "로그아웃"
@@ -2006,8 +2048,8 @@ msgstr "입과 턱"
 msgid "Movement Control"
 msgstr "이동 조작"
 
-#: src/xenia/app/emulator_window.cc:1220
-#: src/xenia/app/emulator_window.cc:3064
+#: src/xenia/app/emulator_window.cc:1259
+#: src/xenia/app/emulator_window.cc:3103
 msgid "Mute"
 msgstr "음소거"
 
@@ -2086,7 +2128,7 @@ msgstr ""
 msgid "No Kinect microphones (they need the audio firmware too)."
 msgstr "Kinect 마이크가 없습니다 (오디오 펌웨어도 필요합니다)."
 
-#: src/xenia/app/emulator_window.cc:2921
+#: src/xenia/app/emulator_window.cc:2960
 msgid "No Profiles Found"
 msgstr "프로필을 찾을 수 없음"
 
@@ -2116,7 +2158,7 @@ msgstr ""
 msgid "No eye shadow"
 msgstr "아이섀도 없음"
 
-#: src/xenia/app/emulator_window.cc:3688
+#: src/xenia/app/emulator_window.cc:3727
 msgid "No file path is set for this title."
 msgstr "이 게임에 대한 파일 경로가 설정되지 않았습니다."
 
@@ -2200,13 +2242,14 @@ msgid ""
 "played"
 msgstr "미플레이"
 
-#: src/xenia/app/emulator_window.cc:1289
-#: src/xenia/app/emulator_window.cc:2894
+#: src/xenia/app/emulator_window.cc:1328
+#: src/xenia/app/emulator_window.cc:2933
 msgid "Not logged in"
 msgstr "로그인되지 않음"
 
-#: src/xenia/app/emulator_window.cc:2925
-#: src/xenia/app/emulator_window.cc:2977
+#: src/xenia/app/emulator_window.cc:2964
+#: src/xenia/app/emulator_window.cc:3016
+#: src/xenia/ui/system_update_installer_wx.cc:583
 msgid "Not now"
 msgstr "나중에"
 
@@ -2278,7 +2321,7 @@ msgstr "온라인 프로필 설정"
 msgid "Online XUID:"
 msgstr "온라인 XUID:"
 
-#: src/xenia/app/emulator_window.cc:1182
+#: src/xenia/app/emulator_window.cc:1221
 msgid "Open"
 msgstr "열기"
 
@@ -2290,8 +2333,8 @@ msgstr "DLC 폴더 열기"
 msgid "Open Title Update directory"
 msgstr "타이틀 업데이트 폴더 열기"
 
-#: src/xenia/app/emulator_window.cc:1183
-#: src/xenia/app/emulator_window.cc:2164
+#: src/xenia/app/emulator_window.cc:1222
+#: src/xenia/app/emulator_window.cc:2203
 msgid "Open a title"
 msgstr "게임 열기"
 
@@ -2315,7 +2358,7 @@ msgstr ""
 msgid "Orange"
 msgstr "주황색"
 
-#: src/xenia/app/emulator_window.cc:2072
+#: src/xenia/app/emulator_window.cc:2111
 msgid ""
 "Original Xbox games run through XeFu, the Xbox 360's backward compatibility emulator, and %s is missing from its folder:\n"
 "\n"
@@ -2405,7 +2448,7 @@ msgstr "패치"
 msgid "Path"
 msgstr "경로"
 
-#: src/xenia/app/emulator_window.cc:1706
+#: src/xenia/app/emulator_window.cc:1745
 #: src/xenia/ui/imgui_performance_dialog.cc:197
 msgid "Performance Settings"
 msgstr "성능 설정"
@@ -2477,7 +2520,7 @@ msgstr "포르투갈"
 msgid "Portuguese"
 msgstr "포르투갈어"
 
-#: src/xenia/app/emulator_window.cc:1702
+#: src/xenia/app/emulator_window.cc:1741
 msgid "Post-Processing"
 msgstr "후처리"
 
@@ -2490,8 +2533,8 @@ msgstr "후처리 설정"
 msgid "Pro"
 msgstr "Pro"
 
-#: src/xenia/app/emulator_window.cc:1292
-#: src/xenia/app/emulator_window.cc:1293
+#: src/xenia/app/emulator_window.cc:1331
+#: src/xenia/app/emulator_window.cc:1332
 msgid "Profile"
 msgstr "프로필"
 
@@ -2512,7 +2555,7 @@ msgstr "프로필이 로그인되지 않았습니다"
 msgid "Profile must be signed in to change the icon."
 msgstr "아이콘을 변경하려면 프로필에 로그인해야 합니다."
 
-#: src/xenia/app/emulator_window.cc:1715
+#: src/xenia/app/emulator_window.cc:1754
 #: src/xenia/ui/profile_dialogs.cc:120
 msgid "Profiles Menu"
 msgstr "프로필 메뉴"
@@ -2549,8 +2592,8 @@ msgstr "보라색"
 msgid "Qatar"
 msgstr "카타르"
 
-#: src/xenia/app/emulator_window.cc:1742
-#: src/xenia/app/emulator_window.cc:1744
+#: src/xenia/app/emulator_window.cc:1781
+#: src/xenia/app/emulator_window.cc:1783
 msgid "Quit Kixenia"
 msgstr "Kixenia 종료"
 
@@ -2558,12 +2601,12 @@ msgstr "Kixenia 종료"
 msgid "Racing Games Settings"
 msgstr "레이싱 게임 설정"
 
-#: src/xenia/app/emulator_window.cc:1745
+#: src/xenia/app/emulator_window.cc:1784
 msgid "Really quit Kixenia? Unsaved progress will be lost."
 msgstr "Kixenia를 종료할까요? 저장하지 않은 진행 상황은 사라집니다."
 
-#: src/xenia/app/emulator_window.cc:1733
-#: src/xenia/app/emulator_window.cc:2006
+#: src/xenia/app/emulator_window.cc:1772
+#: src/xenia/app/emulator_window.cc:2045
 msgid "Really stop title? Unsaved progress will be lost."
 msgstr "게임을 중지할까요? 저장하지 않은 진행 상황은 사라집니다."
 
@@ -2664,8 +2707,8 @@ msgstr "기본값으로 재설정"
 msgid "Resolution Scale:"
 msgstr "해상도 배율:"
 
-#: src/xenia/app/emulator_window.cc:1730
-#: src/xenia/app/emulator_window.cc:1732
+#: src/xenia/app/emulator_window.cc:1769
+#: src/xenia/app/emulator_window.cc:1771
 msgid "Return to Game List"
 msgstr "게임 목록으로 돌아가기"
 
@@ -2769,11 +2812,11 @@ msgstr "게임 검색"
 msgid "Scanning: %s"
 msgstr "검색 중: %s"
 
-#: src/xenia/app/emulator_window.cc:1814
+#: src/xenia/app/emulator_window.cc:1853
 msgid "Screenshot Created!"
 msgstr "스크린샷을 만들었습니다!"
 
-#: src/xenia/app/emulator_window.cc:1809
+#: src/xenia/app/emulator_window.cc:1848
 msgid "Screenshot saved: {}"
 msgstr "스크린샷 저장됨: {}"
 
@@ -2812,12 +2855,12 @@ msgstr "비밀 트로피"
 msgid "Select %s"
 msgstr "%s 선택"
 
-#: src/xenia/app/emulator_window.cc:1875
+#: src/xenia/app/emulator_window.cc:1914
 #: src/xenia/ui/game_list_panel_wx.cc:645
 msgid "Select Content Package"
 msgstr "콘텐츠 패키지 선택"
 
-#: src/xenia/app/emulator_window.cc:2252
+#: src/xenia/app/emulator_window.cc:2291
 msgid "Select Content Package(s)"
 msgstr "콘텐츠 패키지 선택"
 
@@ -2850,7 +2893,7 @@ msgstr "콘텐츠 패키지 선택"
 msgid "Select directory for %s"
 msgstr "%s 디렉터리 선택"
 
-#: src/xenia/app/emulator_window.cc:1909
+#: src/xenia/app/emulator_window.cc:1948
 msgid "Select directory to scan for games"
 msgstr "게임을 스캔할 폴더 선택"
 
@@ -2878,9 +2921,9 @@ msgstr "센서 각도: %+.0f도 (이동 중)"
 msgid "Set"
 msgstr "설정"
 
-#: src/xenia/app/emulator_window.cc:1187
-#: src/xenia/app/emulator_window.cc:1188
-#: src/xenia/app/emulator_window.cc:2170
+#: src/xenia/app/emulator_window.cc:1226
+#: src/xenia/app/emulator_window.cc:1227
+#: src/xenia/app/emulator_window.cc:2209
 msgid "Settings"
 msgstr "설정"
 
@@ -2901,11 +2944,11 @@ msgstr "짧은 머리"
 msgid "Shorts"
 msgstr "반바지"
 
-#: src/xenia/app/emulator_window.cc:1082
+#: src/xenia/app/emulator_window.cc:1121
 msgid "Show &Toolbar"
 msgstr "도구 모음 표시(&T)"
 
-#: src/xenia/app/emulator_window.cc:1031
+#: src/xenia/app/emulator_window.cc:1070
 msgid "Show content directory..."
 msgstr "콘텐츠 디렉터리 표시…"
 
@@ -2979,9 +3022,9 @@ msgstr "졸림"
 msgid "Slim"
 msgstr "날씬함"
 
-#: src/xenia/app/emulator_window.cc:2455
-#: src/xenia/app/emulator_window.cc:2670
-#: src/xenia/app/emulator_window.cc:2783
+#: src/xenia/app/emulator_window.cc:2494
+#: src/xenia/app/emulator_window.cc:2709
+#: src/xenia/app/emulator_window.cc:2822
 msgid "Slot %d"
 msgstr "슬롯 %d"
 
@@ -3019,7 +3062,7 @@ msgstr "미소"
 msgid "Soft"
 msgstr "부드러움"
 
-#: src/xenia/app/emulator_window.cc:2961
+#: src/xenia/app/emulator_window.cc:3000
 msgid ""
 "Some of your existing data couldn't be migrated to the new profile. Items that failed: %u\n"
 "\n"
@@ -3071,11 +3114,11 @@ msgstr "상태"
 msgid "Status: %s"
 msgstr "상태: %s"
 
-#: src/xenia/app/emulator_window.cc:2161
+#: src/xenia/app/emulator_window.cc:2200
 msgid "Stop the running title and return to the list"
 msgstr "실행 중인 게임을 중지하고 목록으로 돌아가기"
 
-#: src/xenia/app/emulator_window.cc:2005
+#: src/xenia/app/emulator_window.cc:2044
 msgid "Stop title"
 msgstr "게임 중지"
 
@@ -3101,7 +3144,7 @@ msgstr "구독 등급:"
 msgid "Successfully installed %d package(s)."
 msgstr "패키지 %d개를 성공적으로 설치했습니다."
 
-#: src/xenia/app/emulator_window.cc:1887
+#: src/xenia/app/emulator_window.cc:1926
 msgid "Supported Files"
 msgstr "지원되는 파일"
 
@@ -3143,7 +3186,7 @@ msgstr "티셔츠"
 msgid "Taiwan"
 msgstr "대만"
 
-#: src/xenia/app/emulator_window.cc:1697
+#: src/xenia/app/emulator_window.cc:1736
 msgid "Take Screenshot"
 msgstr "스크린샷 찍기"
 
@@ -3188,6 +3231,7 @@ msgstr "아바타가 이 프로필이 획득하지 않은 아바타 보상을 �
 
 #: src/xenia/ui/redist_installer_wx.cc:578
 #: src/xenia/ui/redist_installer_wx.cc:825
+#: src/xenia/ui/system_update_installer_wx.cc:246
 msgid "The downloaded file failed integrity verification and was discarded."
 msgstr "다운로드한 파일이 무결성 검사를 통과하지 못해 삭제되었습니다."
 
@@ -3205,6 +3249,16 @@ msgid ""
 msgstr ""
 "설치된 Microsoft Visual C++ 런타임 %u.%u.%u은(는) 이 Kixenia 빌드에 필요한 %u.%u보다 오래되었습니다. Microsoft에서 최신 버전(약 25MB)을 다운로드하여 설치할까요?"
 
+#: src/xenia/ui/system_update_installer_wx.cc:609
+msgid ""
+"The selected file isn't the Xbox 360 system update: it doesn't contain %s."
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:632
+msgid ""
+"The selected folder isn't an extracted Xbox 360 system update: it doesn't contain %s."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:418
 msgid ""
 "The sensor doesn't tilt: model 1473 Kinects drive their motor through Microsoft's audio firmware; set kinect_audio_firmware_path to use it. Tilt the sensor by hand to match meanwhile."
@@ -3219,7 +3273,7 @@ msgstr "현재 Xbox 마켓플레이스에서 파일을 다운로드할 계획은
 msgid "There are no titles, so far."
 msgstr "아직 게임이 없습니다."
 
-#: src/xenia/app/emulator_window.cc:2919
+#: src/xenia/app/emulator_window.cc:2958
 msgid ""
 "There is no profile available. You will not be able to save without one.\n"
 "\n"
@@ -3237,7 +3291,7 @@ msgstr ""
 "게임 디스크에서 콘텐츠를 읽는 중 문제가 발생했습니다.\n"
 "잘못되었거나 구현되지 않은 파일 IO 호출 때문일 가능성이 높습니다."
 
-#: src/xenia/app/emulator_window.cc:669
+#: src/xenia/app/emulator_window.cc:670
 msgid ""
 "These games were found in more than one version, and each version now has its own entry in the list. Saves and updates belong to a single version, so they are kept apart.\n"
 "\n"
@@ -3268,6 +3322,17 @@ msgstr "이 보상은 다른 체형용입니다."
 msgid "This game has %zu discs. Select which disc to load:"
 msgstr "이 게임에는 디스크가 %zu장 있습니다. 불러올 디스크를 선택하세요:"
 
+#: src/xenia/ui/system_update_installer_wx.cc:569
+msgid ""
+"This game needs %s, a file from the Xbox 360 system update, which isn't installed. Without it the game may crash.\n"
+"\n"
+"Kixenia can download the system update 2.0.17559 (~116 MB) from the Internet Archive. It's an unofficial mirror, since Microsoft no longer hosts the update; the download is checked against its known SHA-256 before use.\n"
+"\n"
+"You can also choose SystemUpdate_17559_USB.zip or an extracted $SystemUpdate folder already on this PC.\n"
+"\n"
+"If you choose Not now, Kixenia won't ask again (system_update_path can still be set in the settings)."
+msgstr ""
+
 #: src/xenia/ui/console_avatar_editor_wx.cc:824
 msgid "This outfit is already saved."
 msgstr ""
@@ -3297,7 +3362,7 @@ msgstr "제목"
 msgid "Title ID %08X"
 msgstr "Title ID %08X"
 
-#: src/xenia/app/emulator_window.cc:2063
+#: src/xenia/app/emulator_window.cc:2102
 msgid "Title Launch Failed!"
 msgstr "게임 실행 실패!"
 
@@ -3305,7 +3370,7 @@ msgstr "게임 실행 실패!"
 msgid "Title Updates (%zu)"
 msgstr "게임 업데이트 (%zu)"
 
-#: src/xenia/app/emulator_window.cc:3686
+#: src/xenia/app/emulator_window.cc:3725
 #: src/xenia/ui/game_list_panel_wx.cc:638
 msgid "Title not found"
 msgstr "게임을 찾을 수 없음"
@@ -3397,12 +3462,12 @@ msgstr "회전"
 msgid "Turn back"
 msgstr "뒤돌기"
 
-#: src/xenia/app/emulator_window.cc:2739
+#: src/xenia/app/emulator_window.cc:2778
 #: src/xenia/ui/game_scan_progress_dialog_wx.cc:89
 msgid "Type: %s"
 msgstr "유형: %s"
 
-#: src/xenia/app/emulator_window.cc:506
+#: src/xenia/app/emulator_window.cc:507
 msgid "UI font: %s (SIL Open Font License 1.1)"
 msgstr "UI 글꼴: %s (SIL Open Font License 1.1)"
 
@@ -3480,7 +3545,7 @@ msgstr "달성: 오프라인 ({:%Y-%m-%d %H:%M})"
 msgid "Unlocked: Online {:%Y-%m-%d %H:%M}"
 msgstr "달성: 온라인 {:%Y-%m-%d %H:%M}"
 
-#: src/xenia/app/emulator_window.cc:3063
+#: src/xenia/app/emulator_window.cc:3102
 msgid "Unmute"
 msgstr "음소거 해제"
 
@@ -3493,7 +3558,7 @@ msgstr "플레이 불가"
 msgid "Unsaved Changes"
 msgstr "저장되지 않은 변경 사항"
 
-#: src/xenia/app/emulator_window.cc:3754
+#: src/xenia/app/emulator_window.cc:3793
 msgid ""
 "Unsupported format!\n"
 "Kixenia does not support running software in an archived format."
@@ -3553,19 +3618,19 @@ msgstr "버전"
 msgid "Version: %s"
 msgstr "버전: %s"
 
-#: src/xenia/app/emulator_window.cc:3096
+#: src/xenia/app/emulator_window.cc:3135
 msgid "Vibration is now Off"
 msgstr "진동이 꺼졌습니다"
 
-#: src/xenia/app/emulator_window.cc:3095
+#: src/xenia/app/emulator_window.cc:3134
 msgid "Vibration is now On"
 msgstr "진동이 켜졌습니다"
 
-#: src/xenia/app/emulator_window.cc:1692
+#: src/xenia/app/emulator_window.cc:1731
 msgid "Vibration: Off"
 msgstr "진동: 끔"
 
-#: src/xenia/app/emulator_window.cc:1691
+#: src/xenia/app/emulator_window.cc:1730
 msgid "Vibration: On"
 msgstr "진동: 켬"
 
@@ -3574,7 +3639,7 @@ msgstr "진동: 켬"
 msgid "Viet Nam"
 msgstr "베트남"
 
-#: src/xenia/app/emulator_window.cc:1230
+#: src/xenia/app/emulator_window.cc:1269
 #: src/xenia/ui/imgui_audio_dialog.cc:82
 msgid "Volume"
 msgstr "음량"
@@ -3608,7 +3673,7 @@ msgstr "몸무게"
 msgid "Weight (kg)"
 msgstr "몸무게 (kg)"
 
-#: src/xenia/app/emulator_window.cc:437
+#: src/xenia/app/emulator_window.cc:438
 msgid "Wheel"
 msgstr "휠"
 
@@ -3616,7 +3681,7 @@ msgstr "휠"
 msgid "White"
 msgstr "흰색"
 
-#: src/xenia/app/emulator_window.cc:2974
+#: src/xenia/app/emulator_window.cc:3013
 msgid ""
 "Would you like to add games now?\n"
 "\n"
@@ -3634,11 +3699,17 @@ msgstr "손목 장신구"
 msgid "Xbox 360 Launch Team"
 msgstr "Xbox 360 출시 팀"
 
-#: src/xenia/app/emulator_window.cc:3151
+#: src/xenia/ui/system_update_installer_wx.cc:213
+#: src/xenia/ui/system_update_installer_wx.cc:255
+#: src/xenia/ui/system_update_installer_wx.cc:564
+msgid "Xbox 360 System Update"
+msgstr ""
+
+#: src/xenia/app/emulator_window.cc:3190
 msgid "Xbox 360 emulator based on Xenia Edge."
 msgstr "Xenia Edge 기반 Xbox 360 에뮬레이터."
 
-#: src/xenia/app/emulator_window.cc:1890
+#: src/xenia/app/emulator_window.cc:1929
 msgid "Xbox Executable (*.xex)"
 msgstr "Xbox 실행 파일 (*.xex)"
 
@@ -3652,11 +3723,11 @@ msgid ""
 "Xbox Marketplace requested access to credit card information page 0x{:016X}."
 msgstr "Xbox 마켓플레이스가 신용카드 정보 페이지 0x{:016X}에 대한 접근을 요청했습니다."
 
-#: src/xenia/app/emulator_window.cc:2078
+#: src/xenia/app/emulator_window.cc:2117
 msgid "XeFu not found"
 msgstr "XeFu를 찾을 수 없음"
 
-#: src/xenia/app/emulator_window.cc:502
+#: src/xenia/app/emulator_window.cc:503
 msgid "Xenia is distributed under the %s"
 msgstr "Xenia는 %s에 따라 배포됩니다"
 
@@ -3705,13 +3776,17 @@ msgstr "저장되지 않은 변경 사항이 있습니다. 취소하시겠습니
 msgid "You have unsaved changes. Save them before opening advanced settings?"
 msgstr "저장되지 않은 변경 사항이 있습니다. 고급 설정을 열기 전에 저장하시겠습니까?"
 
-#: src/xenia/app/emulator_window.cc:2965
+#: src/xenia/app/emulator_window.cc:3004
 msgid "Your existing data was migrated to the new profile."
 msgstr "기존 데이터를 새 프로필로 마이그레이션했습니다."
 
 #: src/xenia/ui/console_avatar_editor_wx.cc:920
 msgid "Your own colour"
 msgstr "나만의 색상"
+
+#: src/xenia/ui/system_update_installer_wx.cc:597
+msgid "ZIP archives (*.zip)|*.zip;*.ZIP"
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:151
 #: src/xenia/ui/profile_editor_dialog_wx.cc:174

@@ -27,7 +27,7 @@ msgstr " - %s (%08X)"
 msgid "%d degrees"
 msgstr "%d derajat"
 
-#: src/xenia/app/emulator_window.cc:2443
+#: src/xenia/app/emulator_window.cc:2482
 msgid "%s (Slot %d)"
 msgstr "%s (Slot %d)"
 
@@ -64,59 +64,59 @@ msgstr "%zu dari %zu diperoleh"
 msgid "%zu of %zu unlocked"
 msgstr "%zu dari %zu terbuka"
 
-#: src/xenia/app/emulator_window.cc:1127
+#: src/xenia/app/emulator_window.cc:1166
 msgid "&About..."
 msgstr "Tent&ang…"
 
-#: src/xenia/app/emulator_window.cc:1020
+#: src/xenia/app/emulator_window.cc:1059
 msgid "&Add Games..."
 msgstr "T&ambah Permainan…"
 
-#: src/xenia/app/emulator_window.cc:1090
+#: src/xenia/app/emulator_window.cc:1129
 msgid "&Audio"
 msgstr "&Audio"
 
-#: src/xenia/app/emulator_window.cc:1050
+#: src/xenia/app/emulator_window.cc:1089
 msgid "&Configuration"
 msgstr "&Konfigurasi"
 
-#: src/xenia/app/emulator_window.cc:1012
+#: src/xenia/app/emulator_window.cc:1051
 msgid "&File"
 msgstr "&Berkas"
 
-#: src/xenia/app/emulator_window.cc:1116
+#: src/xenia/app/emulator_window.cc:1155
 msgid "&Help"
 msgstr "Bant&uan"
 
-#: src/xenia/app/emulator_window.cc:1109
+#: src/xenia/app/emulator_window.cc:1148
 msgid "&Install Content..."
 msgstr "&Pasang Konten…"
 
-#: src/xenia/app/emulator_window.cc:1052
+#: src/xenia/app/emulator_window.cc:1091
 msgid "&Main"
 msgstr "Uta&ma"
 
-#: src/xenia/app/emulator_window.cc:1015
+#: src/xenia/app/emulator_window.cc:1054
 msgid "&Open..."
 msgstr "&Buka…"
 
-#: src/xenia/app/emulator_window.cc:1042
+#: src/xenia/app/emulator_window.cc:1081
 msgid "&Profile"
 msgstr "&Profil"
 
-#: src/xenia/app/emulator_window.cc:1025
+#: src/xenia/app/emulator_window.cc:1064
 msgid "&Stop Game"
 msgstr "&Hentikan Permainan"
 
-#: src/xenia/app/emulator_window.cc:1106
+#: src/xenia/app/emulator_window.cc:1145
 msgid "&Tools"
 msgstr "A&lat"
 
-#: src/xenia/app/emulator_window.cc:1079
+#: src/xenia/app/emulator_window.cc:1118
 msgid "&View"
 msgstr "&Tampilan"
 
-#: src/xenia/app/emulator_window.cc:1093
+#: src/xenia/app/emulator_window.cc:1132
 msgid "&Volume"
 msgstr "&Volume"
 
@@ -190,7 +190,7 @@ msgstr "Pencapaian yang dapat dibuka"
 msgid "Action Games Settings"
 msgstr "Pengaturan Game Aksi"
 
-#: src/xenia/app/emulator_window.cc:2976
+#: src/xenia/app/emulator_window.cc:3015
 msgid "Add Games"
 msgstr "Tambah game"
 
@@ -199,7 +199,7 @@ msgstr "Tambah game"
 msgid "Add Override"
 msgstr "Tambah Penggantian"
 
-#: src/xenia/app/emulator_window.cc:2977
+#: src/xenia/app/emulator_window.cc:3016
 msgid "Add games"
 msgstr "Tambah game"
 
@@ -227,8 +227,8 @@ msgstr "Aljazair"
 msgid "All"
 msgstr "Semua"
 
-#: src/xenia/app/emulator_window.cc:1892
-#: src/xenia/app/emulator_window.cc:2260
+#: src/xenia/app/emulator_window.cc:1931
+#: src/xenia/app/emulator_window.cc:2299
 #: src/xenia/ui/file_picker_wx.cc:59
 msgid "All Files"
 msgstr "Semua Berkas"
@@ -241,7 +241,7 @@ msgstr "Semua Berkas (*.*)|*.*"
 msgid "All cvars are already overridden."
 msgstr "Semua cvar sudah diganti."
 
-#: src/xenia/app/emulator_window.cc:447
+#: src/xenia/app/emulator_window.cc:448
 msgid "Alternate Guitar"
 msgstr "Gitar Alternatif"
 
@@ -254,11 +254,11 @@ msgstr "Warna lain..."
 msgid "Anti-Aliasing"
 msgstr "Anti-Aliasing"
 
-#: src/xenia/app/emulator_window.cc:453
+#: src/xenia/app/emulator_window.cc:454
 msgid "Arcade Pad"
 msgstr "Pad Arcade"
 
-#: src/xenia/app/emulator_window.cc:439
+#: src/xenia/app/emulator_window.cc:440
 msgid "Arcade Stick"
 msgstr "Tongkat Arcade"
 
@@ -284,7 +284,7 @@ msgstr "Armenia"
 msgid "Assigned to slot: {}"
 msgstr "Ditetapkan ke slot: {}"
 
-#: src/xenia/app/emulator_window.cc:1718
+#: src/xenia/app/emulator_window.cc:1757
 #: src/xenia/ui/imgui_audio_dialog.cc:60
 msgid "Audio"
 msgstr "Audio"
@@ -299,7 +299,7 @@ msgstr "Australia"
 msgid "Austria"
 msgstr "Austria"
 
-#: src/xenia/app/emulator_window.cc:2747
+#: src/xenia/app/emulator_window.cc:2786
 msgid "Auto (%s)"
 msgstr "Otomatis (%s)"
 
@@ -358,7 +358,7 @@ msgstr "Hadiah"
 msgid "Azerbaijan"
 msgstr "Azerbaijan"
 
-#: src/xenia/app/emulator_window.cc:503
+#: src/xenia/app/emulator_window.cc:504
 msgid "BSD 3-Clause License"
 msgstr "Lisensi BSD 3-Clause"
 
@@ -375,7 +375,7 @@ msgstr "Bahrain"
 msgid "Bald"
 msgstr "Botak"
 
-#: src/xenia/app/emulator_window.cc:449
+#: src/xenia/app/emulator_window.cc:450
 msgid "Bass Guitar"
 msgstr "Gitar Bas"
 
@@ -457,7 +457,7 @@ msgstr "Bawahan"
 msgid "Brake Control"
 msgstr "Kontrol Rem"
 
-#: src/xenia/app/emulator_window.cc:498
+#: src/xenia/app/emulator_window.cc:499
 msgid ""
 "Branch: %s\n"
 "Commit: %s\n"
@@ -521,7 +521,7 @@ msgstr "Tombol"
 msgid "Button nose"
 msgstr "Hidung kecil"
 
-#: src/xenia/app/emulator_window.cc:1101
+#: src/xenia/app/emulator_window.cc:1140
 msgid "C&ontrollers"
 msgstr "P&engontrol"
 
@@ -593,6 +593,10 @@ msgstr "Ubah Ikon…"
 msgid "Changing gamertag currently not implemented."
 msgstr "Mengubah gamertag saat ini belum didukung."
 
+#: src/xenia/ui/system_update_installer_wx.cc:197
+msgid "Checking the download..."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:60
 #: src/xenia/ui/profile_editor_dialog_wx.cc:83
 msgid "Chile"
@@ -611,11 +615,27 @@ msgstr "Tiongkok"
 msgid "Choose"
 msgstr "Pilih"
 
+#: src/xenia/ui/system_update_installer_wx.cc:582
+msgid "Choose ZIP file..."
+msgstr ""
+
 #: src/xenia/ui/console_avatar_editor_wx.cc:494
 #: src/xenia/ui/console_avatar_editor_wx.cc:1473
 #: src/xenia/ui/console_avatar_editor_wx.cc:1478
 msgid "Choose a new avatar"
 msgstr "Pilih avatar baru"
+
+#: src/xenia/ui/system_update_installer_wx.cc:584
+msgid "Choose folder..."
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:621
+msgid "Choose the extracted $SystemUpdate folder"
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:595
+msgid "Choose the system update ZIP file"
+msgstr ""
 
 #: src/xenia/ui/profile_editor_dialog_wx.cc:388
 msgid "Clear Icon"
@@ -695,7 +715,7 @@ msgstr "Jenis Konten: %s"
 msgid "Control Sensitivity"
 msgstr "Sensitivitas Kontrol"
 
-#: src/xenia/app/emulator_window.cc:3101
+#: src/xenia/app/emulator_window.cc:3140
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:557
 msgid "Controller Vibration"
 msgstr "Getaran Kontroler"
@@ -703,6 +723,10 @@ msgstr "Getaran Kontroler"
 #: src/xenia/kernel/xam/xam_ui.cc:1609
 msgid "Controller required"
 msgstr "Kontroler diperlukan"
+
+#: src/xenia/ui/system_update_installer_wx.cc:201
+msgid "Copying the system update..."
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:63
 #: src/xenia/ui/profile_editor_dialog_wx.cc:86
@@ -726,6 +750,10 @@ msgstr "Tidak dapat menyimpan avatar."
 msgid "Could not save the outfit."
 msgstr ""
 
+#: src/xenia/ui/system_update_installer_wx.cc:251
+msgid "Couldn't install the system update. Check xenia.log for details."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:501
 #: src/xenia/ui/profile_editor_dialog_wx.cc:449
 #: src/xenia/ui/quick_settings_dialog_wx.cc:390
@@ -744,19 +772,19 @@ msgstr "Buat"
 msgid "Create Profile"
 msgstr "Buat Profil"
 
-#: src/xenia/app/emulator_window.cc:2521
+#: src/xenia/app/emulator_window.cc:2560
 msgid "Create new..."
 msgstr "Buat baru…"
 
-#: src/xenia/app/emulator_window.cc:2525
-#: src/xenia/app/emulator_window.cc:2537
-#: src/xenia/app/emulator_window.cc:2924
-#: src/xenia/app/emulator_window.cc:2931
-#: src/xenia/app/emulator_window.cc:2943
+#: src/xenia/app/emulator_window.cc:2564
+#: src/xenia/app/emulator_window.cc:2576
+#: src/xenia/app/emulator_window.cc:2963
+#: src/xenia/app/emulator_window.cc:2970
+#: src/xenia/app/emulator_window.cc:2982
 msgid "Create profile"
 msgstr "Buat profil"
 
-#: src/xenia/app/emulator_window.cc:2923
+#: src/xenia/app/emulator_window.cc:2962
 msgid "Create profile && migrate data"
 msgstr "Buat profil dan migrasi data"
 
@@ -794,7 +822,7 @@ msgid ""
 msgstr ""
 "D3D12SDKLayers.dll tidak ditemukan, diperlukan untuk lapisan debug Direct3D 12. Unduh sekarang (~35 MB) dan mulai ulang?"
 
-#: src/xenia/app/emulator_window.cc:443
+#: src/xenia/app/emulator_window.cc:444
 msgid "Dance Pad"
 msgstr "Matras Tari"
 
@@ -806,11 +834,11 @@ msgstr "Dasbor"
 msgid "Dashboard background"
 msgstr "Latar belakang dasbor"
 
-#: src/xenia/app/emulator_window.cc:2959
+#: src/xenia/app/emulator_window.cc:2998
 msgid "Data migration"
 msgstr "Migrasi data"
 
-#: src/xenia/app/emulator_window.cc:1710
+#: src/xenia/app/emulator_window.cc:1749
 msgid "Debug Settings"
 msgstr "Pengaturan Debug"
 
@@ -862,11 +890,11 @@ msgstr "Nonaktif"
 msgid "Disc %zu"
 msgstr "Disc %zu"
 
-#: src/xenia/app/emulator_window.cc:1889
+#: src/xenia/app/emulator_window.cc:1928
 msgid "Disc Archive (*.zar)"
 msgstr "Arsip Disk (*.zar)"
 
-#: src/xenia/app/emulator_window.cc:1888
+#: src/xenia/app/emulator_window.cc:1927
 msgid "Disc Image (*.iso)"
 msgstr "Image Disk (*.iso)"
 
@@ -874,7 +902,7 @@ msgstr "Image Disk (*.iso)"
 msgid "Disc Read Error"
 msgstr "Kesalahan Membaca Disk"
 
-#: src/xenia/app/emulator_window.cc:834
+#: src/xenia/app/emulator_window.cc:835
 #: src/xenia/kernel/xam/ui/disc_swap_ui.cc:131
 msgid "Disc {}"
 msgstr "Disk {}"
@@ -888,7 +916,7 @@ msgstr "Buang Perubahan"
 msgid "Discard all unsaved changes?"
 msgstr "Buang semua perubahan yang belum disimpan?"
 
-#: src/xenia/app/emulator_window.cc:2717
+#: src/xenia/app/emulator_window.cc:2756
 msgid "Disconnect"
 msgstr "Putuskan"
 
@@ -930,6 +958,10 @@ msgstr "Klik dua kali untuk mengedit"
 msgid "Down"
 msgstr "Bawah"
 
+#: src/xenia/ui/system_update_installer_wx.cc:582
+msgid "Download"
+msgstr ""
+
 #: src/xenia/ui/game_list_panel_wx.cc:834
 msgid "Download another cover"
 msgstr "Unduh sampul lain"
@@ -940,18 +972,24 @@ msgstr "Unduh sampul"
 
 #: src/xenia/ui/redist_installer_wx.cc:572
 #: src/xenia/ui/redist_installer_wx.cc:804
+#: src/xenia/ui/system_update_installer_wx.cc:240
 msgid "Download failed. Check your internet connection and try again."
 msgstr "Unduhan gagal. Periksa koneksi internet Anda dan coba lagi."
+
+#: src/xenia/ui/system_update_installer_wx.cc:192
+msgid ""
+"Downloading the system update from the Internet Archive... %.1f of %.1f MB"
+msgstr ""
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:46
 msgid "Drag to turn"
 msgstr "Seret untuk memutar"
 
-#: src/xenia/app/emulator_window.cc:451
+#: src/xenia/app/emulator_window.cc:452
 msgid "Drum Kit"
 msgstr "Set Drum"
 
-#: src/xenia/app/emulator_window.cc:1035
+#: src/xenia/app/emulator_window.cc:1074
 msgid "E&xit"
 msgstr "&Keluar"
 
@@ -980,7 +1018,7 @@ msgstr "Mudah"
 msgid "Ecuador"
 msgstr "Ekuador"
 
-#: src/xenia/app/emulator_window.cc:2501
+#: src/xenia/app/emulator_window.cc:2540
 msgid "Edit..."
 msgstr "Sunting…"
 
@@ -1035,8 +1073,8 @@ msgstr "Masukkan nama untuk versi ini:"
 msgid "Enter a name for your outfit."
 msgstr ""
 
-#: src/xenia/app/emulator_window.cc:2524
-#: src/xenia/app/emulator_window.cc:2930
+#: src/xenia/app/emulator_window.cc:2563
+#: src/xenia/app/emulator_window.cc:2969
 msgid "Enter gamertag for new profile:"
 msgstr "Masukkan gamertag untuk profil baru:"
 
@@ -1057,9 +1095,13 @@ msgstr "Estonia"
 msgid "Exit"
 msgstr "Keluar"
 
-#: src/xenia/app/emulator_window.cc:1682
+#: src/xenia/app/emulator_window.cc:1721
 msgid "Exit Fullscreen"
 msgstr "Keluar dari Layar Penuh"
+
+#: src/xenia/ui/system_update_installer_wx.cc:199
+msgid "Extracting the system update..."
+msgstr ""
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:270
 msgid "Eye colour"
@@ -1086,7 +1128,7 @@ msgstr "Mata"
 msgid "Eyes and eyebrows"
 msgstr "Mata dan alis"
 
-#: src/xenia/app/emulator_window.cc:1119
+#: src/xenia/app/emulator_window.cc:1158
 msgid "FA&Q..."
 msgstr "FA&Q…"
 
@@ -1132,7 +1174,7 @@ msgstr "Rambut wajah"
 msgid "Failed to install the downloaded files."
 msgstr "Gagal memasang file yang diunduh."
 
-#: src/xenia/app/emulator_window.cc:2064
+#: src/xenia/app/emulator_window.cc:2103
 msgid ""
 "Failed to launch title.\n"
 "\n"
@@ -1203,7 +1245,7 @@ msgstr "Postur"
 msgid "File Corrupted"
 msgstr "Berkas Rusak"
 
-#: src/xenia/app/emulator_window.cc:3690
+#: src/xenia/app/emulator_window.cc:3729
 msgid ""
 "File not found:\n"
 "%s"
@@ -1232,7 +1274,7 @@ msgstr "Saring cvar"
 msgid "Finland"
 msgstr "Finlandia"
 
-#: src/xenia/app/emulator_window.cc:441
+#: src/xenia/app/emulator_window.cc:442
 msgid "Flight Stick"
 msgstr "Tongkat Penerbangan"
 
@@ -1266,11 +1308,11 @@ msgstr "Penuh"
 msgid "Full Screen:"
 msgstr "Layar Penuh:"
 
-#: src/xenia/app/emulator_window.cc:1682
+#: src/xenia/app/emulator_window.cc:1721
 msgid "Fullscreen"
 msgstr "Layar Penuh"
 
-#: src/xenia/app/emulator_window.cc:1123
+#: src/xenia/app/emulator_window.cc:1162
 msgid "Game &compatibility..."
 msgstr "&Kompatibilitas permainan…"
 
@@ -1317,8 +1359,8 @@ msgstr ""
 msgid "GameMode not in PATH; install to enable."
 msgstr "GameMode tidak ada di PATH; pasang untuk mengaktifkan."
 
-#: src/xenia/app/emulator_window.cc:435
-#: src/xenia/app/emulator_window.cc:455
+#: src/xenia/app/emulator_window.cc:436
+#: src/xenia/app/emulator_window.cc:456
 msgid "Gamepad"
 msgstr "Gamepad"
 
@@ -1444,11 +1486,11 @@ msgstr "Menyeringai"
 msgid "Guatemala"
 msgstr "Guatemala"
 
-#: src/xenia/app/emulator_window.cc:2170
+#: src/xenia/app/emulator_window.cc:2209
 msgid "Guide"
 msgstr "Panduan"
 
-#: src/xenia/app/emulator_window.cc:445
+#: src/xenia/app/emulator_window.cc:446
 msgid "Guitar"
 msgstr "Gitar"
 
@@ -1534,11 +1576,11 @@ msgstr "Perubahan ikon dinonaktifkan saat game sedang berjalan."
 msgid "Icon change is disabled while a title is running."
 msgstr "Penggantian ikon dinonaktifkan saat title sedang berjalan."
 
-#: src/xenia/app/emulator_window.cc:508
+#: src/xenia/app/emulator_window.cc:509
 msgid "Icons by %s"
 msgstr "Ikon oleh %s"
 
-#: src/xenia/app/emulator_window.cc:508
+#: src/xenia/app/emulator_window.cc:509
 msgid "Icons8"
 msgstr "Icons8"
 
@@ -1550,7 +1592,7 @@ msgstr "Impor"
 msgid "Import %zu New Items"
 msgstr "Impor %zu Item Baru"
 
-#: src/xenia/app/emulator_window.cc:1943
+#: src/xenia/app/emulator_window.cc:1982
 msgid "Import failed"
 msgstr "Impor gagal"
 
@@ -1614,7 +1656,7 @@ msgid ""
 msgstr ""
 "Runtime Microsoft Visual C++ telah dipasang, tetapi tidak dapat memulai ulang secara otomatis. Silakan mulai ulang Kixenia."
 
-#: src/xenia/app/emulator_window.cc:507
+#: src/xenia/app/emulator_window.cc:508
 msgid "Inter by Rasmus Andersson"
 msgstr "Inter oleh Rasmus Andersson"
 
@@ -1631,8 +1673,8 @@ msgstr "Berkas tidak valid"
 msgid "Invalid gamertag"
 msgstr "Gamertag tidak valid"
 
-#: src/xenia/app/emulator_window.cc:2537
-#: src/xenia/app/emulator_window.cc:2943
+#: src/xenia/app/emulator_window.cc:2576
+#: src/xenia/app/emulator_window.cc:2982
 msgid "Invalid gamertag."
 msgstr "Gamertag tidak valid."
 
@@ -1716,7 +1758,7 @@ msgstr "Kenya"
 msgid "Kinect"
 msgstr "Kinect"
 
-#: src/xenia/app/emulator_window.cc:1723
+#: src/xenia/app/emulator_window.cc:1762
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:319
 msgid "Kinect Tuner"
 msgstr "Kinect Tuner"
@@ -1725,17 +1767,17 @@ msgstr "Kinect Tuner"
 msgid "Kinect titles estimate the calories you burn from these."
 msgstr "Game Kinect memperkirakan kalori yang Anda bakar dari data ini."
 
-#: src/xenia/app/emulator_window.cc:2324
+#: src/xenia/app/emulator_window.cc:2363
 msgid "Kixenia Debugger"
 msgstr "Debugger Kixenia"
 
-#: src/xenia/app/emulator_window.cc:1941
+#: src/xenia/app/emulator_window.cc:1980
 msgid ""
 "Kixenia is not fully initialized yet. Try again after the app finishes starting up."
 msgstr ""
 "Kixenia belum sepenuhnya dimulai. Coba lagi setelah aplikasi selesai dijalankan."
 
-#: src/xenia/app/emulator_window.cc:2325
+#: src/xenia/app/emulator_window.cc:2364
 msgid ""
 "Kixenia must be launched with the --debug flag in order to enable debugging."
 msgstr ""
@@ -1819,7 +1861,7 @@ msgstr "Letterbox:"
 msgid "Library"
 msgstr "Pustaka"
 
-#: src/xenia/app/emulator_window.cc:676
+#: src/xenia/app/emulator_window.cc:677
 msgid "Library updated"
 msgstr "Pustaka diperbarui"
 
@@ -1869,7 +1911,7 @@ msgstr "Memuat title…"
 msgid "Loads"
 msgstr "Dapat Dijalankan"
 
-#: src/xenia/app/emulator_window.cc:2451
+#: src/xenia/app/emulator_window.cc:2490
 #: src/xenia/ui/profile_dialogs.cc:191
 msgid "Login"
 msgstr "Masuk"
@@ -1878,7 +1920,7 @@ msgstr "Masuk"
 msgid "Login to slot:"
 msgstr "Masuk ke slot:"
 
-#: src/xenia/app/emulator_window.cc:2479
+#: src/xenia/app/emulator_window.cc:2518
 #: src/xenia/ui/profile_dialogs.cc:223
 msgid "Logout"
 msgstr "Keluar"
@@ -2017,8 +2059,8 @@ msgstr "Mulut dan dagu"
 msgid "Movement Control"
 msgstr "Kontrol Gerakan"
 
-#: src/xenia/app/emulator_window.cc:1220
-#: src/xenia/app/emulator_window.cc:3064
+#: src/xenia/app/emulator_window.cc:1259
+#: src/xenia/app/emulator_window.cc:3103
 msgid "Mute"
 msgstr "Bisukan"
 
@@ -2097,7 +2139,7 @@ msgstr ""
 msgid "No Kinect microphones (they need the audio firmware too)."
 msgstr "Tidak ada mikrofon Kinect (mikrofon juga memerlukan firmware audio)."
 
-#: src/xenia/app/emulator_window.cc:2921
+#: src/xenia/app/emulator_window.cc:2960
 msgid "No Profiles Found"
 msgstr "Tidak ada profil ditemukan"
 
@@ -2127,7 +2169,7 @@ msgstr ""
 msgid "No eye shadow"
 msgstr "Tanpa eye shadow"
 
-#: src/xenia/app/emulator_window.cc:3688
+#: src/xenia/app/emulator_window.cc:3727
 msgid "No file path is set for this title."
 msgstr "Tidak ada jalur berkas yang ditetapkan untuk title ini."
 
@@ -2215,13 +2257,14 @@ msgstr ""
 "Belum\n"
 "dimainkan"
 
-#: src/xenia/app/emulator_window.cc:1289
-#: src/xenia/app/emulator_window.cc:2894
+#: src/xenia/app/emulator_window.cc:1328
+#: src/xenia/app/emulator_window.cc:2933
 msgid "Not logged in"
 msgstr "Belum masuk"
 
-#: src/xenia/app/emulator_window.cc:2925
-#: src/xenia/app/emulator_window.cc:2977
+#: src/xenia/app/emulator_window.cc:2964
+#: src/xenia/app/emulator_window.cc:3016
+#: src/xenia/ui/system_update_installer_wx.cc:583
 msgid "Not now"
 msgstr "Tidak sekarang"
 
@@ -2293,7 +2336,7 @@ msgstr "Pengaturan Profil Online"
 msgid "Online XUID:"
 msgstr "XUID Online:"
 
-#: src/xenia/app/emulator_window.cc:1182
+#: src/xenia/app/emulator_window.cc:1221
 msgid "Open"
 msgstr "Buka"
 
@@ -2305,8 +2348,8 @@ msgstr "Buka direktori DLC"
 msgid "Open Title Update directory"
 msgstr "Buka direktori Pembaruan Game"
 
-#: src/xenia/app/emulator_window.cc:1183
-#: src/xenia/app/emulator_window.cc:2164
+#: src/xenia/app/emulator_window.cc:1222
+#: src/xenia/app/emulator_window.cc:2203
 msgid "Open a title"
 msgstr "Buka title"
 
@@ -2330,7 +2373,7 @@ msgstr ""
 msgid "Orange"
 msgstr "Oranye"
 
-#: src/xenia/app/emulator_window.cc:2072
+#: src/xenia/app/emulator_window.cc:2111
 msgid ""
 "Original Xbox games run through XeFu, the Xbox 360's backward compatibility emulator, and %s is missing from its folder:\n"
 "\n"
@@ -2420,7 +2463,7 @@ msgstr "Patch"
 msgid "Path"
 msgstr "Jalur"
 
-#: src/xenia/app/emulator_window.cc:1706
+#: src/xenia/app/emulator_window.cc:1745
 #: src/xenia/ui/imgui_performance_dialog.cc:197
 msgid "Performance Settings"
 msgstr "Pengaturan Performa"
@@ -2493,7 +2536,7 @@ msgstr "Portugal"
 msgid "Portuguese"
 msgstr "Bahasa Portugis"
 
-#: src/xenia/app/emulator_window.cc:1702
+#: src/xenia/app/emulator_window.cc:1741
 msgid "Post-Processing"
 msgstr "Pascapemrosesan"
 
@@ -2506,8 +2549,8 @@ msgstr "Pengaturan Pascapemrosesan"
 msgid "Pro"
 msgstr "Pro"
 
-#: src/xenia/app/emulator_window.cc:1292
-#: src/xenia/app/emulator_window.cc:1293
+#: src/xenia/app/emulator_window.cc:1331
+#: src/xenia/app/emulator_window.cc:1332
 msgid "Profile"
 msgstr "Profil"
 
@@ -2528,7 +2571,7 @@ msgstr "Profil belum masuk"
 msgid "Profile must be signed in to change the icon."
 msgstr "Profil harus masuk untuk mengubah ikon."
 
-#: src/xenia/app/emulator_window.cc:1715
+#: src/xenia/app/emulator_window.cc:1754
 #: src/xenia/ui/profile_dialogs.cc:120
 msgid "Profiles Menu"
 msgstr "Menu Profil"
@@ -2566,8 +2609,8 @@ msgstr "Ungu"
 msgid "Qatar"
 msgstr "Qatar"
 
-#: src/xenia/app/emulator_window.cc:1742
-#: src/xenia/app/emulator_window.cc:1744
+#: src/xenia/app/emulator_window.cc:1781
+#: src/xenia/app/emulator_window.cc:1783
 msgid "Quit Kixenia"
 msgstr "Keluar dari Kixenia"
 
@@ -2575,12 +2618,12 @@ msgstr "Keluar dari Kixenia"
 msgid "Racing Games Settings"
 msgstr "Pengaturan Game Balap"
 
-#: src/xenia/app/emulator_window.cc:1745
+#: src/xenia/app/emulator_window.cc:1784
 msgid "Really quit Kixenia? Unsaved progress will be lost."
 msgstr "Yakin keluar dari Kixenia? Progres yang belum disimpan akan hilang."
 
-#: src/xenia/app/emulator_window.cc:1733
-#: src/xenia/app/emulator_window.cc:2006
+#: src/xenia/app/emulator_window.cc:1772
+#: src/xenia/app/emulator_window.cc:2045
 msgid "Really stop title? Unsaved progress will be lost."
 msgstr "Yakin menghentikan game? Progres yang belum disimpan akan hilang."
 
@@ -2681,8 +2724,8 @@ msgstr "Atur Ulang ke Bawaan"
 msgid "Resolution Scale:"
 msgstr "Skala Resolusi:"
 
-#: src/xenia/app/emulator_window.cc:1730
-#: src/xenia/app/emulator_window.cc:1732
+#: src/xenia/app/emulator_window.cc:1769
+#: src/xenia/app/emulator_window.cc:1771
 msgid "Return to Game List"
 msgstr "Kembali ke Daftar Game"
 
@@ -2786,11 +2829,11 @@ msgstr "Pindai Permainan"
 msgid "Scanning: %s"
 msgstr "Memindai: %s"
 
-#: src/xenia/app/emulator_window.cc:1814
+#: src/xenia/app/emulator_window.cc:1853
 msgid "Screenshot Created!"
 msgstr "Tangkapan Layar Dibuat!"
 
-#: src/xenia/app/emulator_window.cc:1809
+#: src/xenia/app/emulator_window.cc:1848
 msgid "Screenshot saved: {}"
 msgstr "Tangkapan layar disimpan: {}"
 
@@ -2829,12 +2872,12 @@ msgstr "Trofi rahasia"
 msgid "Select %s"
 msgstr "Pilih %s"
 
-#: src/xenia/app/emulator_window.cc:1875
+#: src/xenia/app/emulator_window.cc:1914
 #: src/xenia/ui/game_list_panel_wx.cc:645
 msgid "Select Content Package"
 msgstr "Pilih Paket Konten"
 
-#: src/xenia/app/emulator_window.cc:2252
+#: src/xenia/app/emulator_window.cc:2291
 msgid "Select Content Package(s)"
 msgstr "Pilih Paket Konten"
 
@@ -2867,7 +2910,7 @@ msgstr "Pilih paket konten"
 msgid "Select directory for %s"
 msgstr "Pilih direktori untuk %s"
 
-#: src/xenia/app/emulator_window.cc:1909
+#: src/xenia/app/emulator_window.cc:1948
 msgid "Select directory to scan for games"
 msgstr "Pilih direktori untuk dipindai mencari game"
 
@@ -2895,9 +2938,9 @@ msgstr "Ketinggian sensor: %+.0f derajat (bergerak)"
 msgid "Set"
 msgstr "Atur"
 
-#: src/xenia/app/emulator_window.cc:1187
-#: src/xenia/app/emulator_window.cc:1188
-#: src/xenia/app/emulator_window.cc:2170
+#: src/xenia/app/emulator_window.cc:1226
+#: src/xenia/app/emulator_window.cc:1227
+#: src/xenia/app/emulator_window.cc:2209
 msgid "Settings"
 msgstr "Pengaturan"
 
@@ -2918,11 +2961,11 @@ msgstr "Pendek"
 msgid "Shorts"
 msgstr "Celana pendek"
 
-#: src/xenia/app/emulator_window.cc:1082
+#: src/xenia/app/emulator_window.cc:1121
 msgid "Show &Toolbar"
 msgstr "&Tampilkan Bilah Alat"
 
-#: src/xenia/app/emulator_window.cc:1031
+#: src/xenia/app/emulator_window.cc:1070
 msgid "Show content directory..."
 msgstr "Tampilkan direktori konten…"
 
@@ -2996,9 +3039,9 @@ msgstr "Mengantuk"
 msgid "Slim"
 msgstr "Ramping"
 
-#: src/xenia/app/emulator_window.cc:2455
-#: src/xenia/app/emulator_window.cc:2670
-#: src/xenia/app/emulator_window.cc:2783
+#: src/xenia/app/emulator_window.cc:2494
+#: src/xenia/app/emulator_window.cc:2709
+#: src/xenia/app/emulator_window.cc:2822
 msgid "Slot %d"
 msgstr "Slot %d"
 
@@ -3036,7 +3079,7 @@ msgstr "Senyum"
 msgid "Soft"
 msgstr "Lembut"
 
-#: src/xenia/app/emulator_window.cc:2961
+#: src/xenia/app/emulator_window.cc:3000
 msgid ""
 "Some of your existing data couldn't be migrated to the new profile. Items that failed: %u\n"
 "\n"
@@ -3088,11 +3131,11 @@ msgstr "Status"
 msgid "Status: %s"
 msgstr "Status: %s"
 
-#: src/xenia/app/emulator_window.cc:2161
+#: src/xenia/app/emulator_window.cc:2200
 msgid "Stop the running title and return to the list"
 msgstr "Hentikan title yang berjalan dan kembali ke daftar"
 
-#: src/xenia/app/emulator_window.cc:2005
+#: src/xenia/app/emulator_window.cc:2044
 msgid "Stop title"
 msgstr "Hentikan game"
 
@@ -3118,7 +3161,7 @@ msgstr "Tingkat Langganan:"
 msgid "Successfully installed %d package(s)."
 msgstr "Berhasil memasang %d paket."
 
-#: src/xenia/app/emulator_window.cc:1887
+#: src/xenia/app/emulator_window.cc:1926
 msgid "Supported Files"
 msgstr "Berkas yang Didukung"
 
@@ -3160,7 +3203,7 @@ msgstr "Kaus"
 msgid "Taiwan"
 msgstr "Taiwan"
 
-#: src/xenia/app/emulator_window.cc:1697
+#: src/xenia/app/emulator_window.cc:1736
 msgid "Take Screenshot"
 msgstr "Ambil Tangkapan Layar"
 
@@ -3207,6 +3250,7 @@ msgstr ""
 
 #: src/xenia/ui/redist_installer_wx.cc:578
 #: src/xenia/ui/redist_installer_wx.cc:825
+#: src/xenia/ui/system_update_installer_wx.cc:246
 msgid "The downloaded file failed integrity verification and was discarded."
 msgstr "File yang diunduh gagal verifikasi integritas dan dibuang."
 
@@ -3224,6 +3268,16 @@ msgid ""
 msgstr ""
 "Runtime Microsoft Visual C++ %u.%u.%u yang terpasang lebih lama dari versi %u.%u yang diperlukan build Kixenia ini. Unduh versi terbaru dari Microsoft sekarang (~25 MB) dan pasang?"
 
+#: src/xenia/ui/system_update_installer_wx.cc:609
+msgid ""
+"The selected file isn't the Xbox 360 system update: it doesn't contain %s."
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:632
+msgid ""
+"The selected folder isn't an extracted Xbox 360 system update: it doesn't contain %s."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:418
 msgid ""
 "The sensor doesn't tilt: model 1473 Kinects drive their motor through Microsoft's audio firmware; set kinect_audio_firmware_path to use it. Tilt the sensor by hand to match meanwhile."
@@ -3239,7 +3293,7 @@ msgstr ""
 msgid "There are no titles, so far."
 msgstr "Belum ada game sejauh ini."
 
-#: src/xenia/app/emulator_window.cc:2919
+#: src/xenia/app/emulator_window.cc:2958
 msgid ""
 "There is no profile available. You will not be able to save without one.\n"
 "\n"
@@ -3257,7 +3311,7 @@ msgstr ""
 "Terjadi masalah saat membaca konten dari disk game.\n"
 "Ini kemungkinan disebabkan oleh panggilan IO berkas yang salah atau belum diimplementasikan."
 
-#: src/xenia/app/emulator_window.cc:669
+#: src/xenia/app/emulator_window.cc:670
 msgid ""
 "These games were found in more than one version, and each version now has its own entry in the list. Saves and updates belong to a single version, so they are kept apart.\n"
 "\n"
@@ -3288,6 +3342,17 @@ msgstr "Hadiah ini dibuat untuk tipe tubuh yang lain."
 #: src/xenia/kernel/xam/ui/disc_swap_ui.cc:119
 msgid "This game has %zu discs. Select which disc to load:"
 msgstr "Game ini memiliki %zu disk. Pilih disk yang akan dimuat:"
+
+#: src/xenia/ui/system_update_installer_wx.cc:569
+msgid ""
+"This game needs %s, a file from the Xbox 360 system update, which isn't installed. Without it the game may crash.\n"
+"\n"
+"Kixenia can download the system update 2.0.17559 (~116 MB) from the Internet Archive. It's an unofficial mirror, since Microsoft no longer hosts the update; the download is checked against its known SHA-256 before use.\n"
+"\n"
+"You can also choose SystemUpdate_17559_USB.zip or an extracted $SystemUpdate folder already on this PC.\n"
+"\n"
+"If you choose Not now, Kixenia won't ask again (system_update_path can still be set in the settings)."
+msgstr ""
 
 #: src/xenia/ui/console_avatar_editor_wx.cc:824
 msgid "This outfit is already saved."
@@ -3320,7 +3385,7 @@ msgstr "Title"
 msgid "Title ID %08X"
 msgstr "Title ID %08X"
 
-#: src/xenia/app/emulator_window.cc:2063
+#: src/xenia/app/emulator_window.cc:2102
 msgid "Title Launch Failed!"
 msgstr "Gagal menjalankan title!"
 
@@ -3328,7 +3393,7 @@ msgstr "Gagal menjalankan title!"
 msgid "Title Updates (%zu)"
 msgstr "Pembaruan Title (%zu)"
 
-#: src/xenia/app/emulator_window.cc:3686
+#: src/xenia/app/emulator_window.cc:3725
 #: src/xenia/ui/game_list_panel_wx.cc:638
 msgid "Title not found"
 msgstr "Title tidak ditemukan"
@@ -3420,12 +3485,12 @@ msgstr "Putar"
 msgid "Turn back"
 msgstr "Putar balik"
 
-#: src/xenia/app/emulator_window.cc:2739
+#: src/xenia/app/emulator_window.cc:2778
 #: src/xenia/ui/game_scan_progress_dialog_wx.cc:89
 msgid "Type: %s"
 msgstr "Jenis: %s"
 
-#: src/xenia/app/emulator_window.cc:506
+#: src/xenia/app/emulator_window.cc:507
 msgid "UI font: %s (SIL Open Font License 1.1)"
 msgstr "Fon antarmuka: %s (SIL Open Font License 1.1)"
 
@@ -3503,7 +3568,7 @@ msgstr "Terbuka: Luring ({:%Y-%m-%d %H:%M})"
 msgid "Unlocked: Online {:%Y-%m-%d %H:%M}"
 msgstr "Terbuka: Daring {:%Y-%m-%d %H:%M}"
 
-#: src/xenia/app/emulator_window.cc:3063
+#: src/xenia/app/emulator_window.cc:3102
 msgid "Unmute"
 msgstr "Aktifkan suara"
 
@@ -3516,7 +3581,7 @@ msgstr "Tidak Dapat Dimainkan"
 msgid "Unsaved Changes"
 msgstr "Perubahan Belum Disimpan"
 
-#: src/xenia/app/emulator_window.cc:3754
+#: src/xenia/app/emulator_window.cc:3793
 msgid ""
 "Unsupported format!\n"
 "Kixenia does not support running software in an archived format."
@@ -3576,19 +3641,19 @@ msgstr "Versi"
 msgid "Version: %s"
 msgstr "Versi: %s"
 
-#: src/xenia/app/emulator_window.cc:3096
+#: src/xenia/app/emulator_window.cc:3135
 msgid "Vibration is now Off"
 msgstr "Getaran sekarang Mati"
 
-#: src/xenia/app/emulator_window.cc:3095
+#: src/xenia/app/emulator_window.cc:3134
 msgid "Vibration is now On"
 msgstr "Getaran sekarang Nyala"
 
-#: src/xenia/app/emulator_window.cc:1692
+#: src/xenia/app/emulator_window.cc:1731
 msgid "Vibration: Off"
 msgstr "Getaran: Mati"
 
-#: src/xenia/app/emulator_window.cc:1691
+#: src/xenia/app/emulator_window.cc:1730
 msgid "Vibration: On"
 msgstr "Getaran: Nyala"
 
@@ -3597,7 +3662,7 @@ msgstr "Getaran: Nyala"
 msgid "Viet Nam"
 msgstr "Vietnam"
 
-#: src/xenia/app/emulator_window.cc:1230
+#: src/xenia/app/emulator_window.cc:1269
 #: src/xenia/ui/imgui_audio_dialog.cc:82
 msgid "Volume"
 msgstr "Volume"
@@ -3631,7 +3696,7 @@ msgstr "Berat"
 msgid "Weight (kg)"
 msgstr "Berat (kg)"
 
-#: src/xenia/app/emulator_window.cc:437
+#: src/xenia/app/emulator_window.cc:438
 msgid "Wheel"
 msgstr "Setir"
 
@@ -3639,7 +3704,7 @@ msgstr "Setir"
 msgid "White"
 msgstr "Putih"
 
-#: src/xenia/app/emulator_window.cc:2974
+#: src/xenia/app/emulator_window.cc:3013
 msgid ""
 "Would you like to add games now?\n"
 "\n"
@@ -3657,11 +3722,17 @@ msgstr "Aksesori pergelangan"
 msgid "Xbox 360 Launch Team"
 msgstr "Tim Peluncuran Xbox 360"
 
-#: src/xenia/app/emulator_window.cc:3151
+#: src/xenia/ui/system_update_installer_wx.cc:213
+#: src/xenia/ui/system_update_installer_wx.cc:255
+#: src/xenia/ui/system_update_installer_wx.cc:564
+msgid "Xbox 360 System Update"
+msgstr ""
+
+#: src/xenia/app/emulator_window.cc:3190
 msgid "Xbox 360 emulator based on Xenia Edge."
 msgstr "Emulator Xbox 360 berbasis Xenia Edge."
 
-#: src/xenia/app/emulator_window.cc:1890
+#: src/xenia/app/emulator_window.cc:1929
 msgid "Xbox Executable (*.xex)"
 msgstr "Executable Xbox (*.xex)"
 
@@ -3677,11 +3748,11 @@ msgid ""
 msgstr ""
 "Xbox Marketplace meminta akses ke halaman informasi kartu kredit 0x{:016X}."
 
-#: src/xenia/app/emulator_window.cc:2078
+#: src/xenia/app/emulator_window.cc:2117
 msgid "XeFu not found"
 msgstr "XeFu tidak ditemukan"
 
-#: src/xenia/app/emulator_window.cc:502
+#: src/xenia/app/emulator_window.cc:503
 msgid "Xenia is distributed under the %s"
 msgstr "Xenia didistribusikan di bawah %s"
 
@@ -3731,13 +3802,17 @@ msgid "You have unsaved changes. Save them before opening advanced settings?"
 msgstr ""
 "Anda memiliki perubahan yang belum disimpan. Simpan sebelum membuka pengaturan lanjutan?"
 
-#: src/xenia/app/emulator_window.cc:2965
+#: src/xenia/app/emulator_window.cc:3004
 msgid "Your existing data was migrated to the new profile."
 msgstr "Data Anda yang ada telah dimigrasikan ke profil baru."
 
 #: src/xenia/ui/console_avatar_editor_wx.cc:920
 msgid "Your own colour"
 msgstr "Warna sendiri"
+
+#: src/xenia/ui/system_update_installer_wx.cc:597
+msgid "ZIP archives (*.zip)|*.zip;*.ZIP"
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:151
 #: src/xenia/ui/profile_editor_dialog_wx.cc:174

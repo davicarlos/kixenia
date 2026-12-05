@@ -27,7 +27,7 @@ msgstr " - %s (%08X)"
 msgid "%d degrees"
 msgstr "%d ڈگری"
 
-#: src/xenia/app/emulator_window.cc:2443
+#: src/xenia/app/emulator_window.cc:2482
 msgid "%s (Slot %d)"
 msgstr "%s (سلاٹ %d)"
 
@@ -63,59 +63,59 @@ msgstr "%zu میں سے %zu حاصل"
 msgid "%zu of %zu unlocked"
 msgstr "%zu میں سے %zu ان لاک"
 
-#: src/xenia/app/emulator_window.cc:1127
+#: src/xenia/app/emulator_window.cc:1166
 msgid "&About..."
 msgstr "متعلق(&A)…"
 
-#: src/xenia/app/emulator_window.cc:1020
+#: src/xenia/app/emulator_window.cc:1059
 msgid "&Add Games..."
 msgstr "گیمز شامل کریں(&A)…"
 
-#: src/xenia/app/emulator_window.cc:1090
+#: src/xenia/app/emulator_window.cc:1129
 msgid "&Audio"
 msgstr "آڈیو(&A)"
 
-#: src/xenia/app/emulator_window.cc:1050
+#: src/xenia/app/emulator_window.cc:1089
 msgid "&Configuration"
 msgstr "کنفیگریشن(&C)"
 
-#: src/xenia/app/emulator_window.cc:1012
+#: src/xenia/app/emulator_window.cc:1051
 msgid "&File"
 msgstr "فائل(&F)"
 
-#: src/xenia/app/emulator_window.cc:1116
+#: src/xenia/app/emulator_window.cc:1155
 msgid "&Help"
 msgstr "مدد(&H)"
 
-#: src/xenia/app/emulator_window.cc:1109
+#: src/xenia/app/emulator_window.cc:1148
 msgid "&Install Content..."
 msgstr "مواد انسٹال کریں(&I)…"
 
-#: src/xenia/app/emulator_window.cc:1052
+#: src/xenia/app/emulator_window.cc:1091
 msgid "&Main"
 msgstr "بنیادی(&M)"
 
-#: src/xenia/app/emulator_window.cc:1015
+#: src/xenia/app/emulator_window.cc:1054
 msgid "&Open..."
 msgstr "کھولیں(&O)…"
 
-#: src/xenia/app/emulator_window.cc:1042
+#: src/xenia/app/emulator_window.cc:1081
 msgid "&Profile"
 msgstr "پروفائل(&P)"
 
-#: src/xenia/app/emulator_window.cc:1025
+#: src/xenia/app/emulator_window.cc:1064
 msgid "&Stop Game"
 msgstr "گیم روکیں(&S)"
 
-#: src/xenia/app/emulator_window.cc:1106
+#: src/xenia/app/emulator_window.cc:1145
 msgid "&Tools"
 msgstr "اوزار(&T)"
 
-#: src/xenia/app/emulator_window.cc:1079
+#: src/xenia/app/emulator_window.cc:1118
 msgid "&View"
 msgstr "نظارہ(&V)"
 
-#: src/xenia/app/emulator_window.cc:1093
+#: src/xenia/app/emulator_window.cc:1132
 msgid "&Volume"
 msgstr "والیوم(&V)"
 
@@ -189,7 +189,7 @@ msgstr "ان لاک کرنے کے لیے کامیابیاں"
 msgid "Action Games Settings"
 msgstr "ایکشن گیمز کی ترتیبات"
 
-#: src/xenia/app/emulator_window.cc:2976
+#: src/xenia/app/emulator_window.cc:3015
 msgid "Add Games"
 msgstr "گیمز شامل کریں"
 
@@ -198,7 +198,7 @@ msgstr "گیمز شامل کریں"
 msgid "Add Override"
 msgstr "اوور رائیڈ شامل کریں"
 
-#: src/xenia/app/emulator_window.cc:2977
+#: src/xenia/app/emulator_window.cc:3016
 msgid "Add games"
 msgstr "گیمز شامل کریں"
 
@@ -226,8 +226,8 @@ msgstr "الجزائر"
 msgid "All"
 msgstr "تمام"
 
-#: src/xenia/app/emulator_window.cc:1892
-#: src/xenia/app/emulator_window.cc:2260
+#: src/xenia/app/emulator_window.cc:1931
+#: src/xenia/app/emulator_window.cc:2299
 #: src/xenia/ui/file_picker_wx.cc:59
 msgid "All Files"
 msgstr "تمام فائلیں"
@@ -240,7 +240,7 @@ msgstr "تمام فائلیں (*.*)|*.*"
 msgid "All cvars are already overridden."
 msgstr "تمام cvars پہلے سے اوور رائیڈ ہیں۔"
 
-#: src/xenia/app/emulator_window.cc:447
+#: src/xenia/app/emulator_window.cc:448
 msgid "Alternate Guitar"
 msgstr "متبادل گٹار"
 
@@ -253,11 +253,11 @@ msgstr "دوسرا رنگ..."
 msgid "Anti-Aliasing"
 msgstr "اینٹی ایلیاسنگ"
 
-#: src/xenia/app/emulator_window.cc:453
+#: src/xenia/app/emulator_window.cc:454
 msgid "Arcade Pad"
 msgstr "آرکیڈ پیڈ"
 
-#: src/xenia/app/emulator_window.cc:439
+#: src/xenia/app/emulator_window.cc:440
 msgid "Arcade Stick"
 msgstr "آرکیڈ اسٹک"
 
@@ -283,7 +283,7 @@ msgstr "آرمینیا"
 msgid "Assigned to slot: {}"
 msgstr "سلاٹ کو تفویض: {}"
 
-#: src/xenia/app/emulator_window.cc:1718
+#: src/xenia/app/emulator_window.cc:1757
 #: src/xenia/ui/imgui_audio_dialog.cc:60
 msgid "Audio"
 msgstr "آڈیو"
@@ -298,7 +298,7 @@ msgstr "آسٹریلیا"
 msgid "Austria"
 msgstr "آسٹریا"
 
-#: src/xenia/app/emulator_window.cc:2747
+#: src/xenia/app/emulator_window.cc:2786
 msgid "Auto (%s)"
 msgstr "خودکار (%s)"
 
@@ -357,7 +357,7 @@ msgstr "انعامات"
 msgid "Azerbaijan"
 msgstr "آذربائیجان"
 
-#: src/xenia/app/emulator_window.cc:503
+#: src/xenia/app/emulator_window.cc:504
 msgid "BSD 3-Clause License"
 msgstr "BSD 3-Clause لائسنس"
 
@@ -374,7 +374,7 @@ msgstr "بحرین"
 msgid "Bald"
 msgstr "گنجا"
 
-#: src/xenia/app/emulator_window.cc:449
+#: src/xenia/app/emulator_window.cc:450
 msgid "Bass Guitar"
 msgstr "بیس گٹار"
 
@@ -456,7 +456,7 @@ msgstr "نچلے لباس"
 msgid "Brake Control"
 msgstr "بریک کنٹرول"
 
-#: src/xenia/app/emulator_window.cc:498
+#: src/xenia/app/emulator_window.cc:499
 msgid ""
 "Branch: %s\n"
 "Commit: %s\n"
@@ -520,7 +520,7 @@ msgstr "بٹن"
 msgid "Button nose"
 msgstr "چھوٹی ناک"
 
-#: src/xenia/app/emulator_window.cc:1101
+#: src/xenia/app/emulator_window.cc:1140
 msgid "C&ontrollers"
 msgstr "کنٹرولرز(&O)"
 
@@ -592,6 +592,10 @@ msgstr "آئیکن تبدیل کریں…"
 msgid "Changing gamertag currently not implemented."
 msgstr "گیمر ٹیگ تبدیل کرنا فی الحال نافذ نہیں ہے۔"
 
+#: src/xenia/ui/system_update_installer_wx.cc:197
+msgid "Checking the download..."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:60
 #: src/xenia/ui/profile_editor_dialog_wx.cc:83
 msgid "Chile"
@@ -610,11 +614,27 @@ msgstr "چین"
 msgid "Choose"
 msgstr "منتخب کریں"
 
+#: src/xenia/ui/system_update_installer_wx.cc:582
+msgid "Choose ZIP file..."
+msgstr ""
+
 #: src/xenia/ui/console_avatar_editor_wx.cc:494
 #: src/xenia/ui/console_avatar_editor_wx.cc:1473
 #: src/xenia/ui/console_avatar_editor_wx.cc:1478
 msgid "Choose a new avatar"
 msgstr "نیا اوتار منتخب کریں"
+
+#: src/xenia/ui/system_update_installer_wx.cc:584
+msgid "Choose folder..."
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:621
+msgid "Choose the extracted $SystemUpdate folder"
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:595
+msgid "Choose the system update ZIP file"
+msgstr ""
 
 #: src/xenia/ui/profile_editor_dialog_wx.cc:388
 msgid "Clear Icon"
@@ -694,7 +714,7 @@ msgstr "مواد کی قسم: %s"
 msgid "Control Sensitivity"
 msgstr "کنٹرول کی حساسیت"
 
-#: src/xenia/app/emulator_window.cc:3101
+#: src/xenia/app/emulator_window.cc:3140
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:557
 msgid "Controller Vibration"
 msgstr "کنٹرولر وائبریشن"
@@ -702,6 +722,10 @@ msgstr "کنٹرولر وائبریشن"
 #: src/xenia/kernel/xam/xam_ui.cc:1609
 msgid "Controller required"
 msgstr "کنٹرولر درکار ہے"
+
+#: src/xenia/ui/system_update_installer_wx.cc:201
+msgid "Copying the system update..."
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:63
 #: src/xenia/ui/profile_editor_dialog_wx.cc:86
@@ -725,6 +749,10 @@ msgstr "اوتار محفوظ نہیں ہو سکا۔"
 msgid "Could not save the outfit."
 msgstr ""
 
+#: src/xenia/ui/system_update_installer_wx.cc:251
+msgid "Couldn't install the system update. Check xenia.log for details."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:501
 #: src/xenia/ui/profile_editor_dialog_wx.cc:449
 #: src/xenia/ui/quick_settings_dialog_wx.cc:390
@@ -743,19 +771,19 @@ msgstr "بنائیں"
 msgid "Create Profile"
 msgstr "پروفائل بنائیں"
 
-#: src/xenia/app/emulator_window.cc:2521
+#: src/xenia/app/emulator_window.cc:2560
 msgid "Create new..."
 msgstr "نیا بنائیں…"
 
-#: src/xenia/app/emulator_window.cc:2525
-#: src/xenia/app/emulator_window.cc:2537
-#: src/xenia/app/emulator_window.cc:2924
-#: src/xenia/app/emulator_window.cc:2931
-#: src/xenia/app/emulator_window.cc:2943
+#: src/xenia/app/emulator_window.cc:2564
+#: src/xenia/app/emulator_window.cc:2576
+#: src/xenia/app/emulator_window.cc:2963
+#: src/xenia/app/emulator_window.cc:2970
+#: src/xenia/app/emulator_window.cc:2982
 msgid "Create profile"
 msgstr "پروفائل بنائیں"
 
-#: src/xenia/app/emulator_window.cc:2923
+#: src/xenia/app/emulator_window.cc:2962
 msgid "Create profile && migrate data"
 msgstr "پروفائل بنائیں اور ڈیٹا منتقل کریں"
 
@@ -793,7 +821,7 @@ msgid ""
 msgstr ""
 "D3D12SDKLayers.dll نہیں ملی، جو Direct3D 12 ڈیبگ لیئر کے لیے درکار ہے۔ ابھی ڈاؤن لوڈ کر کے دوبارہ شروع کریں (~35 MB)؟"
 
-#: src/xenia/app/emulator_window.cc:443
+#: src/xenia/app/emulator_window.cc:444
 msgid "Dance Pad"
 msgstr "ڈانس پیڈ"
 
@@ -805,11 +833,11 @@ msgstr "ڈیش بورڈ"
 msgid "Dashboard background"
 msgstr "ڈیش بورڈ کا پس منظر"
 
-#: src/xenia/app/emulator_window.cc:2959
+#: src/xenia/app/emulator_window.cc:2998
 msgid "Data migration"
 msgstr "ڈیٹا کی منتقلی"
 
-#: src/xenia/app/emulator_window.cc:1710
+#: src/xenia/app/emulator_window.cc:1749
 msgid "Debug Settings"
 msgstr "ڈیبگ ترتیبات"
 
@@ -861,11 +889,11 @@ msgstr "غیر فعال"
 msgid "Disc %zu"
 msgstr "ڈسک %zu"
 
-#: src/xenia/app/emulator_window.cc:1889
+#: src/xenia/app/emulator_window.cc:1928
 msgid "Disc Archive (*.zar)"
 msgstr "ڈسک آرکائیو (*.zar)"
 
-#: src/xenia/app/emulator_window.cc:1888
+#: src/xenia/app/emulator_window.cc:1927
 msgid "Disc Image (*.iso)"
 msgstr "ڈسک امیج (*.iso)"
 
@@ -873,7 +901,7 @@ msgstr "ڈسک امیج (*.iso)"
 msgid "Disc Read Error"
 msgstr "ڈسک پڑھنے کی خرابی"
 
-#: src/xenia/app/emulator_window.cc:834
+#: src/xenia/app/emulator_window.cc:835
 #: src/xenia/kernel/xam/ui/disc_swap_ui.cc:131
 msgid "Disc {}"
 msgstr "ڈسک {}"
@@ -887,7 +915,7 @@ msgstr "تبدیلیاں ضائع کریں"
 msgid "Discard all unsaved changes?"
 msgstr "تمام غیر محفوظ تبدیلیاں ضائع کریں؟"
 
-#: src/xenia/app/emulator_window.cc:2717
+#: src/xenia/app/emulator_window.cc:2756
 msgid "Disconnect"
 msgstr "منقطع کریں"
 
@@ -929,6 +957,10 @@ msgstr "ترمیم کے لیے ڈبل کلک کریں"
 msgid "Down"
 msgstr "نیچے"
 
+#: src/xenia/ui/system_update_installer_wx.cc:582
+msgid "Download"
+msgstr ""
+
 #: src/xenia/ui/game_list_panel_wx.cc:834
 msgid "Download another cover"
 msgstr "دوسرا کور ڈاؤن لوڈ کریں"
@@ -939,19 +971,25 @@ msgstr "کور ڈاؤن لوڈ کریں"
 
 #: src/xenia/ui/redist_installer_wx.cc:572
 #: src/xenia/ui/redist_installer_wx.cc:804
+#: src/xenia/ui/system_update_installer_wx.cc:240
 msgid "Download failed. Check your internet connection and try again."
 msgstr ""
 "ڈاؤن لوڈ ناکام ہو گیا۔ اپنا انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔"
+
+#: src/xenia/ui/system_update_installer_wx.cc:192
+msgid ""
+"Downloading the system update from the Internet Archive... %.1f of %.1f MB"
+msgstr ""
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:46
 msgid "Drag to turn"
 msgstr "گھمانے کے لیے گھسیٹیں"
 
-#: src/xenia/app/emulator_window.cc:451
+#: src/xenia/app/emulator_window.cc:452
 msgid "Drum Kit"
 msgstr "ڈرم کٹ"
 
-#: src/xenia/app/emulator_window.cc:1035
+#: src/xenia/app/emulator_window.cc:1074
 msgid "E&xit"
 msgstr "خروج(&X)"
 
@@ -980,7 +1018,7 @@ msgstr "آسان"
 msgid "Ecuador"
 msgstr "ایکواڈور"
 
-#: src/xenia/app/emulator_window.cc:2501
+#: src/xenia/app/emulator_window.cc:2540
 msgid "Edit..."
 msgstr "ترمیم کریں…"
 
@@ -1035,8 +1073,8 @@ msgstr "اس ورژن کے لیے نام درج کریں:"
 msgid "Enter a name for your outfit."
 msgstr ""
 
-#: src/xenia/app/emulator_window.cc:2524
-#: src/xenia/app/emulator_window.cc:2930
+#: src/xenia/app/emulator_window.cc:2563
+#: src/xenia/app/emulator_window.cc:2969
 msgid "Enter gamertag for new profile:"
 msgstr "نئے پروفائل کے لیے گیمر ٹیگ درج کریں:"
 
@@ -1057,9 +1095,13 @@ msgstr "اسٹونیا"
 msgid "Exit"
 msgstr "باہر نکلیں"
 
-#: src/xenia/app/emulator_window.cc:1682
+#: src/xenia/app/emulator_window.cc:1721
 msgid "Exit Fullscreen"
 msgstr "فل اسکرین سے باہر نکلیں"
+
+#: src/xenia/ui/system_update_installer_wx.cc:199
+msgid "Extracting the system update..."
+msgstr ""
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:270
 msgid "Eye colour"
@@ -1086,7 +1128,7 @@ msgstr "آنکھیں"
 msgid "Eyes and eyebrows"
 msgstr "آنکھیں اور بھنویں"
 
-#: src/xenia/app/emulator_window.cc:1119
+#: src/xenia/app/emulator_window.cc:1158
 msgid "FA&Q..."
 msgstr "FAQ(&Q)…"
 
@@ -1132,7 +1174,7 @@ msgstr "چہرے کے بال"
 msgid "Failed to install the downloaded files."
 msgstr "ڈاؤن لوڈ کردہ فائلیں انسٹال نہیں ہو سکیں۔"
 
-#: src/xenia/app/emulator_window.cc:2064
+#: src/xenia/app/emulator_window.cc:2103
 msgid ""
 "Failed to launch title.\n"
 "\n"
@@ -1203,7 +1245,7 @@ msgstr "قد و قامت"
 msgid "File Corrupted"
 msgstr "فائل خراب ہے"
 
-#: src/xenia/app/emulator_window.cc:3690
+#: src/xenia/app/emulator_window.cc:3729
 msgid ""
 "File not found:\n"
 "%s"
@@ -1232,7 +1274,7 @@ msgstr "cvars فلٹر کریں"
 msgid "Finland"
 msgstr "فن لینڈ"
 
-#: src/xenia/app/emulator_window.cc:441
+#: src/xenia/app/emulator_window.cc:442
 msgid "Flight Stick"
 msgstr "فلائٹ اسٹک"
 
@@ -1266,11 +1308,11 @@ msgstr "مکمل"
 msgid "Full Screen:"
 msgstr "پوری اسکرین:"
 
-#: src/xenia/app/emulator_window.cc:1682
+#: src/xenia/app/emulator_window.cc:1721
 msgid "Fullscreen"
 msgstr "فل اسکرین"
 
-#: src/xenia/app/emulator_window.cc:1123
+#: src/xenia/app/emulator_window.cc:1162
 msgid "Game &compatibility..."
 msgstr "گیم ہم آہنگی(&C)…"
 
@@ -1316,8 +1358,8 @@ msgstr ""
 msgid "GameMode not in PATH; install to enable."
 msgstr "GameMode PATH میں نہیں؛ فعال کرنے کے لیے انسٹال کریں۔"
 
-#: src/xenia/app/emulator_window.cc:435
-#: src/xenia/app/emulator_window.cc:455
+#: src/xenia/app/emulator_window.cc:436
+#: src/xenia/app/emulator_window.cc:456
 msgid "Gamepad"
 msgstr "گیم پیڈ"
 
@@ -1443,11 +1485,11 @@ msgstr "کھلی مسکراہٹ"
 msgid "Guatemala"
 msgstr "گوئٹے مالا"
 
-#: src/xenia/app/emulator_window.cc:2170
+#: src/xenia/app/emulator_window.cc:2209
 msgid "Guide"
 msgstr "گائیڈ"
 
-#: src/xenia/app/emulator_window.cc:445
+#: src/xenia/app/emulator_window.cc:446
 msgid "Guitar"
 msgstr "گٹار"
 
@@ -1533,11 +1575,11 @@ msgstr "ٹائٹل چلنے کے دوران آئیکن کی تبدیلی غیر 
 msgid "Icon change is disabled while a title is running."
 msgstr "ٹائٹل چلنے کے دوران آئیکن کی تبدیلی غیر فعال ہے۔"
 
-#: src/xenia/app/emulator_window.cc:508
+#: src/xenia/app/emulator_window.cc:509
 msgid "Icons by %s"
 msgstr "آئیکنز از %s"
 
-#: src/xenia/app/emulator_window.cc:508
+#: src/xenia/app/emulator_window.cc:509
 msgid "Icons8"
 msgstr "Icons8"
 
@@ -1549,7 +1591,7 @@ msgstr "درآمد"
 msgid "Import %zu New Items"
 msgstr "%zu نئے آئٹمز درآمد کریں"
 
-#: src/xenia/app/emulator_window.cc:1943
+#: src/xenia/app/emulator_window.cc:1982
 msgid "Import failed"
 msgstr "درآمد ناکام"
 
@@ -1613,7 +1655,7 @@ msgid ""
 msgstr ""
 "Microsoft Visual C++ رن ٹائم انسٹال ہو گیا، لیکن خود بخود دوبارہ شروع نہیں ہو سکا۔ براہ کرم Kixenia کو دوبارہ شروع کریں۔"
 
-#: src/xenia/app/emulator_window.cc:507
+#: src/xenia/app/emulator_window.cc:508
 msgid "Inter by Rasmus Andersson"
 msgstr "Inter از Rasmus Andersson"
 
@@ -1630,8 +1672,8 @@ msgstr "غلط فائل"
 msgid "Invalid gamertag"
 msgstr "غلط گیمر ٹیگ"
 
-#: src/xenia/app/emulator_window.cc:2537
-#: src/xenia/app/emulator_window.cc:2943
+#: src/xenia/app/emulator_window.cc:2576
+#: src/xenia/app/emulator_window.cc:2982
 msgid "Invalid gamertag."
 msgstr "غلط گیمر ٹیگ۔"
 
@@ -1715,7 +1757,7 @@ msgstr "کینیا"
 msgid "Kinect"
 msgstr "Kinect"
 
-#: src/xenia/app/emulator_window.cc:1723
+#: src/xenia/app/emulator_window.cc:1762
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:319
 msgid "Kinect Tuner"
 msgstr "Kinect ٹیونر"
@@ -1724,17 +1766,17 @@ msgstr "Kinect ٹیونر"
 msgid "Kinect titles estimate the calories you burn from these."
 msgstr "Kinect ٹائٹلز ان سے آپ کی جلائی گئی کیلوریز کا اندازہ لگاتے ہیں۔"
 
-#: src/xenia/app/emulator_window.cc:2324
+#: src/xenia/app/emulator_window.cc:2363
 msgid "Kixenia Debugger"
 msgstr "Kixenia ڈیبگر"
 
-#: src/xenia/app/emulator_window.cc:1941
+#: src/xenia/app/emulator_window.cc:1980
 msgid ""
 "Kixenia is not fully initialized yet. Try again after the app finishes starting up."
 msgstr ""
 "Kixenia ابھی مکمل طور پر شروع نہیں ہوا۔ ایپ کے شروع ہونے کے بعد دوبارہ کوشش کریں۔"
 
-#: src/xenia/app/emulator_window.cc:2325
+#: src/xenia/app/emulator_window.cc:2364
 msgid ""
 "Kixenia must be launched with the --debug flag in order to enable debugging."
 msgstr ""
@@ -1818,7 +1860,7 @@ msgstr "لیٹر باکس:"
 msgid "Library"
 msgstr "لائبریری"
 
-#: src/xenia/app/emulator_window.cc:676
+#: src/xenia/app/emulator_window.cc:677
 msgid "Library updated"
 msgstr "لائبریری اپڈیٹ ہو گئی"
 
@@ -1868,7 +1910,7 @@ msgstr "ٹائٹلز لوڈ ہو رہے ہیں…"
 msgid "Loads"
 msgstr "شروع ہوتا ہے"
 
-#: src/xenia/app/emulator_window.cc:2451
+#: src/xenia/app/emulator_window.cc:2490
 #: src/xenia/ui/profile_dialogs.cc:191
 msgid "Login"
 msgstr "لاگ ان"
@@ -1877,7 +1919,7 @@ msgstr "لاگ ان"
 msgid "Login to slot:"
 msgstr "سلاٹ میں لاگ ان:"
 
-#: src/xenia/app/emulator_window.cc:2479
+#: src/xenia/app/emulator_window.cc:2518
 #: src/xenia/ui/profile_dialogs.cc:223
 msgid "Logout"
 msgstr "لاگ آؤٹ"
@@ -2016,8 +2058,8 @@ msgstr "منہ اور ٹھوڑی"
 msgid "Movement Control"
 msgstr "حرکت کنٹرول"
 
-#: src/xenia/app/emulator_window.cc:1220
-#: src/xenia/app/emulator_window.cc:3064
+#: src/xenia/app/emulator_window.cc:1259
+#: src/xenia/app/emulator_window.cc:3103
 msgid "Mute"
 msgstr "آواز بند کریں"
 
@@ -2096,7 +2138,7 @@ msgstr ""
 msgid "No Kinect microphones (they need the audio firmware too)."
 msgstr "کوئی Kinect مائیکروفون نہیں (انہیں آڈیو فرم ویئر کی بھی ضرورت ہے)۔"
 
-#: src/xenia/app/emulator_window.cc:2921
+#: src/xenia/app/emulator_window.cc:2960
 msgid "No Profiles Found"
 msgstr "کوئی پروفائل نہیں ملا"
 
@@ -2126,7 +2168,7 @@ msgstr ""
 msgid "No eye shadow"
 msgstr "کوئی آئی شیڈو نہیں"
 
-#: src/xenia/app/emulator_window.cc:3688
+#: src/xenia/app/emulator_window.cc:3727
 msgid "No file path is set for this title."
 msgstr "اس ٹائٹل کے لیے کوئی فائل کا راستہ مقرر نہیں ہے۔"
 
@@ -2212,13 +2254,14 @@ msgid ""
 "played"
 msgstr "نہیں کھیلا"
 
-#: src/xenia/app/emulator_window.cc:1289
-#: src/xenia/app/emulator_window.cc:2894
+#: src/xenia/app/emulator_window.cc:1328
+#: src/xenia/app/emulator_window.cc:2933
 msgid "Not logged in"
 msgstr "لاگ ان نہیں"
 
-#: src/xenia/app/emulator_window.cc:2925
-#: src/xenia/app/emulator_window.cc:2977
+#: src/xenia/app/emulator_window.cc:2964
+#: src/xenia/app/emulator_window.cc:3016
+#: src/xenia/ui/system_update_installer_wx.cc:583
 msgid "Not now"
 msgstr "ابھی نہیں"
 
@@ -2290,7 +2333,7 @@ msgstr "آن لائن پروفائل ترتیبات"
 msgid "Online XUID:"
 msgstr "آن لائن XUID:"
 
-#: src/xenia/app/emulator_window.cc:1182
+#: src/xenia/app/emulator_window.cc:1221
 msgid "Open"
 msgstr "کھولیں"
 
@@ -2302,8 +2345,8 @@ msgstr "DLC ڈائریکٹری کھولیں"
 msgid "Open Title Update directory"
 msgstr "ٹائٹل اپ ڈیٹ ڈائریکٹری کھولیں"
 
-#: src/xenia/app/emulator_window.cc:1183
-#: src/xenia/app/emulator_window.cc:2164
+#: src/xenia/app/emulator_window.cc:1222
+#: src/xenia/app/emulator_window.cc:2203
 msgid "Open a title"
 msgstr "ٹائٹل کھولیں"
 
@@ -2327,7 +2370,7 @@ msgstr ""
 msgid "Orange"
 msgstr "نارنجی"
 
-#: src/xenia/app/emulator_window.cc:2072
+#: src/xenia/app/emulator_window.cc:2111
 msgid ""
 "Original Xbox games run through XeFu, the Xbox 360's backward compatibility emulator, and %s is missing from its folder:\n"
 "\n"
@@ -2417,7 +2460,7 @@ msgstr "پیچز"
 msgid "Path"
 msgstr "راستہ"
 
-#: src/xenia/app/emulator_window.cc:1706
+#: src/xenia/app/emulator_window.cc:1745
 #: src/xenia/ui/imgui_performance_dialog.cc:197
 msgid "Performance Settings"
 msgstr "کارکردگی کی ترتیبات"
@@ -2490,7 +2533,7 @@ msgstr "پرتگال"
 msgid "Portuguese"
 msgstr "پرتگالی"
 
-#: src/xenia/app/emulator_window.cc:1702
+#: src/xenia/app/emulator_window.cc:1741
 msgid "Post-Processing"
 msgstr "پوسٹ پروسیسنگ"
 
@@ -2503,8 +2546,8 @@ msgstr "پوسٹ پروسیسنگ کی ترتیبات"
 msgid "Pro"
 msgstr "Pro"
 
-#: src/xenia/app/emulator_window.cc:1292
-#: src/xenia/app/emulator_window.cc:1293
+#: src/xenia/app/emulator_window.cc:1331
+#: src/xenia/app/emulator_window.cc:1332
 msgid "Profile"
 msgstr "پروفائل"
 
@@ -2525,7 +2568,7 @@ msgstr "پروفائل سائن ان نہیں ہے"
 msgid "Profile must be signed in to change the icon."
 msgstr "آئیکن تبدیل کرنے کے لیے پروفائل میں سائن ان ہونا ضروری ہے۔"
 
-#: src/xenia/app/emulator_window.cc:1715
+#: src/xenia/app/emulator_window.cc:1754
 #: src/xenia/ui/profile_dialogs.cc:120
 msgid "Profiles Menu"
 msgstr "پروفائلز مینو"
@@ -2563,8 +2606,8 @@ msgstr "جامنی"
 msgid "Qatar"
 msgstr "قطر"
 
-#: src/xenia/app/emulator_window.cc:1742
-#: src/xenia/app/emulator_window.cc:1744
+#: src/xenia/app/emulator_window.cc:1781
+#: src/xenia/app/emulator_window.cc:1783
 msgid "Quit Kixenia"
 msgstr "Kixenia بند کریں"
 
@@ -2572,12 +2615,12 @@ msgstr "Kixenia بند کریں"
 msgid "Racing Games Settings"
 msgstr "ریسنگ گیمز کی ترتیبات"
 
-#: src/xenia/app/emulator_window.cc:1745
+#: src/xenia/app/emulator_window.cc:1784
 msgid "Really quit Kixenia? Unsaved progress will be lost."
 msgstr "کیا واقعی Kixenia بند کریں؟ غیر محفوظ پیش رفت ضائع ہو جائے گی۔"
 
-#: src/xenia/app/emulator_window.cc:1733
-#: src/xenia/app/emulator_window.cc:2006
+#: src/xenia/app/emulator_window.cc:1772
+#: src/xenia/app/emulator_window.cc:2045
 msgid "Really stop title? Unsaved progress will be lost."
 msgstr "کیا واقعی ٹائٹل روکیں؟ غیر محفوظ پیش رفت ضائع ہو جائے گی۔"
 
@@ -2678,8 +2721,8 @@ msgstr "طے شدہ اقدار پر ری سیٹ کریں"
 msgid "Resolution Scale:"
 msgstr "ریزولوشن اسکیل:"
 
-#: src/xenia/app/emulator_window.cc:1730
-#: src/xenia/app/emulator_window.cc:1732
+#: src/xenia/app/emulator_window.cc:1769
+#: src/xenia/app/emulator_window.cc:1771
 msgid "Return to Game List"
 msgstr "گیم فہرست پر واپس جائیں"
 
@@ -2783,11 +2826,11 @@ msgstr "گیمز کے لیے اسکین کریں"
 msgid "Scanning: %s"
 msgstr "اسکین ہو رہا ہے: %s"
 
-#: src/xenia/app/emulator_window.cc:1814
+#: src/xenia/app/emulator_window.cc:1853
 msgid "Screenshot Created!"
 msgstr "اسکرین شاٹ لیا گیا!"
 
-#: src/xenia/app/emulator_window.cc:1809
+#: src/xenia/app/emulator_window.cc:1848
 msgid "Screenshot saved: {}"
 msgstr "اسکرین شاٹ محفوظ ہو گیا: {}"
 
@@ -2826,12 +2869,12 @@ msgstr "خفیہ ٹرافی"
 msgid "Select %s"
 msgstr "%s منتخب کریں"
 
-#: src/xenia/app/emulator_window.cc:1875
+#: src/xenia/app/emulator_window.cc:1914
 #: src/xenia/ui/game_list_panel_wx.cc:645
 msgid "Select Content Package"
 msgstr "مواد کا پیکج منتخب کریں"
 
-#: src/xenia/app/emulator_window.cc:2252
+#: src/xenia/app/emulator_window.cc:2291
 msgid "Select Content Package(s)"
 msgstr "مواد پیکیج منتخب کریں"
 
@@ -2864,7 +2907,7 @@ msgstr "مواد کے پیکیجز منتخب کریں"
 msgid "Select directory for %s"
 msgstr "%s کے لیے ڈائریکٹری منتخب کریں"
 
-#: src/xenia/app/emulator_window.cc:1909
+#: src/xenia/app/emulator_window.cc:1948
 msgid "Select directory to scan for games"
 msgstr "گیمز اسکین کرنے کے لیے ڈائریکٹری منتخب کریں"
 
@@ -2892,9 +2935,9 @@ msgstr "سینسر کی بلندی: %+.0f ڈگری (حرکت میں)"
 msgid "Set"
 msgstr "سیٹ کریں"
 
-#: src/xenia/app/emulator_window.cc:1187
-#: src/xenia/app/emulator_window.cc:1188
-#: src/xenia/app/emulator_window.cc:2170
+#: src/xenia/app/emulator_window.cc:1226
+#: src/xenia/app/emulator_window.cc:1227
+#: src/xenia/app/emulator_window.cc:2209
 msgid "Settings"
 msgstr "ترتیبات"
 
@@ -2915,11 +2958,11 @@ msgstr "چھوٹا"
 msgid "Shorts"
 msgstr "شارٹس"
 
-#: src/xenia/app/emulator_window.cc:1082
+#: src/xenia/app/emulator_window.cc:1121
 msgid "Show &Toolbar"
 msgstr "ٹول بار دکھائیں(&T)"
 
-#: src/xenia/app/emulator_window.cc:1031
+#: src/xenia/app/emulator_window.cc:1070
 msgid "Show content directory..."
 msgstr "مواد کی ڈائریکٹری دکھائیں…"
 
@@ -2993,9 +3036,9 @@ msgstr "نیند بھرا"
 msgid "Slim"
 msgstr "پتلا"
 
-#: src/xenia/app/emulator_window.cc:2455
-#: src/xenia/app/emulator_window.cc:2670
-#: src/xenia/app/emulator_window.cc:2783
+#: src/xenia/app/emulator_window.cc:2494
+#: src/xenia/app/emulator_window.cc:2709
+#: src/xenia/app/emulator_window.cc:2822
 msgid "Slot %d"
 msgstr "سلاٹ %d"
 
@@ -3033,7 +3076,7 @@ msgstr "مسکراہٹ"
 msgid "Soft"
 msgstr "نرم"
 
-#: src/xenia/app/emulator_window.cc:2961
+#: src/xenia/app/emulator_window.cc:3000
 msgid ""
 "Some of your existing data couldn't be migrated to the new profile. Items that failed: %u\n"
 "\n"
@@ -3085,11 +3128,11 @@ msgstr "حالت"
 msgid "Status: %s"
 msgstr "حالت: %s"
 
-#: src/xenia/app/emulator_window.cc:2161
+#: src/xenia/app/emulator_window.cc:2200
 msgid "Stop the running title and return to the list"
 msgstr "چلتے ہوئے ٹائٹل کو روکیں اور فہرست پر واپس جائیں"
 
-#: src/xenia/app/emulator_window.cc:2005
+#: src/xenia/app/emulator_window.cc:2044
 msgid "Stop title"
 msgstr "ٹائٹل روکیں"
 
@@ -3115,7 +3158,7 @@ msgstr "سبسکرپشن ٹائر:"
 msgid "Successfully installed %d package(s)."
 msgstr "کامیابی سے %d پیکج انسٹال ہوئے۔"
 
-#: src/xenia/app/emulator_window.cc:1887
+#: src/xenia/app/emulator_window.cc:1926
 msgid "Supported Files"
 msgstr "معاون فائلیں"
 
@@ -3157,7 +3200,7 @@ msgstr "ٹی شرٹ"
 msgid "Taiwan"
 msgstr "تائیوان"
 
-#: src/xenia/app/emulator_window.cc:1697
+#: src/xenia/app/emulator_window.cc:1736
 msgid "Take Screenshot"
 msgstr "اسکرین شاٹ لیں"
 
@@ -3204,6 +3247,7 @@ msgstr ""
 
 #: src/xenia/ui/redist_installer_wx.cc:578
 #: src/xenia/ui/redist_installer_wx.cc:825
+#: src/xenia/ui/system_update_installer_wx.cc:246
 msgid "The downloaded file failed integrity verification and was discarded."
 msgstr "ڈاؤن لوڈ کردہ فائل سالمیت کی تصدیق میں ناکام رہی اور رد کر دی گئی۔"
 
@@ -3221,6 +3265,16 @@ msgid ""
 msgstr ""
 "انسٹال شدہ Microsoft Visual C++ رن ٹائم %u.%u.%u اس Kixenia بلڈ کو درکار %u.%u سے پرانا ہے۔ کیا ابھی Microsoft سے تازہ ترین (~25 MB) ڈاؤن لوڈ کر کے انسٹال کریں؟"
 
+#: src/xenia/ui/system_update_installer_wx.cc:609
+msgid ""
+"The selected file isn't the Xbox 360 system update: it doesn't contain %s."
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:632
+msgid ""
+"The selected folder isn't an extracted Xbox 360 system update: it doesn't contain %s."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:418
 msgid ""
 "The sensor doesn't tilt: model 1473 Kinects drive their motor through Microsoft's audio firmware; set kinect_audio_firmware_path to use it. Tilt the sensor by hand to match meanwhile."
@@ -3236,7 +3290,7 @@ msgstr ""
 msgid "There are no titles, so far."
 msgstr "اب تک کوئی ٹائٹل نہیں ہے۔"
 
-#: src/xenia/app/emulator_window.cc:2919
+#: src/xenia/app/emulator_window.cc:2958
 msgid ""
 "There is no profile available. You will not be able to save without one.\n"
 "\n"
@@ -3254,7 +3308,7 @@ msgstr ""
 "گیم ڈسک سے مواد پڑھنے میں مسئلہ پیش آیا۔\n"
 "اس کی ممکنہ وجہ غلط یا غیر نافذ شدہ فائل IO کالز ہیں۔"
 
-#: src/xenia/app/emulator_window.cc:669
+#: src/xenia/app/emulator_window.cc:670
 msgid ""
 "These games were found in more than one version, and each version now has its own entry in the list. Saves and updates belong to a single version, so they are kept apart.\n"
 "\n"
@@ -3285,6 +3339,17 @@ msgstr "یہ انعام دوسری جسمانی قسم کے لیے بنایا گ
 #: src/xenia/kernel/xam/ui/disc_swap_ui.cc:119
 msgid "This game has %zu discs. Select which disc to load:"
 msgstr "اس گیم میں %zu ڈسکیں ہیں۔ لوڈ کرنے کے لیے ڈسک منتخب کریں:"
+
+#: src/xenia/ui/system_update_installer_wx.cc:569
+msgid ""
+"This game needs %s, a file from the Xbox 360 system update, which isn't installed. Without it the game may crash.\n"
+"\n"
+"Kixenia can download the system update 2.0.17559 (~116 MB) from the Internet Archive. It's an unofficial mirror, since Microsoft no longer hosts the update; the download is checked against its known SHA-256 before use.\n"
+"\n"
+"You can also choose SystemUpdate_17559_USB.zip or an extracted $SystemUpdate folder already on this PC.\n"
+"\n"
+"If you choose Not now, Kixenia won't ask again (system_update_path can still be set in the settings)."
+msgstr ""
 
 #: src/xenia/ui/console_avatar_editor_wx.cc:824
 msgid "This outfit is already saved."
@@ -3317,7 +3382,7 @@ msgstr "ٹائٹل"
 msgid "Title ID %08X"
 msgstr "Title ID %08X"
 
-#: src/xenia/app/emulator_window.cc:2063
+#: src/xenia/app/emulator_window.cc:2102
 msgid "Title Launch Failed!"
 msgstr "ٹائٹل لانچ ناکام!"
 
@@ -3325,7 +3390,7 @@ msgstr "ٹائٹل لانچ ناکام!"
 msgid "Title Updates (%zu)"
 msgstr "ٹائٹل اپڈیٹس (%zu)"
 
-#: src/xenia/app/emulator_window.cc:3686
+#: src/xenia/app/emulator_window.cc:3725
 #: src/xenia/ui/game_list_panel_wx.cc:638
 msgid "Title not found"
 msgstr "ٹائٹل نہیں ملا"
@@ -3417,12 +3482,12 @@ msgstr "گھمائیں"
 msgid "Turn back"
 msgstr "پیچھے مڑیں"
 
-#: src/xenia/app/emulator_window.cc:2739
+#: src/xenia/app/emulator_window.cc:2778
 #: src/xenia/ui/game_scan_progress_dialog_wx.cc:89
 msgid "Type: %s"
 msgstr "قسم: %s"
 
-#: src/xenia/app/emulator_window.cc:506
+#: src/xenia/app/emulator_window.cc:507
 msgid "UI font: %s (SIL Open Font License 1.1)"
 msgstr "UI فونٹ: %s (SIL Open Font License 1.1)"
 
@@ -3500,7 +3565,7 @@ msgstr "ان لاک: آف لائن ({:%Y-%m-%d %H:%M})"
 msgid "Unlocked: Online {:%Y-%m-%d %H:%M}"
 msgstr "ان لاک: آن لائن {:%Y-%m-%d %H:%M}"
 
-#: src/xenia/app/emulator_window.cc:3063
+#: src/xenia/app/emulator_window.cc:3102
 msgid "Unmute"
 msgstr "آواز چالو کریں"
 
@@ -3513,7 +3578,7 @@ msgstr "ناقابل کھیل"
 msgid "Unsaved Changes"
 msgstr "غیر محفوظ تبدیلیاں"
 
-#: src/xenia/app/emulator_window.cc:3754
+#: src/xenia/app/emulator_window.cc:3793
 msgid ""
 "Unsupported format!\n"
 "Kixenia does not support running software in an archived format."
@@ -3573,19 +3638,19 @@ msgstr "ورژن"
 msgid "Version: %s"
 msgstr "ورژن: %s"
 
-#: src/xenia/app/emulator_window.cc:3096
+#: src/xenia/app/emulator_window.cc:3135
 msgid "Vibration is now Off"
 msgstr "وائبریشن اب بند ہے"
 
-#: src/xenia/app/emulator_window.cc:3095
+#: src/xenia/app/emulator_window.cc:3134
 msgid "Vibration is now On"
 msgstr "وائبریشن اب آن ہے"
 
-#: src/xenia/app/emulator_window.cc:1692
+#: src/xenia/app/emulator_window.cc:1731
 msgid "Vibration: Off"
 msgstr "وائبریشن: بند"
 
-#: src/xenia/app/emulator_window.cc:1691
+#: src/xenia/app/emulator_window.cc:1730
 msgid "Vibration: On"
 msgstr "وائبریشن: آن"
 
@@ -3594,7 +3659,7 @@ msgstr "وائبریشن: آن"
 msgid "Viet Nam"
 msgstr "ویتنام"
 
-#: src/xenia/app/emulator_window.cc:1230
+#: src/xenia/app/emulator_window.cc:1269
 #: src/xenia/ui/imgui_audio_dialog.cc:82
 msgid "Volume"
 msgstr "والیوم"
@@ -3628,7 +3693,7 @@ msgstr "وزن"
 msgid "Weight (kg)"
 msgstr "وزن (کلوگرام)"
 
-#: src/xenia/app/emulator_window.cc:437
+#: src/xenia/app/emulator_window.cc:438
 msgid "Wheel"
 msgstr "اسٹیئرنگ وہیل"
 
@@ -3636,7 +3701,7 @@ msgstr "اسٹیئرنگ وہیل"
 msgid "White"
 msgstr "سفید"
 
-#: src/xenia/app/emulator_window.cc:2974
+#: src/xenia/app/emulator_window.cc:3013
 msgid ""
 "Would you like to add games now?\n"
 "\n"
@@ -3654,11 +3719,17 @@ msgstr "کلائی کے زیورات"
 msgid "Xbox 360 Launch Team"
 msgstr "Xbox 360 لانچ ٹیم"
 
-#: src/xenia/app/emulator_window.cc:3151
+#: src/xenia/ui/system_update_installer_wx.cc:213
+#: src/xenia/ui/system_update_installer_wx.cc:255
+#: src/xenia/ui/system_update_installer_wx.cc:564
+msgid "Xbox 360 System Update"
+msgstr ""
+
+#: src/xenia/app/emulator_window.cc:3190
 msgid "Xbox 360 emulator based on Xenia Edge."
 msgstr "Xenia Edge پر مبنی Xbox 360 ایمولیٹر۔"
 
-#: src/xenia/app/emulator_window.cc:1890
+#: src/xenia/app/emulator_window.cc:1929
 msgid "Xbox Executable (*.xex)"
 msgstr "Xbox قابل عمل فائل (*.xex)"
 
@@ -3674,11 +3745,11 @@ msgid ""
 msgstr ""
 "Xbox Marketplace نے کریڈٹ کارڈ معلومات صفحہ 0x{:016X} تک رسائی کی درخواست کی۔"
 
-#: src/xenia/app/emulator_window.cc:2078
+#: src/xenia/app/emulator_window.cc:2117
 msgid "XeFu not found"
 msgstr "XeFu نہیں ملا"
 
-#: src/xenia/app/emulator_window.cc:502
+#: src/xenia/app/emulator_window.cc:503
 msgid "Xenia is distributed under the %s"
 msgstr "Xenia %s کے تحت تقسیم کی جاتی ہے"
 
@@ -3728,13 +3799,17 @@ msgid "You have unsaved changes. Save them before opening advanced settings?"
 msgstr ""
 "آپ کی غیر محفوظ تبدیلیاں ہیں۔ اعلیٰ ترتیبات کھولنے سے پہلے انہیں محفوظ کریں؟"
 
-#: src/xenia/app/emulator_window.cc:2965
+#: src/xenia/app/emulator_window.cc:3004
 msgid "Your existing data was migrated to the new profile."
 msgstr "آپ کا موجودہ ڈیٹا نئی پروفائل میں منتقل کر دیا گیا۔"
 
 #: src/xenia/ui/console_avatar_editor_wx.cc:920
 msgid "Your own colour"
 msgstr "آپ کا اپنا رنگ"
+
+#: src/xenia/ui/system_update_installer_wx.cc:597
+msgid "ZIP archives (*.zip)|*.zip;*.ZIP"
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:151
 #: src/xenia/ui/profile_editor_dialog_wx.cc:174

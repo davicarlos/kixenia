@@ -490,6 +490,20 @@ class Emulator {
     on_show_guide_ = std::move(callback);
   }
 
+  // Called on a guest thread when a title needs the system image |name| and
+  // the system update doesn't have it: offers to install the system update
+  // and calls on_done(true) once system_update_path has it, on_done(false)
+  // otherwise. Returns false, never calling on_done, when there's no one to
+  // ask (no UI, declined before, asked already this run).
+  using SystemUpdateRequestCallback = std::function<bool(
+      const std::string& name, std::function<void(bool installed)> on_done)>;
+  SystemUpdateRequestCallback on_system_update_request() const {
+    return on_system_update_request_;
+  }
+  void set_on_system_update_request(SystemUpdateRequestCallback callback) {
+    on_system_update_request_ = std::move(callback);
+  }
+
   // Called when XamSwapDisc successfully swaps to a new disc.
   // Parameters: new_disc_number
   using DiscSwapCallback = std::function<void(uint8_t)>;
@@ -593,6 +607,7 @@ class Emulator {
   LaunchNewTitleCallback on_launch_new_title_;
   ExitToDashboardCallback on_exit_to_dashboard_;
   ShowGuideCallback on_show_guide_;
+  SystemUpdateRequestCallback on_system_update_request_;
   DiscSwapCallback on_disc_swap_;
 };
 

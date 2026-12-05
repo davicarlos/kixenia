@@ -27,7 +27,7 @@ msgstr " - %s (%08X)"
 msgid "%d degrees"
 msgstr "%d องศา"
 
-#: src/xenia/app/emulator_window.cc:2443
+#: src/xenia/app/emulator_window.cc:2482
 msgid "%s (Slot %d)"
 msgstr "%s (สล็อต %d)"
 
@@ -63,59 +63,59 @@ msgstr "ได้รับแล้ว %zu จาก %zu"
 msgid "%zu of %zu unlocked"
 msgstr "ปลดล็อกแล้ว %zu จาก %zu"
 
-#: src/xenia/app/emulator_window.cc:1127
+#: src/xenia/app/emulator_window.cc:1166
 msgid "&About..."
 msgstr "เกี่ยวกับ(&A)…"
 
-#: src/xenia/app/emulator_window.cc:1020
+#: src/xenia/app/emulator_window.cc:1059
 msgid "&Add Games..."
 msgstr "เพิ่มเกม(&A)…"
 
-#: src/xenia/app/emulator_window.cc:1090
+#: src/xenia/app/emulator_window.cc:1129
 msgid "&Audio"
 msgstr "เสียง(&A)"
 
-#: src/xenia/app/emulator_window.cc:1050
+#: src/xenia/app/emulator_window.cc:1089
 msgid "&Configuration"
 msgstr "การกำหนดค่า(&C)"
 
-#: src/xenia/app/emulator_window.cc:1012
+#: src/xenia/app/emulator_window.cc:1051
 msgid "&File"
 msgstr "ไฟล์(&F)"
 
-#: src/xenia/app/emulator_window.cc:1116
+#: src/xenia/app/emulator_window.cc:1155
 msgid "&Help"
 msgstr "ช่วยเหลือ(&H)"
 
-#: src/xenia/app/emulator_window.cc:1109
+#: src/xenia/app/emulator_window.cc:1148
 msgid "&Install Content..."
 msgstr "ติดตั้งเนื้อหา(&I)…"
 
-#: src/xenia/app/emulator_window.cc:1052
+#: src/xenia/app/emulator_window.cc:1091
 msgid "&Main"
 msgstr "หลัก(&M)"
 
-#: src/xenia/app/emulator_window.cc:1015
+#: src/xenia/app/emulator_window.cc:1054
 msgid "&Open..."
 msgstr "เปิด(&O)…"
 
-#: src/xenia/app/emulator_window.cc:1042
+#: src/xenia/app/emulator_window.cc:1081
 msgid "&Profile"
 msgstr "โปรไฟล์(&P)"
 
-#: src/xenia/app/emulator_window.cc:1025
+#: src/xenia/app/emulator_window.cc:1064
 msgid "&Stop Game"
 msgstr "หยุดเกม(&S)"
 
-#: src/xenia/app/emulator_window.cc:1106
+#: src/xenia/app/emulator_window.cc:1145
 msgid "&Tools"
 msgstr "เครื่องมือ(&T)"
 
-#: src/xenia/app/emulator_window.cc:1079
+#: src/xenia/app/emulator_window.cc:1118
 msgid "&View"
 msgstr "มุมมอง(&V)"
 
-#: src/xenia/app/emulator_window.cc:1093
+#: src/xenia/app/emulator_window.cc:1132
 msgid "&Volume"
 msgstr "ระดับเสียง(&V)"
 
@@ -189,7 +189,7 @@ msgstr "ความสำเร็จที่ยังไม่ปลดล็
 msgid "Action Games Settings"
 msgstr "การตั้งค่าเกมแอ็กชัน"
 
-#: src/xenia/app/emulator_window.cc:2976
+#: src/xenia/app/emulator_window.cc:3015
 msgid "Add Games"
 msgstr "เพิ่มเกม"
 
@@ -198,7 +198,7 @@ msgstr "เพิ่มเกม"
 msgid "Add Override"
 msgstr "เพิ่มการแทนที่"
 
-#: src/xenia/app/emulator_window.cc:2977
+#: src/xenia/app/emulator_window.cc:3016
 msgid "Add games"
 msgstr "เพิ่มเกม"
 
@@ -226,8 +226,8 @@ msgstr "แอลจีเรีย"
 msgid "All"
 msgstr "ทั้งหมด"
 
-#: src/xenia/app/emulator_window.cc:1892
-#: src/xenia/app/emulator_window.cc:2260
+#: src/xenia/app/emulator_window.cc:1931
+#: src/xenia/app/emulator_window.cc:2299
 #: src/xenia/ui/file_picker_wx.cc:59
 msgid "All Files"
 msgstr "ไฟล์ทั้งหมด"
@@ -240,7 +240,7 @@ msgstr "ไฟล์ทั้งหมด (*.*)|*.*"
 msgid "All cvars are already overridden."
 msgstr "cvar ทั้งหมดถูกแทนที่แล้ว"
 
-#: src/xenia/app/emulator_window.cc:447
+#: src/xenia/app/emulator_window.cc:448
 msgid "Alternate Guitar"
 msgstr "กีตาร์ทางเลือก"
 
@@ -253,11 +253,11 @@ msgstr "สีอื่น…"
 msgid "Anti-Aliasing"
 msgstr "การลดรอยหยัก"
 
-#: src/xenia/app/emulator_window.cc:453
+#: src/xenia/app/emulator_window.cc:454
 msgid "Arcade Pad"
 msgstr "อาร์เคดแพด"
 
-#: src/xenia/app/emulator_window.cc:439
+#: src/xenia/app/emulator_window.cc:440
 msgid "Arcade Stick"
 msgstr "อาร์เคดสติ๊ก"
 
@@ -283,7 +283,7 @@ msgstr "อาร์เมเนีย"
 msgid "Assigned to slot: {}"
 msgstr "กำหนดให้ช่อง: {}"
 
-#: src/xenia/app/emulator_window.cc:1718
+#: src/xenia/app/emulator_window.cc:1757
 #: src/xenia/ui/imgui_audio_dialog.cc:60
 msgid "Audio"
 msgstr "เสียง"
@@ -298,7 +298,7 @@ msgstr "ออสเตรเลีย"
 msgid "Austria"
 msgstr "ออสเตรีย"
 
-#: src/xenia/app/emulator_window.cc:2747
+#: src/xenia/app/emulator_window.cc:2786
 msgid "Auto (%s)"
 msgstr "อัตโนมัติ (%s)"
 
@@ -357,7 +357,7 @@ msgstr "รางวัล"
 msgid "Azerbaijan"
 msgstr "อาเซอร์ไบจาน"
 
-#: src/xenia/app/emulator_window.cc:503
+#: src/xenia/app/emulator_window.cc:504
 msgid "BSD 3-Clause License"
 msgstr "สัญญาอนุญาต BSD 3-Clause"
 
@@ -374,7 +374,7 @@ msgstr "บาห์เรน"
 msgid "Bald"
 msgstr "หัวล้าน"
 
-#: src/xenia/app/emulator_window.cc:449
+#: src/xenia/app/emulator_window.cc:450
 msgid "Bass Guitar"
 msgstr "กีตาร์เบส"
 
@@ -456,7 +456,7 @@ msgstr "ท่อนล่าง"
 msgid "Brake Control"
 msgstr "การควบคุมเบรก"
 
-#: src/xenia/app/emulator_window.cc:498
+#: src/xenia/app/emulator_window.cc:499
 msgid ""
 "Branch: %s\n"
 "Commit: %s\n"
@@ -520,7 +520,7 @@ msgstr "ปุ่ม"
 msgid "Button nose"
 msgstr "จมูกเล็ก"
 
-#: src/xenia/app/emulator_window.cc:1101
+#: src/xenia/app/emulator_window.cc:1140
 msgid "C&ontrollers"
 msgstr "ตัวควบคุม(&O)"
 
@@ -592,6 +592,10 @@ msgstr "เปลี่ยนไอคอน…"
 msgid "Changing gamertag currently not implemented."
 msgstr "ขณะนี้ยังไม่รองรับการเปลี่ยน Gamertag"
 
+#: src/xenia/ui/system_update_installer_wx.cc:197
+msgid "Checking the download..."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:60
 #: src/xenia/ui/profile_editor_dialog_wx.cc:83
 msgid "Chile"
@@ -610,11 +614,27 @@ msgstr "จีน"
 msgid "Choose"
 msgstr "เลือก"
 
+#: src/xenia/ui/system_update_installer_wx.cc:582
+msgid "Choose ZIP file..."
+msgstr ""
+
 #: src/xenia/ui/console_avatar_editor_wx.cc:494
 #: src/xenia/ui/console_avatar_editor_wx.cc:1473
 #: src/xenia/ui/console_avatar_editor_wx.cc:1478
 msgid "Choose a new avatar"
 msgstr "เลือกอวาตาร์ใหม่"
+
+#: src/xenia/ui/system_update_installer_wx.cc:584
+msgid "Choose folder..."
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:621
+msgid "Choose the extracted $SystemUpdate folder"
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:595
+msgid "Choose the system update ZIP file"
+msgstr ""
 
 #: src/xenia/ui/profile_editor_dialog_wx.cc:388
 msgid "Clear Icon"
@@ -694,7 +714,7 @@ msgstr "ประเภทเนื้อหา: %s"
 msgid "Control Sensitivity"
 msgstr "ความไวของการควบคุม"
 
-#: src/xenia/app/emulator_window.cc:3101
+#: src/xenia/app/emulator_window.cc:3140
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:557
 msgid "Controller Vibration"
 msgstr "การสั่นของคอนโทรลเลอร์"
@@ -702,6 +722,10 @@ msgstr "การสั่นของคอนโทรลเลอร์"
 #: src/xenia/kernel/xam/xam_ui.cc:1609
 msgid "Controller required"
 msgstr "ต้องใช้คอนโทรลเลอร์"
+
+#: src/xenia/ui/system_update_installer_wx.cc:201
+msgid "Copying the system update..."
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:63
 #: src/xenia/ui/profile_editor_dialog_wx.cc:86
@@ -725,6 +749,10 @@ msgstr "บันทึกอวาตาร์ไม่สำเร็จ"
 msgid "Could not save the outfit."
 msgstr ""
 
+#: src/xenia/ui/system_update_installer_wx.cc:251
+msgid "Couldn't install the system update. Check xenia.log for details."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:501
 #: src/xenia/ui/profile_editor_dialog_wx.cc:449
 #: src/xenia/ui/quick_settings_dialog_wx.cc:390
@@ -743,19 +771,19 @@ msgstr "สร้าง"
 msgid "Create Profile"
 msgstr "สร้างโปรไฟล์"
 
-#: src/xenia/app/emulator_window.cc:2521
+#: src/xenia/app/emulator_window.cc:2560
 msgid "Create new..."
 msgstr "สร้างใหม่…"
 
-#: src/xenia/app/emulator_window.cc:2525
-#: src/xenia/app/emulator_window.cc:2537
-#: src/xenia/app/emulator_window.cc:2924
-#: src/xenia/app/emulator_window.cc:2931
-#: src/xenia/app/emulator_window.cc:2943
+#: src/xenia/app/emulator_window.cc:2564
+#: src/xenia/app/emulator_window.cc:2576
+#: src/xenia/app/emulator_window.cc:2963
+#: src/xenia/app/emulator_window.cc:2970
+#: src/xenia/app/emulator_window.cc:2982
 msgid "Create profile"
 msgstr "สร้างโปรไฟล์"
 
-#: src/xenia/app/emulator_window.cc:2923
+#: src/xenia/app/emulator_window.cc:2962
 msgid "Create profile && migrate data"
 msgstr "สร้างโปรไฟล์และย้ายข้อมูล"
 
@@ -793,7 +821,7 @@ msgid ""
 msgstr ""
 "ไม่พบ D3D12SDKLayers.dll ซึ่งจำเป็นสำหรับเลเยอร์ดีบัก Direct3D 12 ดาวน์โหลดเลยและรีสตาร์ตหรือไม่ (~35 MB)?"
 
-#: src/xenia/app/emulator_window.cc:443
+#: src/xenia/app/emulator_window.cc:444
 msgid "Dance Pad"
 msgstr "แผ่นเต้น"
 
@@ -805,11 +833,11 @@ msgstr "แดชบอร์ด"
 msgid "Dashboard background"
 msgstr "พื้นหลังแดชบอร์ด"
 
-#: src/xenia/app/emulator_window.cc:2959
+#: src/xenia/app/emulator_window.cc:2998
 msgid "Data migration"
 msgstr "การย้ายข้อมูล"
 
-#: src/xenia/app/emulator_window.cc:1710
+#: src/xenia/app/emulator_window.cc:1749
 msgid "Debug Settings"
 msgstr "การตั้งค่าดีบัก"
 
@@ -861,11 +889,11 @@ msgstr "ปิดใช้งาน"
 msgid "Disc %zu"
 msgstr "แผ่นที่ %zu"
 
-#: src/xenia/app/emulator_window.cc:1889
+#: src/xenia/app/emulator_window.cc:1928
 msgid "Disc Archive (*.zar)"
 msgstr "ไฟล์เก็บถาวรแผ่น (*.zar)"
 
-#: src/xenia/app/emulator_window.cc:1888
+#: src/xenia/app/emulator_window.cc:1927
 msgid "Disc Image (*.iso)"
 msgstr "อิมเมจแผ่น (*.iso)"
 
@@ -873,7 +901,7 @@ msgstr "อิมเมจแผ่น (*.iso)"
 msgid "Disc Read Error"
 msgstr "ข้อผิดพลาดในการอ่านแผ่น"
 
-#: src/xenia/app/emulator_window.cc:834
+#: src/xenia/app/emulator_window.cc:835
 #: src/xenia/kernel/xam/ui/disc_swap_ui.cc:131
 msgid "Disc {}"
 msgstr "แผ่นที่ {}"
@@ -887,7 +915,7 @@ msgstr "ละทิ้งการเปลี่ยนแปลง"
 msgid "Discard all unsaved changes?"
 msgstr "ละทิ้งการเปลี่ยนแปลงที่ยังไม่ได้บันทึกทั้งหมดหรือไม่?"
 
-#: src/xenia/app/emulator_window.cc:2717
+#: src/xenia/app/emulator_window.cc:2756
 msgid "Disconnect"
 msgstr "ตัดการเชื่อมต่อ"
 
@@ -929,6 +957,10 @@ msgstr "ดับเบิลคลิกเพื่อแก้ไข"
 msgid "Down"
 msgstr "ลง"
 
+#: src/xenia/ui/system_update_installer_wx.cc:582
+msgid "Download"
+msgstr ""
+
 #: src/xenia/ui/game_list_panel_wx.cc:834
 msgid "Download another cover"
 msgstr "ดาวน์โหลดปกอื่น"
@@ -939,18 +971,24 @@ msgstr "ดาวน์โหลดปก"
 
 #: src/xenia/ui/redist_installer_wx.cc:572
 #: src/xenia/ui/redist_installer_wx.cc:804
+#: src/xenia/ui/system_update_installer_wx.cc:240
 msgid "Download failed. Check your internet connection and try again."
 msgstr "การดาวน์โหลดล้มเหลว โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง"
+
+#: src/xenia/ui/system_update_installer_wx.cc:192
+msgid ""
+"Downloading the system update from the Internet Archive... %.1f of %.1f MB"
+msgstr ""
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:46
 msgid "Drag to turn"
 msgstr "ลากเพื่อหมุน"
 
-#: src/xenia/app/emulator_window.cc:451
+#: src/xenia/app/emulator_window.cc:452
 msgid "Drum Kit"
 msgstr "ชุดกลอง"
 
-#: src/xenia/app/emulator_window.cc:1035
+#: src/xenia/app/emulator_window.cc:1074
 msgid "E&xit"
 msgstr "ออก(&X)"
 
@@ -979,7 +1017,7 @@ msgstr "ง่าย"
 msgid "Ecuador"
 msgstr "เอกวาดอร์"
 
-#: src/xenia/app/emulator_window.cc:2501
+#: src/xenia/app/emulator_window.cc:2540
 msgid "Edit..."
 msgstr "แก้ไข…"
 
@@ -1034,8 +1072,8 @@ msgstr "ป้อนชื่อสำหรับเวอร์ชันนี
 msgid "Enter a name for your outfit."
 msgstr ""
 
-#: src/xenia/app/emulator_window.cc:2524
-#: src/xenia/app/emulator_window.cc:2930
+#: src/xenia/app/emulator_window.cc:2563
+#: src/xenia/app/emulator_window.cc:2969
 msgid "Enter gamertag for new profile:"
 msgstr "ป้อน Gamertag สำหรับโปรไฟล์ใหม่:"
 
@@ -1056,9 +1094,13 @@ msgstr "เอสโตเนีย"
 msgid "Exit"
 msgstr "ออก"
 
-#: src/xenia/app/emulator_window.cc:1682
+#: src/xenia/app/emulator_window.cc:1721
 msgid "Exit Fullscreen"
 msgstr "ออกจากโหมดเต็มหน้าจอ"
+
+#: src/xenia/ui/system_update_installer_wx.cc:199
+msgid "Extracting the system update..."
+msgstr ""
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:270
 msgid "Eye colour"
@@ -1085,7 +1127,7 @@ msgstr "ตา"
 msgid "Eyes and eyebrows"
 msgstr "ตาและคิ้ว"
 
-#: src/xenia/app/emulator_window.cc:1119
+#: src/xenia/app/emulator_window.cc:1158
 msgid "FA&Q..."
 msgstr "FAQ(&Q)…"
 
@@ -1131,7 +1173,7 @@ msgstr "หนวดเครา"
 msgid "Failed to install the downloaded files."
 msgstr "ติดตั้งไฟล์ที่ดาวน์โหลดไม่สำเร็จ"
 
-#: src/xenia/app/emulator_window.cc:2064
+#: src/xenia/app/emulator_window.cc:2103
 msgid ""
 "Failed to launch title.\n"
 "\n"
@@ -1202,7 +1244,7 @@ msgstr "หุ่น"
 msgid "File Corrupted"
 msgstr "ไฟล์เสียหาย"
 
-#: src/xenia/app/emulator_window.cc:3690
+#: src/xenia/app/emulator_window.cc:3729
 msgid ""
 "File not found:\n"
 "%s"
@@ -1231,7 +1273,7 @@ msgstr "กรอง cvar"
 msgid "Finland"
 msgstr "ฟินแลนด์"
 
-#: src/xenia/app/emulator_window.cc:441
+#: src/xenia/app/emulator_window.cc:442
 msgid "Flight Stick"
 msgstr "ฟลายต์สติ๊ก"
 
@@ -1265,11 +1307,11 @@ msgstr "เต็ม"
 msgid "Full Screen:"
 msgstr "เต็มหน้าจอ:"
 
-#: src/xenia/app/emulator_window.cc:1682
+#: src/xenia/app/emulator_window.cc:1721
 msgid "Fullscreen"
 msgstr "เต็มหน้าจอ"
 
-#: src/xenia/app/emulator_window.cc:1123
+#: src/xenia/app/emulator_window.cc:1162
 msgid "Game &compatibility..."
 msgstr "ความเข้ากันได้ของเกม(&C)…"
 
@@ -1314,8 +1356,8 @@ msgstr ""
 msgid "GameMode not in PATH; install to enable."
 msgstr "ไม่พบ GameMode ใน PATH ติดตั้งเพื่อเปิดใช้งาน"
 
-#: src/xenia/app/emulator_window.cc:435
-#: src/xenia/app/emulator_window.cc:455
+#: src/xenia/app/emulator_window.cc:436
+#: src/xenia/app/emulator_window.cc:456
 msgid "Gamepad"
 msgstr "เกมแพด"
 
@@ -1441,11 +1483,11 @@ msgstr "ยิ้มกว้าง"
 msgid "Guatemala"
 msgstr "กัวเตมาลา"
 
-#: src/xenia/app/emulator_window.cc:2170
+#: src/xenia/app/emulator_window.cc:2209
 msgid "Guide"
 msgstr "คู่มือ"
 
-#: src/xenia/app/emulator_window.cc:445
+#: src/xenia/app/emulator_window.cc:446
 msgid "Guitar"
 msgstr "กีตาร์"
 
@@ -1531,11 +1573,11 @@ msgstr "ไม่สามารถเปลี่ยนไอคอนได้
 msgid "Icon change is disabled while a title is running."
 msgstr "การเปลี่ยนไอคอนถูกปิดใช้งานในขณะที่เกมกำลังทำงาน"
 
-#: src/xenia/app/emulator_window.cc:508
+#: src/xenia/app/emulator_window.cc:509
 msgid "Icons by %s"
 msgstr "ไอคอนโดย %s"
 
-#: src/xenia/app/emulator_window.cc:508
+#: src/xenia/app/emulator_window.cc:509
 msgid "Icons8"
 msgstr "Icons8"
 
@@ -1547,7 +1589,7 @@ msgstr "นำเข้า"
 msgid "Import %zu New Items"
 msgstr "นำเข้ารายการใหม่ %zu รายการ"
 
-#: src/xenia/app/emulator_window.cc:1943
+#: src/xenia/app/emulator_window.cc:1982
 msgid "Import failed"
 msgstr "นำเข้าล้มเหลว"
 
@@ -1611,7 +1653,7 @@ msgid ""
 msgstr ""
 "ติดตั้งรันไทม์ Microsoft Visual C++ แล้ว แต่ไม่สามารถรีสตาร์ทอัตโนมัติได้ โปรดรีสตาร์ท Kixenia"
 
-#: src/xenia/app/emulator_window.cc:507
+#: src/xenia/app/emulator_window.cc:508
 msgid "Inter by Rasmus Andersson"
 msgstr "Inter โดย Rasmus Andersson"
 
@@ -1628,8 +1670,8 @@ msgstr "ไฟล์ไม่ถูกต้อง"
 msgid "Invalid gamertag"
 msgstr "Gamertag ไม่ถูกต้อง"
 
-#: src/xenia/app/emulator_window.cc:2537
-#: src/xenia/app/emulator_window.cc:2943
+#: src/xenia/app/emulator_window.cc:2576
+#: src/xenia/app/emulator_window.cc:2982
 msgid "Invalid gamertag."
 msgstr "Gamertag ไม่ถูกต้อง"
 
@@ -1713,7 +1755,7 @@ msgstr "เคนยา"
 msgid "Kinect"
 msgstr "Kinect"
 
-#: src/xenia/app/emulator_window.cc:1723
+#: src/xenia/app/emulator_window.cc:1762
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:319
 msgid "Kinect Tuner"
 msgstr "Kinect Tuner"
@@ -1722,17 +1764,17 @@ msgstr "Kinect Tuner"
 msgid "Kinect titles estimate the calories you burn from these."
 msgstr "เกม Kinect จะใช้ข้อมูลเหล่านี้ประมาณแคลอรีที่คุณเผาผลาญ"
 
-#: src/xenia/app/emulator_window.cc:2324
+#: src/xenia/app/emulator_window.cc:2363
 msgid "Kixenia Debugger"
 msgstr "ดีบักเกอร์ Kixenia"
 
-#: src/xenia/app/emulator_window.cc:1941
+#: src/xenia/app/emulator_window.cc:1980
 msgid ""
 "Kixenia is not fully initialized yet. Try again after the app finishes starting up."
 msgstr ""
 "Kixenia ยังเริ่มต้นไม่เสร็จสมบูรณ์ โปรดลองอีกครั้งหลังจากแอปเริ่มทำงานเสร็จ"
 
-#: src/xenia/app/emulator_window.cc:2325
+#: src/xenia/app/emulator_window.cc:2364
 msgid ""
 "Kixenia must be launched with the --debug flag in order to enable debugging."
 msgstr "ต้องเปิด Kixenia ด้วยแฟล็ก --debug เพื่อเปิดใช้งานการดีบัก"
@@ -1815,7 +1857,7 @@ msgstr "เลตเตอร์บ็อกซ์:"
 msgid "Library"
 msgstr "คลังเกม"
 
-#: src/xenia/app/emulator_window.cc:676
+#: src/xenia/app/emulator_window.cc:677
 msgid "Library updated"
 msgstr "อัปเดตคลังเกมแล้ว"
 
@@ -1865,7 +1907,7 @@ msgstr "กำลังโหลดเกม…"
 msgid "Loads"
 msgstr "เริ่มได้"
 
-#: src/xenia/app/emulator_window.cc:2451
+#: src/xenia/app/emulator_window.cc:2490
 #: src/xenia/ui/profile_dialogs.cc:191
 msgid "Login"
 msgstr "เข้าสู่ระบบ"
@@ -1874,7 +1916,7 @@ msgstr "เข้าสู่ระบบ"
 msgid "Login to slot:"
 msgstr "เข้าสู่ระบบที่ช่อง:"
 
-#: src/xenia/app/emulator_window.cc:2479
+#: src/xenia/app/emulator_window.cc:2518
 #: src/xenia/ui/profile_dialogs.cc:223
 msgid "Logout"
 msgstr "ออกจากระบบ"
@@ -2013,8 +2055,8 @@ msgstr "ปากและคาง"
 msgid "Movement Control"
 msgstr "การควบคุมการเคลื่อนที่"
 
-#: src/xenia/app/emulator_window.cc:1220
-#: src/xenia/app/emulator_window.cc:3064
+#: src/xenia/app/emulator_window.cc:1259
+#: src/xenia/app/emulator_window.cc:3103
 msgid "Mute"
 msgstr "ปิดเสียง"
 
@@ -2093,7 +2135,7 @@ msgstr ""
 msgid "No Kinect microphones (they need the audio firmware too)."
 msgstr "ไม่มีไมโครโฟน Kinect (ต้องใช้เฟิร์มแวร์เสียงด้วย)"
 
-#: src/xenia/app/emulator_window.cc:2921
+#: src/xenia/app/emulator_window.cc:2960
 msgid "No Profiles Found"
 msgstr "ไม่พบโปรไฟล์"
 
@@ -2123,7 +2165,7 @@ msgstr ""
 msgid "No eye shadow"
 msgstr "ไม่มีอายแชโดว์"
 
-#: src/xenia/app/emulator_window.cc:3688
+#: src/xenia/app/emulator_window.cc:3727
 msgid "No file path is set for this title."
 msgstr "ไม่ได้ตั้งพาธไฟล์สำหรับเกมนี้"
 
@@ -2208,13 +2250,14 @@ msgid ""
 "played"
 msgstr "ยังไม่เล่น"
 
-#: src/xenia/app/emulator_window.cc:1289
-#: src/xenia/app/emulator_window.cc:2894
+#: src/xenia/app/emulator_window.cc:1328
+#: src/xenia/app/emulator_window.cc:2933
 msgid "Not logged in"
 msgstr "ยังไม่เข้าสู่ระบบ"
 
-#: src/xenia/app/emulator_window.cc:2925
-#: src/xenia/app/emulator_window.cc:2977
+#: src/xenia/app/emulator_window.cc:2964
+#: src/xenia/app/emulator_window.cc:3016
+#: src/xenia/ui/system_update_installer_wx.cc:583
 msgid "Not now"
 msgstr "ไม่ใช่ตอนนี้"
 
@@ -2286,7 +2329,7 @@ msgstr "การตั้งค่าโปรไฟล์ออนไลน์
 msgid "Online XUID:"
 msgstr "XUID ออนไลน์:"
 
-#: src/xenia/app/emulator_window.cc:1182
+#: src/xenia/app/emulator_window.cc:1221
 msgid "Open"
 msgstr "เปิด"
 
@@ -2298,8 +2341,8 @@ msgstr "เปิดไดเรกทอรี DLC"
 msgid "Open Title Update directory"
 msgstr "เปิดไดเรกทอรีอัปเดตเกม"
 
-#: src/xenia/app/emulator_window.cc:1183
-#: src/xenia/app/emulator_window.cc:2164
+#: src/xenia/app/emulator_window.cc:1222
+#: src/xenia/app/emulator_window.cc:2203
 msgid "Open a title"
 msgstr "เปิดเกม"
 
@@ -2323,7 +2366,7 @@ msgstr ""
 msgid "Orange"
 msgstr "ส้ม"
 
-#: src/xenia/app/emulator_window.cc:2072
+#: src/xenia/app/emulator_window.cc:2111
 msgid ""
 "Original Xbox games run through XeFu, the Xbox 360's backward compatibility emulator, and %s is missing from its folder:\n"
 "\n"
@@ -2413,7 +2456,7 @@ msgstr "แพตช์"
 msgid "Path"
 msgstr "พาธ"
 
-#: src/xenia/app/emulator_window.cc:1706
+#: src/xenia/app/emulator_window.cc:1745
 #: src/xenia/ui/imgui_performance_dialog.cc:197
 msgid "Performance Settings"
 msgstr "การตั้งค่าประสิทธิภาพ"
@@ -2485,7 +2528,7 @@ msgstr "โปรตุเกส"
 msgid "Portuguese"
 msgstr "โปรตุเกส"
 
-#: src/xenia/app/emulator_window.cc:1702
+#: src/xenia/app/emulator_window.cc:1741
 msgid "Post-Processing"
 msgstr "Post-Processing"
 
@@ -2498,8 +2541,8 @@ msgstr "การตั้งค่า Post-Processing"
 msgid "Pro"
 msgstr "Pro"
 
-#: src/xenia/app/emulator_window.cc:1292
-#: src/xenia/app/emulator_window.cc:1293
+#: src/xenia/app/emulator_window.cc:1331
+#: src/xenia/app/emulator_window.cc:1332
 msgid "Profile"
 msgstr "โปรไฟล์"
 
@@ -2520,7 +2563,7 @@ msgstr "โปรไฟล์ยังไม่ได้ลงชื่อเข
 msgid "Profile must be signed in to change the icon."
 msgstr "โปรไฟล์ต้องเข้าสู่ระบบเพื่อเปลี่ยนไอคอน"
 
-#: src/xenia/app/emulator_window.cc:1715
+#: src/xenia/app/emulator_window.cc:1754
 #: src/xenia/ui/profile_dialogs.cc:120
 msgid "Profiles Menu"
 msgstr "เมนูโปรไฟล์"
@@ -2557,8 +2600,8 @@ msgstr "ม่วง"
 msgid "Qatar"
 msgstr "กาตาร์"
 
-#: src/xenia/app/emulator_window.cc:1742
-#: src/xenia/app/emulator_window.cc:1744
+#: src/xenia/app/emulator_window.cc:1781
+#: src/xenia/app/emulator_window.cc:1783
 msgid "Quit Kixenia"
 msgstr "ออกจาก Kixenia"
 
@@ -2566,13 +2609,13 @@ msgstr "ออกจาก Kixenia"
 msgid "Racing Games Settings"
 msgstr "การตั้งค่าเกมแข่งรถ"
 
-#: src/xenia/app/emulator_window.cc:1745
+#: src/xenia/app/emulator_window.cc:1784
 msgid "Really quit Kixenia? Unsaved progress will be lost."
 msgstr ""
 "ต้องการออกจาก Kixenia จริงหรือไม่? ความคืบหน้าที่ยังไม่ได้บันทึกจะสูญหาย"
 
-#: src/xenia/app/emulator_window.cc:1733
-#: src/xenia/app/emulator_window.cc:2006
+#: src/xenia/app/emulator_window.cc:1772
+#: src/xenia/app/emulator_window.cc:2045
 msgid "Really stop title? Unsaved progress will be lost."
 msgstr "ต้องการหยุดเกมจริงหรือไม่? ความคืบหน้าที่ยังไม่ได้บันทึกจะสูญหาย"
 
@@ -2673,8 +2716,8 @@ msgstr "รีเซ็ตเป็นค่าเริ่มต้น"
 msgid "Resolution Scale:"
 msgstr "อัตราขยายความละเอียด:"
 
-#: src/xenia/app/emulator_window.cc:1730
-#: src/xenia/app/emulator_window.cc:1732
+#: src/xenia/app/emulator_window.cc:1769
+#: src/xenia/app/emulator_window.cc:1771
 msgid "Return to Game List"
 msgstr "กลับไปที่รายการเกม"
 
@@ -2778,11 +2821,11 @@ msgstr "สแกนหาเกม"
 msgid "Scanning: %s"
 msgstr "กำลังสแกน: %s"
 
-#: src/xenia/app/emulator_window.cc:1814
+#: src/xenia/app/emulator_window.cc:1853
 msgid "Screenshot Created!"
 msgstr "สร้างภาพหน้าจอแล้ว!"
 
-#: src/xenia/app/emulator_window.cc:1809
+#: src/xenia/app/emulator_window.cc:1848
 msgid "Screenshot saved: {}"
 msgstr "บันทึกภาพหน้าจอแล้ว: {}"
 
@@ -2821,12 +2864,12 @@ msgstr "ถ้วยรางวัลลับ"
 msgid "Select %s"
 msgstr "เลือก %s"
 
-#: src/xenia/app/emulator_window.cc:1875
+#: src/xenia/app/emulator_window.cc:1914
 #: src/xenia/ui/game_list_panel_wx.cc:645
 msgid "Select Content Package"
 msgstr "เลือกแพ็กเกจเนื้อหา"
 
-#: src/xenia/app/emulator_window.cc:2252
+#: src/xenia/app/emulator_window.cc:2291
 msgid "Select Content Package(s)"
 msgstr "เลือกแพ็กเกจเนื้อหา"
 
@@ -2859,7 +2902,7 @@ msgstr "เลือกแพ็กเกจเนื้อหา"
 msgid "Select directory for %s"
 msgstr "เลือกไดเรกทอรีสำหรับ %s"
 
-#: src/xenia/app/emulator_window.cc:1909
+#: src/xenia/app/emulator_window.cc:1948
 msgid "Select directory to scan for games"
 msgstr "เลือกไดเรกทอรีเพื่อสแกนหาเกม"
 
@@ -2887,9 +2930,9 @@ msgstr "มุมเงยของเซ็นเซอร์: %+.0f องศ�
 msgid "Set"
 msgstr "ตั้งค่า"
 
-#: src/xenia/app/emulator_window.cc:1187
-#: src/xenia/app/emulator_window.cc:1188
-#: src/xenia/app/emulator_window.cc:2170
+#: src/xenia/app/emulator_window.cc:1226
+#: src/xenia/app/emulator_window.cc:1227
+#: src/xenia/app/emulator_window.cc:2209
 msgid "Settings"
 msgstr "การตั้งค่า"
 
@@ -2910,11 +2953,11 @@ msgstr "สั้น"
 msgid "Shorts"
 msgstr "กางเกงขาสั้น"
 
-#: src/xenia/app/emulator_window.cc:1082
+#: src/xenia/app/emulator_window.cc:1121
 msgid "Show &Toolbar"
 msgstr "แสดงแถบเครื่องมือ(&T)"
 
-#: src/xenia/app/emulator_window.cc:1031
+#: src/xenia/app/emulator_window.cc:1070
 msgid "Show content directory..."
 msgstr "แสดงไดเรกทอรีเนื้อหา…"
 
@@ -2988,9 +3031,9 @@ msgstr "ง่วงนอน"
 msgid "Slim"
 msgstr "ผอม"
 
-#: src/xenia/app/emulator_window.cc:2455
-#: src/xenia/app/emulator_window.cc:2670
-#: src/xenia/app/emulator_window.cc:2783
+#: src/xenia/app/emulator_window.cc:2494
+#: src/xenia/app/emulator_window.cc:2709
+#: src/xenia/app/emulator_window.cc:2822
 msgid "Slot %d"
 msgstr "สล็อต %d"
 
@@ -3028,7 +3071,7 @@ msgstr "ยิ้ม"
 msgid "Soft"
 msgstr "นุ่มนวล"
 
-#: src/xenia/app/emulator_window.cc:2961
+#: src/xenia/app/emulator_window.cc:3000
 msgid ""
 "Some of your existing data couldn't be migrated to the new profile. Items that failed: %u\n"
 "\n"
@@ -3080,11 +3123,11 @@ msgstr "สถานะ"
 msgid "Status: %s"
 msgstr "สถานะ: %s"
 
-#: src/xenia/app/emulator_window.cc:2161
+#: src/xenia/app/emulator_window.cc:2200
 msgid "Stop the running title and return to the list"
 msgstr "หยุดเกมที่กำลังทำงานและกลับไปที่รายการ"
 
-#: src/xenia/app/emulator_window.cc:2005
+#: src/xenia/app/emulator_window.cc:2044
 msgid "Stop title"
 msgstr "หยุดเกม"
 
@@ -3110,7 +3153,7 @@ msgstr "ระดับการสมัครสมาชิก:"
 msgid "Successfully installed %d package(s)."
 msgstr "ติดตั้ง %d แพ็กเกจสำเร็จ"
 
-#: src/xenia/app/emulator_window.cc:1887
+#: src/xenia/app/emulator_window.cc:1926
 msgid "Supported Files"
 msgstr "ไฟล์ที่รองรับ"
 
@@ -3152,7 +3195,7 @@ msgstr "เสื้อยืด"
 msgid "Taiwan"
 msgstr "ไต้หวัน"
 
-#: src/xenia/app/emulator_window.cc:1697
+#: src/xenia/app/emulator_window.cc:1736
 msgid "Take Screenshot"
 msgstr "จับภาพหน้าจอ"
 
@@ -3197,6 +3240,7 @@ msgstr "อวาตาร์สวมรางวัลอวาตาร์ท
 
 #: src/xenia/ui/redist_installer_wx.cc:578
 #: src/xenia/ui/redist_installer_wx.cc:825
+#: src/xenia/ui/system_update_installer_wx.cc:246
 msgid "The downloaded file failed integrity verification and was discarded."
 msgstr "ไฟล์ที่ดาวน์โหลดไม่ผ่านการตรวจสอบความสมบูรณ์และถูกทิ้งไป"
 
@@ -3214,6 +3258,16 @@ msgid ""
 msgstr ""
 "รันไทม์ Microsoft Visual C++ %u.%u.%u ที่ติดตั้งไว้เก่ากว่าเวอร์ชัน %u.%u ที่ Kixenia บิลด์นี้ต้องการ ดาวน์โหลดเวอร์ชันล่าสุดจาก Microsoft ตอนนี้ (~25 MB) และติดตั้งหรือไม่?"
 
+#: src/xenia/ui/system_update_installer_wx.cc:609
+msgid ""
+"The selected file isn't the Xbox 360 system update: it doesn't contain %s."
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:632
+msgid ""
+"The selected folder isn't an extracted Xbox 360 system update: it doesn't contain %s."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:418
 msgid ""
 "The sensor doesn't tilt: model 1473 Kinects drive their motor through Microsoft's audio firmware; set kinect_audio_firmware_path to use it. Tilt the sensor by hand to match meanwhile."
@@ -3228,7 +3282,7 @@ msgstr "ขณะนี้ยังไม่มีแผนที่จะดา
 msgid "There are no titles, so far."
 msgstr "ยังไม่มีเกมในขณะนี้"
 
-#: src/xenia/app/emulator_window.cc:2919
+#: src/xenia/app/emulator_window.cc:2958
 msgid ""
 "There is no profile available. You will not be able to save without one.\n"
 "\n"
@@ -3246,7 +3300,7 @@ msgstr ""
 "เกิดปัญหาในการอ่านเนื้อหาจากแผ่นเกม\n"
 "อาจเกิดจากการเรียกใช้ไฟล์ IO ที่ผิดพลาดหรือยังไม่ได้พัฒนา"
 
-#: src/xenia/app/emulator_window.cc:669
+#: src/xenia/app/emulator_window.cc:670
 msgid ""
 "These games were found in more than one version, and each version now has its own entry in the list. Saves and updates belong to a single version, so they are kept apart.\n"
 "\n"
@@ -3276,6 +3330,17 @@ msgstr "รางวัลนี้ทำมาสำหรับรูปร่
 #: src/xenia/kernel/xam/ui/disc_swap_ui.cc:119
 msgid "This game has %zu discs. Select which disc to load:"
 msgstr "เกมนี้มี %zu แผ่น เลือกแผ่นที่จะโหลด:"
+
+#: src/xenia/ui/system_update_installer_wx.cc:569
+msgid ""
+"This game needs %s, a file from the Xbox 360 system update, which isn't installed. Without it the game may crash.\n"
+"\n"
+"Kixenia can download the system update 2.0.17559 (~116 MB) from the Internet Archive. It's an unofficial mirror, since Microsoft no longer hosts the update; the download is checked against its known SHA-256 before use.\n"
+"\n"
+"You can also choose SystemUpdate_17559_USB.zip or an extracted $SystemUpdate folder already on this PC.\n"
+"\n"
+"If you choose Not now, Kixenia won't ask again (system_update_path can still be set in the settings)."
+msgstr ""
 
 #: src/xenia/ui/console_avatar_editor_wx.cc:824
 msgid "This outfit is already saved."
@@ -3307,7 +3372,7 @@ msgstr "ชื่อเกม"
 msgid "Title ID %08X"
 msgstr "Title ID %08X"
 
-#: src/xenia/app/emulator_window.cc:2063
+#: src/xenia/app/emulator_window.cc:2102
 msgid "Title Launch Failed!"
 msgstr "เปิดเกมไม่สำเร็จ!"
 
@@ -3315,7 +3380,7 @@ msgstr "เปิดเกมไม่สำเร็จ!"
 msgid "Title Updates (%zu)"
 msgstr "อัปเดตเกม (%zu)"
 
-#: src/xenia/app/emulator_window.cc:3686
+#: src/xenia/app/emulator_window.cc:3725
 #: src/xenia/ui/game_list_panel_wx.cc:638
 msgid "Title not found"
 msgstr "ไม่พบเกม"
@@ -3407,12 +3472,12 @@ msgstr "หมุน"
 msgid "Turn back"
 msgstr "หมุนกลับ"
 
-#: src/xenia/app/emulator_window.cc:2739
+#: src/xenia/app/emulator_window.cc:2778
 #: src/xenia/ui/game_scan_progress_dialog_wx.cc:89
 msgid "Type: %s"
 msgstr "ประเภท: %s"
 
-#: src/xenia/app/emulator_window.cc:506
+#: src/xenia/app/emulator_window.cc:507
 msgid "UI font: %s (SIL Open Font License 1.1)"
 msgstr "ฟอนต์อินเทอร์เฟซ: %s (SIL Open Font License 1.1)"
 
@@ -3490,7 +3555,7 @@ msgstr "ปลดล็อกแล้ว: ออฟไลน์ ({:%Y-%m-%d %H:
 msgid "Unlocked: Online {:%Y-%m-%d %H:%M}"
 msgstr "ปลดล็อกแล้ว: ออนไลน์ {:%Y-%m-%d %H:%M}"
 
-#: src/xenia/app/emulator_window.cc:3063
+#: src/xenia/app/emulator_window.cc:3102
 msgid "Unmute"
 msgstr "เปิดเสียง"
 
@@ -3503,7 +3568,7 @@ msgstr "เล่นไม่ได้"
 msgid "Unsaved Changes"
 msgstr "การเปลี่ยนแปลงที่ยังไม่ได้บันทึก"
 
-#: src/xenia/app/emulator_window.cc:3754
+#: src/xenia/app/emulator_window.cc:3793
 msgid ""
 "Unsupported format!\n"
 "Kixenia does not support running software in an archived format."
@@ -3563,19 +3628,19 @@ msgstr "เวอร์ชัน"
 msgid "Version: %s"
 msgstr "เวอร์ชัน: %s"
 
-#: src/xenia/app/emulator_window.cc:3096
+#: src/xenia/app/emulator_window.cc:3135
 msgid "Vibration is now Off"
 msgstr "ปิดการสั่นแล้ว"
 
-#: src/xenia/app/emulator_window.cc:3095
+#: src/xenia/app/emulator_window.cc:3134
 msgid "Vibration is now On"
 msgstr "เปิดการสั่นแล้ว"
 
-#: src/xenia/app/emulator_window.cc:1692
+#: src/xenia/app/emulator_window.cc:1731
 msgid "Vibration: Off"
 msgstr "การสั่น: ปิด"
 
-#: src/xenia/app/emulator_window.cc:1691
+#: src/xenia/app/emulator_window.cc:1730
 msgid "Vibration: On"
 msgstr "การสั่น: เปิด"
 
@@ -3584,7 +3649,7 @@ msgstr "การสั่น: เปิด"
 msgid "Viet Nam"
 msgstr "เวียดนาม"
 
-#: src/xenia/app/emulator_window.cc:1230
+#: src/xenia/app/emulator_window.cc:1269
 #: src/xenia/ui/imgui_audio_dialog.cc:82
 msgid "Volume"
 msgstr "ระดับเสียง"
@@ -3618,7 +3683,7 @@ msgstr "น้ำหนัก"
 msgid "Weight (kg)"
 msgstr "น้ำหนัก (กก.)"
 
-#: src/xenia/app/emulator_window.cc:437
+#: src/xenia/app/emulator_window.cc:438
 msgid "Wheel"
 msgstr "พวงมาลัย"
 
@@ -3626,7 +3691,7 @@ msgstr "พวงมาลัย"
 msgid "White"
 msgstr "ขาว"
 
-#: src/xenia/app/emulator_window.cc:2974
+#: src/xenia/app/emulator_window.cc:3013
 msgid ""
 "Would you like to add games now?\n"
 "\n"
@@ -3644,11 +3709,17 @@ msgstr "เครื่องประดับข้อมือ"
 msgid "Xbox 360 Launch Team"
 msgstr "Xbox 360 Launch Team"
 
-#: src/xenia/app/emulator_window.cc:3151
+#: src/xenia/ui/system_update_installer_wx.cc:213
+#: src/xenia/ui/system_update_installer_wx.cc:255
+#: src/xenia/ui/system_update_installer_wx.cc:564
+msgid "Xbox 360 System Update"
+msgstr ""
+
+#: src/xenia/app/emulator_window.cc:3190
 msgid "Xbox 360 emulator based on Xenia Edge."
 msgstr "อีมูเลเตอร์ Xbox 360 ที่พัฒนาจาก Xenia Edge"
 
-#: src/xenia/app/emulator_window.cc:1890
+#: src/xenia/app/emulator_window.cc:1929
 msgid "Xbox Executable (*.xex)"
 msgstr "ไฟล์ปฏิบัติการ Xbox (*.xex)"
 
@@ -3663,11 +3734,11 @@ msgid ""
 "Xbox Marketplace requested access to credit card information page 0x{:016X}."
 msgstr "Xbox Marketplace ร้องขอการเข้าถึงหน้าข้อมูลบัตรเครดิต 0x{:016X}"
 
-#: src/xenia/app/emulator_window.cc:2078
+#: src/xenia/app/emulator_window.cc:2117
 msgid "XeFu not found"
 msgstr "ไม่พบ XeFu"
 
-#: src/xenia/app/emulator_window.cc:502
+#: src/xenia/app/emulator_window.cc:503
 msgid "Xenia is distributed under the %s"
 msgstr "Xenia เผยแพร่ภายใต้ %s"
 
@@ -3717,13 +3788,17 @@ msgid "You have unsaved changes. Save them before opening advanced settings?"
 msgstr ""
 "คุณมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก บันทึกก่อนเปิดการตั้งค่าขั้นสูงหรือไม่?"
 
-#: src/xenia/app/emulator_window.cc:2965
+#: src/xenia/app/emulator_window.cc:3004
 msgid "Your existing data was migrated to the new profile."
 msgstr "ย้ายข้อมูลที่มีอยู่ของคุณไปยังโปรไฟล์ใหม่แล้ว"
 
 #: src/xenia/ui/console_avatar_editor_wx.cc:920
 msgid "Your own colour"
 msgstr "สีของคุณเอง"
+
+#: src/xenia/ui/system_update_installer_wx.cc:597
+msgid "ZIP archives (*.zip)|*.zip;*.ZIP"
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:151
 #: src/xenia/ui/profile_editor_dialog_wx.cc:174

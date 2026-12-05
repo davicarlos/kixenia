@@ -17,6 +17,7 @@
 #include "xenia/ui/install_progress_dialog_wx.h"
 #include "xenia/ui/profile_editor_dialog_wx.h"
 #include "xenia/ui/quick_settings_dialog_wx.h"
+#include "xenia/ui/system_update_installer_wx.h"
 #include "xenia/ui/windowed_app_wx.h"
 
 #include <algorithm>
@@ -938,6 +939,44 @@ void EmulatorWindow::OnEmulatorInitialized() {
     });
     return true;
   });
+
+  emulator_->set_on_system_update_request(
+      [this](const std::string& name, std::function<void(bool)> on_done) {
+        // Runs without input (--hid=nop) are tests with no one to answer.
+        if (cvars::hid == "nop" || !ui::SystemUpdateInstallOffered() ||
+            !dynamic_cast<ui::WxWindow*>(window_.get()) ||
+            system_update_prompted_.exchange(true)) {
+          return false;
+        }
+        return app_context_.CallInUIThread([this, name, on_done]() {
+          // A dialog may open behind a fullscreen game.
+          const bool was_fullscreen = window_->IsFullscreen();
+          if (was_fullscreen) {
+            SetFullscreen(false);
+          }
+          auto* wx_window = dynamic_cast<ui::WxWindow*>(window_.get());
+          const std::filesystem::path folder =
+              ui::PromptAndInstallSystemUpdate(
+                  wx_window ? wx_window->frame() : nullptr,
+                  emulator_->storage_root() / "SystemUpdate", name);
+          if (!folder.empty()) {
+            // Defined in xam_info.cc, so reached by name.
+            auto it = cvar::ConfigVars->find("system_update_path");
+            if (auto* var =
+                    it != cvar::ConfigVars->end()
+                        ? dynamic_cast<cvar::ConfigVar<std::filesystem::path>*>(
+                              it->second)
+                        : nullptr) {
+              var->OverrideConfigValue(folder);
+              config::SaveConfig();
+            }
+          }
+          if (was_fullscreen) {
+            SetFullscreen(true);
+          }
+          on_done(!folder.empty());
+        });
+      });
 
   // Register callback for disc swap to update title bar
   emulator_->set_on_disc_swap([this](uint8_t) {

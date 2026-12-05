@@ -27,7 +27,7 @@ msgstr " — %s (%08X)"
 msgid "%d degrees"
 msgstr "%d μοίρες"
 
-#: src/xenia/app/emulator_window.cc:2443
+#: src/xenia/app/emulator_window.cc:2482
 msgid "%s (Slot %d)"
 msgstr "%s (Θέση %d)"
 
@@ -64,59 +64,59 @@ msgstr "%zu από %zu κερδισμένα"
 msgid "%zu of %zu unlocked"
 msgstr "%zu από %zu ξεκλείδωτα"
 
-#: src/xenia/app/emulator_window.cc:1127
+#: src/xenia/app/emulator_window.cc:1166
 msgid "&About..."
 msgstr "Σχετικά(&A)…"
 
-#: src/xenia/app/emulator_window.cc:1020
+#: src/xenia/app/emulator_window.cc:1059
 msgid "&Add Games..."
 msgstr "Προσθήκη παιχνιδιών(&A)…"
 
-#: src/xenia/app/emulator_window.cc:1090
+#: src/xenia/app/emulator_window.cc:1129
 msgid "&Audio"
 msgstr "Ήχος(&A)"
 
-#: src/xenia/app/emulator_window.cc:1050
+#: src/xenia/app/emulator_window.cc:1089
 msgid "&Configuration"
 msgstr "Διαμόρφωση(&C)"
 
-#: src/xenia/app/emulator_window.cc:1012
+#: src/xenia/app/emulator_window.cc:1051
 msgid "&File"
 msgstr "Αρχείο(&F)"
 
-#: src/xenia/app/emulator_window.cc:1116
+#: src/xenia/app/emulator_window.cc:1155
 msgid "&Help"
 msgstr "Βοήθεια(&H)"
 
-#: src/xenia/app/emulator_window.cc:1109
+#: src/xenia/app/emulator_window.cc:1148
 msgid "&Install Content..."
 msgstr "Εγκατάσταση περιεχομένου(&I)…"
 
-#: src/xenia/app/emulator_window.cc:1052
+#: src/xenia/app/emulator_window.cc:1091
 msgid "&Main"
 msgstr "Γενικά(&M)"
 
-#: src/xenia/app/emulator_window.cc:1015
+#: src/xenia/app/emulator_window.cc:1054
 msgid "&Open..."
 msgstr "Άνοιγμα(&O)…"
 
-#: src/xenia/app/emulator_window.cc:1042
+#: src/xenia/app/emulator_window.cc:1081
 msgid "&Profile"
 msgstr "Προφίλ(&P)"
 
-#: src/xenia/app/emulator_window.cc:1025
+#: src/xenia/app/emulator_window.cc:1064
 msgid "&Stop Game"
 msgstr "Διακοπή παιχνιδιού(&S)"
 
-#: src/xenia/app/emulator_window.cc:1106
+#: src/xenia/app/emulator_window.cc:1145
 msgid "&Tools"
 msgstr "Εργαλεία(&T)"
 
-#: src/xenia/app/emulator_window.cc:1079
+#: src/xenia/app/emulator_window.cc:1118
 msgid "&View"
 msgstr "Προβολή(&V)"
 
-#: src/xenia/app/emulator_window.cc:1093
+#: src/xenia/app/emulator_window.cc:1132
 msgid "&Volume"
 msgstr "Ένταση(&V)"
 
@@ -190,7 +190,7 @@ msgstr "Επιτεύγματα προς ξεκλείδωμα"
 msgid "Action Games Settings"
 msgstr "Ρυθμίσεις παιχνιδιών δράσης"
 
-#: src/xenia/app/emulator_window.cc:2976
+#: src/xenia/app/emulator_window.cc:3015
 msgid "Add Games"
 msgstr "Προσθήκη παιχνιδιών"
 
@@ -199,7 +199,7 @@ msgstr "Προσθήκη παιχνιδιών"
 msgid "Add Override"
 msgstr "Προσθήκη παράκαμψης"
 
-#: src/xenia/app/emulator_window.cc:2977
+#: src/xenia/app/emulator_window.cc:3016
 msgid "Add games"
 msgstr "Προσθήκη παιχνιδιών"
 
@@ -227,8 +227,8 @@ msgstr "Αλγερία"
 msgid "All"
 msgstr "Όλα"
 
-#: src/xenia/app/emulator_window.cc:1892
-#: src/xenia/app/emulator_window.cc:2260
+#: src/xenia/app/emulator_window.cc:1931
+#: src/xenia/app/emulator_window.cc:2299
 #: src/xenia/ui/file_picker_wx.cc:59
 msgid "All Files"
 msgstr "Όλα τα αρχεία"
@@ -241,7 +241,7 @@ msgstr "Όλα τα αρχεία (*.*)|*.*"
 msgid "All cvars are already overridden."
 msgstr "Όλα τα cvars έχουν ήδη παρακαμφθεί."
 
-#: src/xenia/app/emulator_window.cc:447
+#: src/xenia/app/emulator_window.cc:448
 msgid "Alternate Guitar"
 msgstr "Εναλλακτική Κιθάρα"
 
@@ -254,11 +254,11 @@ msgstr "Άλλο χρώμα..."
 msgid "Anti-Aliasing"
 msgstr "Εξομάλυνση ακμών"
 
-#: src/xenia/app/emulator_window.cc:453
+#: src/xenia/app/emulator_window.cc:454
 msgid "Arcade Pad"
 msgstr "Arcade Pad"
 
-#: src/xenia/app/emulator_window.cc:439
+#: src/xenia/app/emulator_window.cc:440
 msgid "Arcade Stick"
 msgstr "Arcade Stick"
 
@@ -284,7 +284,7 @@ msgstr "Αρμενία"
 msgid "Assigned to slot: {}"
 msgstr "Ανατέθηκε στη θέση: {}"
 
-#: src/xenia/app/emulator_window.cc:1718
+#: src/xenia/app/emulator_window.cc:1757
 #: src/xenia/ui/imgui_audio_dialog.cc:60
 msgid "Audio"
 msgstr "Ήχος"
@@ -299,7 +299,7 @@ msgstr "Αυστραλία"
 msgid "Austria"
 msgstr "Αυστρία"
 
-#: src/xenia/app/emulator_window.cc:2747
+#: src/xenia/app/emulator_window.cc:2786
 msgid "Auto (%s)"
 msgstr "Αυτόματο (%s)"
 
@@ -358,7 +358,7 @@ msgstr "Βραβεία"
 msgid "Azerbaijan"
 msgstr "Αζερμπαϊτζάν"
 
-#: src/xenia/app/emulator_window.cc:503
+#: src/xenia/app/emulator_window.cc:504
 msgid "BSD 3-Clause License"
 msgstr "άδεια BSD 3-Clause"
 
@@ -375,7 +375,7 @@ msgstr "Μπαχρέιν"
 msgid "Bald"
 msgstr "Φαλακρό"
 
-#: src/xenia/app/emulator_window.cc:449
+#: src/xenia/app/emulator_window.cc:450
 msgid "Bass Guitar"
 msgstr "Μπάσο"
 
@@ -457,7 +457,7 @@ msgstr "Κάτω ενδύματα"
 msgid "Brake Control"
 msgstr "Έλεγχος φρένου"
 
-#: src/xenia/app/emulator_window.cc:498
+#: src/xenia/app/emulator_window.cc:499
 msgid ""
 "Branch: %s\n"
 "Commit: %s\n"
@@ -521,7 +521,7 @@ msgstr "Κουμπί"
 msgid "Button nose"
 msgstr "Μικρή μύτη"
 
-#: src/xenia/app/emulator_window.cc:1101
+#: src/xenia/app/emulator_window.cc:1140
 msgid "C&ontrollers"
 msgstr "Χειριστήρια(&O)"
 
@@ -593,6 +593,10 @@ msgstr "Αλλαγή εικονιδίου…"
 msgid "Changing gamertag currently not implemented."
 msgstr "Η αλλαγή gamertag δεν έχει υλοποιηθεί ακόμα."
 
+#: src/xenia/ui/system_update_installer_wx.cc:197
+msgid "Checking the download..."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:60
 #: src/xenia/ui/profile_editor_dialog_wx.cc:83
 msgid "Chile"
@@ -611,11 +615,27 @@ msgstr "Κίνα"
 msgid "Choose"
 msgstr "Επιλογή"
 
+#: src/xenia/ui/system_update_installer_wx.cc:582
+msgid "Choose ZIP file..."
+msgstr ""
+
 #: src/xenia/ui/console_avatar_editor_wx.cc:494
 #: src/xenia/ui/console_avatar_editor_wx.cc:1473
 #: src/xenia/ui/console_avatar_editor_wx.cc:1478
 msgid "Choose a new avatar"
 msgstr "Επιλογή νέου avatar"
+
+#: src/xenia/ui/system_update_installer_wx.cc:584
+msgid "Choose folder..."
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:621
+msgid "Choose the extracted $SystemUpdate folder"
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:595
+msgid "Choose the system update ZIP file"
+msgstr ""
 
 #: src/xenia/ui/profile_editor_dialog_wx.cc:388
 msgid "Clear Icon"
@@ -695,7 +715,7 @@ msgstr "Τύπος περιεχομένου: %s"
 msgid "Control Sensitivity"
 msgstr "Ευαισθησία χειρισμού"
 
-#: src/xenia/app/emulator_window.cc:3101
+#: src/xenia/app/emulator_window.cc:3140
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:557
 msgid "Controller Vibration"
 msgstr "Δόνηση χειριστηρίου"
@@ -703,6 +723,10 @@ msgstr "Δόνηση χειριστηρίου"
 #: src/xenia/kernel/xam/xam_ui.cc:1609
 msgid "Controller required"
 msgstr "Απαιτείται χειριστήριο"
+
+#: src/xenia/ui/system_update_installer_wx.cc:201
+msgid "Copying the system update..."
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:63
 #: src/xenia/ui/profile_editor_dialog_wx.cc:86
@@ -726,6 +750,10 @@ msgstr "Δεν ήταν δυνατή η αποθήκευση του avatar."
 msgid "Could not save the outfit."
 msgstr ""
 
+#: src/xenia/ui/system_update_installer_wx.cc:251
+msgid "Couldn't install the system update. Check xenia.log for details."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:501
 #: src/xenia/ui/profile_editor_dialog_wx.cc:449
 #: src/xenia/ui/quick_settings_dialog_wx.cc:390
@@ -744,19 +772,19 @@ msgstr "Δημιουργία"
 msgid "Create Profile"
 msgstr "Δημιουργία προφίλ"
 
-#: src/xenia/app/emulator_window.cc:2521
+#: src/xenia/app/emulator_window.cc:2560
 msgid "Create new..."
 msgstr "Δημιουργία νέου…"
 
-#: src/xenia/app/emulator_window.cc:2525
-#: src/xenia/app/emulator_window.cc:2537
-#: src/xenia/app/emulator_window.cc:2924
-#: src/xenia/app/emulator_window.cc:2931
-#: src/xenia/app/emulator_window.cc:2943
+#: src/xenia/app/emulator_window.cc:2564
+#: src/xenia/app/emulator_window.cc:2576
+#: src/xenia/app/emulator_window.cc:2963
+#: src/xenia/app/emulator_window.cc:2970
+#: src/xenia/app/emulator_window.cc:2982
 msgid "Create profile"
 msgstr "Δημιουργία προφίλ"
 
-#: src/xenia/app/emulator_window.cc:2923
+#: src/xenia/app/emulator_window.cc:2962
 msgid "Create profile && migrate data"
 msgstr "Δημιουργία προφίλ και μεταφορά δεδομένων"
 
@@ -794,7 +822,7 @@ msgid ""
 msgstr ""
 "Δεν βρέθηκε το D3D12SDKLayers.dll, απαιτείται για το επίπεδο εντοπισμού σφαλμάτων Direct3D 12. Λήψη τώρα (~35 MB) και επανεκκίνηση;"
 
-#: src/xenia/app/emulator_window.cc:443
+#: src/xenia/app/emulator_window.cc:444
 msgid "Dance Pad"
 msgstr "Πατάκι Χορού"
 
@@ -806,11 +834,11 @@ msgstr "Πίνακας ελέγχου"
 msgid "Dashboard background"
 msgstr "Φόντο πίνακα ελέγχου"
 
-#: src/xenia/app/emulator_window.cc:2959
+#: src/xenia/app/emulator_window.cc:2998
 msgid "Data migration"
 msgstr "Μεταφορά δεδομένων"
 
-#: src/xenia/app/emulator_window.cc:1710
+#: src/xenia/app/emulator_window.cc:1749
 msgid "Debug Settings"
 msgstr "Ρυθμίσεις αποσφαλμάτωσης"
 
@@ -862,11 +890,11 @@ msgstr "Απενεργοποιημένο"
 msgid "Disc %zu"
 msgstr "Δίσκος %zu"
 
-#: src/xenia/app/emulator_window.cc:1889
+#: src/xenia/app/emulator_window.cc:1928
 msgid "Disc Archive (*.zar)"
 msgstr "Αρχείο δίσκου (*.zar)"
 
-#: src/xenia/app/emulator_window.cc:1888
+#: src/xenia/app/emulator_window.cc:1927
 msgid "Disc Image (*.iso)"
 msgstr "Είδωλο δίσκου (*.iso)"
 
@@ -874,7 +902,7 @@ msgstr "Είδωλο δίσκου (*.iso)"
 msgid "Disc Read Error"
 msgstr "Σφάλμα ανάγνωσης δίσκου"
 
-#: src/xenia/app/emulator_window.cc:834
+#: src/xenia/app/emulator_window.cc:835
 #: src/xenia/kernel/xam/ui/disc_swap_ui.cc:131
 msgid "Disc {}"
 msgstr "Δίσκος {}"
@@ -888,7 +916,7 @@ msgstr "Απόρριψη αλλαγών"
 msgid "Discard all unsaved changes?"
 msgstr "Απόρριψη όλων των μη αποθηκευμένων αλλαγών?"
 
-#: src/xenia/app/emulator_window.cc:2717
+#: src/xenia/app/emulator_window.cc:2756
 msgid "Disconnect"
 msgstr "Αποσύνδεση"
 
@@ -930,6 +958,10 @@ msgstr "Διπλό κλικ για επεξεργασία"
 msgid "Down"
 msgstr "Κάτω"
 
+#: src/xenia/ui/system_update_installer_wx.cc:582
+msgid "Download"
+msgstr ""
+
 #: src/xenia/ui/game_list_panel_wx.cc:834
 msgid "Download another cover"
 msgstr "Λήψη άλλου εξωφύλλου"
@@ -940,19 +972,25 @@ msgstr "Λήψη εξωφύλλου"
 
 #: src/xenia/ui/redist_installer_wx.cc:572
 #: src/xenia/ui/redist_installer_wx.cc:804
+#: src/xenia/ui/system_update_installer_wx.cc:240
 msgid "Download failed. Check your internet connection and try again."
 msgstr ""
 "Η λήψη απέτυχε. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά."
+
+#: src/xenia/ui/system_update_installer_wx.cc:192
+msgid ""
+"Downloading the system update from the Internet Archive... %.1f of %.1f MB"
+msgstr ""
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:46
 msgid "Drag to turn"
 msgstr "Σύρετε για περιστροφή"
 
-#: src/xenia/app/emulator_window.cc:451
+#: src/xenia/app/emulator_window.cc:452
 msgid "Drum Kit"
 msgstr "Σετ Τυμπάνων"
 
-#: src/xenia/app/emulator_window.cc:1035
+#: src/xenia/app/emulator_window.cc:1074
 msgid "E&xit"
 msgstr "Έξοδος(&X)"
 
@@ -981,7 +1019,7 @@ msgstr "Εύκολο"
 msgid "Ecuador"
 msgstr "Εκουαδόρ"
 
-#: src/xenia/app/emulator_window.cc:2501
+#: src/xenia/app/emulator_window.cc:2540
 msgid "Edit..."
 msgstr "Επεξεργασία…"
 
@@ -1036,8 +1074,8 @@ msgstr "Εισαγάγετε ένα όνομα για αυτήν την έκδο
 msgid "Enter a name for your outfit."
 msgstr ""
 
-#: src/xenia/app/emulator_window.cc:2524
-#: src/xenia/app/emulator_window.cc:2930
+#: src/xenia/app/emulator_window.cc:2563
+#: src/xenia/app/emulator_window.cc:2969
 msgid "Enter gamertag for new profile:"
 msgstr "Εισαγάγετε gamertag για το νέο προφίλ:"
 
@@ -1058,9 +1096,13 @@ msgstr "Εσθονία"
 msgid "Exit"
 msgstr "Έξοδος"
 
-#: src/xenia/app/emulator_window.cc:1682
+#: src/xenia/app/emulator_window.cc:1721
 msgid "Exit Fullscreen"
 msgstr "Έξοδος από πλήρη οθόνη"
+
+#: src/xenia/ui/system_update_installer_wx.cc:199
+msgid "Extracting the system update..."
+msgstr ""
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:270
 msgid "Eye colour"
@@ -1087,7 +1129,7 @@ msgstr "Μάτια"
 msgid "Eyes and eyebrows"
 msgstr "Μάτια και φρύδια"
 
-#: src/xenia/app/emulator_window.cc:1119
+#: src/xenia/app/emulator_window.cc:1158
 msgid "FA&Q..."
 msgstr "FAQ(&Q)…"
 
@@ -1133,7 +1175,7 @@ msgstr "Τρίχωμα προσώπου"
 msgid "Failed to install the downloaded files."
 msgstr "Δεν ήταν δυνατή η εγκατάσταση των ληφθέντων αρχείων."
 
-#: src/xenia/app/emulator_window.cc:2064
+#: src/xenia/app/emulator_window.cc:2103
 msgid ""
 "Failed to launch title.\n"
 "\n"
@@ -1204,7 +1246,7 @@ msgstr "Σιλουέτα"
 msgid "File Corrupted"
 msgstr "Αρχείο κατεστραμμένο"
 
-#: src/xenia/app/emulator_window.cc:3690
+#: src/xenia/app/emulator_window.cc:3729
 msgid ""
 "File not found:\n"
 "%s"
@@ -1233,7 +1275,7 @@ msgstr "Φιλτράρισμα cvars"
 msgid "Finland"
 msgstr "Φινλανδία"
 
-#: src/xenia/app/emulator_window.cc:441
+#: src/xenia/app/emulator_window.cc:442
 msgid "Flight Stick"
 msgstr "Flight Stick"
 
@@ -1267,11 +1309,11 @@ msgstr "Πλήρης"
 msgid "Full Screen:"
 msgstr "Πλήρης οθόνη:"
 
-#: src/xenia/app/emulator_window.cc:1682
+#: src/xenia/app/emulator_window.cc:1721
 msgid "Fullscreen"
 msgstr "Πλήρης οθόνη"
 
-#: src/xenia/app/emulator_window.cc:1123
+#: src/xenia/app/emulator_window.cc:1162
 msgid "Game &compatibility..."
 msgstr "Συμβατότητα παιχνιδιών(&C)…"
 
@@ -1320,8 +1362,8 @@ msgstr ""
 msgid "GameMode not in PATH; install to enable."
 msgstr "Το GameMode δεν είναι στο PATH; εγκαταστήστε το για ενεργοποίηση."
 
-#: src/xenia/app/emulator_window.cc:435
-#: src/xenia/app/emulator_window.cc:455
+#: src/xenia/app/emulator_window.cc:436
+#: src/xenia/app/emulator_window.cc:456
 msgid "Gamepad"
 msgstr "Gamepad"
 
@@ -1447,11 +1489,11 @@ msgstr "Πλατύ χαμόγελο"
 msgid "Guatemala"
 msgstr "Γουατεμάλα"
 
-#: src/xenia/app/emulator_window.cc:2170
+#: src/xenia/app/emulator_window.cc:2209
 msgid "Guide"
 msgstr "Οδηγός"
 
-#: src/xenia/app/emulator_window.cc:445
+#: src/xenia/app/emulator_window.cc:446
 msgid "Guitar"
 msgstr "Κιθάρα"
 
@@ -1537,11 +1579,11 @@ msgstr "Η αλλαγή εικονιδίου είναι απενεργοποιη
 msgid "Icon change is disabled while a title is running."
 msgstr "Η αλλαγή εικονιδίου είναι απενεργοποιημένη ενώ εκτελείται ένας τίτλος."
 
-#: src/xenia/app/emulator_window.cc:508
+#: src/xenia/app/emulator_window.cc:509
 msgid "Icons by %s"
 msgstr "Εικονίδια από %s"
 
-#: src/xenia/app/emulator_window.cc:508
+#: src/xenia/app/emulator_window.cc:509
 msgid "Icons8"
 msgstr "Icons8"
 
@@ -1553,7 +1595,7 @@ msgstr "Εισαγωγή"
 msgid "Import %zu New Items"
 msgstr "Εισαγωγή %zu νέων στοιχείων"
 
-#: src/xenia/app/emulator_window.cc:1943
+#: src/xenia/app/emulator_window.cc:1982
 msgid "Import failed"
 msgstr "Η εισαγωγή απέτυχε"
 
@@ -1617,7 +1659,7 @@ msgid ""
 msgstr ""
 "Εγκαταστάθηκε το runtime του Microsoft Visual C++, αλλά η αυτόματη επανεκκίνηση απέτυχε. Επανεκκινήστε το Kixenia."
 
-#: src/xenia/app/emulator_window.cc:507
+#: src/xenia/app/emulator_window.cc:508
 msgid "Inter by Rasmus Andersson"
 msgstr "Inter από τον Rasmus Andersson"
 
@@ -1634,8 +1676,8 @@ msgstr "Μη έγκυρο αρχείο"
 msgid "Invalid gamertag"
 msgstr "Μη έγκυρο gamertag"
 
-#: src/xenia/app/emulator_window.cc:2537
-#: src/xenia/app/emulator_window.cc:2943
+#: src/xenia/app/emulator_window.cc:2576
+#: src/xenia/app/emulator_window.cc:2982
 msgid "Invalid gamertag."
 msgstr "Μη έγκυρο gamertag."
 
@@ -1719,7 +1761,7 @@ msgstr "Κένυα"
 msgid "Kinect"
 msgstr "Kinect"
 
-#: src/xenia/app/emulator_window.cc:1723
+#: src/xenia/app/emulator_window.cc:1762
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:319
 msgid "Kinect Tuner"
 msgstr "Kinect Tuner"
@@ -1728,17 +1770,17 @@ msgstr "Kinect Tuner"
 msgid "Kinect titles estimate the calories you burn from these."
 msgstr "Οι τίτλοι Kinect υπολογίζουν από αυτά τις θερμίδες που καίτε."
 
-#: src/xenia/app/emulator_window.cc:2324
+#: src/xenia/app/emulator_window.cc:2363
 msgid "Kixenia Debugger"
 msgstr "Αποσφαλματωτής Kixenia"
 
-#: src/xenia/app/emulator_window.cc:1941
+#: src/xenia/app/emulator_window.cc:1980
 msgid ""
 "Kixenia is not fully initialized yet. Try again after the app finishes starting up."
 msgstr ""
 "Το Kixenia δεν έχει αρχικοποιηθεί πλήρως ακόμα. Δοκιμάστε ξανά όταν ολοκληρωθεί η εκκίνηση της εφαρμογής."
 
-#: src/xenia/app/emulator_window.cc:2325
+#: src/xenia/app/emulator_window.cc:2364
 msgid ""
 "Kixenia must be launched with the --debug flag in order to enable debugging."
 msgstr ""
@@ -1822,7 +1864,7 @@ msgstr "Letterbox:"
 msgid "Library"
 msgstr "Βιβλιοθήκη"
 
-#: src/xenia/app/emulator_window.cc:676
+#: src/xenia/app/emulator_window.cc:677
 msgid "Library updated"
 msgstr "Η βιβλιοθήκη ενημερώθηκε"
 
@@ -1872,7 +1914,7 @@ msgstr "Φόρτωση τίτλων…"
 msgid "Loads"
 msgstr "Εκκινεί"
 
-#: src/xenia/app/emulator_window.cc:2451
+#: src/xenia/app/emulator_window.cc:2490
 #: src/xenia/ui/profile_dialogs.cc:191
 msgid "Login"
 msgstr "Σύνδεση"
@@ -1881,7 +1923,7 @@ msgstr "Σύνδεση"
 msgid "Login to slot:"
 msgstr "Σύνδεση στη θέση:"
 
-#: src/xenia/app/emulator_window.cc:2479
+#: src/xenia/app/emulator_window.cc:2518
 #: src/xenia/ui/profile_dialogs.cc:223
 msgid "Logout"
 msgstr "Αποσύνδεση"
@@ -2020,8 +2062,8 @@ msgstr "Στόμα και πηγούνι"
 msgid "Movement Control"
 msgstr "Έλεγχος κίνησης"
 
-#: src/xenia/app/emulator_window.cc:1220
-#: src/xenia/app/emulator_window.cc:3064
+#: src/xenia/app/emulator_window.cc:1259
+#: src/xenia/app/emulator_window.cc:3103
 msgid "Mute"
 msgstr "Σίγαση"
 
@@ -2100,7 +2142,7 @@ msgstr ""
 msgid "No Kinect microphones (they need the audio firmware too)."
 msgstr "Δεν υπάρχουν μικρόφωνα Kinect (χρειάζονται και το firmware ήχου)."
 
-#: src/xenia/app/emulator_window.cc:2921
+#: src/xenia/app/emulator_window.cc:2960
 msgid "No Profiles Found"
 msgstr "Δεν βρέθηκαν προφίλ"
 
@@ -2130,7 +2172,7 @@ msgstr ""
 msgid "No eye shadow"
 msgstr "Χωρίς σκιά ματιών"
 
-#: src/xenia/app/emulator_window.cc:3688
+#: src/xenia/app/emulator_window.cc:3727
 msgid "No file path is set for this title."
 msgstr "Δεν έχει οριστεί διαδρομή αρχείου για αυτόν τον τίτλο."
 
@@ -2218,13 +2260,14 @@ msgstr ""
 "Δεν\n"
 "παίχτηκε"
 
-#: src/xenia/app/emulator_window.cc:1289
-#: src/xenia/app/emulator_window.cc:2894
+#: src/xenia/app/emulator_window.cc:1328
+#: src/xenia/app/emulator_window.cc:2933
 msgid "Not logged in"
 msgstr "Μη συνδεδεμένος"
 
-#: src/xenia/app/emulator_window.cc:2925
-#: src/xenia/app/emulator_window.cc:2977
+#: src/xenia/app/emulator_window.cc:2964
+#: src/xenia/app/emulator_window.cc:3016
+#: src/xenia/ui/system_update_installer_wx.cc:583
 msgid "Not now"
 msgstr "Όχι τώρα"
 
@@ -2296,7 +2339,7 @@ msgstr "Διαδικτυακές ρυθμίσεις προφίλ"
 msgid "Online XUID:"
 msgstr "Διαδικτυακό XUID:"
 
-#: src/xenia/app/emulator_window.cc:1182
+#: src/xenia/app/emulator_window.cc:1221
 msgid "Open"
 msgstr "Άνοιγμα"
 
@@ -2308,8 +2351,8 @@ msgstr "Άνοιγμα φακέλου DLC"
 msgid "Open Title Update directory"
 msgstr "Άνοιγμα φακέλου ενημερώσεων τίτλου"
 
-#: src/xenia/app/emulator_window.cc:1183
-#: src/xenia/app/emulator_window.cc:2164
+#: src/xenia/app/emulator_window.cc:1222
+#: src/xenia/app/emulator_window.cc:2203
 msgid "Open a title"
 msgstr "Άνοιγμα τίτλου"
 
@@ -2333,7 +2376,7 @@ msgstr ""
 msgid "Orange"
 msgstr "Πορτοκαλί"
 
-#: src/xenia/app/emulator_window.cc:2072
+#: src/xenia/app/emulator_window.cc:2111
 msgid ""
 "Original Xbox games run through XeFu, the Xbox 360's backward compatibility emulator, and %s is missing from its folder:\n"
 "\n"
@@ -2423,7 +2466,7 @@ msgstr "Patches"
 msgid "Path"
 msgstr "Διαδρομή"
 
-#: src/xenia/app/emulator_window.cc:1706
+#: src/xenia/app/emulator_window.cc:1745
 #: src/xenia/ui/imgui_performance_dialog.cc:197
 msgid "Performance Settings"
 msgstr "Ρυθμίσεις επιδόσεων"
@@ -2496,7 +2539,7 @@ msgstr "Πορτογαλία"
 msgid "Portuguese"
 msgstr "Πορτογαλικά"
 
-#: src/xenia/app/emulator_window.cc:1702
+#: src/xenia/app/emulator_window.cc:1741
 msgid "Post-Processing"
 msgstr "Μετεπεξεργασία"
 
@@ -2509,8 +2552,8 @@ msgstr "Ρυθμίσεις μετεπεξεργασίας"
 msgid "Pro"
 msgstr "Pro"
 
-#: src/xenia/app/emulator_window.cc:1292
-#: src/xenia/app/emulator_window.cc:1293
+#: src/xenia/app/emulator_window.cc:1331
+#: src/xenia/app/emulator_window.cc:1332
 msgid "Profile"
 msgstr "Προφίλ"
 
@@ -2532,7 +2575,7 @@ msgstr "Το προφίλ δεν είναι συνδεδεμένο"
 msgid "Profile must be signed in to change the icon."
 msgstr "Το προφίλ πρέπει να είναι συνδεδεμένο για αλλαγή εικονιδίου."
 
-#: src/xenia/app/emulator_window.cc:1715
+#: src/xenia/app/emulator_window.cc:1754
 #: src/xenia/ui/profile_dialogs.cc:120
 msgid "Profiles Menu"
 msgstr "Μενού προφίλ"
@@ -2570,8 +2613,8 @@ msgstr "Μωβ"
 msgid "Qatar"
 msgstr "Κατάρ"
 
-#: src/xenia/app/emulator_window.cc:1742
-#: src/xenia/app/emulator_window.cc:1744
+#: src/xenia/app/emulator_window.cc:1781
+#: src/xenia/app/emulator_window.cc:1783
 msgid "Quit Kixenia"
 msgstr "Έξοδος από το Kixenia"
 
@@ -2579,12 +2622,12 @@ msgstr "Έξοδος από το Kixenia"
 msgid "Racing Games Settings"
 msgstr "Ρυθμίσεις παιχνιδιών αγώνων"
 
-#: src/xenia/app/emulator_window.cc:1745
+#: src/xenia/app/emulator_window.cc:1784
 msgid "Really quit Kixenia? Unsaved progress will be lost."
 msgstr "Σίγουρα έξοδος από το Kixenia; Η μη αποθηκευμένη πρόοδος θα χαθεί."
 
-#: src/xenia/app/emulator_window.cc:1733
-#: src/xenia/app/emulator_window.cc:2006
+#: src/xenia/app/emulator_window.cc:1772
+#: src/xenia/app/emulator_window.cc:2045
 msgid "Really stop title? Unsaved progress will be lost."
 msgstr "Σίγουρα διακοπή του τίτλου; Η μη αποθηκευμένη πρόοδος θα χαθεί."
 
@@ -2685,8 +2728,8 @@ msgstr "Επαναφορά στις προεπιλογές"
 msgid "Resolution Scale:"
 msgstr "Κλίμακα ανάλυσης:"
 
-#: src/xenia/app/emulator_window.cc:1730
-#: src/xenia/app/emulator_window.cc:1732
+#: src/xenia/app/emulator_window.cc:1769
+#: src/xenia/app/emulator_window.cc:1771
 msgid "Return to Game List"
 msgstr "Επιστροφή στη λίστα παιχνιδιών"
 
@@ -2790,11 +2833,11 @@ msgstr "Σάρωση για παιχνίδια"
 msgid "Scanning: %s"
 msgstr "Σάρωση: %s"
 
-#: src/xenia/app/emulator_window.cc:1814
+#: src/xenia/app/emulator_window.cc:1853
 msgid "Screenshot Created!"
 msgstr "Δημιουργήθηκε στιγμιότυπο οθόνης!"
 
-#: src/xenia/app/emulator_window.cc:1809
+#: src/xenia/app/emulator_window.cc:1848
 msgid "Screenshot saved: {}"
 msgstr "Το στιγμιότυπο οθόνης αποθηκεύτηκε: {}"
 
@@ -2833,12 +2876,12 @@ msgstr "Μυστικό τρόπαιο"
 msgid "Select %s"
 msgstr "Επιλογή %s"
 
-#: src/xenia/app/emulator_window.cc:1875
+#: src/xenia/app/emulator_window.cc:1914
 #: src/xenia/ui/game_list_panel_wx.cc:645
 msgid "Select Content Package"
 msgstr "Επιλογή πακέτου περιεχομένου"
 
-#: src/xenia/app/emulator_window.cc:2252
+#: src/xenia/app/emulator_window.cc:2291
 msgid "Select Content Package(s)"
 msgstr "Επιλογή πακέτων περιεχομένου"
 
@@ -2871,7 +2914,7 @@ msgstr "Επιλογή πακέτων περιεχομένου"
 msgid "Select directory for %s"
 msgstr "Επιλογή καταλόγου για %s"
 
-#: src/xenia/app/emulator_window.cc:1909
+#: src/xenia/app/emulator_window.cc:1948
 msgid "Select directory to scan for games"
 msgstr "Επιλέξτε φάκελο για σάρωση παιχνιδιών"
 
@@ -2899,9 +2942,9 @@ msgstr "Κλίση αισθητήρα: %+.0f μοίρες (σε κίνηση)"
 msgid "Set"
 msgstr "Ορισμός"
 
-#: src/xenia/app/emulator_window.cc:1187
-#: src/xenia/app/emulator_window.cc:1188
-#: src/xenia/app/emulator_window.cc:2170
+#: src/xenia/app/emulator_window.cc:1226
+#: src/xenia/app/emulator_window.cc:1227
+#: src/xenia/app/emulator_window.cc:2209
 msgid "Settings"
 msgstr "Ρυθμίσεις"
 
@@ -2922,11 +2965,11 @@ msgstr "Κοντό"
 msgid "Shorts"
 msgstr "Σορτς"
 
-#: src/xenia/app/emulator_window.cc:1082
+#: src/xenia/app/emulator_window.cc:1121
 msgid "Show &Toolbar"
 msgstr "Εμφάνιση γραμμής εργαλείων(&T)"
 
-#: src/xenia/app/emulator_window.cc:1031
+#: src/xenia/app/emulator_window.cc:1070
 msgid "Show content directory..."
 msgstr "Εμφάνιση καταλόγου περιεχομένου…"
 
@@ -3000,9 +3043,9 @@ msgstr "Νυσταγμένο"
 msgid "Slim"
 msgstr "Λεπτό"
 
-#: src/xenia/app/emulator_window.cc:2455
-#: src/xenia/app/emulator_window.cc:2670
-#: src/xenia/app/emulator_window.cc:2783
+#: src/xenia/app/emulator_window.cc:2494
+#: src/xenia/app/emulator_window.cc:2709
+#: src/xenia/app/emulator_window.cc:2822
 msgid "Slot %d"
 msgstr "Θέση %d"
 
@@ -3040,7 +3083,7 @@ msgstr "Χαμόγελο"
 msgid "Soft"
 msgstr "Απαλό"
 
-#: src/xenia/app/emulator_window.cc:2961
+#: src/xenia/app/emulator_window.cc:3000
 msgid ""
 "Some of your existing data couldn't be migrated to the new profile. Items that failed: %u\n"
 "\n"
@@ -3092,11 +3135,11 @@ msgstr "Κατάσταση"
 msgid "Status: %s"
 msgstr "Κατάσταση: %s"
 
-#: src/xenia/app/emulator_window.cc:2161
+#: src/xenia/app/emulator_window.cc:2200
 msgid "Stop the running title and return to the list"
 msgstr "Διακοπή του τίτλου που εκτελείται και επιστροφή στη λίστα"
 
-#: src/xenia/app/emulator_window.cc:2005
+#: src/xenia/app/emulator_window.cc:2044
 msgid "Stop title"
 msgstr "Διακοπή τίτλου"
 
@@ -3122,7 +3165,7 @@ msgstr "Επίπεδο συνδρομής:"
 msgid "Successfully installed %d package(s)."
 msgstr "Εγκαταστάθηκαν επιτυχώς %d πακέτα."
 
-#: src/xenia/app/emulator_window.cc:1887
+#: src/xenia/app/emulator_window.cc:1926
 msgid "Supported Files"
 msgstr "Υποστηριζόμενα αρχεία"
 
@@ -3164,7 +3207,7 @@ msgstr "Μπλουζάκι"
 msgid "Taiwan"
 msgstr "Ταϊβάν"
 
-#: src/xenia/app/emulator_window.cc:1697
+#: src/xenia/app/emulator_window.cc:1736
 msgid "Take Screenshot"
 msgstr "Λήψη στιγμιότυπου οθόνης"
 
@@ -3210,6 +3253,7 @@ msgstr ""
 
 #: src/xenia/ui/redist_installer_wx.cc:578
 #: src/xenia/ui/redist_installer_wx.cc:825
+#: src/xenia/ui/system_update_installer_wx.cc:246
 msgid "The downloaded file failed integrity verification and was discarded."
 msgstr ""
 "Το αρχείο που λήφθηκε απέτυχε στον έλεγχο ακεραιότητας και απορρίφθηκε."
@@ -3228,6 +3272,16 @@ msgid ""
 msgstr ""
 "Το εγκατεστημένο runtime του Microsoft Visual C++ %u.%u.%u είναι παλαιότερο από το %u.%u που απαιτεί αυτή η έκδοση του Kixenia. Λήψη της τελευταίας έκδοσης από τη Microsoft τώρα (~25 MB) και εγκατάσταση;"
 
+#: src/xenia/ui/system_update_installer_wx.cc:609
+msgid ""
+"The selected file isn't the Xbox 360 system update: it doesn't contain %s."
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:632
+msgid ""
+"The selected folder isn't an extracted Xbox 360 system update: it doesn't contain %s."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:418
 msgid ""
 "The sensor doesn't tilt: model 1473 Kinects drive their motor through Microsoft's audio firmware; set kinect_audio_firmware_path to use it. Tilt the sensor by hand to match meanwhile."
@@ -3243,7 +3297,7 @@ msgstr ""
 msgid "There are no titles, so far."
 msgstr "Δεν υπάρχουν τίτλοι προς το παρόν."
 
-#: src/xenia/app/emulator_window.cc:2919
+#: src/xenia/app/emulator_window.cc:2958
 msgid ""
 "There is no profile available. You will not be able to save without one.\n"
 "\n"
@@ -3261,7 +3315,7 @@ msgstr ""
 "Παρουσιάστηκε πρόβλημα κατά την ανάγνωση περιεχομένου από τον δίσκο του παιχνιδιού.\n"
 "Πιθανότατα οφείλεται σε λανθασμένες ή μη υλοποιημένες κλήσεις εισόδου/εξόδου αρχείων."
 
-#: src/xenia/app/emulator_window.cc:669
+#: src/xenia/app/emulator_window.cc:670
 msgid ""
 "These games were found in more than one version, and each version now has its own entry in the list. Saves and updates belong to a single version, so they are kept apart.\n"
 "\n"
@@ -3292,6 +3346,17 @@ msgstr "Αυτό το βραβείο είναι φτιαγμένο για τον
 #: src/xenia/kernel/xam/ui/disc_swap_ui.cc:119
 msgid "This game has %zu discs. Select which disc to load:"
 msgstr "Αυτό το παιχνίδι έχει %zu δίσκους. Επιλέξτε ποιον δίσκο να φορτώσετε:"
+
+#: src/xenia/ui/system_update_installer_wx.cc:569
+msgid ""
+"This game needs %s, a file from the Xbox 360 system update, which isn't installed. Without it the game may crash.\n"
+"\n"
+"Kixenia can download the system update 2.0.17559 (~116 MB) from the Internet Archive. It's an unofficial mirror, since Microsoft no longer hosts the update; the download is checked against its known SHA-256 before use.\n"
+"\n"
+"You can also choose SystemUpdate_17559_USB.zip or an extracted $SystemUpdate folder already on this PC.\n"
+"\n"
+"If you choose Not now, Kixenia won't ask again (system_update_path can still be set in the settings)."
+msgstr ""
 
 #: src/xenia/ui/console_avatar_editor_wx.cc:824
 msgid "This outfit is already saved."
@@ -3324,7 +3389,7 @@ msgstr "Τίτλος"
 msgid "Title ID %08X"
 msgstr "Title ID %08X"
 
-#: src/xenia/app/emulator_window.cc:2063
+#: src/xenia/app/emulator_window.cc:2102
 msgid "Title Launch Failed!"
 msgstr "Αποτυχία εκκίνησης τίτλου!"
 
@@ -3332,7 +3397,7 @@ msgstr "Αποτυχία εκκίνησης τίτλου!"
 msgid "Title Updates (%zu)"
 msgstr "Ενημερώσεις τίτλου (%zu)"
 
-#: src/xenia/app/emulator_window.cc:3686
+#: src/xenia/app/emulator_window.cc:3725
 #: src/xenia/ui/game_list_panel_wx.cc:638
 msgid "Title not found"
 msgstr "Ο τίτλος δεν βρέθηκε"
@@ -3425,12 +3490,12 @@ msgstr "Περιστροφή"
 msgid "Turn back"
 msgstr "Γύρισμα πίσω"
 
-#: src/xenia/app/emulator_window.cc:2739
+#: src/xenia/app/emulator_window.cc:2778
 #: src/xenia/ui/game_scan_progress_dialog_wx.cc:89
 msgid "Type: %s"
 msgstr "Τύπος: %s"
 
-#: src/xenia/app/emulator_window.cc:506
+#: src/xenia/app/emulator_window.cc:507
 msgid "UI font: %s (SIL Open Font License 1.1)"
 msgstr "Γραμματοσειρά περιβάλλοντος: %s (SIL Open Font License 1.1)"
 
@@ -3508,7 +3573,7 @@ msgstr "Ξεκλειδώθηκε: Εκτός σύνδεσης ({:%Y-%m-%d %H:%M}
 msgid "Unlocked: Online {:%Y-%m-%d %H:%M}"
 msgstr "Ξεκλειδώθηκε: Online {:%Y-%m-%d %H:%M}"
 
-#: src/xenia/app/emulator_window.cc:3063
+#: src/xenia/app/emulator_window.cc:3102
 msgid "Unmute"
 msgstr "Κατάργηση σίγασης"
 
@@ -3521,7 +3586,7 @@ msgstr "Δεν παίζεται"
 msgid "Unsaved Changes"
 msgstr "Μη αποθηκευμένες αλλαγές"
 
-#: src/xenia/app/emulator_window.cc:3754
+#: src/xenia/app/emulator_window.cc:3793
 msgid ""
 "Unsupported format!\n"
 "Kixenia does not support running software in an archived format."
@@ -3581,19 +3646,19 @@ msgstr "Έκδοση"
 msgid "Version: %s"
 msgstr "Έκδοση: %s"
 
-#: src/xenia/app/emulator_window.cc:3096
+#: src/xenia/app/emulator_window.cc:3135
 msgid "Vibration is now Off"
 msgstr "Η δόνηση είναι τώρα ανενεργή"
 
-#: src/xenia/app/emulator_window.cc:3095
+#: src/xenia/app/emulator_window.cc:3134
 msgid "Vibration is now On"
 msgstr "Η δόνηση είναι τώρα ενεργή"
 
-#: src/xenia/app/emulator_window.cc:1692
+#: src/xenia/app/emulator_window.cc:1731
 msgid "Vibration: Off"
 msgstr "Δόνηση: Ανενεργή"
 
-#: src/xenia/app/emulator_window.cc:1691
+#: src/xenia/app/emulator_window.cc:1730
 msgid "Vibration: On"
 msgstr "Δόνηση: Ενεργή"
 
@@ -3602,7 +3667,7 @@ msgstr "Δόνηση: Ενεργή"
 msgid "Viet Nam"
 msgstr "Βιετνάμ"
 
-#: src/xenia/app/emulator_window.cc:1230
+#: src/xenia/app/emulator_window.cc:1269
 #: src/xenia/ui/imgui_audio_dialog.cc:82
 msgid "Volume"
 msgstr "Ένταση"
@@ -3636,7 +3701,7 @@ msgstr "Βάρος"
 msgid "Weight (kg)"
 msgstr "Βάρος (kg)"
 
-#: src/xenia/app/emulator_window.cc:437
+#: src/xenia/app/emulator_window.cc:438
 msgid "Wheel"
 msgstr "Τιμόνι"
 
@@ -3644,7 +3709,7 @@ msgstr "Τιμόνι"
 msgid "White"
 msgstr "Λευκό"
 
-#: src/xenia/app/emulator_window.cc:2974
+#: src/xenia/app/emulator_window.cc:3013
 msgid ""
 "Would you like to add games now?\n"
 "\n"
@@ -3662,11 +3727,17 @@ msgstr "Βραχιόλια και ρολόγια"
 msgid "Xbox 360 Launch Team"
 msgstr "Xbox 360 Launch Team"
 
-#: src/xenia/app/emulator_window.cc:3151
+#: src/xenia/ui/system_update_installer_wx.cc:213
+#: src/xenia/ui/system_update_installer_wx.cc:255
+#: src/xenia/ui/system_update_installer_wx.cc:564
+msgid "Xbox 360 System Update"
+msgstr ""
+
+#: src/xenia/app/emulator_window.cc:3190
 msgid "Xbox 360 emulator based on Xenia Edge."
 msgstr "Εξομοιωτής Xbox 360 βασισμένος στο Xenia Edge."
 
-#: src/xenia/app/emulator_window.cc:1890
+#: src/xenia/app/emulator_window.cc:1929
 msgid "Xbox Executable (*.xex)"
 msgstr "Εκτελέσιμο Xbox (*.xex)"
 
@@ -3682,11 +3753,11 @@ msgid ""
 msgstr ""
 "Το Xbox Marketplace ζήτησε πρόσβαση στη σελίδα στοιχείων πιστωτικής κάρτας 0x{:016X}."
 
-#: src/xenia/app/emulator_window.cc:2078
+#: src/xenia/app/emulator_window.cc:2117
 msgid "XeFu not found"
 msgstr "Το XeFu δεν βρέθηκε"
 
-#: src/xenia/app/emulator_window.cc:502
+#: src/xenia/app/emulator_window.cc:503
 msgid "Xenia is distributed under the %s"
 msgstr "Το Xenia διανέμεται υπό την %s"
 
@@ -3736,13 +3807,17 @@ msgid "You have unsaved changes. Save them before opening advanced settings?"
 msgstr ""
 "Έχετε μη αποθηκευμένες αλλαγές. Αποθήκευση πριν το άνοιγμα των σύνθετων ρυθμίσεων?"
 
-#: src/xenia/app/emulator_window.cc:2965
+#: src/xenia/app/emulator_window.cc:3004
 msgid "Your existing data was migrated to the new profile."
 msgstr "Τα υπάρχοντα δεδομένα σας μεταφέρθηκαν στο νέο προφίλ."
 
 #: src/xenia/ui/console_avatar_editor_wx.cc:920
 msgid "Your own colour"
 msgstr "Δικό σας χρώμα"
+
+#: src/xenia/ui/system_update_installer_wx.cc:597
+msgid "ZIP archives (*.zip)|*.zip;*.ZIP"
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:151
 #: src/xenia/ui/profile_editor_dialog_wx.cc:174

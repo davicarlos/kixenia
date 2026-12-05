@@ -13,6 +13,8 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -36,6 +38,19 @@ struct HttpResponse {
 bool HttpGet(const std::string& url, HttpResponse& response,
              size_t max_bytes = 8 * 1024 * 1024,
              const std::atomic<bool>* cancel = nullptr);
+
+// Reports |received| of |total| bytes; |total| is 0 when the server didn't
+// say. Called on the downloading thread.
+using HttpProgress = std::function<void(uint64_t received, uint64_t total)>;
+
+// A blocking GET of a large file straight into |path|, which is replaced.
+// Follows redirects; no overall time limit, but gives up when the transfer
+// stalls for about 30 seconds or soon after |cancel| turns true. On failure
+// |path| is removed and |error| says why, for the log.
+bool HttpDownloadToFile(const std::string& url,
+                        const std::filesystem::path& path, std::string& error,
+                        const HttpProgress& progress = {},
+                        const std::atomic<bool>* cancel = nullptr);
 
 }  // namespace ui
 }  // namespace xe

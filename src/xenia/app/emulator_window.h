@@ -67,6 +67,8 @@ class EmulatorWindow {
 
   std::unique_ptr<xe::threading::Thread> gamepad_poll_thread_;
   std::atomic<bool> gamepad_poll_running_ = {false};
+  // The system update install was offered this run (once a run).
+  std::atomic<bool> system_update_prompted_ = {false};
 
   static constexpr int64_t diff_in_ms(
       const steady_clock::time_point t1,

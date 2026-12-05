@@ -27,7 +27,7 @@ msgstr " — %s (%08X)"
 msgid "%d degrees"
 msgstr "%d stupňů"
 
-#: src/xenia/app/emulator_window.cc:2443
+#: src/xenia/app/emulator_window.cc:2482
 msgid "%s (Slot %d)"
 msgstr "%s (slot %d)"
 
@@ -64,59 +64,59 @@ msgstr "Získáno %zu z %zu"
 msgid "%zu of %zu unlocked"
 msgstr "Odemčeno %zu z %zu"
 
-#: src/xenia/app/emulator_window.cc:1127
+#: src/xenia/app/emulator_window.cc:1166
 msgid "&About..."
 msgstr "O progr&amu…"
 
-#: src/xenia/app/emulator_window.cc:1020
+#: src/xenia/app/emulator_window.cc:1059
 msgid "&Add Games..."
 msgstr "Přid&at hry…"
 
-#: src/xenia/app/emulator_window.cc:1090
+#: src/xenia/app/emulator_window.cc:1129
 msgid "&Audio"
 msgstr "Z&vuk"
 
-#: src/xenia/app/emulator_window.cc:1050
+#: src/xenia/app/emulator_window.cc:1089
 msgid "&Configuration"
 msgstr "Konfigura&ce"
 
-#: src/xenia/app/emulator_window.cc:1012
+#: src/xenia/app/emulator_window.cc:1051
 msgid "&File"
 msgstr "&Soubor"
 
-#: src/xenia/app/emulator_window.cc:1116
+#: src/xenia/app/emulator_window.cc:1155
 msgid "&Help"
 msgstr "&Nápověda"
 
-#: src/xenia/app/emulator_window.cc:1109
+#: src/xenia/app/emulator_window.cc:1148
 msgid "&Install Content..."
 msgstr "Na&instalovat obsah…"
 
-#: src/xenia/app/emulator_window.cc:1052
+#: src/xenia/app/emulator_window.cc:1091
 msgid "&Main"
 msgstr "&Hlavní"
 
-#: src/xenia/app/emulator_window.cc:1015
+#: src/xenia/app/emulator_window.cc:1054
 msgid "&Open..."
 msgstr "&Otevřít…"
 
-#: src/xenia/app/emulator_window.cc:1042
+#: src/xenia/app/emulator_window.cc:1081
 msgid "&Profile"
 msgstr "&Profil"
 
-#: src/xenia/app/emulator_window.cc:1025
+#: src/xenia/app/emulator_window.cc:1064
 msgid "&Stop Game"
 msgstr "Za&stavit hru"
 
-#: src/xenia/app/emulator_window.cc:1106
+#: src/xenia/app/emulator_window.cc:1145
 msgid "&Tools"
 msgstr "Nás&troje"
 
-#: src/xenia/app/emulator_window.cc:1079
+#: src/xenia/app/emulator_window.cc:1118
 msgid "&View"
 msgstr "&Zobrazení"
 
-#: src/xenia/app/emulator_window.cc:1093
+#: src/xenia/app/emulator_window.cc:1132
 msgid "&Volume"
 msgstr "&Hlasitost"
 
@@ -190,7 +190,7 @@ msgstr "Úspěchy k odemčení"
 msgid "Action Games Settings"
 msgstr "Nastavení akčních her"
 
-#: src/xenia/app/emulator_window.cc:2976
+#: src/xenia/app/emulator_window.cc:3015
 msgid "Add Games"
 msgstr "Přidat hry"
 
@@ -199,7 +199,7 @@ msgstr "Přidat hry"
 msgid "Add Override"
 msgstr "Přidat přepsání"
 
-#: src/xenia/app/emulator_window.cc:2977
+#: src/xenia/app/emulator_window.cc:3016
 msgid "Add games"
 msgstr "Přidat hry"
 
@@ -227,8 +227,8 @@ msgstr "Alžírsko"
 msgid "All"
 msgstr "Vše"
 
-#: src/xenia/app/emulator_window.cc:1892
-#: src/xenia/app/emulator_window.cc:2260
+#: src/xenia/app/emulator_window.cc:1931
+#: src/xenia/app/emulator_window.cc:2299
 #: src/xenia/ui/file_picker_wx.cc:59
 msgid "All Files"
 msgstr "Všechny soubory"
@@ -241,7 +241,7 @@ msgstr "Všechny soubory (*.*)|*.*"
 msgid "All cvars are already overridden."
 msgstr "Všechny cvars už jsou přepsány."
 
-#: src/xenia/app/emulator_window.cc:447
+#: src/xenia/app/emulator_window.cc:448
 msgid "Alternate Guitar"
 msgstr "Alternativní kytara"
 
@@ -254,11 +254,11 @@ msgstr "Jiná barva…"
 msgid "Anti-Aliasing"
 msgstr "Vyhlazování hran"
 
-#: src/xenia/app/emulator_window.cc:453
+#: src/xenia/app/emulator_window.cc:454
 msgid "Arcade Pad"
 msgstr "Arkádový panel"
 
-#: src/xenia/app/emulator_window.cc:439
+#: src/xenia/app/emulator_window.cc:440
 msgid "Arcade Stick"
 msgstr "Arkádový joystick"
 
@@ -284,7 +284,7 @@ msgstr "Arménie"
 msgid "Assigned to slot: {}"
 msgstr "Přiřazeno ke slotu: {}"
 
-#: src/xenia/app/emulator_window.cc:1718
+#: src/xenia/app/emulator_window.cc:1757
 #: src/xenia/ui/imgui_audio_dialog.cc:60
 msgid "Audio"
 msgstr "Zvuk"
@@ -299,7 +299,7 @@ msgstr "Austrálie"
 msgid "Austria"
 msgstr "Rakousko"
 
-#: src/xenia/app/emulator_window.cc:2747
+#: src/xenia/app/emulator_window.cc:2786
 msgid "Auto (%s)"
 msgstr "Automaticky (%s)"
 
@@ -358,7 +358,7 @@ msgstr "Odměny"
 msgid "Azerbaijan"
 msgstr "Ázerbájdžán"
 
-#: src/xenia/app/emulator_window.cc:503
+#: src/xenia/app/emulator_window.cc:504
 msgid "BSD 3-Clause License"
 msgstr "licencí BSD se 3 klauzulemi"
 
@@ -375,7 +375,7 @@ msgstr "Bahrajn"
 msgid "Bald"
 msgstr "Holá hlava"
 
-#: src/xenia/app/emulator_window.cc:449
+#: src/xenia/app/emulator_window.cc:450
 msgid "Bass Guitar"
 msgstr "Baskytara"
 
@@ -457,7 +457,7 @@ msgstr "Spodní díly"
 msgid "Brake Control"
 msgstr "Ovládání brzdy"
 
-#: src/xenia/app/emulator_window.cc:498
+#: src/xenia/app/emulator_window.cc:499
 msgid ""
 "Branch: %s\n"
 "Commit: %s\n"
@@ -521,7 +521,7 @@ msgstr "Tlačítko"
 msgid "Button nose"
 msgstr "Malý nos"
 
-#: src/xenia/app/emulator_window.cc:1101
+#: src/xenia/app/emulator_window.cc:1140
 msgid "C&ontrollers"
 msgstr "&Ovladače"
 
@@ -593,6 +593,10 @@ msgstr "Změnit ikonu…"
 msgid "Changing gamertag currently not implemented."
 msgstr "Změna gamertagu zatím není implementována."
 
+#: src/xenia/ui/system_update_installer_wx.cc:197
+msgid "Checking the download..."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:60
 #: src/xenia/ui/profile_editor_dialog_wx.cc:83
 msgid "Chile"
@@ -611,11 +615,27 @@ msgstr "Čína"
 msgid "Choose"
 msgstr "Vybrat"
 
+#: src/xenia/ui/system_update_installer_wx.cc:582
+msgid "Choose ZIP file..."
+msgstr ""
+
 #: src/xenia/ui/console_avatar_editor_wx.cc:494
 #: src/xenia/ui/console_avatar_editor_wx.cc:1473
 #: src/xenia/ui/console_avatar_editor_wx.cc:1478
 msgid "Choose a new avatar"
 msgstr "Vybrat nového avatara"
+
+#: src/xenia/ui/system_update_installer_wx.cc:584
+msgid "Choose folder..."
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:621
+msgid "Choose the extracted $SystemUpdate folder"
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:595
+msgid "Choose the system update ZIP file"
+msgstr ""
 
 #: src/xenia/ui/profile_editor_dialog_wx.cc:388
 msgid "Clear Icon"
@@ -695,7 +715,7 @@ msgstr "Typ obsahu: %s"
 msgid "Control Sensitivity"
 msgstr "Citlivost ovládání"
 
-#: src/xenia/app/emulator_window.cc:3101
+#: src/xenia/app/emulator_window.cc:3140
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:557
 msgid "Controller Vibration"
 msgstr "Vibrace ovladače"
@@ -703,6 +723,10 @@ msgstr "Vibrace ovladače"
 #: src/xenia/kernel/xam/xam_ui.cc:1609
 msgid "Controller required"
 msgstr "Je vyžadován ovladač"
+
+#: src/xenia/ui/system_update_installer_wx.cc:201
+msgid "Copying the system update..."
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:63
 #: src/xenia/ui/profile_editor_dialog_wx.cc:86
@@ -726,6 +750,10 @@ msgstr "Avatara nelze uložit."
 msgid "Could not save the outfit."
 msgstr ""
 
+#: src/xenia/ui/system_update_installer_wx.cc:251
+msgid "Couldn't install the system update. Check xenia.log for details."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:501
 #: src/xenia/ui/profile_editor_dialog_wx.cc:449
 #: src/xenia/ui/quick_settings_dialog_wx.cc:390
@@ -744,19 +772,19 @@ msgstr "Vytvořit"
 msgid "Create Profile"
 msgstr "Vytvořit profil"
 
-#: src/xenia/app/emulator_window.cc:2521
+#: src/xenia/app/emulator_window.cc:2560
 msgid "Create new..."
 msgstr "Vytvořit nový…"
 
-#: src/xenia/app/emulator_window.cc:2525
-#: src/xenia/app/emulator_window.cc:2537
-#: src/xenia/app/emulator_window.cc:2924
-#: src/xenia/app/emulator_window.cc:2931
-#: src/xenia/app/emulator_window.cc:2943
+#: src/xenia/app/emulator_window.cc:2564
+#: src/xenia/app/emulator_window.cc:2576
+#: src/xenia/app/emulator_window.cc:2963
+#: src/xenia/app/emulator_window.cc:2970
+#: src/xenia/app/emulator_window.cc:2982
 msgid "Create profile"
 msgstr "Vytvořit profil"
 
-#: src/xenia/app/emulator_window.cc:2923
+#: src/xenia/app/emulator_window.cc:2962
 msgid "Create profile && migrate data"
 msgstr "Vytvořit profil a migrovat data"
 
@@ -794,7 +822,7 @@ msgid ""
 msgstr ""
 "D3D12SDKLayers.dll nenalezen, vyžadován pro ladicí vrstvu Direct3D 12. Stáhnout nyní (~35 MB) a restartovat?"
 
-#: src/xenia/app/emulator_window.cc:443
+#: src/xenia/app/emulator_window.cc:444
 msgid "Dance Pad"
 msgstr "Taneční podložka"
 
@@ -806,11 +834,11 @@ msgstr "Nástěnka"
 msgid "Dashboard background"
 msgstr "Pozadí nástěnky"
 
-#: src/xenia/app/emulator_window.cc:2959
+#: src/xenia/app/emulator_window.cc:2998
 msgid "Data migration"
 msgstr "Migrace dat"
 
-#: src/xenia/app/emulator_window.cc:1710
+#: src/xenia/app/emulator_window.cc:1749
 msgid "Debug Settings"
 msgstr "Nastavení ladění"
 
@@ -862,11 +890,11 @@ msgstr "Vypnuto"
 msgid "Disc %zu"
 msgstr "Disk %zu"
 
-#: src/xenia/app/emulator_window.cc:1889
+#: src/xenia/app/emulator_window.cc:1928
 msgid "Disc Archive (*.zar)"
 msgstr "Archiv disku (*.zar)"
 
-#: src/xenia/app/emulator_window.cc:1888
+#: src/xenia/app/emulator_window.cc:1927
 msgid "Disc Image (*.iso)"
 msgstr "Obraz disku (*.iso)"
 
@@ -874,7 +902,7 @@ msgstr "Obraz disku (*.iso)"
 msgid "Disc Read Error"
 msgstr "Chyba čtení disku"
 
-#: src/xenia/app/emulator_window.cc:834
+#: src/xenia/app/emulator_window.cc:835
 #: src/xenia/kernel/xam/ui/disc_swap_ui.cc:131
 msgid "Disc {}"
 msgstr "Disk {}"
@@ -888,7 +916,7 @@ msgstr "Zahodit změny"
 msgid "Discard all unsaved changes?"
 msgstr "Zahodit všechny neuložené změny?"
 
-#: src/xenia/app/emulator_window.cc:2717
+#: src/xenia/app/emulator_window.cc:2756
 msgid "Disconnect"
 msgstr "Odpojit"
 
@@ -930,6 +958,10 @@ msgstr "Dvojklikem upravíte"
 msgid "Down"
 msgstr "Dolů"
 
+#: src/xenia/ui/system_update_installer_wx.cc:582
+msgid "Download"
+msgstr ""
+
 #: src/xenia/ui/game_list_panel_wx.cc:834
 msgid "Download another cover"
 msgstr "Stáhnout jiný obal"
@@ -940,19 +972,25 @@ msgstr "Stáhnout obal"
 
 #: src/xenia/ui/redist_installer_wx.cc:572
 #: src/xenia/ui/redist_installer_wx.cc:804
+#: src/xenia/ui/system_update_installer_wx.cc:240
 msgid "Download failed. Check your internet connection and try again."
 msgstr ""
 "Stahování selhalo. Zkontrolujte připojení k internetu a zkuste to znovu."
+
+#: src/xenia/ui/system_update_installer_wx.cc:192
+msgid ""
+"Downloading the system update from the Internet Archive... %.1f of %.1f MB"
+msgstr ""
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:46
 msgid "Drag to turn"
 msgstr "Tažením otočíte"
 
-#: src/xenia/app/emulator_window.cc:451
+#: src/xenia/app/emulator_window.cc:452
 msgid "Drum Kit"
 msgstr "Bicí sada"
 
-#: src/xenia/app/emulator_window.cc:1035
+#: src/xenia/app/emulator_window.cc:1074
 msgid "E&xit"
 msgstr "&Konec"
 
@@ -981,7 +1019,7 @@ msgstr "Snadná"
 msgid "Ecuador"
 msgstr "Ekvádor"
 
-#: src/xenia/app/emulator_window.cc:2501
+#: src/xenia/app/emulator_window.cc:2540
 msgid "Edit..."
 msgstr "Upravit…"
 
@@ -1036,8 +1074,8 @@ msgstr "Zadejte název této verze:"
 msgid "Enter a name for your outfit."
 msgstr ""
 
-#: src/xenia/app/emulator_window.cc:2524
-#: src/xenia/app/emulator_window.cc:2930
+#: src/xenia/app/emulator_window.cc:2563
+#: src/xenia/app/emulator_window.cc:2969
 msgid "Enter gamertag for new profile:"
 msgstr "Zadejte gamertag pro nový profil:"
 
@@ -1058,9 +1096,13 @@ msgstr "Estonsko"
 msgid "Exit"
 msgstr "Ukončit"
 
-#: src/xenia/app/emulator_window.cc:1682
+#: src/xenia/app/emulator_window.cc:1721
 msgid "Exit Fullscreen"
 msgstr "Ukončit celou obrazovku"
+
+#: src/xenia/ui/system_update_installer_wx.cc:199
+msgid "Extracting the system update..."
+msgstr ""
 
 #: src/xenia/ui/avatar_editor_dialog_wx.cc:270
 msgid "Eye colour"
@@ -1087,7 +1129,7 @@ msgstr "Oči"
 msgid "Eyes and eyebrows"
 msgstr "Oči a obočí"
 
-#: src/xenia/app/emulator_window.cc:1119
+#: src/xenia/app/emulator_window.cc:1158
 msgid "FA&Q..."
 msgstr "FA&Q…"
 
@@ -1133,7 +1175,7 @@ msgstr "Vousy"
 msgid "Failed to install the downloaded files."
 msgstr "Stažené soubory se nepodařilo nainstalovat."
 
-#: src/xenia/app/emulator_window.cc:2064
+#: src/xenia/app/emulator_window.cc:2103
 msgid ""
 "Failed to launch title.\n"
 "\n"
@@ -1204,7 +1246,7 @@ msgstr "Postava"
 msgid "File Corrupted"
 msgstr "Poškozený soubor"
 
-#: src/xenia/app/emulator_window.cc:3690
+#: src/xenia/app/emulator_window.cc:3729
 msgid ""
 "File not found:\n"
 "%s"
@@ -1233,7 +1275,7 @@ msgstr "Filtrovat cvars"
 msgid "Finland"
 msgstr "Finsko"
 
-#: src/xenia/app/emulator_window.cc:441
+#: src/xenia/app/emulator_window.cc:442
 msgid "Flight Stick"
 msgstr "Letecká páka"
 
@@ -1267,11 +1309,11 @@ msgstr "Plné"
 msgid "Full Screen:"
 msgstr "Celá obrazovka:"
 
-#: src/xenia/app/emulator_window.cc:1682
+#: src/xenia/app/emulator_window.cc:1721
 msgid "Fullscreen"
 msgstr "Celá obrazovka"
 
-#: src/xenia/app/emulator_window.cc:1123
+#: src/xenia/app/emulator_window.cc:1162
 msgid "Game &compatibility..."
 msgstr "&Kompatibilita her…"
 
@@ -1317,8 +1359,8 @@ msgstr ""
 msgid "GameMode not in PATH; install to enable."
 msgstr "GameMode není v PATH; nainstalujte jej pro povolení."
 
-#: src/xenia/app/emulator_window.cc:435
-#: src/xenia/app/emulator_window.cc:455
+#: src/xenia/app/emulator_window.cc:436
+#: src/xenia/app/emulator_window.cc:456
 msgid "Gamepad"
 msgstr "Gamepad"
 
@@ -1444,11 +1486,11 @@ msgstr "Úšklebek"
 msgid "Guatemala"
 msgstr "Guatemala"
 
-#: src/xenia/app/emulator_window.cc:2170
+#: src/xenia/app/emulator_window.cc:2209
 msgid "Guide"
 msgstr "Průvodce"
 
-#: src/xenia/app/emulator_window.cc:445
+#: src/xenia/app/emulator_window.cc:446
 msgid "Guitar"
 msgstr "Kytara"
 
@@ -1534,11 +1576,11 @@ msgstr "Změna ikony je zakázána, dokud běží titul."
 msgid "Icon change is disabled while a title is running."
 msgstr "Změna ikony je zakázána, dokud běží titul."
 
-#: src/xenia/app/emulator_window.cc:508
+#: src/xenia/app/emulator_window.cc:509
 msgid "Icons by %s"
 msgstr "Ikony od %s"
 
-#: src/xenia/app/emulator_window.cc:508
+#: src/xenia/app/emulator_window.cc:509
 msgid "Icons8"
 msgstr "Icons8"
 
@@ -1550,7 +1592,7 @@ msgstr "Importovat"
 msgid "Import %zu New Items"
 msgstr "Importovat nové položky: %zu"
 
-#: src/xenia/app/emulator_window.cc:1943
+#: src/xenia/app/emulator_window.cc:1982
 msgid "Import failed"
 msgstr "Import selhal"
 
@@ -1614,7 +1656,7 @@ msgid ""
 msgstr ""
 "Běhové prostředí Microsoft Visual C++ bylo nainstalováno, ale automatický restart se nezdařil. Restartujte prosím Kixenia."
 
-#: src/xenia/app/emulator_window.cc:507
+#: src/xenia/app/emulator_window.cc:508
 msgid "Inter by Rasmus Andersson"
 msgstr "Inter od Rasmuse Anderssona"
 
@@ -1631,8 +1673,8 @@ msgstr "Neplatný soubor"
 msgid "Invalid gamertag"
 msgstr "Neplatný gamertag"
 
-#: src/xenia/app/emulator_window.cc:2537
-#: src/xenia/app/emulator_window.cc:2943
+#: src/xenia/app/emulator_window.cc:2576
+#: src/xenia/app/emulator_window.cc:2982
 msgid "Invalid gamertag."
 msgstr "Neplatný gamertag."
 
@@ -1716,7 +1758,7 @@ msgstr "Keňa"
 msgid "Kinect"
 msgstr "Kinect"
 
-#: src/xenia/app/emulator_window.cc:1723
+#: src/xenia/app/emulator_window.cc:1762
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:319
 msgid "Kinect Tuner"
 msgstr "Kinect Tuner"
@@ -1725,17 +1767,17 @@ msgstr "Kinect Tuner"
 msgid "Kinect titles estimate the calories you burn from these."
 msgstr "Tituly pro Kinect z těchto údajů odhadují spálené kalorie."
 
-#: src/xenia/app/emulator_window.cc:2324
+#: src/xenia/app/emulator_window.cc:2363
 msgid "Kixenia Debugger"
 msgstr "Ladicí program Kixenia"
 
-#: src/xenia/app/emulator_window.cc:1941
+#: src/xenia/app/emulator_window.cc:1980
 msgid ""
 "Kixenia is not fully initialized yet. Try again after the app finishes starting up."
 msgstr ""
 "Kixenia ještě není plně inicializována. Zkuste to znovu po dokončení spuštění aplikace."
 
-#: src/xenia/app/emulator_window.cc:2325
+#: src/xenia/app/emulator_window.cc:2364
 msgid ""
 "Kixenia must be launched with the --debug flag in order to enable debugging."
 msgstr "Pro povolení ladění je nutné spustit Kixenia s přepínačem --debug."
@@ -1818,7 +1860,7 @@ msgstr "Letterbox:"
 msgid "Library"
 msgstr "Knihovna"
 
-#: src/xenia/app/emulator_window.cc:676
+#: src/xenia/app/emulator_window.cc:677
 msgid "Library updated"
 msgstr "Knihovna aktualizována"
 
@@ -1868,7 +1910,7 @@ msgstr "Načítání titulů…"
 msgid "Loads"
 msgstr "Spustí se"
 
-#: src/xenia/app/emulator_window.cc:2451
+#: src/xenia/app/emulator_window.cc:2490
 #: src/xenia/ui/profile_dialogs.cc:191
 msgid "Login"
 msgstr "Přihlásit"
@@ -1877,7 +1919,7 @@ msgstr "Přihlásit"
 msgid "Login to slot:"
 msgstr "Přihlásit do slotu:"
 
-#: src/xenia/app/emulator_window.cc:2479
+#: src/xenia/app/emulator_window.cc:2518
 #: src/xenia/ui/profile_dialogs.cc:223
 msgid "Logout"
 msgstr "Odhlásit"
@@ -2016,8 +2058,8 @@ msgstr "Ústa a brada"
 msgid "Movement Control"
 msgstr "Ovládání pohybu"
 
-#: src/xenia/app/emulator_window.cc:1220
-#: src/xenia/app/emulator_window.cc:3064
+#: src/xenia/app/emulator_window.cc:1259
+#: src/xenia/app/emulator_window.cc:3103
 msgid "Mute"
 msgstr "Ztlumit"
 
@@ -2096,7 +2138,7 @@ msgstr ""
 msgid "No Kinect microphones (they need the audio firmware too)."
 msgstr "Žádné mikrofony Kinect (potřebují také zvukový firmware)."
 
-#: src/xenia/app/emulator_window.cc:2921
+#: src/xenia/app/emulator_window.cc:2960
 msgid "No Profiles Found"
 msgstr "Žádné profily nenalezeny"
 
@@ -2126,7 +2168,7 @@ msgstr ""
 msgid "No eye shadow"
 msgstr "Bez očních stínů"
 
-#: src/xenia/app/emulator_window.cc:3688
+#: src/xenia/app/emulator_window.cc:3727
 msgid "No file path is set for this title."
 msgstr "Pro tento titul není nastavena cesta k souboru."
 
@@ -2212,13 +2254,14 @@ msgid ""
 "played"
 msgstr "Nehráno"
 
-#: src/xenia/app/emulator_window.cc:1289
-#: src/xenia/app/emulator_window.cc:2894
+#: src/xenia/app/emulator_window.cc:1328
+#: src/xenia/app/emulator_window.cc:2933
 msgid "Not logged in"
 msgstr "Nepřihlášen"
 
-#: src/xenia/app/emulator_window.cc:2925
-#: src/xenia/app/emulator_window.cc:2977
+#: src/xenia/app/emulator_window.cc:2964
+#: src/xenia/app/emulator_window.cc:3016
+#: src/xenia/ui/system_update_installer_wx.cc:583
 msgid "Not now"
 msgstr "Teď ne"
 
@@ -2290,7 +2333,7 @@ msgstr "Nastavení online profilu"
 msgid "Online XUID:"
 msgstr "Online XUID:"
 
-#: src/xenia/app/emulator_window.cc:1182
+#: src/xenia/app/emulator_window.cc:1221
 msgid "Open"
 msgstr "Otevřít"
 
@@ -2302,8 +2345,8 @@ msgstr "Otevřít složku DLC"
 msgid "Open Title Update directory"
 msgstr "Otevřít složku aktualizací titulu"
 
-#: src/xenia/app/emulator_window.cc:1183
-#: src/xenia/app/emulator_window.cc:2164
+#: src/xenia/app/emulator_window.cc:1222
+#: src/xenia/app/emulator_window.cc:2203
 msgid "Open a title"
 msgstr "Otevřít titul"
 
@@ -2327,7 +2370,7 @@ msgstr ""
 msgid "Orange"
 msgstr "Oranžová"
 
-#: src/xenia/app/emulator_window.cc:2072
+#: src/xenia/app/emulator_window.cc:2111
 msgid ""
 "Original Xbox games run through XeFu, the Xbox 360's backward compatibility emulator, and %s is missing from its folder:\n"
 "\n"
@@ -2417,7 +2460,7 @@ msgstr "Patche"
 msgid "Path"
 msgstr "Cesta"
 
-#: src/xenia/app/emulator_window.cc:1706
+#: src/xenia/app/emulator_window.cc:1745
 #: src/xenia/ui/imgui_performance_dialog.cc:197
 msgid "Performance Settings"
 msgstr "Nastavení výkonu"
@@ -2490,7 +2533,7 @@ msgstr "Portugalsko"
 msgid "Portuguese"
 msgstr "Portugalština"
 
-#: src/xenia/app/emulator_window.cc:1702
+#: src/xenia/app/emulator_window.cc:1741
 msgid "Post-Processing"
 msgstr "Následné zpracování"
 
@@ -2503,8 +2546,8 @@ msgstr "Nastavení následného zpracování"
 msgid "Pro"
 msgstr "Pro"
 
-#: src/xenia/app/emulator_window.cc:1292
-#: src/xenia/app/emulator_window.cc:1293
+#: src/xenia/app/emulator_window.cc:1331
+#: src/xenia/app/emulator_window.cc:1332
 msgid "Profile"
 msgstr "Profil"
 
@@ -2525,7 +2568,7 @@ msgstr "Profil není přihlášen"
 msgid "Profile must be signed in to change the icon."
 msgstr "Pro změnu ikony musí být profil přihlášen."
 
-#: src/xenia/app/emulator_window.cc:1715
+#: src/xenia/app/emulator_window.cc:1754
 #: src/xenia/ui/profile_dialogs.cc:120
 msgid "Profiles Menu"
 msgstr "Nabídka profilů"
@@ -2563,8 +2606,8 @@ msgstr "Fialová"
 msgid "Qatar"
 msgstr "Katar"
 
-#: src/xenia/app/emulator_window.cc:1742
-#: src/xenia/app/emulator_window.cc:1744
+#: src/xenia/app/emulator_window.cc:1781
+#: src/xenia/app/emulator_window.cc:1783
 msgid "Quit Kixenia"
 msgstr "Ukončit Kixenia"
 
@@ -2572,12 +2615,12 @@ msgstr "Ukončit Kixenia"
 msgid "Racing Games Settings"
 msgstr "Nastavení závodních her"
 
-#: src/xenia/app/emulator_window.cc:1745
+#: src/xenia/app/emulator_window.cc:1784
 msgid "Really quit Kixenia? Unsaved progress will be lost."
 msgstr "Opravdu ukončit Kixenia? Neuložený postup bude ztracen."
 
-#: src/xenia/app/emulator_window.cc:1733
-#: src/xenia/app/emulator_window.cc:2006
+#: src/xenia/app/emulator_window.cc:1772
+#: src/xenia/app/emulator_window.cc:2045
 msgid "Really stop title? Unsaved progress will be lost."
 msgstr "Opravdu zastavit titul? Neuložený postup bude ztracen."
 
@@ -2678,8 +2721,8 @@ msgstr "Obnovit výchozí"
 msgid "Resolution Scale:"
 msgstr "Měřítko rozlišení:"
 
-#: src/xenia/app/emulator_window.cc:1730
-#: src/xenia/app/emulator_window.cc:1732
+#: src/xenia/app/emulator_window.cc:1769
+#: src/xenia/app/emulator_window.cc:1771
 msgid "Return to Game List"
 msgstr "Zpět na seznam her"
 
@@ -2783,11 +2826,11 @@ msgstr "Vyhledat hry"
 msgid "Scanning: %s"
 msgstr "Prohledávání: %s"
 
-#: src/xenia/app/emulator_window.cc:1814
+#: src/xenia/app/emulator_window.cc:1853
 msgid "Screenshot Created!"
 msgstr "Snímek obrazovky pořízen!"
 
-#: src/xenia/app/emulator_window.cc:1809
+#: src/xenia/app/emulator_window.cc:1848
 msgid "Screenshot saved: {}"
 msgstr "Snímek obrazovky uložen: {}"
 
@@ -2826,12 +2869,12 @@ msgstr "Tajná trofej"
 msgid "Select %s"
 msgstr "Vyberte %s"
 
-#: src/xenia/app/emulator_window.cc:1875
+#: src/xenia/app/emulator_window.cc:1914
 #: src/xenia/ui/game_list_panel_wx.cc:645
 msgid "Select Content Package"
 msgstr "Vyberte balíček obsahu"
 
-#: src/xenia/app/emulator_window.cc:2252
+#: src/xenia/app/emulator_window.cc:2291
 msgid "Select Content Package(s)"
 msgstr "Vyberte balíčky obsahu"
 
@@ -2864,7 +2907,7 @@ msgstr "Vyberte balíčky obsahu"
 msgid "Select directory for %s"
 msgstr "Vyberte složku pro %s"
 
-#: src/xenia/app/emulator_window.cc:1909
+#: src/xenia/app/emulator_window.cc:1948
 msgid "Select directory to scan for games"
 msgstr "Vyberte složku k vyhledání her"
 
@@ -2892,9 +2935,9 @@ msgstr "Náklon senzoru: %+.0f stupňů (pohybuje se)"
 msgid "Set"
 msgstr "Nastavit"
 
-#: src/xenia/app/emulator_window.cc:1187
-#: src/xenia/app/emulator_window.cc:1188
-#: src/xenia/app/emulator_window.cc:2170
+#: src/xenia/app/emulator_window.cc:1226
+#: src/xenia/app/emulator_window.cc:1227
+#: src/xenia/app/emulator_window.cc:2209
 msgid "Settings"
 msgstr "Nastavení"
 
@@ -2915,11 +2958,11 @@ msgstr "Krátké"
 msgid "Shorts"
 msgstr "Kraťasy"
 
-#: src/xenia/app/emulator_window.cc:1082
+#: src/xenia/app/emulator_window.cc:1121
 msgid "Show &Toolbar"
 msgstr "Zobrazi&t panel nástrojů"
 
-#: src/xenia/app/emulator_window.cc:1031
+#: src/xenia/app/emulator_window.cc:1070
 msgid "Show content directory..."
 msgstr "Zobrazit složku obsahu…"
 
@@ -2993,9 +3036,9 @@ msgstr "Ospalý"
 msgid "Slim"
 msgstr "Štíhlé"
 
-#: src/xenia/app/emulator_window.cc:2455
-#: src/xenia/app/emulator_window.cc:2670
-#: src/xenia/app/emulator_window.cc:2783
+#: src/xenia/app/emulator_window.cc:2494
+#: src/xenia/app/emulator_window.cc:2709
+#: src/xenia/app/emulator_window.cc:2822
 msgid "Slot %d"
 msgstr "Slot %d"
 
@@ -3033,7 +3076,7 @@ msgstr "Úsměv"
 msgid "Soft"
 msgstr "Jemné"
 
-#: src/xenia/app/emulator_window.cc:2961
+#: src/xenia/app/emulator_window.cc:3000
 msgid ""
 "Some of your existing data couldn't be migrated to the new profile. Items that failed: %u\n"
 "\n"
@@ -3085,11 +3128,11 @@ msgstr "Stav"
 msgid "Status: %s"
 msgstr "Stav: %s"
 
-#: src/xenia/app/emulator_window.cc:2161
+#: src/xenia/app/emulator_window.cc:2200
 msgid "Stop the running title and return to the list"
 msgstr "Zastavit běžící titul a vrátit se do seznamu"
 
-#: src/xenia/app/emulator_window.cc:2005
+#: src/xenia/app/emulator_window.cc:2044
 msgid "Stop title"
 msgstr "Zastavit titul"
 
@@ -3115,7 +3158,7 @@ msgstr "Úroveň předplatného:"
 msgid "Successfully installed %d package(s)."
 msgstr "Nainstalované balíčky: %d."
 
-#: src/xenia/app/emulator_window.cc:1887
+#: src/xenia/app/emulator_window.cc:1926
 msgid "Supported Files"
 msgstr "Podporované soubory"
 
@@ -3157,7 +3200,7 @@ msgstr "Tričko"
 msgid "Taiwan"
 msgstr "Tchaj-wan"
 
-#: src/xenia/app/emulator_window.cc:1697
+#: src/xenia/app/emulator_window.cc:1736
 msgid "Take Screenshot"
 msgstr "Pořídit snímek obrazovky"
 
@@ -3202,6 +3245,7 @@ msgstr "Avatar měl na sobě odměny, které tento profil nezískal. Byly sundá
 
 #: src/xenia/ui/redist_installer_wx.cc:578
 #: src/xenia/ui/redist_installer_wx.cc:825
+#: src/xenia/ui/system_update_installer_wx.cc:246
 msgid "The downloaded file failed integrity verification and was discarded."
 msgstr "Stažený soubor neprošel ověřením integrity a byl zahozen."
 
@@ -3219,6 +3263,16 @@ msgid ""
 msgstr ""
 "Nainstalované běhové prostředí Microsoft Visual C++ %u.%u.%u je starší než verze %u.%u, kterou toto sestavení Kixenia vyžaduje. Stáhnout nyní nejnovější verzi od Microsoft (~25 MB) a nainstalovat?"
 
+#: src/xenia/ui/system_update_installer_wx.cc:609
+msgid ""
+"The selected file isn't the Xbox 360 system update: it doesn't contain %s."
+msgstr ""
+
+#: src/xenia/ui/system_update_installer_wx.cc:632
+msgid ""
+"The selected folder isn't an extracted Xbox 360 system update: it doesn't contain %s."
+msgstr ""
+
 #: src/xenia/kernel/xam/ui/kinect_tuner_ui.cc:418
 msgid ""
 "The sensor doesn't tilt: model 1473 Kinects drive their motor through Microsoft's audio firmware; set kinect_audio_firmware_path to use it. Tilt the sensor by hand to match meanwhile."
@@ -3233,7 +3287,7 @@ msgstr "Stahování souborů z Xbox Marketplace se v současnosti neplánuje."
 msgid "There are no titles, so far."
 msgstr "Zatím zde nejsou žádné tituly."
 
-#: src/xenia/app/emulator_window.cc:2919
+#: src/xenia/app/emulator_window.cc:2958
 msgid ""
 "There is no profile available. You will not be able to save without one.\n"
 "\n"
@@ -3251,7 +3305,7 @@ msgstr ""
 "Při čtení obsahu z herního disku došlo k problému.\n"
 "Pravděpodobně to způsobují chybná nebo neimplementovaná volání souborového I/O."
 
-#: src/xenia/app/emulator_window.cc:669
+#: src/xenia/app/emulator_window.cc:670
 msgid ""
 "These games were found in more than one version, and each version now has its own entry in the list. Saves and updates belong to a single version, so they are kept apart.\n"
 "\n"
@@ -3282,6 +3336,17 @@ msgstr "Tato odměna je určena pro jiný typ postavy."
 #: src/xenia/kernel/xam/ui/disc_swap_ui.cc:119
 msgid "This game has %zu discs. Select which disc to load:"
 msgstr "Tato hra má %zu disků. Vyberte disk, který se má načíst:"
+
+#: src/xenia/ui/system_update_installer_wx.cc:569
+msgid ""
+"This game needs %s, a file from the Xbox 360 system update, which isn't installed. Without it the game may crash.\n"
+"\n"
+"Kixenia can download the system update 2.0.17559 (~116 MB) from the Internet Archive. It's an unofficial mirror, since Microsoft no longer hosts the update; the download is checked against its known SHA-256 before use.\n"
+"\n"
+"You can also choose SystemUpdate_17559_USB.zip or an extracted $SystemUpdate folder already on this PC.\n"
+"\n"
+"If you choose Not now, Kixenia won't ask again (system_update_path can still be set in the settings)."
+msgstr ""
 
 #: src/xenia/ui/console_avatar_editor_wx.cc:824
 msgid "This outfit is already saved."
@@ -3314,7 +3379,7 @@ msgstr "Titul"
 msgid "Title ID %08X"
 msgstr "Title ID %08X"
 
-#: src/xenia/app/emulator_window.cc:2063
+#: src/xenia/app/emulator_window.cc:2102
 msgid "Title Launch Failed!"
 msgstr "Spuštění titulu selhalo!"
 
@@ -3322,7 +3387,7 @@ msgstr "Spuštění titulu selhalo!"
 msgid "Title Updates (%zu)"
 msgstr "Aktualizace titulu (%zu)"
 
-#: src/xenia/app/emulator_window.cc:3686
+#: src/xenia/app/emulator_window.cc:3725
 #: src/xenia/ui/game_list_panel_wx.cc:638
 msgid "Title not found"
 msgstr "Titul nenalezen"
@@ -3414,12 +3479,12 @@ msgstr "Otočit"
 msgid "Turn back"
 msgstr "Otočit zpět"
 
-#: src/xenia/app/emulator_window.cc:2739
+#: src/xenia/app/emulator_window.cc:2778
 #: src/xenia/ui/game_scan_progress_dialog_wx.cc:89
 msgid "Type: %s"
 msgstr "Typ: %s"
 
-#: src/xenia/app/emulator_window.cc:506
+#: src/xenia/app/emulator_window.cc:507
 msgid "UI font: %s (SIL Open Font License 1.1)"
 msgstr "Písmo rozhraní: %s (SIL Open Font License 1.1)"
 
@@ -3497,7 +3562,7 @@ msgstr "Odemčeno: offline ({:%Y-%m-%d %H:%M})"
 msgid "Unlocked: Online {:%Y-%m-%d %H:%M}"
 msgstr "Odemčeno: online {:%Y-%m-%d %H:%M}"
 
-#: src/xenia/app/emulator_window.cc:3063
+#: src/xenia/app/emulator_window.cc:3102
 msgid "Unmute"
 msgstr "Zrušit ztlumení"
 
@@ -3510,7 +3575,7 @@ msgstr "Nehratelné"
 msgid "Unsaved Changes"
 msgstr "Neuložené změny"
 
-#: src/xenia/app/emulator_window.cc:3754
+#: src/xenia/app/emulator_window.cc:3793
 msgid ""
 "Unsupported format!\n"
 "Kixenia does not support running software in an archived format."
@@ -3570,19 +3635,19 @@ msgstr "Verze"
 msgid "Version: %s"
 msgstr "Verze: %s"
 
-#: src/xenia/app/emulator_window.cc:3096
+#: src/xenia/app/emulator_window.cc:3135
 msgid "Vibration is now Off"
 msgstr "Vibrace jsou nyní vypnuty"
 
-#: src/xenia/app/emulator_window.cc:3095
+#: src/xenia/app/emulator_window.cc:3134
 msgid "Vibration is now On"
 msgstr "Vibrace jsou nyní zapnuty"
 
-#: src/xenia/app/emulator_window.cc:1692
+#: src/xenia/app/emulator_window.cc:1731
 msgid "Vibration: Off"
 msgstr "Vibrace: vypnuto"
 
-#: src/xenia/app/emulator_window.cc:1691
+#: src/xenia/app/emulator_window.cc:1730
 msgid "Vibration: On"
 msgstr "Vibrace: zapnuto"
 
@@ -3591,7 +3656,7 @@ msgstr "Vibrace: zapnuto"
 msgid "Viet Nam"
 msgstr "Vietnam"
 
-#: src/xenia/app/emulator_window.cc:1230
+#: src/xenia/app/emulator_window.cc:1269
 #: src/xenia/ui/imgui_audio_dialog.cc:82
 msgid "Volume"
 msgstr "Hlasitost"
@@ -3625,7 +3690,7 @@ msgstr "Hmotnost"
 msgid "Weight (kg)"
 msgstr "Hmotnost (kg)"
 
-#: src/xenia/app/emulator_window.cc:437
+#: src/xenia/app/emulator_window.cc:438
 msgid "Wheel"
 msgstr "Volant"
 
@@ -3633,7 +3698,7 @@ msgstr "Volant"
 msgid "White"
 msgstr "Bílá"
 
-#: src/xenia/app/emulator_window.cc:2974
+#: src/xenia/app/emulator_window.cc:3013
 msgid ""
 "Would you like to add games now?\n"
 "\n"
@@ -3651,11 +3716,17 @@ msgstr "Na zápěstí"
 msgid "Xbox 360 Launch Team"
 msgstr "Xbox 360 Launch Team"
 
-#: src/xenia/app/emulator_window.cc:3151
+#: src/xenia/ui/system_update_installer_wx.cc:213
+#: src/xenia/ui/system_update_installer_wx.cc:255
+#: src/xenia/ui/system_update_installer_wx.cc:564
+msgid "Xbox 360 System Update"
+msgstr ""
+
+#: src/xenia/app/emulator_window.cc:3190
 msgid "Xbox 360 emulator based on Xenia Edge."
 msgstr "Emulátor Xbox 360 založený na Xenia Edge."
 
-#: src/xenia/app/emulator_window.cc:1890
+#: src/xenia/app/emulator_window.cc:1929
 msgid "Xbox Executable (*.xex)"
 msgstr "Spustitelný soubor Xbox (*.xex)"
 
@@ -3671,11 +3742,11 @@ msgid ""
 msgstr ""
 "Xbox Marketplace požádal o přístup ke stránce s údaji o platební kartě 0x{:016X}."
 
-#: src/xenia/app/emulator_window.cc:2078
+#: src/xenia/app/emulator_window.cc:2117
 msgid "XeFu not found"
 msgstr "XeFu nenalezen"
 
-#: src/xenia/app/emulator_window.cc:502
+#: src/xenia/app/emulator_window.cc:503
 msgid "Xenia is distributed under the %s"
 msgstr "Xenia je šířena pod %s"
 
@@ -3724,13 +3795,17 @@ msgstr "Máte neuložené změny. Zahodit je?"
 msgid "You have unsaved changes. Save them before opening advanced settings?"
 msgstr "Máte neuložené změny. Uložit je před otevřením pokročilých nastavení?"
 
-#: src/xenia/app/emulator_window.cc:2965
+#: src/xenia/app/emulator_window.cc:3004
 msgid "Your existing data was migrated to the new profile."
 msgstr "Vaše stávající data byla migrována do nového profilu."
 
 #: src/xenia/ui/console_avatar_editor_wx.cc:920
 msgid "Your own colour"
 msgstr "Vlastní barva"
+
+#: src/xenia/ui/system_update_installer_wx.cc:597
+msgid "ZIP archives (*.zip)|*.zip;*.ZIP"
+msgstr ""
 
 #: src/xenia/kernel/xam/ui/gamercard_ui.cc:151
 #: src/xenia/ui/profile_editor_dialog_wx.cc:174
