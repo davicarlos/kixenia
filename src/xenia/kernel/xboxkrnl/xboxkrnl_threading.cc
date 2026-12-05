@@ -743,7 +743,8 @@ dword_result_t NtQueryEvent_entry(dword_t handle, lpdword_t out_struc) {
     out_struc[0] = type_tmp;
     out_struc[1] = state_tmp;
   } else {
-    result = X_STATUS_INVALID_HANDLE;
+    // Kernel 17559 (0x8006627C): the ObReferenceObjectByHandle status.
+    result = ReferenceFailureStatus(handle);
   }
 
   return result;
@@ -757,7 +758,8 @@ uint32_t xeNtClearEvent(uint32_t handle) {
   if (ev) {
     ev->Reset();
   } else {
-    result = X_STATUS_INVALID_HANDLE;
+    // Kernel 17559 (0x800661C4): the ObReferenceObjectByHandle status.
+    result = ReferenceFailureStatus(handle);
   }
 
   return result;
@@ -1048,7 +1050,8 @@ dword_result_t NtSetTimerEx_entry(dword_t timer_handle, lpqword_t due_time_ptr,
       *previous_state_ptr.as<uint8_t*>() = previous_state ? 1 : 0;
     }
   } else {
-    result = X_STATUS_INVALID_HANDLE;
+    // Kernel 17559 (0x80066F94): the ObReferenceObjectByHandle status.
+    result = ReferenceFailureStatus(timer_handle);
   }
 
   return result;
@@ -1060,7 +1063,8 @@ dword_result_t NtCancelTimer_entry(dword_t timer_handle,
   auto timer =
       kernel_state()->object_table()->LookupObject<XTimer>(timer_handle);
   if (!timer) {
-    return X_STATUS_INVALID_HANDLE;
+    // Kernel 17559 (0x80066E7C): the ObReferenceObjectByHandle status.
+    return ReferenceFailureStatus(timer_handle);
   }
   // The BOOLEAN signal state, which cancelling leaves as it is.
   if (current_state_ptr) {
