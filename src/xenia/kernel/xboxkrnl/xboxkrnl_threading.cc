@@ -923,6 +923,23 @@ dword_result_t NtReleaseSemaphore_entry(dword_t sem_handle,
 DECLARE_XBOXKRNL_EXPORT2(NtReleaseSemaphore, kThreading, kImplemented,
                          kHighFrequency);
 
+dword_result_t NtQuerySemaphore_entry(dword_t sem_handle,
+                                      lpdword_t info_ptr) {
+  // Kernel 17559 (0x80066A10): on success stores KSEMAPHORE.SignalState (+4)
+  // and Limit (+16); a failed reference returns its status, nothing written.
+  auto sem =
+      kernel_state()->object_table()->LookupObject<XSemaphore>(sem_handle);
+  if (!sem) {
+    return ReferenceFailureStatus(sem_handle);
+  }
+  auto ksem = kernel_memory()->TranslateVirtual<X_KSEMAPHORE*>(
+      sem->guest_object());
+  info_ptr[0] = static_cast<uint32_t>(ksem->header.signal_state);
+  info_ptr[1] = ksem->limit;
+  return X_STATUS_SUCCESS;
+}
+DECLARE_XBOXKRNL_EXPORT1(NtQuerySemaphore, kThreading, kImplemented);
+
 dword_result_t NtCreateMutant_entry(
     lpdword_t handle_out, pointer_t<X_OBJECT_ATTRIBUTES> obj_attributes,
     dword_t initial_owner) {
@@ -989,6 +1006,29 @@ dword_result_t NtReleaseMutant_entry(dword_t mutant_handle,
   return result;
 }
 DECLARE_XBOXKRNL_EXPORT1(NtReleaseMutant, kThreading, kImplemented);
+
+dword_result_t NtQueryMutant_entry(dword_t mutant_handle, lpvoid_t info_ptr) {
+  // Kernel 17559 (0x800665A8): on success stores KMUTANT.SignalState (+4) at
+  // +0, whether OwnerThread (+24) is the current thread at +4 (byte) and
+  // Abandoned (+28) at +5 (byte); a failed reference returns its status.
+  auto mutant =
+      kernel_state()->object_table()->LookupObject<XMutant>(mutant_handle);
+  if (!mutant) {
+    return ReferenceFailureStatus(mutant_handle);
+  }
+  auto kmutant =
+      kernel_memory()->TranslateVirtual<X_KMUTANT*>(mutant->guest_object());
+  uint32_t current_thread = XThread::IsInThread()
+                                ? XThread::GetCurrentThread()->guest_object()
+                                : 0;
+  uint8_t* info = info_ptr.as<uint8_t*>();
+  xe::store_and_swap<uint32_t>(
+      info, static_cast<uint32_t>(kmutant->header.signal_state));
+  info[4] = current_thread && kmutant->owner.m_ptr == current_thread ? 1 : 0;
+  info[5] = kmutant->abandoned ? 1 : 0;
+  return X_STATUS_SUCCESS;
+}
+DECLARE_XBOXKRNL_EXPORT1(NtQueryMutant, kThreading, kImplemented);
 
 dword_result_t NtCreateTimer_entry(
     lpdword_t handle_ptr, pointer_t<X_OBJECT_ATTRIBUTES> obj_attributes_ptr,
