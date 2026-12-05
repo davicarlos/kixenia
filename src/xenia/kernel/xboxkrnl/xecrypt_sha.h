@@ -158,17 +158,26 @@ inline void XeCryptSha256Update(XECRYPT_SHA256_STATE* state,
   StoreSha256(context, *state);
 }
 
-// Leaves the count and state words alone and copies the digest into the
-// buffer.
+// Pads like XeCryptShaFinal (17559 0x801160E8): the state words become the
+// digest, the last block compressed stays in the buffer and the count is kept.
 inline void XeCryptSha256Final(XECRYPT_SHA256_STATE* state, uint8_t* out,
                                uint32_t out_size) {
+  const uint32_t count = state->count;
+  const uint32_t used = count % 64;
+  const uint32_t length_offset = (used < 56 ? 56 : 120) - used;
+  uint8_t padding[72] = {0x80};
+  const xe::be<uint32_t> bit_count = count << 3;
+  std::memcpy(padding + length_offset + 4, &bit_count, sizeof(bit_count));
+
   auto context = LoadSha256(*state);
-  uint8_t digest[32];
-  mbedtls_sha256_finish(&context, digest);
+  mbedtls_sha256_update(&context, padding, length_offset);
+  mbedtls_sha256_update(&context, padding + length_offset, 8);
+  StoreSha256(context, *state);
+  state->count = count;
+
   if (out_size) {
-    std::memcpy(out, digest, std::min<uint32_t>(out_size, sizeof(digest)));
+    std::memcpy(out, state->state, std::min<uint32_t>(out_size, 0x20));
   }
-  std::memcpy(state->buffer, digest, sizeof(digest));
 }
 
 inline mbedtls_sha512_context LoadSha512(const XECRYPT_SHA512_STATE& state) {

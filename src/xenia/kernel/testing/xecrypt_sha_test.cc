@@ -213,18 +213,38 @@ TEST_CASE("XeCryptSha256Update_streams_across_blocks", "[crypt]") {
                              "046d39ccc7112cd0"));
 }
 
-TEST_CASE("XeCryptSha256Final_copies_digest_to_buffer", "[crypt]") {
+TEST_CASE("XeCryptSha256Final_keeps_count_and_last_block", "[crypt]") {
   XECRYPT_SHA256_STATE state;
   XeCryptSha256Init(&state);
   XeCryptSha256Update(&state, Bytes("abc"), 3);
-  const XECRYPT_SHA256_STATE before = state;
   Digest256 digest;
   XeCryptSha256Final(&state, digest.data(),
                      static_cast<uint32_t>(digest.size()));
 
   REQUIRE(state.count == 3);
-  REQUIRE(std::memcmp(state.state, before.state, sizeof(state.state)) == 0);
-  REQUIRE(std::memcmp(state.buffer, digest.data(), digest.size()) == 0);
+  REQUIRE(std::memcmp(state.state, digest.data(), digest.size()) == 0);
+  std::array<uint8_t, 64> block{'a', 'b', 'c', 0x80};
+  block[63] = 0x18;
+  REQUIRE(std::memcmp(state.buffer, block.data(), block.size()) == 0);
+}
+
+TEST_CASE("XeCryptSha256Final_two_padding_blocks", "[crypt]") {
+  // 60 bytes need a second padding block, which is the one left in the buffer.
+  std::array<uint8_t, 60> message;
+  std::iota(message.begin(), message.end(), uint8_t(0));
+  XECRYPT_SHA256_STATE state;
+  XeCryptSha256Init(&state);
+  XeCryptSha256Update(&state, message.data(), 60);
+  Digest256 first;
+  XeCryptSha256Final(&state, first.data(), static_cast<uint32_t>(first.size()));
+  REQUIRE(first ==
+          FromHex<Digest256>("0ddde28e40838ef6f9853e887f597d6adb5f40eb35d5763c"
+                             "52e1e64d8ba3bfff"));
+  std::array<uint8_t, 64> block{};
+  block[62] = 0x01;
+  block[63] = 0xE0;
+  REQUIRE(std::memcmp(state.buffer, block.data(), block.size()) == 0);
+  REQUIRE(std::memcmp(state.state, first.data(), first.size()) == 0);
 }
 
 TEST_CASE("XeCryptSha512_known_answers", "[crypt]") {
