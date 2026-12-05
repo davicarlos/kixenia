@@ -277,7 +277,7 @@ void VdQueryVideoMode_entry(pointer_t<X_VIDEO_MODE> video_mode) {
 }
 DECLARE_XBOXKRNL_EXPORT1(VdQueryVideoMode, kVideo, kSketchy);
 
-dword_result_t VdQueryVideoFlags_entry() {
+uint32_t VdQueryVideoFlags() {
   // Semântica conferida no kernel 1888 (0x80095030).
   uint32_t cfg_be = 0;
   uint16_t cfg_size = 0;
@@ -292,6 +292,8 @@ dword_result_t VdQueryVideoFlags_entry() {
   return util::ComputeVideoFlags(cfg_ok, xe::byte_swap(cfg_be),
                                  mode.display_width, mode.is_widescreen != 0);
 }
+
+dword_result_t VdQueryVideoFlags_entry() { return VdQueryVideoFlags(); }
 DECLARE_XBOXKRNL_EXPORT1(VdQueryVideoFlags, kVideo, kImplemented);
 
 dword_result_t VdSetDisplayMode_entry(dword_t flags) {

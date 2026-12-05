@@ -17,6 +17,7 @@ namespace kernel {
 namespace xboxkrnl {
 
 void VdQueryVideoMode(X_VIDEO_MODE* video_mode, bool is_internal_resolution);
+uint32_t VdQueryVideoFlags();
 
 }  // namespace xboxkrnl
 }  // namespace kernel

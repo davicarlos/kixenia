@@ -30,6 +30,20 @@ void XGetVideoMode_entry(pointer_t<X_VIDEO_MODE> video_mode) {
 }
 DECLARE_XAM_EXPORT1(XGetVideoMode, kVideo, kSketchy);
 
+// xam 17559, 0x816FB0D8: only a branch to the xboxkrnl!VdQueryVideoFlags
+// import thunk (0x81A73174).
+dword_result_t XGetVideoFlags_entry() { return xboxkrnl::VdQueryVideoFlags(); }
+DECLARE_XAM_EXPORT1(XGetVideoFlags, kVideo, kImplemented);
+
+// xam 17559, 0x816FB280: ExGetXConfigSetting(SECURED, AV_REGION, &v, 4) and
+// (v >> 8) & 0xFF, or 0 when the read fails.
+dword_result_t XGetVideoStandard_entry() {
+  const uint32_t av_region = kernel_state()->xconfig()->ReadSetting<uint32_t>(
+      XCONFIG_SECURED_CATEGORY, XCONFIG_SECURED_AV_REGION);
+  return (av_region >> 8) & 0xFF;
+}
+DECLARE_XAM_EXPORT1(XGetVideoStandard, kVideo, kImplemented);
+
 // Read in xam 17559 (export 1184, 0x816FB170): the TV's diagonal in cm kept in
 // the console settings (category 7, setting 0x0D, 16 bits) when it is not 0.
 // With 0 it asks VdGetDisplayDiscoveryData (a kernel export newer than the one
